@@ -1,8 +1,8 @@
 # Portfolio Tracker — Outil de suivi et d'analyse de portefeuille
 
-Projet réalisé par un groupe de 4 étudiants du Master G2C (Gestion d'actifs, Contrôle des risques et Conformité) · IAE Caen, Université de Caen Normandie · Année universitaire 2026-2027
+Projet réalisé dans le cadre du Master G2C (Gestion d'actifs, Contrôle des risques et Conformité) · IAE Caen, Université de Caen Normandie · Année universitaire 2026-2027
 Destiné à tous les étudiants de l'IAE Caen (et à leurs enseignants), pas seulement au Master G2C.
-Auteurs : *[Prénom NOM, Prénom NOM, Prénom NOM]*
+
 
 Outil en Python qui lit l'historique des transactions d'un portefeuille (achats, ventes,
 dividendes), le valorise aux cours de marché et calcule les indicateurs de performance et
