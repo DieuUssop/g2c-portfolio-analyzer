@@ -226,7 +226,7 @@ def _fiscalite(res, cible=None, session_compte=None):
     gauche, droite = st.columns([3, 2], gap="medium")
     with gauche, st.container(border=True):
         html(ui.titre_section(t("Gain net selon l'année de sortie"),
-                              t("Hypothèse : {taux} par an · sauts : 5 ans pour le PEA, 8 ans pour l'assurance-vie",
+                              t("Hypothèse : {taux} par an. Sauts : 5 ans pour le PEA, 8 ans pour l'assurance-vie",
                                 taux=pct(croissance, signe=False, decimales=1))))
         graphique(gi.fig_fiscalite_horizon(pd.DataFrame(courbes, index=annees)))
     with droite, st.container(border=True):
@@ -279,7 +279,7 @@ def _stress(res, cle):
         graphique(gi.fig_barres_signees(historiques["variation"] * 100, historiques["scenario"].map(td), texte_pct))
     with droite, st.container(border=True):
         html(ui.titre_section(t("Chocs hypothétiques"),
-                              t("Actions : bêta × choc · Dollar : part investie en dollars · Taux : duration")))
+                              t('Actions : bêta × choc ; Dollar : part investie en dollars ; Taux : duration')))
         graphique(gi.fig_barres_signees(hypothetiques["variation"] * 100, hypothetiques["scenario"].map(td),
                                         texte_pct))
 

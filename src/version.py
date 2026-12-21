@@ -2,8 +2,8 @@
 diagnostic « Signaler un problème ». À mettre à jour à chaque nouvelle version."""
 import datetime
 
-VERSION = "2026.11.26"            # actualités, liste de surveillance, alertes, places hors Europe
-DATE_VERSION = datetime.date(2026, 11, 26)
+VERSION = "2026.12.22"            # mode nuit par défaut, grand bloc avec courbe, chargements plus rapides
+DATE_VERSION = datetime.date(2026, 12, 22)
 
 
 def age_en_jours(aujourd_hui=None):

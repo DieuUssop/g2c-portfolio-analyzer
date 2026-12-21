@@ -1,13 +1,28 @@
-# Configuration de Streamlit : thème visuel de l'application.
+# Configuration de Streamlit : thème visuel de l'application (refonte du 22/12/2026).
 # Ce fichier est lu automatiquement au lancement de "streamlit run app.py".
+# Thème de base : le mode nuit. Le mode clair est appliqué par src/theme.py (CSS_CLAIR), au choix de l'utilisateur.
+
+[server]
+enableStaticServing = true            # sert le dossier static/ (police DM Sans, utilisable hors connexion)
 
 [theme]
-base = "light"
-primaryColor = "#1c5cab"              # bleu marine : boutons, curseurs, onglet actif
-backgroundColor = "#ffffff"           # fond de la page
-secondaryBackgroundColor = "#f3f5f8"  # barre latérale et champs de saisie
-textColor = "#1a1a19"
-font = "sans serif"
+# Mode nuit par défaut (22/12/2026) ; le mode clair est appliqué par src/theme.py (CSS_CLAIR)
+base = "dark"
+primaryColor = "#8EA6FF"              # bleu pervenche : la seule couleur d'action (boutons, onglet actif)
+backgroundColor = "#0C121D"           # fond de page (mode nuit, par défaut)
+secondaryBackgroundColor = "#131B29"  # cartes, barre latérale et champs de saisie
+textColor = "#EEF2F8"
+borderColor = "#212B3B"
+baseRadius = "10px"
+font = "DM Sans, 'Segoe UI', Roboto, Arial, sans-serif"
+headingFont = "DM Sans, 'Segoe UI', Roboto, Arial, sans-serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseFontWeight = 400
+
+[[theme.fontFaces]]
+family = "DM Sans"
+url = "app/static/polices/DMSans.woff2"
+weight = "100 1000"
 
 [client]
 toolbarMode = "minimal"               # masque les options réservées aux développeurs

@@ -27,8 +27,8 @@ Transactions (dates, quantities, prices, fees, dividends) come only from your fi
 
 ### Where to see the source of the prices
 
-- In the banner at the top of the page: "Live prices · Yahoo Finance" (green dot) or "Cached prices (offline)" (orange dot), and the "Data as of" note followed by the date of the last price in the history.
-- If Yahoo Finance does not respond (outage, or too many requests when many students use it at the same time), the application tries once more, then asks the **free backup sources**: the ECB for exchange rates, Stooq for shares and ETFs on the exchanges it covers. The banner then shows "Live prices · backup sources (Yahoo Finance unreachable)". Securities that no source provides (some Paris stocks, for example) use the last prices kept in memory.
+- In the banner at the top of the page: "Live prices (Yahoo Finance)" (green dot) or "Cached prices (offline)" (orange dot), and the "Data as of" note followed by the date of the last price in the history.
+- If Yahoo Finance does not respond (outage, or too many requests when many students use it at the same time), the application tries once more, then asks the **free backup sources**: the ECB for exchange rates, Stooq for shares and ETFs on the exchanges it covers. The banner then shows "Live prices (backup sources: Yahoo Finance unreachable)". Securities that no source provides (some Paris stocks, for example) use the last prices kept in memory.
 - At the bottom of the sidebar, the "Prices" line: "Yahoo Finance (en direct)", or "cache local du" followed by a date, with the note "Yahoo Finance injoignable". These two strings come from the program as it stands and are shown in French.
 
 ## Which prices exactly does the software use?
@@ -178,7 +178,7 @@ The software keeps prices in two places to avoid downloading them again and agai
 
 The results of an analysis are kept in memory for **one hour** as long as the portfolio and the settings do not change: the page stays fast. During this time, prices are not requested again from Yahoo Finance. The result of the automatic reading of an imported file is kept in the same way.
 
-The [[Refresh prices]] button, at the top of the page under the banner, clears all this memory and reloads the page: prices are downloaded again (Internet required).
+The [[Refresh]] button, at the top right of the page, clears all this memory and reloads the page: prices are downloaded again (Internet required).
 
 ### 2. In files, for offline use
 
@@ -198,7 +198,7 @@ The currency of each security, once known, is kept **with no time limit** in `ca
 
 ### Clearing the caches
 
-[[Refresh prices]] clears the one-hour memory. The `cache_*.csv` files can be deleted without risk: they are recreated at the next online analysis. Offline, however, they will no longer be available.
+[[Refresh]] clears the one-hour memory. The `cache_*.csv` files can be deleted without risk: they are recreated at the next online analysis. Offline, however, they will no longer be available.
 
 ## The memory of recognised securities
 <!-- fiche: sources-memoire-titres | questions: does the software remember the securities I imported ; what is memoire.csv ; a wrongly recognised isin comes back at every import ; how do I correct a wrong isin ticker match ; why is the security recognised without internet ; erase the securities memory ; the wrong ticker is suggested every time | mots: memory, memoire.csv, matches, ISIN, ticker, learning, recognition, offline -->
@@ -590,7 +590,7 @@ The software does not let you enter a price by hand: you have to find the cause.
 
 ### 1. Check the source and the date
 
-Does the banner say "Cached prices (offline)"? If so, the prices date from the day shown in the sidebar. Reconnect to the Internet and click [[Refresh prices]].
+Does the banner say "Cached prices (offline)"? If so, the prices date from the day shown in the sidebar. Reconnect to the Internet and click [[Refresh]].
 
 ### 2. Check the ticker and the venue
 
@@ -606,7 +606,7 @@ A loss of about 50%, 67% or 90% that appeared suddenly suggests a stock split. C
 
 ### 5. Compare with another source
 
-Compare the price with your broker's site, with that of the exchange concerned, or with the security's page on Yahoo Finance. If Yahoo Finance itself shows a wrong value, the software picks it up: wait for it to be corrected, then click [[Refresh prices]]. The new values then replace the old ones in the local database.
+Compare the price with your broker's site, with that of the exchange concerned, or with the security's page on Yahoo Finance. If Yahoo Finance itself shows a wrong value, the software picks it up: wait for it to be corrected, then click [[Refresh]]. The new values then replace the old ones in the local database.
 
 ### 6. Check your transactions
 
@@ -658,7 +658,7 @@ The calculations remain correct, but are stopped at this date: the current value
 
 ### Getting more recent prices
 
-- Reconnect to the Internet, then click [[Refresh prices]]: the missing prices are downloaded and added to the database.
+- Reconnect to the Internet, then click [[Refresh]]: the missing prices are downloaded and added to the database.
 - From the source code, `python construire_base_titres.py --mise-a-jour` updates the whole database in a few minutes.
 - Installing the latest version of the software brings a more recent database.
 

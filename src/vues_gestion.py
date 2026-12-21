@@ -71,7 +71,6 @@ def afficher(res, cle, taux_sans_risque):
 # ----------------------------------------------------------------------
 def _tableau_groupes(tableau, intitule):
     """Tableau d'une performance par groupe, lignes en vert / rouge pastel selon le gain."""
-    from . import theme
     lignes = pd.DataFrame({
         intitule: [td(g) for g in tableau.index],
         t("Lignes"): tableau["lignes"].astype(int),
@@ -81,8 +80,7 @@ def _tableau_groupes(tableau, intitule):
         t("Rendement"): tableau["rendement"],
         t("Contribution"): tableau["contribution"],
     })
-    fond_gain, fond_perte = (("rgba(76, 175, 80, 0.18)", "rgba(229, 115, 115, 0.20)") if theme.nuit()
-                             else ("#EAF6EC", "#FCEBEA"))
+    fond_gain, fond_perte = "rgba(62, 213, 143, 0.13)", "rgba(255, 129, 112, 0.14)"   # lisibles en nuit et en clair (inversé)
     style = lignes.style.apply(lambda l: [f"background-color: {fond_gain if l[t('Gain')] > 0 else fond_perte}"
                                           if l[t("Gain")] != 0 else ""] * len(l), axis=1)
     st.dataframe(style, hide_index=True, width="stretch", column_config={
@@ -226,8 +224,7 @@ def _budget(res, cle, taux_sans_risque):
 
     with st.container(border=True):
         html(ui.titre_section(t("Part de la valeur et part du risque"),
-                              t("Les 20 plus gros contributeurs au risque · une ligne dont la part du risque "
-                                "dépasse sa part de la valeur est plus volatile ou plus corrélée au reste")))
+                              t('Les 20 plus gros contributeurs au risque. Une ligne dont la part du risque dépasse sa part de la valeur est plus volatile ou plus corrélée au reste')))
         graphique(gi.fig_poids_et_risque(b["par_ligne"]))
 
     with st.container(border=True):

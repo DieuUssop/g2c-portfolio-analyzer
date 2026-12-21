@@ -20,8 +20,8 @@ from .simulation import TRANCHES, points_nuage
 _t = t      # alias : dans certaines fonctions, "t" désigne un tableau de données
 
 # Mêmes couleurs que les graphiques matplotlib, pour la cohérence visuelle.
-BLEU = "#2a78d6"        # le portefeuille
-ORANGE = "#eb6834"      # l'argent investi
+BLEU = "#3047C9"        # le portefeuille (refonte du 22/12/2026 ; pervenche #8EA6FF en mode nuit)
+ORANGE = "#9AA3AD"      # l'argent investi (gris ardoise : la courbe bleue reste la vedette)
 GRIS_FONCE = "#5f5e5a"  # l'indice de référence
 GRIS = "#898781"        # axes, textes secondaires
 GRILLE = "#e1e0d9"
@@ -34,7 +34,7 @@ VIOLET = "#7a4fb5"     # VaR Cornish-Fisher
 # ======================================================================
 # Réglages communs
 # ======================================================================
-POLICE = "Inter, 'Segoe UI', Roboto, Arial, sans-serif"
+POLICE = "'DM Sans', 'Segoe UI', Roboto, Arial, sans-serif"
 
 # Options de la barre d'outils Plotly (à passer à st.plotly_chart(config=...)) :
 # on retire le logo Plotly et les outils de sélection peu utiles.
@@ -58,15 +58,19 @@ def _style(fig, titre=None, hauteur=420, legende=True):
         font=dict(family=POLICE, size=12, color=TEXTE),
         paper_bgcolor="rgba(0,0,0,0)",   # fond transparent : le graphique se fond dans son encadré
         plot_bgcolor="rgba(0,0,0,0)",
-        hoverlabel=dict(bgcolor="white", bordercolor=GRILLE, font=dict(family=POLICE, size=12, color=TEXTE)),
+        hoverlabel=dict(bgcolor="white", bordercolor="#dde1dc", font=dict(family=POLICE, size=12.5, color=TEXTE),
+                        align="left"),
         showlegend=legende,
         legend=dict(orientation="h", yanchor="top", y=-0.1, xanchor="left", x=0,
                     font=dict(size=12, color="#5f5e5a")),
         # virgule décimale et espace pour les milliers (à la française), ou l'inverse en anglais
         separators=".," if anglais() else ", ",
     )
-    fig.update_xaxes(showgrid=False, linecolor=GRILLE, tickfont=dict(color=GRIS, size=11))
-    fig.update_yaxes(gridcolor="#eef0f3", zeroline=False, tickfont=dict(color=GRIS, size=11))
+    fig.update_xaxes(showgrid=False, linecolor=GRILLE, tickfont=dict(color=GRIS, size=12),
+                     # au survol : un trait vertical fin suit la souris (refonte du 21/12/2026)
+                     showspikes=True, spikemode="across", spikesnap="cursor", spikethickness=1,
+                     spikedash="solid", spikecolor="#a3a39e")
+    fig.update_yaxes(gridcolor="#eef0f3", zeroline=False, tickfont=dict(color=GRIS, size=12))
     return fig
 
 
@@ -117,6 +121,9 @@ def theme_figure(fig):
                      tickfont=dict(color=c["texte_3"]), title_font=dict(color=c["texte_3"]))
     fig.update_yaxes(gridcolor=c["grille"], linecolor=c["bordure"], zerolinecolor=c["bordure"],
                      tickfont=dict(color=c["texte_3"]), title_font=dict(color=c["texte_3"]))
+    if fig.layout.xaxis.rangeselector.buttons:                  # boutons 1M / 6M / 1A… aux couleurs de la nuit
+        fig.update_xaxes(rangeselector=dict(bgcolor=c["carte"], activecolor="#1B2540", bordercolor=c["bordure"],
+                                            font=dict(color=c["texte_2"])))
     for trace in fig.data:
         echelle = _lire(trace, "colorscale")
         if echelle is not None and not isinstance(echelle, str):
@@ -187,7 +194,7 @@ def _selecteur_periode(fig):
             ],
             x=0, y=1.0, xanchor="left", yanchor="bottom",
             bgcolor="#f3f5f8", activecolor="#dbe7f7", bordercolor="#e4e7ec", borderwidth=1,
-            font=dict(size=11, color=TEXTE),
+            font=dict(size=12, color=TEXTE),
         )
     )
     fig.update_layout(margin=dict(t=44))
@@ -270,10 +277,12 @@ def fig_valeur_et_apports(histo, evenements=None):
             y = valeur.reindex(valeur.index.union(ev["date"])).ffill().reindex(ev["date"]).values
             fig.add_trace(go.Scatter(
                 x=ev["date"], y=y, name=t(nom), mode="markers",
-                marker=dict(symbol=symbole, size=9 if cat != "dividende" else 7, color=couleur,
+                marker=dict(symbol=symbole, size=7 if cat != "dividende" else 6, color=couleur,
                             line=dict(width=1, color="white")),
                 customdata=ev["texte"], hovertemplate="%{customdata}<extra></extra>",
-                visible=True if cat != "dividende" or len(ev) <= 40 else "legendonly",
+                # au-delà de 40 opérations d'un type, il est masqué au départ (clic sur la légende pour
+                # l'afficher) : la courbe reste lisible (skill data-display)
+                visible=True if len(ev) <= 40 else "legendonly",
             ))
     _style(fig, hauteur=440)
     fig.update_layout(hovermode="x unified")
@@ -281,41 +290,49 @@ def fig_valeur_et_apports(histo, evenements=None):
     return _selecteur_periode(fig)
 
 
-def fig_repartition(positions, max_lignes=15):
-    """Poids de chaque ligne (barres horizontales). Au-delà de 15 lignes, les plus petites sont regroupées
-    dans « Autres », écrit SOUS le graphique (revue du 23/11/2026 : une barre « Autres » de 52 % écrasait les
-    vraies lignes)."""
-    tableau = positions.sort_values("poids_pct", ascending=False)[["nom", "poids_pct", "valeur"]]
-    autres = None
-    if len(tableau) > max_lignes:
-        reste = tableau.iloc[max_lignes - 1:]
-        tableau = tableau.iloc[:max_lignes - 1].copy()
-        autres = (len(reste), reste["poids_pct"].sum())
-    tableau = tableau.iloc[::-1]                       # la plus grosse en haut
-    fig = go.Figure(go.Bar(
-        x=tableau["poids_pct"], y=tableau["nom"], orientation="h",
-        marker=dict(color=BLEU, cornerradius=4),
-        text=tableau["poids_pct"].map(_p),
-        textposition="outside", cliponaxis=False,
-        customdata=tableau["valeur"],
-        hovertemplate="%{y}<br>" + eur("%{customdata:,.0f}") + f" — %{{x:.1f}}{espace_pct()}%<extra></extra>",
-    ))
-    _style(fig, hauteur=max(300, 30 * len(tableau) + (90 if autres else 60)), legende=False)
-    fig.update_layout(margin=dict(r=16, b=40 if autres else 10))
-    fig.update_xaxes(visible=False, range=[0, tableau["poids_pct"].max() * 1.45])
-    fig.update_yaxes(showgrid=False)
-    if autres:
-        fig.add_annotation(text=t("+ {n} autres lignes : {poids} de la valeur", n=autres[0],
-                                  poids=_p(autres[1])),
-                           xref="paper", yref="paper", x=1, y=0, yshift=-28, showarrow=False,
-                           xanchor="right", font=dict(size=12, color=GRIS))
+PERIODES_HEROS = {"1M": 1, "6M": 6, "1A": 12, "3A": 36, "Tout": None}
+LIBELLES_PERIODES = {"1M": "1 mois", "6M": "6 mois", "1A": "1 an", "3A": "3 ans"}
+
+
+def periode(serie, code):
+    """Fin d'une série datée : 1M, 6M, 1A, 3A ou Tout (le premier point est le dernier jour avant la période)."""
+    mois = PERIODES_HEROS.get(code)
+    if not mois or serie.empty:
+        return serie
+    debut = serie.index[-1] - pd.DateOffset(months=mois)
+    avant = serie.index[serie.index <= debut]
+    return serie.loc[avant[-1]:] if len(avant) else serie
+
+
+def fig_heros(histo):
+    """Courbe du grand bloc : valeur du portefeuille (aire en dégradé), sans légende ni titre ; l'échelle suit
+    la valeur sur la période (la courbe garde son relief). histo : déjà coupé à la période."""
+    from . import theme
+    bleu = "#8EA6FF" if theme.nuit() else BLEU
+    rvb = "142, 166, 255" if theme.nuit() else "48, 71, 201"
+    bas, haut = float(histo["valeur"].min()), float(histo["valeur"].max())
+    marge = (haut - bas) * 0.12 or abs(haut) * 0.05 or 1.0
+    aire = dict(fill="tozeroy")
+    try:                     # dégradé vertical sur la partie visible (Plotly 5.20 et plus), sinon aplat léger
+        degrade = dict(type="vertical", start=bas - marge, stop=haut,
+                       colorscale=[[0, f"rgba({rvb}, 0)"], [1, f"rgba({rvb}, 0.30)"]])
+        go.Scatter(fillgradient=degrade)
+        aire["fillgradient"] = degrade
+    except ValueError:
+        aire["fillcolor"] = f"rgba({rvb}, 0.12)"
+    fig = go.Figure(go.Scatter(x=histo.index, y=histo["valeur"], name=t("Valeur"), mode="lines",
+                               line=dict(color=bleu, width=2.25), hovertemplate=eur("%{y:,.0f}") + "<extra></extra>", **aire))
+    _style(fig, hauteur=240, legende=False)
+    fig.update_layout(hovermode="x unified", margin=dict(l=0, r=0, t=8, b=0))
+    fig.update_xaxes(hoverformat="%d %b %Y" if anglais() else "%d/%m/%Y", showgrid=False, showline=False, ticks="",
+                     nticks=5, tickangle=0, showspikes=True, spikemode="across",
+                     spikethickness=1, spikedash="solid", spikecolor="#98A1AF")
+    fig.update_yaxes(side="right", nticks=4, tickformat=",.0f", range=[bas - marge, haut + marge * 0.6], showline=False,
+                     zeroline=False, **_axe_euros("y"))
     return fig
 
 
-# Palette des anneaux : couleurs bien distinctes, lisibles sur fond clair comme sur fond bleu nuit
-# (pas de bleu marine, qui se confondait avec le fond en mode nuit)
-PALETTE_ANNEAU = ["#2a78d6", "#8fb6e6", "#1baf7a", "#e8a33d", "#8e7cc3", "#c4543a", "#4fb3bf", "#d4b483",
-                  "#9aa5b1"]
+PALETTE_ANNEAU = ["#3047C9", "#6FA0C8", "#2E9E83", "#C9A55C", "#8B7FD1", "#C76E5A", "#5FB8C4", "#A8B3C2"]
 GRIS_CLAIR = "#c9cdd3"
 
 
@@ -362,20 +379,12 @@ def fig_anneau(poids, valeur_totale=None, seuil_autres=0.03, max_parts=8, hauteu
     if parts:
         premiere = parts[0]
         fig.add_annotation(
-            text=f"<b>{premiere['poids'] * 100:.0f}{espace_pct()}%</b><br>"
-                 f"<span style='font-size:11px'>{premiere['nom']}</span>",
+            text=f"{premiere['poids'] * 100:.0f}{espace_pct()}%<br>"
+                 f"<span style='font-size:12px'>{premiere['nom']}</span>",
             x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False, font=dict(size=20, color=TEXTE))
     return fig
 
 
-def fig_repartition_groupes(positions, colonne):
-    """Poids par groupe (classe d'actifs, région, secteur), en anneau."""
-    groupes = positions.groupby(colonne)["valeur"].sum()
-    return fig_anneau(groupes / groupes.sum(), positions["valeur"].sum(),
-                      couleurs=COULEURS_CLASSES if colonne == "classe" else None)
-
-
-# Bleus de la carte : du plus clair (faible poids) au plus foncé (fort poids)
 ECHELLE_CARTE = [[0, "#e3edf9"], [0.15, "#a9c8ee"], [0.4, "#5b93d6"], [0.7, "#1c5cab"], [1, "#0f2a4a"]]
 
 
@@ -618,7 +627,7 @@ def fig_correlations(matrice, ordre=None, noms=None, max_nom=16):
         z=z, x=[court(c) for c in colonnes], y=[court(c) for c in lignes], zmin=-1, zmax=1,
         colorscale=ECHELLE_CORRELATION, hoverongaps=False, xgap=1, ygap=1,
         text=texte if n <= 13 else None, texttemplate="%{text}" if n <= 13 else None,
-        textfont=dict(size=11 if n <= 8 else 9), customdata=survol,
+        textfont=dict(size=12), customdata=survol,
         hovertemplate="%{customdata}<extra></extra>",
         colorbar=dict(thickness=10, len=0.5, outlinewidth=0, tickvals=[-1, -0.5, 0, 0.5, 1],
                       y=0.98, yanchor="top"),
@@ -677,7 +686,7 @@ def fig_frontiere(opti):
         x=seuls["volatilite"], y=seuls["rendement"],
         mode="markers+text" if len(seuls) <= 20 else "markers", name=t("Titres seuls"),
         marker=dict(color=GRIS, size=7), text=list(seuls.index), textposition="top right",
-        textfont=dict(size=9, color=GRIS), customdata=seuls["nom"],
+        textfont=dict(size=12, color=GRIS), customdata=seuls["nom"],
         hovertemplate="%{customdata}<br>" + t("Volatilité %{x:.1%}<br>Rendement %{y:.1%}") + "<extra></extra>",
     ))
     # Les trois portefeuilles comparés
@@ -700,7 +709,7 @@ def fig_frontiere(opti):
 
 
 COULEURS_SENS = {"renforcer": "#0b7a33", "alleger": "#c0392b", "sortir": "#c0392b", "inchange": "#a3a39e"}
-COULEURS_CLASSES = {"Actions": "#2a78d6", "Obligations": "#1baf7a", "Or": "#d4a017", "Monétaire": "#8fb6e6"}
+COULEURS_CLASSES = {"Actions": "#3047C9", "Obligations": "#6FA0C8", "Or": "#C9A55C", "Monétaire": "#98A1AF"}
 
 
 def _poids_txt(x):
@@ -759,12 +768,12 @@ def fig_poids(tableau, poids_max=1.0, max_lignes=20):
     fig.add_trace(go.Scatter(
         x=[max(a, c) for a, c in zip(bouge["actuel"], bouge["cible"])], y=noms, mode="text",
         text=[f"   {_poids_txt(a)} → {_poids_txt(c)}" for a, c in zip(bouge["actuel"], bouge["cible"])],
-        textposition="middle right", textfont=dict(size=11, color=GRIS_FONCE), hoverinfo="skip", showlegend=False,
+        textposition="middle right", textfont=dict(size=12, color=GRIS_FONCE), hoverinfo="skip", showlegend=False,
     ))
     if poids_max < 1:
         fig.add_vline(x=poids_max, line=dict(color=GRIS, width=1.5, dash="dash"),
                       annotation_text=_t("Plafond {p} par titre", p=_poids_txt(poids_max)), annotation_position="top",
-                      annotation_font=dict(size=11, color=GRIS))
+                      annotation_font=dict(size=12, color=GRIS))
     hauteur = max(260, 38 * len(bouge) + 110)
     _style(fig, hauteur=hauteur)
     fig.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),

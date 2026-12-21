@@ -22,10 +22,15 @@ def test_couleurs_des_classes_identiques_partout_et_lisibles_de_nuit():
     parts = gi.parts_anneau(pd.Series({"Actions": 0.63, "Obligations": 0.32, "Or": 0.05}),
                             couleurs=gi.COULEURS_CLASSES)
     assert [p["couleur"] for p in parts] == [gi.COULEURS_CLASSES[c] for c in ("Actions", "Obligations", "Or")]
-    # aucune couleur d'anneau trop sombre pour le fond bleu nuit (#0f1b2d)
-    for couleur in gi.PALETTE_ANNEAU + list(gi.COULEURS_CLASSES.values()):
-        r, g, b = (int(couleur[i:i + 2], 16) for i in (1, 3, 5))
-        assert 0.2126 * r + 0.7152 * g + 0.0722 * b > 80, couleur
+    # aucune couleur d'anneau trop sombre pour le fond de nuit (#0C121D), telle qu'affichée en mode nuit
+    from src import theme
+    theme.definir("nuit")
+    try:
+        for couleur in map(theme.couleur, gi.PALETTE_ANNEAU + list(gi.COULEURS_CLASSES.values())):
+            r, g, b = (int(couleur[i:i + 2], 16) for i in (1, 3, 5))
+            assert 0.2126 * r + 0.7152 * g + 0.0722 * b > 80, couleur
+    finally:
+        theme.definir("clair")
     couleurs = [p["couleur"] for p in gi.parts_anneau(pd.Series({f"G{i}": 1 / 9 for i in range(9)}), max_parts=8)]
     assert len(set(couleurs[:8])) == 8
 

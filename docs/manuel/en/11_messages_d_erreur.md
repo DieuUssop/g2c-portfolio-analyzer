@@ -14,7 +14,7 @@ No portfolio is available: no file uploaded, no portfolio saved in your space, a
 
 1. In the sidebar, under "Portfolio", use the "Import a statement" area to load your transactions.
 2. Or sign in with [[Sign in]]: your saved portfolios then appear in the list.
-3. If you do not have a file yet, download the [[File template]], fill it in and upload it.
+3. If you do not have a file yet, download the [[Download template]], fill it in and upload it.
 
 The software is shipped with sample portfolios. If the list is empty, the `transactions*.csv` files in the `data` folder may have been moved or deleted: reinstalling the software puts them back (your accounts are kept).
 
@@ -41,7 +41,7 @@ This general message always comes before a more precise explanation: the portfol
 - For an uploaded file, the [[Open the import assistant]] button appears under the message: it lets you read the file again in another way (columns, tickers, currencies).
 - To add a missing transaction, the [[Add transactions]] button remains available in the sidebar.
 - To correct an existing transaction, since the Transactions tab is not displayed, correct your file, or download the portfolio from [[My account]], correct it in a spreadsheet and add it again.
-- For a price problem, connect to the Internet and click [[Refresh prices]].
+- For a price problem, connect to the Internet and click [[Refresh]].
 
 ## "Vente impossible le … : on vend … mais on n'en détient que …" (sale not possible)
 <!-- fiche: erreur-vente-impossible | questions: sale not possible only holding ; I am selling more than I have ; message sale of but only held on that date ; short selling refused ; a purchase is missing from my file ; sale quantity error ; my statement does not start at the beginning | mots: sale not possible, short selling, quantity held, missing purchase, incomplete history, blocking check | aller: Analyse du portefeuille/Transactions -->
@@ -87,7 +87,7 @@ The software replays the transactions in date order. On the date shown, the sale
 ### Solution
 
 1. Check the ticker on the Yahoo Finance website, then correct it: import the file again with [[Open the import assistant]] and the [[Yahoo Finance ticker]] column, or correct your file.
-2. Connect to the Internet and click [[Refresh prices]]: the security will then be kept in the local database.
+2. Connect to the Internet and click [[Refresh]]: the security will then be kept in the local database.
 3. A security with no prices at all on Yahoo Finance cannot be tracked by the software.
 
 ## "Impossible de récupérer les cours : pas de connexion à Yahoo Finance et aucun cache disponible." (unable to retrieve prices)
@@ -104,7 +104,7 @@ Yahoo Finance did not respond (no Internet, filtered network, service outage), a
 ### Solution
 
 1. Check your connection. On a school or company network, a firewall may block Yahoo Finance: try another network (phone tethering, for example).
-2. Click [[Refresh prices]].
+2. Click [[Refresh]].
 3. If Yahoo Finance is down, try again later.
 
 Once analysed with Internet, securities remain available offline.
@@ -124,7 +124,7 @@ The portfolio contains a security quoted in a currency other than the euro, and 
 
 ### Solution
 
-1. Connect to the Internet, then click [[Refresh prices]].
+1. Connect to the Internet, then click [[Refresh]].
 2. Check the security's currency: offline, it is read from the local database or, failing that, deduced from the code (no suffix = US dollar). A misspelt ticker can lead to an unexpected currency.
 3. If a currency was recorded wrongly, deleting the file `data/cache_devises.csv` forces the software to ask Yahoo Finance for it again (Internet required).
 
@@ -140,7 +140,7 @@ None of the ETFs that represent the chosen index has a history available (no Int
 ### Solution
 
 1. Open [[Tools and settings]], then choose another [[Benchmark index]], for example the MSCI World offered by default.
-2. Connect to the Internet and click [[Refresh prices]].
+2. Connect to the Internet and click [[Refresh]].
 
 The index is used mainly for comparisons (beta, alpha, tracking error, base 100 chart): changing it unblocks the analysis without changing anything in your positions.
 
@@ -277,7 +277,7 @@ These messages no longer block the import of a PDF: they appear at the top of th
 
 - "To read a PDF, install pdfplumber: python -m pip install pdfplumber"
 - "Pour lire un fichier Excel (.xlsx), installer openpyxl : python -m pip install openpyxl. Ou l'enregistrer au format CSV." (to read an Excel file (.xlsx), install openpyxl: python -m pip install openpyxl; or save it as CSV)
-- "Install reportlab: python -m pip install reportlab" (when clicking [[PDF report]])
+- "Install reportlab: python -m pip install reportlab" (when clicking [[Create PDF report]])
 
 ### Cause
 
@@ -414,7 +414,7 @@ These yellow warnings concern the "Wealth advisory" and "Asset management" areas
 
 | Message | Frequent causes | Solution |
 |---|---|---|
-| "Stress tests unavailable: …" | history since 2008 cannot be obtained (no Internet, no cache) | connect, then [[Refresh prices]] |
+| "Stress tests unavailable: …" | history since 2008 cannot be obtained (no Internet, no cache) | connect, then [[Refresh]] |
 | "Attribution unavailable: …" | "Historique trop court : il faut au moins deux fins de mois." (history too short: at least two month ends are needed); "aucune action dans le portefeuille…" (no equities in the portfolio…); regional indices not downloaded | wait for a full month of history; attribution covers only the equity sleeve |
 | "Risk budget unavailable: …" | calculation impossible; the rest of the message gives the reason | check the history of recent securities |
 | "Backtest unavailable: …" | not enough days on which all securities have a price | same |
@@ -532,13 +532,13 @@ Download only from `https://github.com/DieuUssop/Python/releases/latest` or the 
 
 ### Check the source first
 
-- Banner: "Live prices · Yahoo Finance" (green dot) or "Cached prices (offline)" (orange dot).
+- Banner: "Live prices (Yahoo Finance)" (green dot) or "Cached prices (offline)" (orange dot).
 - "Data as of": the date of the last price in the history.
 - Sidebar, "Prices" line: "Yahoo Finance (en direct)" (live), or "cache local du" (local cache of) followed by a date. These two sidebar texts are displayed in French.
 
 ### The causes
 
-1. **The one-hour memory**: as long as the portfolio and the settings do not change, results are kept for an hour and prices are not requested again. Click [[Refresh prices]].
+1. **The one-hour memory**: as long as the portfolio and the settings do not change, results are kept for an hour and prices are not requested again. Click [[Refresh]].
 2. **No Internet, or Yahoo Finance unreachable**: the software uses its cache and its local database. Reconnect, then refresh.
 3. **Market closed**: at weekends or on a public holiday, the latest price is that of the last session. This is normal.
 4. **Suspended or delisted security**: it keeps its last known price, with no alert.
@@ -607,5 +607,5 @@ Prices are downloaded from Yahoo Finance ("Fetching prices and computing indicat
 
 ### Tips
 
-- Avoid [[Refresh prices]] without a reason: it clears all the memory.
+- Avoid [[Refresh]] without a reason: it clears all the memory.
 - The online version may be slower, especially if the site was asleep.

@@ -116,7 +116,7 @@ Opening the software, signing in, analysing a portfolio whose securities are in 
 
 ### What requires Internet
 
-Today's prices, a security never seen before, recognition of an unknown ISIN, the [[Refresh prices]] button, and the world map if its background has never been saved.
+Today's prices, a security never seen before, recognition of an unknown ISIN, the [[Refresh]] button, and the world map if its background has never been saved.
 
 ### How to tell
 
@@ -352,7 +352,7 @@ Coupons from a distributing bond fund are entered in the same way.
 ## Can I get a report to hand in or print?
 <!-- fiche: faq-rapport-pdf | questions: can I get a pdf report ; report to hand in for my dissertation ; print the analysis ; is the report in english ; export the results ; report for my client ; does the report use my settings | mots: PDF report, export, printing, dissertation, summary, document, appendix, reportlab -->
 
-**Yes.** At the top of the page, under the banner, click [[PDF report]], then [[Download the PDF report]].
+**Yes.** At the top of the page, under the banner, click [[Create PDF report]], then [[Download the PDF report]].
 
 ### Its content
 

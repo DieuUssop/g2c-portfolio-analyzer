@@ -540,7 +540,7 @@ Le tableau de bord tourne sur votre ordinateur (`localhost`) et n'accepte aucune
 
 | Destinataire | Ce qui est envoyé | Quand |
 |---|---|---|
-| Yahoo Finance | les **codes** des titres (tickers), de l'indice de référence et des taux de change, avec la **date de début** de l'historique demandé (la date de votre première opération) | à chaque analyse, quand les cours ne sont pas déjà en mémoire, et avec [[Actualiser les cours]] |
+| Yahoo Finance | les **codes** des titres (tickers), de l'indice de référence et des taux de change, avec la **date de début** de l'historique demandé (la date de votre première opération) | à chaque analyse, quand les cours ne sont pas déjà en mémoire, et avec [[Actualiser]] |
 | Yahoo Finance | le code d'un titre, pour connaître sa devise de cotation | la première fois que ce titre est rencontré (la réponse est ensuite gardée) |
 | Moteur de recherche de Yahoo Finance | un **code ISIN**, un **nom de société** ou un libellé lu dans votre fichier, ou un ticker sans place de cotation | à l'import, pour un titre que le logiciel ne connaît pas encore |
 | GitHub (ou, à défaut, le service jsDelivr) | une simple demande de téléchargement des contours des pays (Natural Earth) | une seule fois, si le fond de carte n'est pas déjà sur l'ordinateur |

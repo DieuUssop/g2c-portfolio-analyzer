@@ -10,7 +10,7 @@ L'espace « Analyse du portefeuille » compte dix onglets, affichés en haut de 
 
 | Onglet | Ce que vous y trouvez |
 |---|---|
-| [[Vue d'ensemble]] | Évolution de la valeur et du capital investi, répartition par ligne, carte du monde, répartitions par classe d'actifs, région et secteur, plus-values, dividendes et frais |
+| [[Vue d'ensemble]] | Où est votre argent (classes d'actifs, régions), principales lignes, carte du monde, répartition par secteur, dividendes et frais |
 | [[Positions]] | Le tableau des lignes détenues (quantité, PRU, cours, valeur, plus-value, poids) et le graphique des plus-values latentes par ligne |
 | [[Performance]] | Rendement, TRI, le même argent placé dans l'indice ou sur un Livret A, courbe en base 100, rendements par année civile, drawdown, bêta, alpha, corrélation, tracking error, ratio d'information |
 | [[Risque]] | Sharpe, Sortino, VaR et CVaR, distribution des rendements quotidiens comparée à la loi normale, asymétrie, kurtosis, test de Jarque-Bera |
@@ -30,34 +30,32 @@ L'espace « Analyse du portefeuille » compte dix onglets, affichés en haut de 
 ## Que montre l'onglet Vue d'ensemble ?
 <!-- fiche: analyse-vue-ensemble | questions: courbe d une seule ligne ; graphique d un etf ou d une action ; voir le cours avec mes achats ; que montre la vue d'ensemble ; à quoi servent les anneaux de couleur ; répartition par classe d'actifs ou la voir ; pourquoi la répartition par région est en pourcentage de la poche actions ; c'est quoi la part autres dans le camembert ; ou voir les pourcentages des anneaux ; les quatre cartes en bas de la vue d'ensemble ; je ne vois pas l'anneau par secteur ; graphique répartition par ligne | mots: vue d'ensemble, répartition, anneau, camembert, classe d'actifs, région, secteur, poche actions, synthèse, donut | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, gain_total, dividendes, frais_totaux -->
 
-L'onglet [[Vue d'ensemble]] commence par l'encadré **Ce qu'il faut retenir** (trois phrases : performance, point de vigilance, piste ; fiche dédiée), puis donne une photographie du portefeuille en quatre blocs, de haut en bas.
+L'onglet [[Vue d'ensemble]] commence par l'encadré **Ce qu'il faut retenir** (trois phrases : performance, point de vigilance, piste ; fiche dédiée), puis donne une photographie du portefeuille, de haut en bas.
 
-### 1. Évolution et répartition
+### 1. Où est votre argent, principales lignes
 
-- À gauche, **Évolution du portefeuille** : la valeur de marché et le capital investi au fil du temps (voir la fiche dédiée).
-- À droite, **Répartition** : une barre par ligne, de la plus grosse à la plus petite, avec son poids dans la valeur totale. Au-delà de 15 lignes, les plus petites sont regroupées dans une barre grise « Autres ». Le survol affiche la valeur en euros.
+- À gauche, **Où est votre argent** : une barre découpée par classe d'actifs (actions, obligations, or, monétaire), en % de la valeur totale, avec sa légende ; dessous, la **poche actions par région**, en barres triées.
+- À droite, **Principales lignes** : les cinq plus grosses lignes, avec leur poids et leur plus-value latente en %, puis le nombre et le poids des autres lignes (le détail complet est dans l'onglet [[Positions]]).
+
+La courbe de la valeur est en haut de la page, dans le grand bloc ; la courbe détaillée (capital investi, achats, ventes, dividendes, versements) est dans l'onglet [[Performance]].
 
 ### 2. Présence dans le monde
 
 La carte colore chaque pays selon son poids dans la **poche actions** (fiche dédiée). Elle n'apparaît que si le portefeuille contient des actions dont le pays est connu.
 
-### 3. Trois anneaux
+### 3. Par secteur
 
-| Anneau | Base de calcul |
-|---|---|
-| Par classe d'actifs | En % de la **valeur totale** (actions, obligations, or…) |
-| Par région | En % de la **poche actions** seulement |
-| Par secteur | En % de la **poche actions** seulement |
+La poche actions par secteur, en barres triées (en % de la **poche actions** seulement), à côté des cartes de revenus et de frais.
 
-Les trois anneaux sont calculés **en transparence** : un ETF est réparti entre les pays et les secteurs de l'indice qu'il suit. Ils ont tous la même taille ; sous chacun, une légende donne chaque part avec son pourcentage (une décimale), de la plus grande à la plus petite, et le centre de l'anneau rappelle la plus grande part. Le survol donne aussi le montant en euros.
+Les classes d'actifs sont en % de la **valeur totale** ; les régions et les secteurs en % de la **poche actions**. Tout est calculé **en transparence** : un ETF est réparti entre les pays et les secteurs de l'indice qu'il suit.
 
-Les parts inférieures à 3 % sont regroupées dans « Autres (n) », n étant le nombre de groupes réunis ; une seule petite part garde son nom (il n'y a jamais « Autres (1) »). Chaque anneau montre au plus huit parts nommées. Les classes d'actifs ont toujours les mêmes couleurs dans le logiciel : actions en bleu, obligations en vert, or en doré, monétaire en bleu clair, comme dans les « Répartitions comparées » de l'onglet [[Optimisation]]. Un anneau qui ne compterait qu'un seul groupe (par exemple un portefeuille 100 % actions pour les classes d'actifs) n'est pas affiché.
+Les parts inférieures à 3 % sont regroupées dans « Autres (n) », n étant le nombre de groupes réunis ; une seule petite part garde son nom (il n'y a jamais « Autres (1) »). Chaque répartition montre au plus huit parts nommées (cinq pour les régions). Les classes d'actifs ont toujours les mêmes couleurs dans le logiciel : actions en bleu, obligations en bleu-gris, or en doré, monétaire en gris, comme dans les « Répartitions comparées » de l'onglet [[Optimisation]]. Une répartition qui ne compterait qu'un seul groupe n'est pas affichée.
 
 ### Courbe d'une ligne
 
-Au-dessus du graphique « Évolution du portefeuille », le menu **Tout le portefeuille** permet de choisir une seule ligne (un ETF ou une action, y compris une ligne vendue). Trois vues : **Valeur** (valeur de la ligne et argent investi au PRU), **Cours et PRU** (cours du titre, PRU en pointillé, achats ▲ et ventes ▼ au prix payé), **Comparée à l'indice** (cours depuis le premier achat en base 100, face à l'indice de référence). Sous le graphique : plus-value latente, réalisée, dividendes et frais de la ligne. Le même menu existe dans l'onglet [[Performance]] (« Courbe d'une ligne »).
+Au-dessus du graphique « Évolution du portefeuille » (onglet [[Performance]]), le menu **Tout le portefeuille** permet de choisir une seule ligne (un ETF ou une action, y compris une ligne vendue). Trois vues : **Valeur** (valeur de la ligne et argent investi au PRU), **Cours et PRU** (cours du titre, PRU en pointillé, achats ▲ et ventes ▼ au prix payé), **Comparée à l'indice** (cours depuis le premier achat en base 100, face à l'indice de référence). Sous le graphique : plus-value latente, réalisée, dividendes et frais de la ligne.
 
-### 4. Les cartes du bas
+### 4. Revenus et frais
 
 | Carte | Contenu |
 |---|---|
@@ -65,7 +63,7 @@ Au-dessus du graphique « Évolution du portefeuille », le menu **Tout le porte
 | Frais de courtage | Total des frais des achats et ventes, depuis l'origine |
 | Frais de compte et prélèvements | Droits de garde, prélèvements sociaux… (affichée s'il y en a) |
 
-Les **plus-values latentes** (titres détenus, non encaissées) et **réalisées** (titres vendus, encaissées) sont affichées en haut de page, **sous le gain total**, dans sa carte : « dont latentes », « dont réalisées », puis les dividendes et les frais de compte. Leur somme donne le gain total.
+Les **plus-values latentes** (titres détenus, non encaissées) et **réalisées** (titres vendus, encaissées) sont affichées en haut de page, **sous le gain total**, dans la colonne de droite du grand bloc : plus-values latentes, plus-values réalisées, puis les dividendes et les frais de compte. Leur somme donne le gain total.
 
 ## L'encadré « Ce qu'il faut retenir »
 <!-- fiche: analyse-retenir | questions: c'est quoi ce qu'il faut retenir ; résumé de mon portefeuille en une phrase ; est ce que mon portefeuille va bien ; les trois phrases en haut de la vue d'ensemble ; d'ou vient le point de vigilance ; la piste est elle un conseil ; résumé automatique | mots: Ce qu'il faut retenir, résumé, synthèse, point de vigilance, piste, phrases, en bref -->
@@ -86,9 +84,9 @@ Le point de couleur à gauche de chaque phrase reprend le niveau : vert (bon), o
 - Comme tout le diagnostic, la piste est pédagogique : ce n'est pas un conseil en investissement.
 
 ## Lire le graphique « Évolution du portefeuille »
-<!-- fiche: analyse-evolution-valeur | questions: que veut dire la courbe orange ; c'est quoi les apports nets ; pourquoi la courbe orange descend ; différence entre valeur et argent investi ; la zone bleue entre les deux courbes ; ma valeur est sous l'argent investi est ce que je perds ; pourquoi la courbe fait des marches ; argent investi négatif | mots: évolution, valeur de marché, apports nets, capital investi, argent investi, courbe, historique, gain latent, graphique | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, gain_total -->
+<!-- fiche: analyse-evolution-valeur | questions: que veut dire la courbe orange ; c'est quoi les apports nets ; pourquoi la courbe orange descend ; différence entre valeur et argent investi ; la zone bleue entre les deux courbes ; ma valeur est sous l'argent investi est ce que je perds ; pourquoi la courbe fait des marches ; argent investi négatif | mots: évolution, valeur de marché, apports nets, capital investi, argent investi, courbe, historique, gain latent, graphique | aller: Analyse du portefeuille/Performance | chiffres: valeur_actuelle, gain_total -->
 
-Ce graphique, en haut de l'onglet [[Vue d'ensemble]], superpose deux courbes jour de bourse par jour de bourse.
+Ce graphique, dans l'onglet [[Performance]], superpose deux courbes jour de bourse par jour de bourse.
 
 | Courbe | Calcul |
 |---|---|
@@ -456,7 +454,7 @@ Un écart avec votre courtier ne signale pas forcément une erreur. Voici les ca
 
 ### Que faire
 
-Corrigez les opérations erronées dans l'onglet [[Transactions]] (voir le chapitre sur l'import), puis cliquez sur [[Actualiser les cours]] pour repartir des cours les plus récents.
+Corrigez les opérations erronées dans l'onglet [[Transactions]] (voir le chapitre sur l'import), puis cliquez sur [[Actualiser]] pour repartir des cours les plus récents.
 
 ## Le tableau des positions, colonne par colonne
 <!-- fiche: analyse-positions | questions: que veulent dire les colonnes du tableau des positions ; comment trier le tableau des positions ; c'est quoi la colonne poids ; la barre bleue dans la colonne poids ; pourquoi la région de mon etf est monde ; non classé dans la colonne secteur ; le cours est en euros ou en dollars ; tableau de mes lignes | mots: positions, tableau, colonnes, poids, PRU, cours, quantité, ticker, classe, secteur, région, tri | aller: Analyse du portefeuille/Positions | chiffres: nb_titres, valeur_actuelle -->
@@ -506,7 +504,7 @@ L'onglet [[Performance]] répond à deux questions : combien avez-vous gagné, e
 1. **Quatre cartes** : Rendement (gain total ÷ coût d'achat des titres), TRI annuel (« Rendement de votre argent, par an »), Comparé à l'indice (en euros : votre portefeuille moins le même argent placé dans l'indice aux mêmes dates) et Titres contre l'indice (écart en points de la variation des cours, sans l'effet des versements).
 2. **Le même argent ailleurs** : ce que vaudraient vos versements placés dans l'indice ou sur un Livret A, aux mêmes dates (fiche dédiée).
 3. **Performance des titres comparée à l'indice** : les deux courbes en base 100 à la première date commune.
-4. **Courbe d'une ligne** : un ETF ou une action seul (même menu que dans la Vue d'ensemble).
+4. **Évolution du portefeuille** : valeur, capital investi et opérations (achats ▲, ventes ▼, dividendes ●, versements ■) ; le menu au-dessus affiche aussi un ETF ou une action seul.
 5. **Rendement par année civile** : la performance des titres de chaque année, portefeuille et indice côte à côte ; l'année en cours est marquée « (à date) ».
 6. **Drawdown** : la baisse depuis le dernier plus haut, avec, dans le sous-titre, les dates du plus haut, du plus bas et du retour au plus haut.
 7. **Cinq cartes** de comparaison avec l'indice : Bêta, Alpha de Jensen, Corrélation, Tracking error et Ratio d'information.

@@ -540,7 +540,7 @@ The dashboard runs on your computer (`localhost`) and accepts no connection from
 
 | Recipient | What is sent | When |
 |---|---|---|
-| Yahoo Finance | the **codes** of the securities (tickers), of the benchmark index and of the exchange rates, with the **start date** of the history requested (the date of your first transaction) | at each analysis, when prices are not already in memory, and with [[Refresh prices]] |
+| Yahoo Finance | the **codes** of the securities (tickers), of the benchmark index and of the exchange rates, with the **start date** of the history requested (the date of your first transaction) | at each analysis, when prices are not already in memory, and with [[Refresh]] |
 | Yahoo Finance | a security's code, to find out its trading currency | the first time that security is encountered (the answer is then kept) |
 | Yahoo Finance search engine | an **ISIN code**, a **company name** or a label read from your file, or a ticker without a trading venue | at import, for a security the software does not yet know |
 | GitHub (or, failing that, the jsDelivr service) | a simple request to download the country outlines (Natural Earth) | only once, if the base map is not already on the computer |

@@ -96,7 +96,7 @@ If your statement gives prices already converted into euros, that is not a probl
 - The order of the rows is free: the software sorts the transactions by date.
 - Quantities and prices must be positive: it is the type that indicates the direction. In a broker export, a negative quantity is accepted and made positive.
 - Both the dot and the comma are accepted as the decimal separator, and the semicolon as the column separator (see the fiche on broker exports).
-- The [[File template]] button in the "Tools and settings" menu of the sidebar (or on the welcome card) downloads an example ready to be completed.
+- The [[Download template]] button in the "Tools and settings" menu of the sidebar (or on the welcome card) downloads an example ready to be completed.
 
 ## Buy, sell, dividend: what goes in the price and the fees?
 <!-- fiche: import-types-operations | questions: how do I enter a dividend ; what do I put in price for a dividend ; is zero quantity normal for a dividend ; buy sell dividend which types are accepted ; how do I record a bond coupon ; are fees included in the price ; how is the cost basis calculated with fees ; how do I enter a sale ; dividend in dollars | mots: ACHAT, VENTE, DIVIDENDE, coupon, distribution, cost basis, PRU, brokerage fees, total amount, transaction type -->
@@ -187,7 +187,7 @@ Deposits and withdrawals do not change the performance of the securities. **Acco
 
 ### Where to find it
 
-In the sidebar, open the [[Tools and settings]] menu and click [[File template]]. The file `modele_transactions.csv` is downloaded. It contains the header of the project format and four example rows:
+In the sidebar, open the [[Tools and settings]] menu and click [[Download template]]. The file `modele_transactions.csv` is downloaded. It contains the header of the project format and four example rows:
 
 | date | type | ticker | nom | quantite | prix | frais |
 |---|---|---|---|---|---|---|

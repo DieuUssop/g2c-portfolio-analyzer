@@ -14,7 +14,7 @@ Aucun portefeuille n'est disponible : pas de fichier envoyé, aucun portefeuille
 
 1. Dans la barre latérale, rubrique « Portefeuille », utilisez la zone « Importer un relevé » pour charger vos opérations.
 2. Ou connectez-vous avec [[Se connecter]] : vos portefeuilles enregistrés apparaissent alors dans la liste.
-3. Si vous n'avez pas encore de fichier, téléchargez le [[Modèle de fichier]], remplissez-le et envoyez-le.
+3. Si vous n'avez pas encore de fichier, téléchargez le [[Télécharger le modèle]], remplissez-le et envoyez-le.
 
 Le logiciel est livré avec des portefeuilles d'exemple. Si la liste est vide, les fichiers `transactions*.csv` du dossier `data` ont peut-être été déplacés ou supprimés : réinstaller le logiciel les remet en place (vos comptes sont conservés).
 
@@ -41,7 +41,7 @@ Ce message général précède toujours une explication plus précise : le porte
 - Pour un fichier envoyé, le bouton [[Ouvrir l'assistant d'import]] apparaît sous le message : il permet de relire le fichier autrement (colonnes, tickers, devises).
 - Pour ajouter une opération manquante, le bouton [[Ajouter des opérations]] reste disponible dans la barre latérale.
 - Pour corriger une opération existante, l'onglet Transactions n'étant pas affiché, corrigez votre fichier, ou téléchargez le portefeuille depuis [[Mon compte]], corrigez-le dans un tableur et ajoutez-le de nouveau.
-- Pour un problème de cours, connectez-vous à Internet et cliquez sur [[Actualiser les cours]].
+- Pour un problème de cours, connectez-vous à Internet et cliquez sur [[Actualiser]].
 
 ## « Vente impossible le … : on vend … mais on n'en détient que … »
 <!-- fiche: erreur-vente-impossible | questions: vente impossible on n'en détient que ; je vends plus que ce que j'ai ; message vente de mais seulement détenu à cette date ; vente à découvert refusée ; il manque un achat dans mon fichier ; erreur vente quantité ; mon relevé ne commence pas au début | mots: vente impossible, vente à découvert, quantité détenue, achat manquant, historique incomplet, contrôle bloquant | aller: Analyse du portefeuille/Transactions -->
@@ -87,7 +87,7 @@ Le logiciel rejoue les opérations par ordre de date. À la date indiquée, la v
 ### Solution
 
 1. Vérifiez le ticker sur le site de Yahoo Finance, puis corrigez-le : réimportez le fichier avec [[Ouvrir l'assistant d'import]] et la colonne [[Ticker Yahoo Finance]], ou corrigez votre fichier.
-2. Connectez-vous à Internet et cliquez sur [[Actualiser les cours]] : le titre sera ensuite gardé dans la base locale.
+2. Connectez-vous à Internet et cliquez sur [[Actualiser]] : le titre sera ensuite gardé dans la base locale.
 3. Un titre sans aucun cours sur Yahoo Finance ne peut pas être suivi par le logiciel.
 
 ## « Impossible de récupérer les cours : pas de connexion à Yahoo Finance et aucun cache disponible. »
@@ -102,7 +102,7 @@ Yahoo Finance n'a pas répondu (pas d'Internet, réseau filtré, panne du servic
 ### Solution
 
 1. Vérifiez votre connexion. Sur un réseau d'école ou d'entreprise, un pare-feu peut bloquer Yahoo Finance : essayez un autre réseau (partage de connexion du téléphone, par exemple).
-2. Cliquez sur [[Actualiser les cours]].
+2. Cliquez sur [[Actualiser]].
 3. Si Yahoo Finance est en panne, réessayez plus tard.
 
 Une fois analysés avec Internet, les titres restent disponibles hors connexion.
@@ -122,7 +122,7 @@ Le portefeuille contient un titre coté dans une autre devise que l'euro, et le 
 
 ### Solution
 
-1. Connectez-vous à Internet, puis cliquez sur [[Actualiser les cours]].
+1. Connectez-vous à Internet, puis cliquez sur [[Actualiser]].
 2. Vérifiez la devise du titre : hors connexion, elle est lue dans la base locale ou, à défaut, déduite du code (pas de suffixe = dollar américain). Un ticker mal écrit peut conduire à une devise inattendue.
 3. Si une devise a été mal enregistrée, supprimer le fichier `data/cache_devises.csv` oblige le logiciel à la redemander à Yahoo Finance (Internet nécessaire).
 
@@ -138,7 +138,7 @@ Aucun des ETF qui représentent l'indice choisi n'a d'historique disponible (pas
 ### Solution
 
 1. Ouvrez [[Outils et paramètres]], puis choisissez un autre [[Indice de référence]], par exemple le MSCI World proposé par défaut.
-2. Connectez-vous à Internet et cliquez sur [[Actualiser les cours]].
+2. Connectez-vous à Internet et cliquez sur [[Actualiser]].
 
 L'indice sert surtout aux comparaisons (bêta, alpha, tracking error, graphique base 100) : en changer débloque l'analyse sans rien modifier à vos positions.
 
@@ -273,7 +273,7 @@ Ces messages ne bloquent plus l'import d'un PDF : ils apparaissent en tête du f
 
 - « Pour lire un PDF, installer pdfplumber : python -m pip install pdfplumber »
 - « Pour lire un fichier Excel (.xlsx), installer openpyxl : python -m pip install openpyxl. Ou l'enregistrer au format CSV. »
-- « Installer reportlab : python -m pip install reportlab » (au clic sur [[Rapport PDF]])
+- « Installer reportlab : python -m pip install reportlab » (au clic sur [[Créer le rapport PDF]])
 
 ### Cause
 
@@ -410,7 +410,7 @@ Ces avertissements jaunes concernent les espaces « Conseil patrimonial » et «
 
 | Message | Causes fréquentes | Solution |
 |---|---|---|
-| « Stress tests indisponibles : … » | historique depuis 2008 impossible à obtenir (pas d'Internet, cache absent) | se connecter, puis [[Actualiser les cours]] |
+| « Stress tests indisponibles : … » | historique depuis 2008 impossible à obtenir (pas d'Internet, cache absent) | se connecter, puis [[Actualiser]] |
 | « Attribution indisponible : … » | « Historique trop court : il faut au moins deux fins de mois. » ; « aucune action dans le portefeuille… » ; indices régionaux non téléchargés | attendre un mois complet d'historique ; l'attribution ne porte que sur la poche actions |
 | « Budget de risque indisponible : … » | calcul impossible ; la suite du message en donne la raison | vérifier l'historique des titres récents |
 | « Backtest indisponible : … » | pas assez de jours où tous les titres ont un cours | idem |
@@ -528,13 +528,13 @@ Téléchargez uniquement depuis `https://github.com/DieuUssop/Python/releases/la
 
 ### Vérifiez d'abord la source
 
-- Bandeau : « Cours en direct · Yahoo Finance » (point vert) ou « Cours en cache (hors ligne) » (point orange).
+- Bandeau : « Cours en direct (Yahoo Finance) » (point vert) ou « Cours en cache (hors ligne) » (point orange).
 - « Données au » : la date du dernier cours de l'historique.
 - Barre latérale, ligne « Cours » : « Yahoo Finance (en direct) », ou « cache local du » suivi d'une date.
 
 ### Les causes
 
-1. **La mémoire d'une heure** : tant que le portefeuille et les réglages ne changent pas, les résultats sont gardés une heure et les cours ne sont pas redemandés. Cliquez sur [[Actualiser les cours]].
+1. **La mémoire d'une heure** : tant que le portefeuille et les réglages ne changent pas, les résultats sont gardés une heure et les cours ne sont pas redemandés. Cliquez sur [[Actualiser]].
 2. **Pas d'Internet, ou Yahoo Finance injoignable** : le logiciel utilise son cache et sa base locale. Reconnectez-vous, puis actualisez.
 3. **Bourse fermée** : le week-end ou un jour férié, le dernier cours est celui de la dernière séance. C'est normal.
 4. **Titre suspendu ou radié** : il garde son dernier cours connu, sans alerte.
@@ -603,5 +603,5 @@ Les cours sont téléchargés depuis Yahoo Finance (« Récupération des cours 
 
 ### Conseils
 
-- Évitez [[Actualiser les cours]] sans raison : il efface toute la mémoire.
+- Évitez [[Actualiser]] sans raison : il efface toute la mémoire.
 - La version en ligne peut être plus lente, notamment si le site était en veille.

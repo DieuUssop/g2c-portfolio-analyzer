@@ -71,13 +71,36 @@ def _avec_nouvel_essai(fonction, *args, essais=2, pause=2.0):
     """Appelle la fonction ; en cas d'échec (Yahoo qui limite les requêtes un instant), réessaie
     une fois après une courte pause."""
     import time
+    if not internet_disponible():
+        raise ConnectionError("Pas de connexion à Internet")   # cache tout de suite, sans attendre Yahoo
     for essai in range(essais):
         try:
             return fonction(*args)
         except Exception:
-            if essai == essais - 1:
-                raise
+            if essai == essais - 1 or not internet_disponible():
+                raise                     # hors connexion : inutile d'attendre pour réessayer
             time.sleep(pause)
+
+
+_dernier_test = [0.0, True]
+
+
+def internet_disponible(delai=1.5):
+    """Yahoo Finance joignable ? Test réseau très court, gardé une minute (évite d'attendre pour rien
+    quand l'ordinateur est hors connexion)."""
+    import os
+    import socket
+    import time
+    if any(os.environ.get(v) for v in ("HTTPS_PROXY", "https_proxy", "ALL_PROXY")):
+        return True                       # réseau avec proxy : le test direct ne dirait rien, on essaie Yahoo
+    if time.time() - _dernier_test[0] > 60:
+        try:
+            socket.create_connection(("query1.finance.yahoo.com", 443), timeout=delai).close()
+            _dernier_test[1] = True
+        except OSError:
+            _dernier_test[1] = False
+        _dernier_test[0] = time.time()
+    return _dernier_test[1]
 
 
 def _sauver_cache(prix):

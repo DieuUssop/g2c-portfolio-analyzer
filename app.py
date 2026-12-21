@@ -84,21 +84,25 @@ langues.definir(st.session_state.get("langue", "fr"))
 # Mode clair / nuit : préférence retrouvée à la connexion (appliquée avant la création du sélecteur)
 if "theme_a_appliquer" in st.session_state:
     st.session_state["theme"] = st.session_state.pop("theme_a_appliquer")
-theme.definir(st.session_state.get("theme", "clair"))
+theme.definir(st.session_state.get("theme", "nuit"))
 
 # ----------------------------------------------------------------------
 # Configuration de la page (doit être la première commande Streamlit)
 # ----------------------------------------------------------------------
 st.set_page_config(page_title=t("Suivi de portefeuille") + " · Master G2C", page_icon=ICONE_PAGE, layout="wide")
 
-PIED_DE_PAGE = t("Données de marché : Yahoo Finance · Taux sans risque : BCE · "
-                 "Outil pédagogique réalisé dans le cadre du Master G2C — ne constitue pas un conseil en investissement.")
+PIED_DE_PAGE = t('Données de marché : Yahoo Finance. Taux sans risque : BCE. Outil pédagogique réalisé dans le cadre du Master G2C, qui ne constitue pas un conseil en investissement.')
 
 # On charge la feuille de style (si elle est présente).
-if FEUILLE_DE_STYLE.exists():
-    st.markdown(f"<style>{FEUILLE_DE_STYLE.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
-if theme.nuit():
-    st.markdown(theme.CSS_NUIT, unsafe_allow_html=True)
+@st.cache_resource
+def feuille_de_style():
+    """Lue une seule fois par lancement (et non à chaque clic)."""
+    return f"<style>{FEUILLE_DE_STYLE.read_text(encoding='utf-8')}</style>" if FEUILLE_DE_STYLE.exists() else ""
+
+
+st.markdown(feuille_de_style(), unsafe_allow_html=True)
+if not theme.nuit():
+    st.markdown(theme.CSS_CLAIR, unsafe_allow_html=True)        # thème de base : nuit (.streamlit/config.toml)
 
 # Bulle d'aide fixée en bas à droite, sur toutes les pages (src/vues_manuel.py)
 vues_manuel.bulle()
@@ -200,7 +204,7 @@ def _choix_langue():
 def _choix_theme():
     """Même garde-fou que pour la langue ; la préférence est gardée dans le compte."""
     if st.session_state.get("theme") is None:
-        st.session_state["theme"] = st.session_state.get("theme_actif", "clair")
+        st.session_state["theme"] = st.session_state.get("theme_actif", "nuit")
     st.session_state["theme_actif"] = st.session_state["theme"]
     session = st.session_state.get("session_compte")
     if session is not None:
@@ -210,6 +214,9 @@ def _choix_theme():
             pass                                        # préférence non enregistrée : sans gravité
 
 
+# Icônes au trait du menu (refonte du 21/12/2026)
+ICONES_ESPACES = {"Analyse du portefeuille": ":material/monitoring:", "Conseil patrimonial": ":material/shield:",
+                  "Gestion d'actifs": ":material/donut_large:", "Manuel et aide": ":material/menu_book:"}
 LEGENDES_ESPACES = {
     "Analyse du portefeuille": "Performance, risque, optimisation",
     "Conseil patrimonial": "Fiscalité, stress tests",
@@ -249,7 +256,7 @@ with st.sidebar:
                          None if page_ouverte else ESPACES_VISIBLES.index(espace)))
     for numero, nom_espace in enumerate(ESPACES_VISIBLES):
         st.button(t(nom_espace), key=f"menu_{ESPACES.index(nom_espace)}", type="tertiary", width="stretch",
-                  on_click=_aller_espace, args=(nom_espace,))
+                  icon=ICONES_ESPACES.get(nom_espace), on_click=_aller_espace, args=(nom_espace,))
     html(ui.separateur())
 
     html(ui.bloc_titre(t("Portefeuille")) + ui.style_depot(t("Importer un relevé"),
@@ -317,7 +324,7 @@ with st.sidebar:
         st.segmented_control("Langue / Language", list(langues.LANGUES), format_func=langues.LANGUES.get,
                              default="fr", key="langue", label_visibility="collapsed", on_change=_choix_langue)
         st.segmented_control(t("Affichage"), list(theme.THEMES), format_func=lambda c: t(theme.THEMES[c]),
-                             default="clair", key="theme", label_visibility="collapsed", on_change=_choix_theme)
+                             default="nuit", key="theme", label_visibility="collapsed", on_change=_choix_theme)
     mode = vues_bienvenue.choisir_mode(session_compte)
     html(ui.separateur())
 
@@ -328,7 +335,7 @@ with st.sidebar:
         pct(st.session_state.get("taux_sans_risque_pct", config.TAUX_SANS_RISQUE * 100) / 100, signe=False),
     ])
     with st.popover(t("Outils et paramètres"), icon=":material/settings:", width="stretch"):
-        st.download_button(t("Modèle de fichier"), data=MODELE_CSV.encode("utf-8-sig"),
+        st.download_button(t("Télécharger le modèle"), data=MODELE_CSV.encode("utf-8-sig"),
                            file_name="modele_transactions.csv", mime="text/csv", type="tertiary",
                            icon=":material/description:", key="modele_fichier",
                            help=t("Fichier CSV vide avec les bonnes colonnes, à remplir"))
@@ -590,102 +597,150 @@ with st.sidebar:
 # Titre du bandeau : l'espace de travail affiché (revue du 23/11/2026)
 TITRES_ESPACES = {"Analyse du portefeuille": "Suivi de portefeuille", "Conseil patrimonial": "Conseil patrimonial",
                   "Gestion d'actifs": "Gestion d'actifs"}
-html(ui.entete(
-    titre=t("Tous mes comptes") if comptes_reunis is not None and espace == "Analyse du portefeuille"
-    else t(TITRES_ESPACES.get(espace, "Suivi de portefeuille")),
-    surtitre="Master G2C · " + t("Gestion de portefeuille"),
-    sous_titre=t("Du {debut} au {fin}  ·  {n} lignes  ·  Référence : {indice}",
-                 debut=date_debut, fin=date_fin, n=resume["nb_lignes"], indice=nom_court),
-    source=res["source_cours"],
-    date_donnees=date_fin,
-    date_cours=res.get("date_cours"),
-))
-
 # ----------------------------------------------------------------------
-# Les chiffres essentiels (revue du 23/11/2026, proposition A) : un grand bloc à gauche (valeur actuelle,
-# coût d'achat des titres, gain total), les boutons empilés à droite, puis une ligne de petites cartes
+# Les chiffres essentiels : un grand bloc (valeur actuelle, coût d'achat des titres, gain total), puis une
+# ligne de relevé (solde, volatilité, Sharpe, pire baisse) ; boutons dans l'en-tête (refonte du 21/12/2026)
 # ----------------------------------------------------------------------
 cle_calculs = (hash(contenu), code_indice, taux_sans_risque, niveau_var)
 rendement_investi = resume["gain_total"] / resume["montant_investi"] if resume["montant_investi"] else 0.0
-colonne_heros, colonne_boutons = st.columns([5, 1.25], vertical_alignment="center", gap="medium")
-with colonne_heros:
-    html(ui.heros(
-        valeur=(t("Valeur actuelle"), euros(resume["valeur_actuelle"]),
-                t("Avec les espèces : {montant}", montant=euros(resume["valeur_compte"]))
-                if resume.get("solde_especes") is not None else t("Quantité × dernier cours de chaque ligne")),
-        cout=(t("Coût d'achat des titres"), euros(resume["montant_investi"]), t("au PRU, frais d'achat compris")),
-        gain=(t("Gain total"), euros(resume["gain_total"], signe=True), pct(rendement_investi),
-              tendance(resume["gain_total"]),
-              [(t("Latentes"), resume["pv_latentes"], True), (t("Réalisées"), resume["pv_realisees"], True),
-               (t("Dividendes"), resume["dividendes"], bool(resume["dividendes"])),
-               (t("Frais compte"), -resume.get("frais_compte", 0.0), bool(resume.get("frais_compte")))]),
-        format_euros=euros,
-        aides=(t("Quantité × dernier cours, pour chaque ligne détenue"),
-               t("Ce que vous ont coûté les titres détenus aujourd'hui : quantité × prix de revient unitaire (PRU)"),
-               t("Plus-values latentes (titres détenus) + réalisées (titres vendus) + dividendes − frais de compte. "
-                 "Le pourcentage : gain ÷ coût d'achat des titres")),
-    ))
 cle_rapport = (hash(contenu), code_indice, taux_sans_risque, niveau_var,
                tuple(sorted(vues_conseil.taux_choisis(session_compte).items())))
-with colonne_boutons, st.container(key="boutons_actions"):
-    if st.session_state.get("rapport", (None,))[0] == cle_rapport:
-        # On ne propose le téléchargement que si le rapport correspond aux réglages actuels.
-        st.download_button(
-            t("Télécharger le rapport PDF"), data=st.session_state["rapport"][1], icon=":material/download:",
-            file_name=f"rapport_portefeuille_{histo.index[-1]:%Y%m%d}.pdf", mime="application/pdf",
-            width="stretch", type="primary", key="telecharger_rapport",
-        )
-    elif st.button(t("Rapport PDF"), type="primary", width="stretch", key="preparer_rapport",
-                   icon=":material/picture_as_pdf:",
-                   help=t("Prépare le rapport complet (rédigé en français), puis propose de le télécharger.")):
-        try:
-            with st.spinner(t("Génération du rapport...")):
-                st.session_state["rapport"] = (cle_rapport, produire_rapport(
-                    contenu, code_indice, taux_sans_risque, niveau_var, INDICES[code_indice],
-                    tuple(sorted(vues_conseil.taux_choisis(session_compte).items()))))
-            st.rerun()
-        except ImportError:
-            st.error(t("Installer reportlab : python -m pip install reportlab"))
-    try:
-        classeur_excel = fichier_excel(cle_calculs, res, langues.langue(),
-                                       st.session_state.get("profil_expositions") or "Équilibré")
-    except Exception:
-        classeur_excel = None
-    if classeur_excel is not None:
-        st.download_button(t("Excel"), data=classeur_excel, icon=":material/table_view:", width="stretch",
-                           file_name=f"portefeuille_{histo.index[-1]:%Y%m%d}.xlsx", key="telecharger_excel",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                           help=t("Positions, performance mensuelle, transactions, dividendes et diagnostic"))
-    if st.button(t("Actualiser les cours"), type="secondary", key="actualiser_cours", width="stretch",
-                 icon=":material/refresh:", help=t("Télécharge à nouveau les cours (Internet nécessaire)")):
-        st.cache_data.clear()   # on oublie les résultats en mémoire...
-        module_analyse.oublier_resultats()
-        st.rerun()              # ... et on relance la page
 
-# Petites cartes : solde espèces (avec son crayon), puis volatilité, Sharpe et max drawdown (mode Expert)
+# En-tête (refonte du 21/12/2026) : titre et étiquettes à gauche, boutons à droite sur la même ligne,
+# puis le grand bloc des chiffres sur toute la largeur
+with st.container(key="barre_entete"):
+    colonne_titre, colonne_boutons = st.columns([1, 1.5], vertical_alignment="center", gap="medium")
+    with colonne_titre:
+        html(ui.entete(
+            titre=t("Tous mes comptes") if comptes_reunis is not None and espace == "Analyse du portefeuille"
+            else t(TITRES_ESPACES.get(espace, "Suivi de portefeuille")),
+            surtitre="Master G2C · " + t("Gestion de portefeuille"),
+            sous_titre=t("Du {debut} au {fin}  ·  {n} lignes  ·  Référence : {indice}",
+                         debut=date_debut, fin=date_fin, n=resume["nb_lignes"], indice=nom_court),
+            source=res["source_cours"],
+            date_donnees=date_fin,
+            date_cours=res.get("date_cours"),
+        ))
+
+    with colonne_boutons, st.container(key="boutons_actions", horizontal=True):
+        if st.session_state.get("rapport", (None,))[0] == cle_rapport:
+            # On ne propose le téléchargement que si le rapport correspond aux réglages actuels.
+            st.download_button(
+                t("Télécharger le rapport PDF"), data=st.session_state["rapport"][1], icon=":material/download:",
+                file_name=f"rapport_portefeuille_{histo.index[-1]:%Y%m%d}.pdf", mime="application/pdf",
+                width="content", type="primary", key="telecharger_rapport",
+            )
+        elif st.button(t("Créer le rapport PDF"), type="primary", width="content", key="preparer_rapport",
+                       icon=":material/picture_as_pdf:",
+                       help=t("Prépare le rapport complet (rédigé en français), puis propose de le télécharger.")):
+            try:
+                with st.spinner(t("Génération du rapport...")):
+                    st.session_state["rapport"] = (cle_rapport, produire_rapport(
+                        contenu, code_indice, taux_sans_risque, niveau_var, INDICES[code_indice],
+                        tuple(sorted(vues_conseil.taux_choisis(session_compte).items()))))
+                st.rerun()
+            except ImportError:
+                st.error(t("Installer reportlab : python -m pip install reportlab"))
+        try:
+            classeur_excel = fichier_excel(cle_calculs, res, langues.langue(),
+                                           st.session_state.get("profil_expositions") or "Équilibré")
+        except Exception:
+            classeur_excel = None
+        if classeur_excel is not None:
+            st.download_button(t("Exporter en Excel"), data=classeur_excel, icon=":material/table_view:", width="content",
+                               file_name=f"portefeuille_{histo.index[-1]:%Y%m%d}.xlsx", key="telecharger_excel",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                               help=t("Positions, performance mensuelle, transactions, dividendes et diagnostic"))
+        if st.button(t("Actualiser"), type="secondary", key="actualiser_cours", width="content",
+                     icon=":material/refresh:", help=t("Télécharge à nouveau les cours (Internet nécessaire)")):
+            st.cache_data.clear()   # on oublie les résultats en mémoire...
+            module_analyse.oublier_resultats()
+            st.rerun()              # ... et on relance la page
+
+# Grand bloc (refonte du 22/12/2026) : à gauche la valeur, sa variation et la courbe sur la période choisie
+# (fragment : changer de période ne recalcule que ce morceau) ; à droite gain total, coût d'achat, TRI.
+@st.fragment
+def courbe_heros():
+    dispo = [c for c, mois in gi.PERIODES_HEROS.items()
+             if mois is None or histo.index[-1] - pd.DateOffset(months=mois) > histo.index[0]]
+    choix = st.session_state.get("periode_heros")
+    tete, menu = st.container(key="heros_tete").columns([1.5, 1], vertical_alignment="bottom")
+    with menu:
+        choix = st.segmented_control(t("Période"), dispo, default=choix if choix in dispo else ("1A" if "1A" in dispo else "Tout"),
+                                     format_func=t, key="periode_heros", label_visibility="collapsed") or "Tout"
+    morceau = gi.periode(histo, choix)
+    indice_periode = gi.periode(ind["indice"], choix)
+    perf = float(indice_periode.iloc[-1] / indice_periode.iloc[0] - 1) if len(indice_periode) > 1 else 0.0
+    gain_periode = float((morceau["valeur"].iloc[-1] - morceau["valeur"].iloc[0])
+                         - (morceau["apports_nets"].iloc[-1] - morceau["apports_nets"].iloc[0]))
+    duree = t("depuis le début") if choix == "Tout" else t("sur {periode}", periode=t(gi.LIBELLES_PERIODES[choix]))
+    with tete:
+        html(ui.heros(
+            t("Valeur du portefeuille"), euros(resume["valeur_actuelle"]),
+            delta=(pct(perf), tendance(perf), t("{gain} {duree}, hors versements", gain=euros(gain_periode, signe=True),
+                                                 duree=duree)),
+            detail=t("Avec les espèces : {montant}", montant=euros(resume["valeur_compte"]))
+            if resume.get("solde_especes") is not None else "",
+            aide=t("Quantité × dernier cours, pour chaque ligne détenue. Le pourcentage : performance de la période "
+                   "hors versements et retraits (méthode TWR)")))
+    if len(morceau) > 1:
+        graphique(gi.fig_heros(morceau))
+
+
+tri = ind.get("tri_annuel")
+with st.container(key="heros_carte"):
+    gauche_heros, droite_heros = st.columns([2.1, 1], gap="small")
+    with gauche_heros:
+        courbe_heros()
+    with droite_heros:
+        html(ui.synthese_heros(
+            [(t("Gain total"), euros(resume["gain_total"], signe=True),
+              t("{pct} du coût d'achat", pct=pct(rendement_investi)), tendance(resume["gain_total"]),
+              t("Plus-values latentes (titres détenus) + réalisées (titres vendus) + dividendes − frais de compte. "
+                "Le pourcentage : gain ÷ coût d'achat des titres")),
+             (t("Coût d'achat des titres"), euros(resume["montant_investi"]), t("Au prix de revient, frais d'achat compris"),
+              "", t("Ce que vous ont coûté les titres détenus aujourd'hui : quantité × prix de revient unitaire (PRU)"))]
+            + ([(t("TRI annuel"), pct(tri, decimales=1), t("Rendement de votre argent, par an"), tendance(tri),
+                 t("Taux de rendement interne : tient compte de la date et du montant de chaque versement"))]
+               if tri is not None and tri == tri and res.get("jours_de_cotation", 99) >= 20 else []),
+            [(t("Plus-values latentes"), resume["pv_latentes"], True), (t("Plus-values réalisées"), resume["pv_realisees"], True),
+             (t("Dividendes"), resume["dividendes"], bool(resume["dividendes"])),
+             (t("Frais de compte"), -resume.get("frais_compte", 0.0), bool(resume.get("frais_compte")))],
+            euros))
+
+# Tuiles : solde espèces (avec son crayon), puis volatilité, Sharpe et pire baisse (mode Expert), chacune avec
+# sa tendance récente en mini-courbe
+rendements = ind["rendements"]
 petites = [("solde", ui.carte(
     t("Solde espèces"), euros(resume["solde_especes"]) if resume.get("solde_especes") is not None else "—",
     detail=(t("Négatif : versements manquants ?") if (resume.get("solde_especes") or 0) < -0.005
-            else t("Saisi le {date}", date=langues.date(res["solde_saisi"][0])) if res.get("solde_saisi")
-            else t("Calculé d'après les versements") if resume.get("solde_especes") is not None
+            else t("{pct} du compte", pct=pct(resume["solde_especes"] / resume["valeur_compte"], signe=False, decimales=1))
+            if resume.get("solde_especes") is not None and resume.get("valeur_compte")
             else t("À saisir avec le crayon")),
     aide=t("Versements − retraits − achats + ventes + dividendes − frais. Connu seulement si les "
            "versements d'espèces sont dans le fichier (relevés ou avis d'opération du compte).")))]
 if mode != "essentiel":
+    deux_points = ": " if langues.anglais() else "\u202f: "            # ponctuation anglaise ou française
+    vol_glissante = rendements.rolling(63).std().dropna().iloc[-504:] * 252 ** 0.5
+    glissant = rendements.rolling(252)
+    sharpe_glissant = ((glissant.mean() * 252 - taux_sans_risque) / (glissant.std() * 252 ** 0.5)).dropna().iloc[-756:]
     petites += [
         ("vol", ui.carte(t("Volatilité"), pct(ind["volatilite"], signe=False),
-                         detail=f"{nom_court} : {pct(av['volatilite_indice'], signe=False)}",
-                         aide=t("Écart-type des rendements quotidiens × √252"))),
-        ("sharpe", ui.carte("Sharpe", nombre(av["sharpe"]), detail=f"{nom_court} : {nombre(av['sharpe_indice'])}",
-                            aide=t("Ratio de Sharpe : (rendement − taux sans risque) / volatilité"))),
-        ("dd", ui.carte("Max drawdown", pct(ind["max_drawdown"]),
+                         detail=f"{nom_court}{deux_points}{pct(av['volatilite_indice'], signe=False)}",
+                         aide=t("Écart-type des rendements quotidiens × √252. Courbe : volatilité sur 3 mois glissants"),
+                         courbe=ui.mini_courbe(vol_glissante))),
+        ("sharpe", ui.carte(t("Ratio de Sharpe"), nombre(av["sharpe"]), detail=f"{nom_court}{deux_points}{nombre(av['sharpe_indice'])}",
+                            aide=t("(Rendement − taux sans risque) / volatilité. Courbe : Sharpe sur 12 mois glissants"),
+                            courbe=ui.mini_courbe(sharpe_glissant))),
+        ("dd", ui.carte(t("Pire baisse"), pct(ind["max_drawdown"], decimales=1),
                         detail=t("Le {date}", date=langues.date(ind["date_creux"])),
-                        aide=t("Pire baisse depuis un plus haut"))),
+                        aide=t("Plus forte baisse depuis un plus haut (max drawdown). Courbe : écart au plus haut"),
+                        courbe=ui.mini_courbe(ind["drawdown"], couleur="var(--negatif)"))),
     ]
 with st.container(key="petites_cartes"):
     for (nom_carte, carte), colonne in zip(petites, st.columns(4, gap="small")):
         with colonne:
-            html(ui.grille([carte]))
+            html(carte)
             if nom_carte == "solde" and not lecture_seule:
                 # Crayon du solde espèces : saisir soi-même le solde disponible (point de départ des calculs)
                 vues_transactions.crayon_solde(res, contenu, cible_portefeuille, session_compte)
@@ -749,8 +804,7 @@ if "Vue d'ensemble" in onglets:
             pass                                 # l'encadré ne doit jamais empêcher l'affichage de la page
         if comptes_reunis is not None:
             with st.container(border=True):
-                html(ui.titre_section(t("Mes comptes"), t("Chaque compte analysé séparément · les espèces sont la "
-                                                          "somme des soldes des comptes")))
+                html(ui.titre_section(t("Mes comptes"), t('Chaque compte analysé séparément. Les espèces sont la somme des soldes des comptes')))
                 detail_comptes = consolidation.tableau_par_compte(par_compte)
                 detail_comptes["part"] = detail_comptes["part"] / 100                 # fraction (format « percent »)
                 st.dataframe(detail_comptes.assign(enveloppe=detail_comptes["enveloppe"].map(lambda e: t(e) if e else "—")),
@@ -767,22 +821,37 @@ if "Vue d'ensemble" in onglets:
                 st.caption(t("Vue en lecture seule : pour ajouter ou corriger des opérations, choisissez le compte "
                              "concerné dans la liste des portefeuilles."))
         vues_transactions.valeurs_incoherentes(res.get("valeurs_incoherentes"))
-        gauche, droite = st.columns([2, 1], gap="medium")
-        with gauche:              # tout le portefeuille, ou une seule ligne (fragment : src/vues_ligne.py)
-            vues_ligne.bloc(res, "vue_ensemble", nom_court, code_indice, graphique, t("Évolution du portefeuille"),
-                            t("Valeur de marché, capital investi (apports nets) et opérations"),
-                            gi.fig_valeur_et_apports(histo, gi.evenements_portefeuille(res["transactions"], res.get("especes"))))
+        # Où est votre argent (classes d'actifs en transparence) et principales lignes (refonte du 22/12/2026)
+        gauche, droite = st.columns(2, gap="medium")
+        poids_classes = transparence.groupby("classe")["poids"].sum()
+        with gauche, st.container(border=True):
+            html(ui.titre_section(t("Où est votre argent"), t("Par classe d'actifs, ETF répartis selon leur indice")))
+            html(ui.barre_empilee(gi.parts_anneau(poids_classes, couleurs=gi.COULEURS_CLASSES)))
+            regions = expositions.repartition(transparence, "region", "Actions", normaliser=True)
+            if len(regions) > 1:
+                html(ui.titre_section(t("Poche actions par région"), ""))
+                html(ui.barres_parts(gi.parts_anneau(regions, max_parts=5)))
         with droite, st.container(border=True):
-            html(ui.titre_section(t("Répartition"), t("Poids de chaque ligne dans la valeur totale")))
-            graphique(gi.fig_repartition(positions))
+            html(ui.titre_section(t("Principales lignes"), t("Poids dans le portefeuille et plus-value latente")))
+            tri_valeur = positions.sort_values("valeur", ascending=False)
+            premieres = tri_valeur.head(5)
+            reste = tri_valeur.iloc[5:]
+            html(ui.principales_lignes(
+                [dict(sigle=str(tk).split(".")[0][:4], nom=str(l["nom"]),
+                      sous=" · ".join(td(x) for x in ((l["pays"], l["secteur"]) if l["classe"] == "Actions" else (l["classe"],))
+                                      if isinstance(x, str) and x),
+                      poids=pct(l["poids_pct"] / 100, signe=False, decimales=1), pv=pct(l["pv_latente_pct"] / 100, decimales=0),
+                      sens=tendance(l["pv_latente"])) for tk, l in premieres.iterrows()],
+                (t("Ligne"), t("Poids"), t("Plus-value")),
+                pied=t("{n} autres lignes : {part} de la valeur, détail dans l'onglet Positions", n=len(reste),
+                       part=pct(reste["poids_pct"].sum() / 100, signe=False, decimales=1)) if len(reste) else ""))
 
         # Carte du monde : poche actions, ETF répartis selon la composition de leur indice
         carte = expositions.carte_pays(transparence, positions)
         if len(carte):
             with st.container(border=True):
                 html(ui.titre_section(t("Présence dans le monde"),
-                                      t("Poids de chaque pays dans la poche actions · plus la couleur est foncée, plus "
-                                        "le pays pèse · survoler un pays pour le détail")))
+                                      t('Poids de chaque pays dans la poche actions. Plus la couleur est foncée, plus le pays pèse ; survolez un pays pour le détail.')))
                 graphique(gi.fig_carte_monde(carte, fond_de_carte.charger()))
                 hors = expositions.part_hors_carte(transparence)
                 notes = [t("ETF répartis selon la composition de leur indice (approximation au {date}).",
@@ -792,37 +861,26 @@ if "Vue d'ensemble" in onglets:
                         f"{td(k)} {pct(v, signe=False, decimales=0)}" for k, v in hors.items() if v > 0.001)))
                 html(ui.note(" ".join(notes)))
 
-        # Répartition par classe d'actifs, région et secteur (en transparence), en anneaux
-        groupes = [(transparence.groupby("classe")["poids"].sum(), t("Par classe d'actifs")),
-                   (expositions.repartition(transparence, "region", "Actions", normaliser=True), t("Par région")),
-                   (expositions.repartition(transparence, "secteur", "Actions", normaliser=True), t("Par secteur"))]
-        groupes = [(g, libelle) for g, libelle in groupes if len(g) > 1]
-        if groupes:
-            for colonne_st, (poids, libelle) in zip(st.columns(len(groupes), gap="medium"), groupes):
-                with colonne_st, st.container(border=True):
-                    sous_titre = (t("{n} groupes · en % de la valeur", n=len(poids)) if libelle == t("Par classe d'actifs")
-                                  else t("{n} groupes · en % de la poche actions", n=len(poids)))
-                    html(ui.titre_section(libelle, sous_titre))
-                    total = resume["valeur_actuelle"] * (1 if libelle == t("Par classe d'actifs")
-                                                         else transparence.loc[transparence["classe"] == "Actions",
-                                                                               "poids"].sum())
-                    parts = gi.parts_anneau(poids, total, couleurs=gi.COULEURS_CLASSES
-                                            if libelle == t("Par classe d'actifs") else None)
-                    graphique(gi.fig_anneau(poids, total, parts=parts))
-                    html(ui.legende_parts(parts))
-
-        html(ui.grille([
-            # (plus-values latentes et réalisées : dans la carte « Gain total », en haut de la page)
-            ui.carte(t("Dividendes et coupons"), euros(resume["dividendes"]),
-                     detail=(t("Nets · brut {brut} · retenues {retenues}", brut=euros(resume["dividendes_bruts"]),
-                               retenues=euros(resume["retenues"])) if resume["retenues"] else t("Montants perçus")),
-                     aide=t("Montant net = brut − retenue à la source et prélèvements (colonne « frais » d'une ligne "
-                            "DIVIDENDE)")),
-            ui.carte(t("Frais de courtage"), euros(resume["frais_totaux"]), detail=t("Depuis l'origine")),
-        ] + ([ui.carte(t("Frais de compte et prélèvements"), euros(resume["frais_compte"]),
-                       detail=t("Droits de garde, prélèvements sociaux…"),
-                       aide=t("Lignes FRAIS : débits d'espèces sans titre (relevés du compte)"))]
-             if resume.get("frais_compte") else [])))
+        # Poche actions par secteur (en transparence, barres triées) ; à côté : revenus et frais
+        secteurs = expositions.repartition(transparence, "secteur", "Actions", normaliser=True)
+        gauche, droite = st.columns(2, gap="medium")
+        if len(secteurs) > 1:
+            with gauche, st.container(border=True):
+                html(ui.titre_section(t("Par secteur"), t("{n} groupes, en % de la poche actions", n=len(secteurs))))
+                html(ui.barres_parts(gi.parts_anneau(secteurs)))
+        with droite if len(secteurs) > 1 else gauche:
+            html(ui.grille([
+                # (plus-values latentes et réalisées : dans la carte « Gain total », en haut de la page)
+                ui.carte(t("Dividendes et coupons"), euros(resume["dividendes"]),
+                         detail=(t('Nets, après {retenues} de retenues (brut {brut})', brut=euros(resume["dividendes_bruts"]),
+                                   retenues=euros(resume["retenues"])) if resume["retenues"] else t("Montants perçus")),
+                         aide=t("Montant net = brut − retenue à la source et prélèvements (colonne « frais » d'une ligne "
+                                "DIVIDENDE)")),
+                ui.carte(t("Frais de courtage"), euros(resume["frais_totaux"]), detail=t("Depuis l'origine")),
+            ] + ([ui.carte(t("Frais de compte et prélèvements"), euros(resume["frais_compte"]),
+                           detail=t("Droits de garde, prélèvements sociaux…"),
+                           aide=t("Lignes FRAIS : débits d'espèces sans titre (relevés du compte)"))]
+                 if resume.get("frais_compte") else []), colonnes=1))
 
 # ----------------------------------------------------------------------
 # 2. Positions
@@ -837,7 +895,10 @@ if "Positions" in onglets:
             meilleure, pire = detenues["pv_latente_pct"].idxmax(), detenues["pv_latente_pct"].idxmin()
             html(ui.grille([
                 ui.carte(t("Lignes détenues"), str(len(detenues)),
-                         detail=t("{n} classe(s) d'actifs", n=detenues["classe"].nunique())),
+                         # concentration : poids des 5 plus grosses lignes (skill portfolio-checkup, 21/12/2026)
+                         detail=t("5 plus grosses : {poids} de la valeur",
+                                  poids=pct(detenues["poids_pct"].nlargest(5).sum() / 100, signe=False, decimales=1)),
+                         aide=t("Plus ce chiffre est élevé, plus le portefeuille dépend de quelques lignes")),
                 ui.carte(t("Plus grosse ligne"), pct(detenues.at[grosse, "poids_pct"] / 100, signe=False, decimales=1),
                          detail=str(detenues.at[grosse, "nom"]),
                          aide=t("Part de la ligne dans la valeur des titres")),
@@ -867,8 +928,7 @@ if "Positions" in onglets:
             for colonne in ["classe", "region", "secteur"]:          # données traduites à l'affichage
                 tableau[colonne] = tableau[colonne].map(td)
             # Lignes colorées selon la plus-value latente : vert pastel (gain), rouge pastel (perte)
-            fond_gain, fond_perte = (("rgba(76, 175, 80, 0.18)", "rgba(229, 115, 115, 0.20)") if theme.nuit()
-                                     else ("#EAF6EC", "#FCEBEA"))
+            fond_gain, fond_perte = "rgba(62, 213, 143, 0.13)", "rgba(255, 129, 112, 0.14)"   # lisibles en nuit et en clair (inversé)
             style = tableau.style.apply(
                 lambda ligne: [f"background-color: {fond_gain if ligne['pv_latente'] > 0 else fond_perte}"
                                if ligne["pv_latente"] != 0 else ""] * len(ligne), axis=1)
@@ -975,18 +1035,19 @@ if "Performance" in onglets:
 
         with st.container(border=True):
             html(ui.titre_section(t("Performance des titres comparée à {indice}", indice=nom_court),
-                                  t("Base 100 à la première date commune · variation des cours, sans l'effet des "
-                                    "versements")))
+                                  t("Base 100 à la première date commune. Variation des cours, sans l'effet des versements")))
             graphique(gi.fig_comparaison_indice(av, nom_indice))
 
-        # Courbe d'une seule ligne (un ETF ou une action) : src/vues_ligne.py (fragment)
-        vues_ligne.bloc(res, "performance", nom_court, code_indice, graphique, t("Courbe d'une ligne"),
-                        t("Choisissez un ETF ou une action : valeur, cours et PRU, ou comparaison à l'indice"))
+        # Évolution détaillée (valeur, capital investi, achats ▲ ventes ▼ dividendes ● versements ■), ou la courbe
+        # d'une seule ligne choisie dans le menu : src/vues_ligne.py (fragment). La courbe rapide est en haut de page.
+        vues_ligne.bloc(res, "performance", nom_court, code_indice, graphique, t("Évolution du portefeuille"),
+                        t("Valeur de marché, capital investi (apports nets) et opérations"),
+                        gi.fig_valeur_et_apports(histo, gi.evenements_portefeuille(res["transactions"], res.get("especes"))))
 
         gauche, droite = st.columns(2, gap="medium")
         with gauche, st.container(border=True):
             html(ui.titre_section(t("Rendement par année civile"),
-                                  t("Performance des titres et de l'indice · année en cours : à date")))
+                                  t("Performance des titres et de l'indice. Année en cours : à date")))
             graphique(gi.fig_rendements_annuels(ind, av, nom_court, annee_en_cours=histo.index[-1].year))
         with droite, st.container(border=True):
             recup = ind["date_recuperation"]
@@ -1043,8 +1104,7 @@ if "Risque" in onglets:
 
         with st.container(border=True):
             html(ui.titre_section(t("Distribution des rendements quotidiens"),
-                                  t("Jours observés comparés à la loi normale de même moyenne et même volatilité "
-                                    "· {n} jours", n=f"{av['nb_jours']:,}".replace(",", " " if not langues.anglais()
+                                  t('Jours observés comparés à la loi normale de même moyenne et même volatilité, sur {n} jours', n=f"{av['nb_jours']:,}".replace(",", " " if not langues.anglais()
                                                                                  else ","))))
             gauche, droite = st.columns([3, 2], gap="medium")
             with gauche:
@@ -1273,15 +1333,14 @@ if "Projection" in onglets:
         if affichage in ("Éventail", "Les deux"):
             with st.container(border=True):
                 html(ui.titre_section(t("Projection sur {n} ans", n=annees),
-                                      t("{n} scénarios simulés · zones : 50 % et 90 % des scénarios",
+                                      t('{n} scénarios simulés ; les zones couvrent 50 % et 90 % des scénarios',
                                         n=config.NB_SIMULATIONS)))
                 graphique(gi.fig_projection(sim))
         if affichage in ("Nuage de points", "Les deux"):
             with st.container(border=True):
                 html(ui.titre_section(
                     t("Scénarios par tranche de probabilité"),
-                    t("{n} scénarios affichés · rouge = défavorable, gris = central, bleu = favorable · "
-                      "survoler un point pour le détail", n=len(sim["echantillon"].columns))))
+                    t('{n} scénarios affichés : rouge défavorable, gris central, bleu favorable. Survolez un point pour le détail.', n=len(sim["echantillon"].columns))))
                 graphique(gi.fig_projection_nuage(sim))
 
         gauche, droite = st.columns([3, 2], gap="medium")

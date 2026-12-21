@@ -77,6 +77,27 @@ def options_fenetre():
     return ["--window-size=1280,800"]
 
 
+def dossier_profil_mac():
+    """Profil de navigateur PROPRE au logiciel, sur Mac (revue du 09/12/2026). Lancé avec le profil
+    habituel de l'utilisateur, Chrome s'arrêtait : « Failed to create …/Google/Chrome/SingletonLock:
+    Operation not permitted » (macOS interdit à une autre application d'écrire dans le dossier de Chrome)
+    et aucune fenêtre ne s'ouvrait. Ce profil séparé ne touche ni aux favoris ni aux mots de passe."""
+    return Path.home() / "Library" / "Application Support" / "Portfolio Tracker" / "navigateur"
+
+
+def commande_navigateur(navigateur, adresse):
+    """Ligne de commande de la fenêtre d'application."""
+    commande = [navigateur, f"--app={adresse}"] + options_fenetre()
+    if sys.platform == "darwin":
+        profil = dossier_profil_mac()
+        try:
+            profil.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        commande += [f"--user-data-dir={profil}", "--no-first-run", "--no-default-browser-check"]
+    return commande
+
+
 def ouvrir(adresse):
     """Ouvre le tableau de bord dans une fenêtre d'application, sinon dans le navigateur."""
     navigateur = navigateur_application()
@@ -84,11 +105,16 @@ def ouvrir(adresse):
         try:
             # Fenêtre AGRANDIE : Windows l'ajuste à l'espace au-dessus de la barre des tâches (une taille fixe
             # de 1440 × 900 passait sous la barre des tâches d'un portable et cachait la bulle d'aide)
-            subprocess.Popen([navigateur, f"--app={adresse}"] + options_fenetre())
-            return
+            processus = subprocess.Popen(commande_navigateur(navigateur, adresse))
+            try:
+                code = processus.wait(timeout=4)       # le navigateur s'arrête tout de suite s'il échoue
+            except subprocess.TimeoutExpired:
+                return                                  # toujours ouvert : la fenêtre est là
+            if code == 0:
+                return                                  # la fenêtre a rejoint un navigateur déjà ouvert
         except OSError:
             pass
-    webbrowser.open(adresse)
+    webbrowser.open(adresse)                            # sinon : navigateur par défaut (Safari sur Mac)
 
 
 def port_libre(port):

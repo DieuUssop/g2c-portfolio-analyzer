@@ -96,7 +96,7 @@ Si votre relevé donne des prix déjà convertis en euros, ce n'est pas grave : 
 - L'ordre des lignes est libre : le logiciel trie les opérations par date.
 - Les quantités et les prix doivent être positifs : c'est le type qui indique le sens. Dans un export de courtier, une quantité négative est acceptée et rendue positive.
 - Le point et la virgule sont acceptés comme séparateur décimal, et le point-virgule comme séparateur de colonnes (voir la fiche sur les exports de courtier).
-- Le bouton [[Modèle de fichier]] du menu « Outils et paramètres » de la barre latérale (ou de la carte de bienvenue) télécharge un exemple prêt à compléter.
+- Le bouton [[Télécharger le modèle]] du menu « Outils et paramètres » de la barre latérale (ou de la carte de bienvenue) télécharge un exemple prêt à compléter.
 
 ## Achat, vente, dividende : que mettre dans le prix et les frais ?
 <!-- fiche: import-types-operations | questions: comment saisir un dividende ; que mettre dans prix pour un dividende ; quantité zéro pour un dividende c'est normal ; achat vente dividende quels types sont acceptés ; comment noter un coupon d'obligation ; les frais sont ils inclus dans le prix ; comment le pru est calculé avec les frais ; comment saisir une vente ; dividende en dollars | mots: ACHAT, VENTE, DIVIDENDE, coupon, distribution, PRU, frais de courtage, montant total, type d'opération -->
@@ -187,7 +187,7 @@ Les versements et retraits ne changent pas la performance des titres. Les **frai
 
 ### Où le trouver
 
-Dans la barre latérale, ouvrez le menu [[Outils et paramètres]] et cliquez sur [[Modèle de fichier]]. Le fichier `modele_transactions.csv` est téléchargé. Il contient l'en-tête du format du projet et quatre lignes d'exemple :
+Dans la barre latérale, ouvrez le menu [[Outils et paramètres]] et cliquez sur [[Télécharger le modèle]]. Le fichier `modele_transactions.csv` est téléchargé. Il contient l'en-tête du format du projet et quatre lignes d'exemple :
 
 | date | type | ticker | nom | quantite | prix | frais |
 |---|---|---|---|---|---|---|

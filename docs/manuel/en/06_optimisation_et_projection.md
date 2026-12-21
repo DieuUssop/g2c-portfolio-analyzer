@@ -326,7 +326,7 @@ This message, followed by an explanation, appears when the calculation fails. Po
 - the numerical optimiser did not converge (message "The optimisation did not converge");
 - a security does not have enough common history with the others to estimate the covariances.
 
-Try another [[Maximum weight per security]] or [[Refresh prices]]. If only the frontier fails while the two notable portfolios are calculated, the software draws an approximate frontier (see the corresponding fiche).
+Try another [[Maximum weight per security]] or [[Refresh]]. If only the frontier fails while the two notable portfolios are calculated, the software draws an approximate frontier (see the corresponding fiche).
 
 With 2 or 3 securities, the maximum-weight slider only offers caps compatible with 100% investment and starts on "no limit".
 

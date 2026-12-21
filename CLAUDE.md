@@ -38,7 +38,7 @@ améliorée par les promotions suivantes.
    ne pas la remplacer par une base de test.
 4. **Jamais de valeur fausse en silence.** En cas de doute à l'import, ouvrir le formulaire
    « Compléter l'opération » ou afficher un avertissement plutôt que deviner.
-5. **Tout doit passer les tests** : `python -m pytest` (381 tests au 26/11/2026). Toute
+5. **Tout doit passer les tests** : `python -m pytest` (391 tests au 22/12/2026). Toute
    correction ou fonctionnalité ajoute au moins un test.
 6. **Pas de code en double** : une amélioration de lecture doit profiter à tous les chemins
    (PDF texte, PDF image, photo, CSV, Excel).
@@ -167,7 +167,7 @@ python diagnostic_pdf.py relevé.pdf --anonyme    # ce que l'application lit dan
 - `tests/` : tests pytest ; `tests/donnees/` (avis fictifs, textes anonymisés, banc Portfolio
   Performance sous licence EPL-1.0 avec son README d'attribution).
 - `docs/` : guides par thème, manuel FR/EN, `REPRISE.md`, `CHECKLIST_RENDU.md`.
-- `assets/` : CSS, icônes. `data/` : portefeuille d'exemple, référentiel, base locale.
+- `assets/` : CSS (`style.css`, réécrit le 22/12/2026 : variables du mode nuit en tête), logo (`logo.svg`, `logo.png`, `favicon.png`, `icone.ico` pour l'installateur). `static/polices/` : police DM Sans (un seul woff2 variable, licence OFL), servie par Streamlit (`enableStaticServing`) pour marcher hors connexion. `data/` : portefeuille d'exemple, référentiel, base locale.
 
 ## Pièges connus
 
@@ -233,6 +233,27 @@ python diagnostic_pdf.py relevé.pdf --anonyme    # ce que l'application lit dan
   de `import_fichier.PLACES` n'y figure pas. Johannesburg (ZAc) et Tel-Aviv (ILA) cotent en centièmes, comme Londres.
 - **Actualités** : rien n'est téléchargé à l'ouverture (bouton « Mettre à jour ») ; seuls titre, source, date et lien
   sont affichés (droits d'auteur) ; tests avec des réponses fictives (`lire_yahoo`, `lire_texte`).
+- **Refontes visuelles (21 et 22/12/2026), règles gardées par `tests/test_refonte.py`** : 3 graisses de police (400,
+  500, 600), aucun texte sous 12 px (0,75 rem), animations sur `transform` / `opacity` seulement (100, 150, 200 ou
+  300 ms, rien si « réduire les animations »), une seule couleur d'action (`--primaire`), vert et rouge réservés aux
+  gains et pertes, l'or seulement sur le logo, l'avatar et « Ce qu'il faut retenir », pas d'intitulés en MAJUSCULES
+  ni de méta-textes séparés par « · » dans les sous-titres, boutons commençant par un verbe, répartition de plus de
+  4 parts en barres triées (`interface.barres_parts`), anneau seulement de 2 à 4.
+- **Thème** : le thème de BASE de Streamlit est la nuit (`.streamlit/config.toml`, `base = "dark"`). Le mode clair
+  est la surcharge (`theme.CSS_CLAIR` : variables + composants Streamlit ; tableaux inversés par filtre CSS).
+  Graphiques dessinés en couleurs claires puis convertis en nuit (`theme.REMPLACEMENTS_NUIT`, `theme.couleur` pour
+  les légendes HTML). `theme.nuit()` relit la session dans un fragment relancé seul. Streamlit ne marque pas les
+  encadrés `st.container(border=True)` : leur fond L1 vient d'un sélecteur `:has(... .section)` (commencer
+  l'encadré par `ui.titre_section`). Onglets : sélecteurs `[data-baseweb="tab"]` (anciens) ET `[data-testid="stTab"]`.
+- **Vitesse (22/12/2026, `tests/test_vitesse.py`)** : hors connexion, `market_data.internet_disponible` (test d'une
+  seconde, gardé une minute ; toujours vrai derrière un proxy) envoie directement au cache, sans attendre Yahoo ni
+  la pause avant un nouvel essai (premier affichage : 48 s → 3 s). Import : `classer_type` en cache et un motif
+  compilé par type, profil des colonnes calculé une fois par valeur distincte (analyse d'un relevé : 7,8 s → 1,9 s).
+  Le haut de page (`courbe_heros`) est un fragment : changer de période ne recalcule que lui (0,4 s).
 - **Livret A** : compléter `livret_a.TAUX_LIVRET_A` à chaque changement de taux (1er février, 1er août).
+- **Mac, fenêtre du logiciel** : Chrome / Edge / Brave sont lancés avec un profil PROPRE au logiciel
+  (`lanceur.dossier_profil_mac`, `--user-data-dir`) : avec le profil habituel, macOS refuse l'accès
+  (« SingletonLock: Operation not permitted ») et rien ne s'ouvrait. Si le navigateur s'arrête aussitôt,
+  `lanceur.ouvrir` se rabat sur le navigateur par défaut (Safari).
 - **Mac** : `installateur/compatibilite_mac.py` (lancé par `fabriquer_mac.sh`) remplace les bibliothèques
   compilées pour un macOS > 12 ; l'application doit s'ouvrir sur macOS 12 et plus (puces Apple).

@@ -481,4 +481,4 @@ Comparez les stratégies entre elles plutôt que de retenir un chiffre absolu, e
 
 ### En cas de message « Backtest indisponible »
 
-Le message est suivi de la cause. Il apparaît par exemple si l'historique commun de vos titres est vide ou trop court. Vérifiez vos cours avec [[Actualiser les cours]].
+Le message est suivi de la cause. Il apparaît par exemple si l'historique commun de vos titres est vide ou trop court. Vérifiez vos cours avec [[Actualiser]].

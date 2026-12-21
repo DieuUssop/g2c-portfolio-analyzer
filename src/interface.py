@@ -17,6 +17,7 @@ chaque morceau sur une seule ligne, sans indentation.
 from html import escape
 
 from .langues import anglais, t, td
+from .theme import couleur
 
 
 # ----------------------------------------------------------------------
@@ -80,56 +81,61 @@ def decomposition_gain(lignes, format_euros):
 
 
 def entete(titre, surtitre, sous_titre, source, date_donnees, date_cours=None):
-    """Bandeau bleu en haut de la page. Hors connexion, le badge donne la date des cours utilisés
-    (date_cours : derniers cours connus, gardés en mémoire)."""
+    """En-tête de la page : titre, état des cours (point vert en direct, orange hors connexion, avec la date
+    des cours utilisés) et les infos du fichier. surtitre et date_donnees : gardés pour compatibilité."""
     en_direct = "direct" in source.lower()
     point = "point-vert" if en_direct else "point-orange"
     if en_direct and "secours" in source.lower():
-        libelle = t("Cours en direct · sources de secours (Yahoo Finance injoignable)")
+        libelle = t("Cours en direct (sources de secours : Yahoo Finance injoignable)")
     elif en_direct:
-        libelle = t("Cours en direct · Yahoo Finance")
+        libelle = t("Cours en direct (Yahoo Finance)")
     elif date_cours is not None:
         from .langues import date as date_lisible
-        libelle = t("Hors ligne · cours du {date}", date=date_lisible(date_cours))
+        libelle = t("Hors ligne : cours du {date}", date=date_lisible(date_cours))
     else:
         libelle = t("Cours en cache (hors ligne)")
-    return (
-        '<div class="entete">'
-        '<div class="entete-gauche">'
-        f'<div class="entete-surtitre">{escape(surtitre)}</div>'
-        f'<div class="entete-titre">{escape(titre)}</div>'
-        f'<div class="entete-sous-titre">{escape(sous_titre)}</div>'
-        '</div>'
-        '<div class="entete-droite">'
-        f'<div class="entete-badge"><span class="point {point}"></span>{libelle}</div>'
-        f'<div class="entete-date">{escape(t("Données au {date}", date=date_donnees))}</div>'
-        '</div>'
-        '</div>'
-    )
+    infos = "".join(f'<span>{escape(m.strip())}</span>' for m in sous_titre.split("·") if m.strip())
+    return (f'<div class="entete"><div class="entete-titre">{escape(titre)}</div>'
+            f'<div class="entete-badge"><span class="point {point}"></span>{escape(libelle)}</div>'
+            f'<div class="entete-sous-titre">{infos}</div></div>')
 
 
-def carte(label, valeur, detail="", aide=""):
+def carte(label, valeur, detail="", aide="", courbe=""):
     """Une carte de chiffre clé.
 
-    label  : intitulé (ex. "Valeur actuelle")
-    valeur : le chiffre, déjà mis en forme (ex. "45 113 €")
+    label  : intitulé (ex. "Volatilité")
+    valeur : le chiffre, déjà mis en forme (ex. "9,64 %")
     detail : ligne sous le chiffre, peut contenir une pastille (HTML)
     aide   : texte affiché au survol du petit "?"
+    courbe : mini-courbe à droite (HTML de mini_courbe), facultative
     """
     bulle = f'<span class="kpi-aide" title="{escape(aide)}">?</span>' if aide else ""
     ligne_detail = f'<div class="kpi-detail">{detail}</div>' if detail else ""
-    return (
-        '<div class="kpi">'
-        f'<div class="kpi-label">{escape(label)}{bulle}</div>'
-        f'<div class="kpi-valeur">{escape(valeur)}</div>'
-        f'{ligne_detail}'
-        '</div>'
-    )
+    return (f'<div class="kpi"><div class="kpi-label">{escape(label)}{bulle}</div>'
+            f'<div class="kpi-valeur">{escape(valeur)}</div>{courbe}{ligne_detail}</div>')
 
 
-def grille(cartes):
-    """Aligne plusieurs cartes sur une ligne (elles passent à la ligne sur petit écran)."""
-    return f'<div class="kpi-grille" style="--colonnes:{len(cartes)}">' + "".join(cartes) + '</div>'
+def mini_courbe(valeurs, couleur="var(--primaire)", points=60):
+    """Petite courbe SVG (88 × 36 px) d'une série de nombres, sans axe : la tendance d'un coup d'œil.
+    La série est réduite à 60 points au plus (le HTML reste léger)."""
+    v = [float(x) for x in valeurs if x == x]                      # sans les NaN
+    if len(v) < 2:
+        return ""
+    if len(v) > points:
+        pas = (len(v) - 1) / (points - 1)
+        v = [v[round(i * pas)] for i in range(points)]
+    bas, haut = min(v), max(v)
+    etendue = (haut - bas) or 1.0
+    xy = [(i * 88 / (len(v) - 1), 33 - (y - bas) / etendue * 30) for i, y in enumerate(v)]
+    trace = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in xy)
+    return (f'<svg class="kpi-courbe" viewBox="0 0 88 36" preserveAspectRatio="none" aria-hidden="true">'
+            f'<path class="aire" d="{trace} L88 36 L0 36Z" style="fill:{couleur}"/>'
+            f'<path d="{trace}" style="stroke:{couleur}"/></svg>')
+
+
+def grille(cartes, colonnes=None):
+    """Aligne plusieurs cartes sur une ligne (elles passent à la ligne sur petit écran) ; colonnes=1 : en pile."""
+    return f'<div class="kpi-grille" style="--colonnes:{colonnes or len(cartes)}">' + "".join(cartes) + '</div>'
 
 
 def titre_section(titre, sous_titre=""):
@@ -144,9 +150,19 @@ def note(texte, attention=False):
     return f'<div class="{classe}">{escape(texte)}</div>'
 
 
+# Logo (refonte du 21/12/2026) : un P dont la boucle est un anneau de répartition en deux parts.
+# Le fond suit le thème (encre en clair, bleu de Prusse en nuit) ; même dessin que assets/logo.svg.
+LOGO_SVG = ('<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">'
+            '<rect width="64" height="64" rx="14" class="logo-fond"/>'
+            '<rect x="17" y="11" width="7.5" height="42" rx="1.5" fill="#FFFFFF"/>'
+            '<path d="M24 14.5 H31 A9.5 9.5 0 0 1 40.5 24" fill="none" stroke="#FFFFFF" stroke-width="7"/>'
+            '<path d="M40.13 26.62 A9.5 9.5 0 0 1 31 33.5 H24" fill="none" class="logo-or" stroke="#D8B873" stroke-width="7"/>'
+            '</svg>')
+
+
 def marque(nom, sous_titre, monogramme="PT"):
-    """En-tête de la barre latérale : monogramme dans un carré arrondi, nom et sous-titre."""
-    return (f'<div class="marque"><div class="marque-mono">{escape(monogramme)}</div>'
+    """En-tête de la barre latérale : logo, nom et sous-titre (monogramme gardé pour compatibilité)."""
+    return (f'<div class="marque">{LOGO_SVG}'
             f'<div><div class="marque-nom">{escape(nom)}</div>'
             f'<div class="marque-sous-titre">{escape(sous_titre)}</div></div></div>')
 
@@ -192,11 +208,24 @@ def legende_parts(parts):
     """Légende d'un anneau, sous le graphique : pastille de couleur, nom, pourcentage aligné à droite.
     parts : liste de dict(nom, poids, couleur) (graphiques_interactifs.parts_anneau)."""
     lignes = "".join(
-        f'<div class="legende-ligne"><span class="legende-pastille" style="background:{escape(p["couleur"])}"></span>'
+        f'<div class="legende-ligne"><span class="legende-pastille" style="background:{escape(couleur(p["couleur"]))}"></span>'
         f'<span class="legende-nom">{escape(p["nom"])}</span>'
         f'<span class="legende-pct">{escape(pct(p["poids"], signe=False, decimales=1))}</span>'
         f'</div>' for p in parts)
     return f'<div class="legende-parts">{lignes}</div>'
+
+
+def barres_parts(parts):
+    """Répartition en barres horizontales triées (refonte du 21/12/2026, skill data-display : un anneau seulement
+    pour 2 à 4 parts) : nom, barre proportionnelle à la plus grande part, pourcentage aligné à droite."""
+    plus_grand = max((p["poids"] for p in parts), default=0) or 1
+    lignes = "".join(
+        f'<div class="barre-part"><span class="barre-part-nom" title="{escape(p["nom"])}">{escape(p["nom"])}</span>'
+        f'<span class="barre-part-piste"><span class="barre-part-valeur" '
+        f'style="width:{max(p["poids"] / plus_grand * 100, 1.5):.1f}%"></span></span>'
+        f'<span class="barre-part-pct">{escape(pct(p["poids"], signe=False, decimales=1))}</span></div>'
+        for p in sorted(parts, key=lambda x: (x["nom"].startswith(("Autres", "Other")), -x["poids"])))
+    return f'<div class="barres-parts">{lignes}</div>'
 
 
 def _texte_css(texte):
@@ -313,29 +342,62 @@ def surligner_depot():
             '{ animation: depot-pulse 1.8s ease-in-out 4; outline: 2px solid var(--primaire); }</style>')
 
 
-def heros(valeur, cout, gain, format_euros, aides=("", "", "")):
-    """Grand bloc du haut de page (revue du 23/11/2026, proposition A) : valeur actuelle (très grande), coût
-    d'achat des titres, gain total en couleur avec son pourcentage et sa décomposition.
-    valeur, cout : (libellé, montant mis en forme, ligne de détail) ;
-    gain : (libellé, montant, pourcentage, sens « positive / negative / neutre », lignes de décomposition)."""
-    def bulle(texte):
-        return f'<span class="kpi-aide" title="{escape(texte)}">?</span>' if texte else ""
-    libelle_g, montant_g, pct_g, sens, lignes = gain
-    decomposition = " · ".join(
-        f'{escape(l)} <b class="{tendance(m)}">{escape(format_euros(m, signe=True))}</b>'
-        for l, m, afficher in lignes if afficher)
-    return (
-        '<div class="heros">'
-        f'<div class="heros-case"><div class="heros-libelle">{escape(valeur[0])}{bulle(aides[0])}</div>'
-        f'<div class="heros-grand">{escape(valeur[1])}</div><div class="heros-detail">{escape(valeur[2])}</div></div>'
-        f'<div class="heros-case heros-sep"><div class="heros-libelle">{escape(cout[0])}{bulle(aides[1])}</div>'
-        f'<div class="heros-moyen">{escape(cout[1])}</div><div class="heros-detail">{escape(cout[2])}</div></div>'
-        f'<div class="heros-case heros-sep"><div class="heros-libelle">{escape(libelle_g)}{bulle(aides[2])}</div>'
-        f'<div class="heros-moyen {sens}">{escape(montant_g)} '
-        f'<span class="pastille {sens} heros-pct">{escape(pct_g)}</span></div>'
-        f'<div class="heros-detail">{decomposition}</div></div>'
-        '</div>'
-    )
+def _bulle(texte):
+    return f'<span class="kpi-aide" title="{escape(texte)}">?</span>' if texte else ""
+
+
+def heros(libelle, valeur, delta=None, detail="", aide=""):
+    """Haut du grand bloc : valeur du portefeuille en très grand (le symbole € en gris), puis la variation
+    sur la période choisie. delta : (texte de la puce, sens « positive / negative / neutre », phrase)."""
+    texte = escape(valeur)
+    if texte.endswith(" €"):                                     # « 1 316 760 € » : symbole plus discret
+        texte = texte[:-2] + '<span>\u202f€</span>'
+    ligne_delta = ""
+    if delta:
+        puce, sens, phrase = delta
+        fleche = {"positive": "▲ ", "negative": "▼ "}.get(sens, "")
+        ligne_delta = (f'<div class="heros-delta"><span class="puce {sens}">{fleche}{escape(puce)}</span>'
+                       f'<span>{escape(phrase)}</span></div>')
+    ligne_detail = f'<div class="heros-detail">{escape(detail)}</div>' if detail else ""
+    return (f'<div class="heros"><div class="heros-libelle">{escape(libelle)}{_bulle(aide)}</div>'
+            f'<div class="heros-grand">{texte}</div>{ligne_delta}{ligne_detail}</div>')
+
+
+def synthese_heros(chiffres, decomposition, format_euros):
+    """Colonne de droite du grand bloc. chiffres : [(libellé, valeur mise en forme, détail, sens, aide)] ;
+    decomposition : [(libellé, montant, afficher)], alignée comme sur un relevé."""
+    blocs = "".join(
+        f'<div><div class="synth-libelle">{escape(l)}{_bulle(aide)}</div>'
+        f'<div class="synth-valeur {sens}">{escape(v)}</div><div class="synth-detail">{escape(d)}</div></div>'
+        for l, v, d, sens, aide in chiffres)
+    lignes = "".join(f'<div><span>{escape(l)}</span><b class="{tendance(m)}">{escape(format_euros(m, signe=True))}</b></div>'
+                     for l, m, afficher in decomposition if afficher)
+    return f'<div class="synth">{blocs}' + (f'<div class="synth-decomp">{lignes}</div>' if lignes else "") + '</div>'
+
+
+def barre_empilee(parts, constat=""):
+    """« Où est votre argent » : une barre découpée en parts, la légende (nom, %) et une phrase.
+    parts : [dict(nom, poids, couleur)] ; constat : phrase déjà en HTML (chiffres en <b>)."""
+    total = sum(p["poids"] for p in parts) or 1
+    barre = "".join(f'<i style="width:{p["poids"] / total * 100:.2f}%;background:{escape(couleur(p["couleur"]))}" '
+                    f'title="{escape(p["nom"])}"></i>' for p in parts)
+    legende = "".join(f'<span><i style="background:{escape(couleur(p["couleur"]))}"></i>{escape(p["nom"])}'
+                      f'<b>{escape(pct(p["poids"] / total, signe=False, decimales=1))}</b></span>' for p in parts)
+    phrase = f'<div class="constat-court">{constat}</div>' if constat else ""
+    return f'<div class="empile">{barre}</div><div class="empile-legende">{legende}</div>{phrase}'
+
+
+def principales_lignes(lignes, entetes, pied=""):
+    """Liste des plus grosses lignes : sigle, nom (et sa place), poids, plus-value latente.
+    lignes : [dict(sigle, nom, sous, poids, pv, sens)] ; entetes : (nom, poids, plus-value)."""
+    tete = (f'<div class="lignes-tete"><span></span><span>{escape(entetes[0])}</span>'
+            f'<span>{escape(entetes[1])}</span><span>{escape(entetes[2])}</span></div>')
+    corps = "".join(
+        f'<div class="ligne-top"><span class="ligne-sigle">{escape(l["sigle"])}</span>'
+        f'<span class="ligne-nom" title="{escape(l["nom"])}">{escape(l["nom"])}<small>{escape(l["sous"])}</small></span>'
+        f'<span class="num">{escape(l["poids"])}</span><span class="num {l["sens"]}">{escape(l["pv"])}</span></div>'
+        for l in lignes)
+    return tete + corps + (f'<div class="lignes-pied">{escape(pied)}</div>' if pied else "")
 
 
 def sous_ligne(texte):

@@ -295,14 +295,14 @@ The software is designed to work without Internet. It comes with a **local secur
 
 ### How to tell that the prices are not from today
 
-- In the banner at the top of the page, the badge reads "Cached prices (offline)" with an orange dot, instead of "Live prices · Yahoo Finance".
+- In the banner at the top of the page, the badge reads "Cached prices (offline)" with an orange dot, instead of "Live prices (Yahoo Finance)".
 - At the bottom of the sidebar, the "Prices" line reads "local cache of" followed by the date of the latest known prices, and the note "Yahoo Finance unreachable".
 
 Offline, prices therefore stop at the latest date known to the database or the cache. The calculations remain correct, but as of that date.
 
 ### When Internet comes back
 
-Prices are completed automatically at the next analysis. Since results are kept in memory for one hour, use the [[Refresh prices]] button to force an immediate download.
+Prices are completed automatically at the next analysis. Since results are kept in memory for one hour, use the [[Refresh]] button to force an immediate download.
 
 ### Limitation
 
@@ -319,7 +319,7 @@ Most functions work offline. Internet is still needed in the following cases.
 | Getting today's prices | They come from Yahoo Finance |
 | Analysing a security that is absent from the local database | Its history has to be downloaded the first time (it is then added to the database) |
 | Recognising, at import, an unknown ISIN code or company name | The search is made with Yahoo Finance (the result is then remembered) |
-| [[Refresh prices]] button | It downloads the prices again |
+| [[Refresh]] button | It downloads the prices again |
 | Displaying the world map if its base map has never been saved | The country outlines are downloaded once, then kept on the computer |
 | Launching the software from the source code for the first time | The Python libraries have to be installed |
 

@@ -295,14 +295,14 @@ Le logiciel est conçu pour fonctionner sans Internet. Il est livré avec une **
 
 ### Comment savoir que les cours ne sont pas du jour
 
-- Dans le bandeau en haut de page, la pastille indique « Cours en cache (hors ligne) » avec un point orange, au lieu de « Cours en direct · Yahoo Finance ».
+- Dans le bandeau en haut de page, la pastille indique « Cours en cache (hors ligne) » avec un point orange, au lieu de « Cours en direct (Yahoo Finance) ».
 - En bas de la barre latérale, la ligne « Cours » indique « cache local du » suivi de la date des derniers cours connus, et la mention « Yahoo Finance injoignable ».
 
 Hors connexion, les cours s'arrêtent donc à la dernière date connue de la base ou du cache. Les calculs restent justes, mais à cette date.
 
 ### Quand Internet revient
 
-Les cours se complètent automatiquement à la prochaine analyse. Les résultats étant gardés en mémoire une heure, utilisez le bouton [[Actualiser les cours]] pour forcer le téléchargement immédiat.
+Les cours se complètent automatiquement à la prochaine analyse. Les résultats étant gardés en mémoire une heure, utilisez le bouton [[Actualiser]] pour forcer le téléchargement immédiat.
 
 ### Limite
 
@@ -319,7 +319,7 @@ La plupart des fonctions marchent hors connexion. Internet reste nécessaire dan
 | Obtenir les cours du jour | Ils viennent de Yahoo Finance |
 | Analyser un titre absent de la base locale | Son historique doit être téléchargé une première fois (il est ensuite ajouté à la base) |
 | Reconnaître, à l'import, un code ISIN ou un nom de société inconnus | La recherche se fait auprès de Yahoo Finance (le résultat est ensuite mémorisé) |
-| Bouton [[Actualiser les cours]] | Il télécharge à nouveau les cours |
+| Bouton [[Actualiser]] | Il télécharge à nouveau les cours |
 | Afficher la carte du monde si son fond de carte n'a jamais été enregistré | Les contours des pays sont téléchargés une fois, puis gardés sur l'ordinateur |
 | Lancer le logiciel depuis le code source pour la première fois | Les bibliothèques Python doivent être installées |
 

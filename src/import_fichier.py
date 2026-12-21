@@ -32,6 +32,7 @@ import itertools
 import math
 
 import csv
+import functools
 import io
 import re
 import unicodedata
@@ -110,6 +111,8 @@ MOTS_TYPES = {
     "VIREMENT": ["virement", "transfert d'especes", "transfert especes", "cash transfer", "uberweisung",
                  "transferencia", "bonifico"],
 }
+# un seul motif compilé par type (même règle qu'avant : « \b » devant chaque mot)
+_MOTIFS_TYPES = {type_: re.compile("|".join(rf"\b{mot}" for mot in mots)) for type_, mots in MOTS_TYPES.items()}
 IGNORER = "IGNORER"
 TYPES_ESPECES = ["VERSEMENT", "RETRAIT", "FRAIS", "SOLDE"]       # SOLDE : solde saisi à la main
 TICKER_ESPECES = "ESPECES"
@@ -1171,15 +1174,15 @@ def profil_colonne(serie):
     majuscules = valeurs.str.upper()
     avec_date = valeurs.str.match(MOTIF_DATE.pattern)
     dates = convertir_dates(valeurs[avec_date]) if avec_date.any() else pd.Series(dtype="datetime64[ns]")
-    types = valeurs.map(classer_type) != IGNORER
+    types = _par_valeur(valeurs, classer_type) != IGNORER
     devises = majuscules.isin(DEVISES)
     tickers = majuscules.str.match(MOTIF_TICKER.pattern) & nombres.isna() & ~types & ~devises
     return {
         "vide": False,
         "remplissage": len(valeurs) / max(len(serie), 1),
         "dates": part(dates.notna()) * part(avec_date),
-        "isin": part(valeurs.map(isin_valide)),
-        "globaux": part(valeurs.map(lambda v: convertir_code_global(v) is not None)),
+        "isin": part(_par_valeur(valeurs, isin_valide)),
+        "globaux": part(_par_valeur(valeurs, lambda v: convertir_code_global(v) is not None)),
         "tickers": part(tickers),
         "types": part(types),
         "devises": part(devises),
@@ -1321,16 +1324,27 @@ def confiance(tableau, correspondance):
     return bool((noms_ok or coherent) and date_ok)
 
 
+@functools.lru_cache(maxsize=4096)
+def _classer_texte(texte_brut):
+    if texte_brut.strip().upper() == "SOLDE":        # code exact du format du projet (pas « Ancien solde »)
+        return "SOLDE"
+    texte = normaliser(texte_brut)
+    for type_, motif in _MOTIFS_TYPES.items():
+        if motif.search(texte):
+            return type_
+    return IGNORER
+
+
+def _par_valeur(valeurs, fonction):
+    """valeurs.map(fonction), calculée une seule fois par valeur distincte (un relevé répète « ACHAT »
+    des milliers de fois : l'import est plusieurs fois plus rapide)."""
+    return valeurs.map({v: fonction(v) for v in valeurs.unique()})
+
+
 def classer_type(valeur):
     """'Achat Comptant' -> ACHAT, 'Coupons/Dividende' -> DIVIDENDE, 'Versement' -> VERSEMENT,
     'Frais de garde' -> FRAIS, 'Virement' -> VIREMENT (sens d'après le signe du montant), sinon IGNORER."""
-    if str(valeur).strip().upper() == "SOLDE":       # code exact du format du projet (pas « Ancien solde »)
-        return "SOLDE"
-    texte = normaliser(valeur)
-    for type_, mots in MOTS_TYPES.items():
-        if any(re.search(rf"\b{mot}", texte) for mot in mots):
-            return type_
-    return IGNORER
+    return _classer_texte(str(valeur))
 
 
 def correspondance_complete(correspondance):

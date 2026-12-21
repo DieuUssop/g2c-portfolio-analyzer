@@ -80,11 +80,16 @@ def detecter_devises(tickers):
         cache = dict(zip(tableau["ticker"], tableau["devise"]))
 
     brutes = {}
+    from .market_data import internet_disponible
+    en_ligne = None
     for ticker in tickers:
         if ticker in cache:
             brutes[ticker] = cache[ticker]
             continue
+        en_ligne = internet_disponible() if en_ligne is None else en_ligne
         try:
+            if not en_ligne:
+                raise ConnectionError("hors connexion")      # devise déduite plus bas, sans attendre Yahoo
             import yfinance as yf
             brutes[ticker] = yf.Ticker(ticker).fast_info["currency"]
         except Exception:

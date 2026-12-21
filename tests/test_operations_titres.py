@@ -134,7 +134,7 @@ def test_date_des_cours_hors_connexion():
     assert _date_du_cache("Yahoo Finance (en direct)") is None
     bandeau = ui.entete("T", "S", "s", "cache local du 2026-10-08 (Yahoo Finance injoignable)", "08/10/2026",
                         date_cours=pd.Timestamp("2026-10-08"))
-    assert "Hors ligne · cours du 08/10/2026" in bandeau
+    assert "Hors ligne : cours du 08/10/2026" in bandeau
 
 
 def test_regroupement_deduit_des_cours_orpea():

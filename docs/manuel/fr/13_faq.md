@@ -116,7 +116,7 @@ Ouvrir le logiciel, se connecter, analyser un portefeuille dont les titres sont 
 
 ### Ce qui demande Internet
 
-Les cours du jour, un titre jamais rencontré, la reconnaissance d'un ISIN inconnu, le bouton [[Actualiser les cours]], et la carte du monde si son fond n'a jamais été enregistré.
+Les cours du jour, un titre jamais rencontré, la reconnaissance d'un ISIN inconnu, le bouton [[Actualiser]], et la carte du monde si son fond n'a jamais été enregistré.
 
 ### Comment le savoir
 
@@ -352,7 +352,7 @@ Les coupons d'un fonds obligataire distribuant se saisissent de la même façon.
 ## Puis-je obtenir un rapport à rendre ou à imprimer ?
 <!-- fiche: faq-rapport-pdf | questions: puis je obtenir un rapport pdf ; rapport à rendre pour mon mémoire ; imprimer l'analyse ; le rapport est il en anglais ; exporter les résultats ; rapport pour mon client ; le rapport reprend-il mes réglages | mots: rapport PDF, export, impression, mémoire, synthèse, document, annexe, reportlab -->
 
-**Oui.** En haut de la page, sous le bandeau, cliquez sur [[Rapport PDF]], puis sur [[Télécharger le rapport PDF]].
+**Oui.** En haut de la page, sous le bandeau, cliquez sur [[Créer le rapport PDF]], puis sur [[Télécharger le rapport PDF]].
 
 ### Son contenu
 

@@ -27,8 +27,8 @@ Les opérations (dates, quantités, prix, frais, dividendes) viennent uniquement
 
 ### Où voir la source des cours
 
-- Dans le bandeau en haut de page : « Cours en direct · Yahoo Finance » (point vert) ou « Cours en cache (hors ligne) » (point orange), et la mention « Données au » suivie de la date du dernier cours de l'historique.
-- Si Yahoo Finance ne répond pas (panne, ou trop de requêtes quand beaucoup d'étudiants l'utilisent en même temps), l'application réessaie une fois, puis interroge les **sources de secours gratuites** : la BCE pour les taux de change, Stooq pour les actions et ETF des places couvertes. Le bandeau affiche alors « Cours en direct · sources de secours (Yahoo Finance injoignable) ». Les titres qu'aucune source ne donne (par exemple certaines valeurs de Paris) reprennent les derniers cours gardés en mémoire.
+- Dans le bandeau en haut de page : « Cours en direct (Yahoo Finance) » (point vert) ou « Cours en cache (hors ligne) » (point orange), et la mention « Données au » suivie de la date du dernier cours de l'historique.
+- Si Yahoo Finance ne répond pas (panne, ou trop de requêtes quand beaucoup d'étudiants l'utilisent en même temps), l'application réessaie une fois, puis interroge les **sources de secours gratuites** : la BCE pour les taux de change, Stooq pour les actions et ETF des places couvertes. Le bandeau affiche alors « Cours en direct (sources de secours : Yahoo Finance injoignable) ». Les titres qu'aucune source ne donne (par exemple certaines valeurs de Paris) reprennent les derniers cours gardés en mémoire.
 - En bas de la barre latérale, la ligne « Cours » : « Yahoo Finance (en direct) », ou « cache local du » suivi d'une date, avec la mention « Yahoo Finance injoignable ».
 
 ## Quels cours exactement le logiciel utilise-t-il ?
@@ -178,7 +178,7 @@ Le logiciel garde les cours à deux endroits pour éviter de les retélécharger
 
 Les résultats d'une analyse sont gardés en mémoire **une heure** tant que le portefeuille et les paramètres ne changent pas : la page reste rapide. Pendant ce temps, les cours ne sont pas redemandés à Yahoo Finance. Le résultat de la lecture automatique d'un fichier importé est gardé de la même façon.
 
-Le bouton [[Actualiser les cours]], en haut de la page sous le bandeau, efface toute cette mémoire et relance la page : les cours sont téléchargés de nouveau (Internet nécessaire).
+Le bouton [[Actualiser]], en haut à droite de la page, efface toute cette mémoire et relance la page : les cours sont téléchargés de nouveau (Internet nécessaire).
 
 ### 2. Dans des fichiers, pour le hors connexion
 
@@ -198,7 +198,7 @@ La devise de chaque titre, une fois connue, est gardée **sans limite de durée*
 
 ### Vider les caches
 
-[[Actualiser les cours]] vide la mémoire d'une heure. Les fichiers `cache_*.csv` peuvent être supprimés sans risque : ils sont recréés à la prochaine analyse en ligne. Hors connexion, en revanche, ils ne seront plus disponibles.
+[[Actualiser]] vide la mémoire d'une heure. Les fichiers `cache_*.csv` peuvent être supprimés sans risque : ils sont recréés à la prochaine analyse en ligne. Hors connexion, en revanche, ils ne seront plus disponibles.
 
 ## La mémoire des titres reconnus
 <!-- fiche: sources-memoire-titres | questions: le logiciel se souvient-il des titres que j'ai importés ; c'est quoi memoire.csv ; un isin mal reconnu revient à chaque import ; corriger une mauvaise correspondance isin ticker ; pourquoi le titre est reconnu sans internet ; effacer la mémoire des titres ; le mauvais ticker est proposé à chaque fois | mots: mémoire, memoire.csv, correspondances, ISIN, ticker, apprentissage, reconnaissance, hors connexion -->
@@ -588,7 +588,7 @@ Le logiciel ne permet pas de saisir un cours à la main : il faut trouver la cau
 
 ### 1. Vérifiez la source et la date
 
-Le bandeau indique-t-il « Cours en cache (hors ligne) » ? Si oui, les cours datent du jour indiqué dans la barre latérale. Reconnectez-vous à Internet et cliquez sur [[Actualiser les cours]].
+Le bandeau indique-t-il « Cours en cache (hors ligne) » ? Si oui, les cours datent du jour indiqué dans la barre latérale. Reconnectez-vous à Internet et cliquez sur [[Actualiser]].
 
 ### 2. Vérifiez le ticker et la place
 
@@ -604,7 +604,7 @@ Une perte d'environ 50 %, 67 % ou 90 % apparue d'un coup évoque une division d'
 
 ### 5. Comparez avec une autre source
 
-Comparez le cours au site de votre courtier, à celui de la bourse concernée, ou à la page du titre sur Yahoo Finance. Si Yahoo Finance lui-même affiche une valeur fausse, le logiciel la reprend : attendez sa correction, puis cliquez sur [[Actualiser les cours]]. Les nouvelles valeurs remplacent alors les anciennes dans la base locale.
+Comparez le cours au site de votre courtier, à celui de la bourse concernée, ou à la page du titre sur Yahoo Finance. Si Yahoo Finance lui-même affiche une valeur fausse, le logiciel la reprend : attendez sa correction, puis cliquez sur [[Actualiser]]. Les nouvelles valeurs remplacent alors les anciennes dans la base locale.
 
 ### 6. Vérifiez vos opérations
 
@@ -656,7 +656,7 @@ Les calculs restent justes, mais arrêtés à cette date : la valeur actuelle es
 
 ### Obtenir des cours plus récents
 
-- Reconnectez-vous à Internet, puis cliquez sur [[Actualiser les cours]] : les cours manquants sont téléchargés et ajoutés à la base.
+- Reconnectez-vous à Internet, puis cliquez sur [[Actualiser]] : les cours manquants sont téléchargés et ajoutés à la base.
 - Depuis le code source, `python construire_base_titres.py --mise-a-jour` met à jour toute la base en quelques minutes.
 - Installer la dernière version du logiciel apporte une base plus récente.
 

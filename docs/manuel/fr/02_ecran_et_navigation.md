@@ -10,16 +10,16 @@ L'écran est divisé en deux parties : la **barre latérale**, à gauche, qui re
 
 ### La barre latérale, de haut en bas
 
-1. **L'en-tête** : le monogramme « PT », le nom « Portfolio Tracker » et la mention « Master G2C ».
+1. **L'en-tête** : le logo (un P dont la boucle est un anneau de répartition, la moitié basse en doré), le nom « Portfolio Tracker » et la mention « Master G2C ».
 2. **L'espace personnel** : la mention « Espace personnel chiffré » et le lien [[Se connecter]]. Une fois connecté, vos initiales, votre identifiant et les liens [[Mon compte]] et [[Déconnexion]].
-3. **Espace de travail** : le menu des quatre espaces (Analyse du portefeuille, Conseil patrimonial, Gestion d'actifs, Manuel et aide), chacun avec une ligne de description grise. L'espace affiché est surligné en bleu clair, avec un trait bleu à gauche. 
+3. **Espace de travail** : le menu des quatre espaces (Analyse du portefeuille, Conseil patrimonial, Gestion d'actifs, Manuel et aide), chacun avec une ligne de description grise. L'espace affiché est surligné. 
 4. **Portefeuille** : la liste des portefeuilles, puis la zone « Importer un relevé » (bouton [[Parcourir]], ou glisser-déposer le fichier : PDF, CSV, Excel ou photo), puis le lien [[Ajouter des opérations]].
 5. **Affichage** : sur une même ligne, la langue (FR · EN) et le fond (Clair · Nuit), puis le sélecteur **Expert · Essentiel** qui choisit les onglets affichés (voir la fiche sur le mode Essentiel). L'option active est surlignée.
-6. **Outils et paramètres** : un menu qui contient le [[Modèle de fichier]], l'[[Ouvrir l'assistant d'import]] (quand un fichier est envoyé), l'indice de référence et le taux sans risque. La petite ligne grise dessous résume les réglages en cours. (Le niveau de confiance de la VaR se règle dans l'onglet Risque, le seul où il sert.)
+6. **Outils et paramètres** : un menu qui contient le [[Télécharger le modèle]], l'[[Ouvrir l'assistant d'import]] (quand un fichier est envoyé), l'indice de référence et le taux sans risque. La petite ligne grise dessous résume les réglages en cours. (Le niveau de confiance de la VaR se règle dans l'onglet Risque, le seul où il sert.)
 7. **Détails du fichier** : un menu replié qui contient les informations sur le portefeuille analysé (fichier, période, provenance des cours, taux de change). La ligne grise dessous rappelle le nombre d'opérations et la période.
 8. Le bouton **Signaler un problème** et le numéro de version.
 
-Les boutons [[Rapport PDF]], [[Excel]] et [[Actualiser les cours]] sont empilés en haut à droite de la zone principale, juste sous le bandeau bleu.
+Les boutons [[Créer le rapport PDF]], [[Exporter en Excel]] et [[Actualiser]] sont en haut à droite de la zone principale, sur la même ligne que le titre de la page.
 
 Le bloc 7 n'apparaît qu'une fois un portefeuille analysé : ils sont absents dans l'espace « Manuel et aide » et sur les pages « Mon compte » et « Ajouter des opérations ».
 
@@ -27,7 +27,7 @@ En bas à droite de l'écran, sur toutes les pages, le bouton [[Aide]] ouvre un 
 
 ### La zone principale
 
-Dans les espaces d'analyse, elle commence par un bandeau bleu (titre, période, indice de référence, provenance des cours), un grand bloc avec les trois chiffres essentiels (valeur actuelle, coût d'achat des titres, gain total) et, à sa droite, les boutons [[Rapport PDF]] · [[Excel]] · [[Actualiser les cours]], puis une ligne de petites cartes (le solde espèces seul en mode Essentiel), puis des onglets de l'espace choisi. Un pied de page rappelle les sources (Yahoo Finance pour les cours, BCE pour le taux sans risque) et que l'outil est pédagogique : il ne constitue pas un conseil en investissement.
+Dans les espaces d'analyse, elle commence par un en-tête (titre, provenance des cours, période, nombre de lignes, indice de référence, et les boutons à droite), puis un grand bloc : à gauche la valeur du portefeuille, sa variation et sa courbe sur la période choisie, à droite le gain total, le coût d'achat des titres et le TRI. Viennent ensuite quatre tuiles (le solde espèces seul en mode Essentiel), puis les onglets de l'espace choisi. Un pied de page rappelle les sources (Yahoo Finance pour les cours, BCE pour le taux sans risque) et que l'outil est pédagogique : il ne constitue pas un conseil en investissement.
 
 ### Si la barre latérale est masquée
 
@@ -60,7 +60,7 @@ La langue est gardée pendant toute la session. Elle n'est pas enregistrée dans
 ## Activer le mode nuit (fond sombre)
 <!-- fiche: ecran-mode-nuit | questions: comment mettre le mode sombre ; dark mode ; l'écran est trop blanc ça fait mal aux yeux ; passer en mode nuit ; revenir en mode clair ; le mode nuit n'est pas gardé ; pourquoi le pdf est blanc alors que je suis en mode nuit ; mettre le fond en noir | mots: mode nuit, mode sombre, dark mode, thème, fond noir, bleu nuit, clair, affichage -->
 
-Le sélecteur de fond se trouve dans la rubrique **Affichage** de la barre latérale, à droite (sur la même ligne que la langue) : cliquez sur **Nuit** pour un fond bleu nuit, sur **Clair** pour revenir au fond blanc. Le mode clair est celui de départ.
+Le sélecteur de fond se trouve dans la rubrique **Affichage** de la barre latérale, à droite (sur la même ligne que la langue) : cliquez sur **Nuit** pour un fond bleu nuit, sur **Clair** pour un fond blanc. Le mode nuit est celui de départ (depuis le 22/12/2026).
 
 ### Ce qui change
 
@@ -92,7 +92,7 @@ Le menu **Espace de travail**, dans la barre latérale, propose quatre espaces. 
 
 ### Ce qui est commun
 
-Les trois premiers espaces analysent le même portefeuille avec les mêmes paramètres. Ils affichent tous le bandeau bleu et les chiffres clés en haut de page. Le logiciel s'ouvre sur « Analyse du portefeuille ».
+Les trois premiers espaces analysent le même portefeuille avec les mêmes paramètres. Ils affichent tous le même en-tête et les chiffres clés en haut de page. Le logiciel s'ouvre sur « Analyse du portefeuille ».
 
 L'espace « Manuel et aide » s'ouvre même si aucun portefeuille n'a pu être chargé : vous pouvez toujours y chercher de l'aide.
 
@@ -286,7 +286,7 @@ Le détail des méthodes de calcul de la VaR est expliqué dans le chapitre cons
 ## Le bandeau en haut de page et la pastille « Cours en direct »
 <!-- fiche: ecran-bandeau | questions: que veut dire cours en cache hors ligne ; pastille orange en haut à droite ; point vert cours en direct ; données au quelle date ; le bandeau bleu en haut ça indique quoi ; pourquoi mes cours ne sont pas à jour ; nombre de lignes dans le bandeau ; c'est quoi la date en haut à droite | mots: bandeau, en-tête, header, cours en direct, cours en cache, hors ligne, pastille, point vert, point orange, date des données -->
 
-Dans les espaces d'analyse, la zone principale commence par un bandeau bleu.
+Dans les espaces d'analyse, la zone principale commence par un en-tête : le titre de la page, puis la période, le nombre de lignes, l'indice de référence et la provenance des cours.
 
 ### À gauche
 
@@ -298,42 +298,44 @@ Dans les espaces d'analyse, la zone principale commence par un bandeau bleu.
 
 | Pastille | Signification |
 |---|---|
-| Point vert, « Cours en direct · Yahoo Finance » | Les derniers cours ont été téléchargés auprès de Yahoo Finance lors de l'analyse |
-| Point orange, « Hors ligne · cours du 08/10/2026 » | Yahoo Finance n'a pas répondu : le logiciel utilise les derniers cours enregistrés sur l'ordinateur, à la date indiquée (« Cours en cache (hors ligne) » si cette date est inconnue) |
+| Point vert, « Cours en direct (Yahoo Finance) » | Les derniers cours ont été téléchargés auprès de Yahoo Finance lors de l'analyse |
+| Point orange, « Hors ligne : cours du 08/10/2026 » | Yahoo Finance n'a pas répondu : le logiciel utilise les derniers cours enregistrés sur l'ordinateur, à la date indiquée (« Cours en cache (hors ligne) » si cette date est inconnue) |
 
 Sous la pastille, la mention « Données au » donne la date du dernier cours de l'historique : c'est la date à laquelle le portefeuille est valorisé.
 
 ### Si la pastille est orange
 
-Les calculs restent justes, mais à la date des derniers cours connus. Vérifiez votre connexion Internet, puis cliquez sur [[Actualiser les cours]] en haut de la page, sous le bandeau. La ligne « Cours » des informations de la barre latérale précise la date du cache utilisé.
+Les calculs restent justes, mais à la date des derniers cours connus. Vérifiez votre connexion Internet, puis cliquez sur [[Actualiser]] en haut de la page, sous le bandeau. La ligne « Cours » des informations de la barre latérale précise la date du cache utilisé.
 
 ### Bon à savoir
 
-Les résultats d'une analyse sont gardés en mémoire pendant une heure. La pastille décrit la situation au moment de ce calcul : une pastille verte d'il y a quarante minutes ne garantit pas des cours de la dernière minute. Le bouton [[Actualiser les cours]] force un nouveau téléchargement.
+Les résultats d'une analyse sont gardés en mémoire pendant une heure. La pastille décrit la situation au moment de ce calcul : une pastille verte d'il y a quarante minutes ne garantit pas des cours de la dernière minute. Le bouton [[Actualiser]] force un nouveau téléchargement.
 
 ## Les chiffres clés en haut de page
 <!-- fiche: ecran-chiffres-cles | questions: que veulent dire les chiffres en haut ; c'est quoi les cartes en haut ; c'est quoi le coût d'achat des titres ; c'est quoi investi au pru ; valeur actuelle comment est elle calculée ; gain total ça comprend les dividendes ; perf annualisée c'est quoi ; à quoi sert le point d'interrogation sur les cartes ; le chiffre sous la volatilité c'est quoi ; max drawdown en haut de page | mots: chiffres clés, KPI, indicateurs, cartes, valeur actuelle, gain total, performance annualisée, volatilité, Sharpe, max drawdown, synthèse | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, montant_investi, gain_total, twr_annualise, volatilite, sharpe, max_drawdown -->
 
-Sous le bandeau, un grand bloc met en avant les trois chiffres qui comptent le plus ; une ligne de petites cartes complète. Ils restent affichés dans les trois espaces d'analyse. Survolez le petit **?** à côté d'un intitulé pour lire sa définition.
+Sous l'en-tête, un grand bloc met en avant la valeur du portefeuille et sa courbe, avec à droite le gain total, le coût d'achat et le TRI ; quatre tuiles complètent. Ils restent affichés dans les trois espaces d'analyse. Survolez le petit **?** à côté d'un intitulé pour lire sa définition.
 
 ### Le grand bloc
 
 | Chiffre | Contenu | Ligne du dessous |
 |---|---|---|
-| Valeur actuelle | Quantité × dernier cours, pour chaque ligne détenue, en euros | La valeur avec les espèces, si le solde est connu |
-| Coût d'achat des titres | Ce que vous ont coûté les titres détenus aujourd'hui : quantité × PRU, frais d'achat compris | « au PRU, frais d'achat compris » |
-| Gain total | Plus-values latentes + plus-values réalisées + dividendes − frais de compte | Pastille : gain ÷ coût d'achat des titres, puis le détail (latentes, réalisées, dividendes) |
+| Valeur du portefeuille | Quantité × dernier cours, pour chaque ligne détenue, en euros | Pastille : performance de la période choisie hors versements et retraits (méthode TWR), puis le gain en euros sur la période ; la valeur avec les espèces, si le solde est connu |
+| Courbe | Valeur du portefeuille jour par jour ; boutons **1M**, **6M**, **1A**, **3A**, **Tout** (seules les périodes couvertes par l'historique sont proposées) | Survolez la courbe pour lire la date et la valeur |
+| Gain total | Plus-values latentes + plus-values réalisées + dividendes − frais de compte | Gain ÷ coût d'achat des titres ; le détail (latentes, réalisées, dividendes, frais de compte) est en bas de la colonne |
+| Coût d'achat des titres | Ce que vous ont coûté les titres détenus aujourd'hui : quantité × PRU, frais d'achat compris | « Au prix de revient, frais d'achat compris » |
+| TRI annuel | Taux de rendement interne : tient compte de la date et du montant de chaque versement | Masqué pour un portefeuille de moins de 20 jours de cotation |
 
-### Les petites cartes
+### Les tuiles
 
-| Carte | Grand chiffre | Ligne du dessous |
-|---|---|---|
-| Solde espèces | Versements − retraits − achats + ventes + dividendes − frais (avec le crayon ✏️ pour le saisir) | D'où vient le solde |
-| Volatilité | Écart-type des rendements quotidiens × √252 | Volatilité de l'indice de référence |
-| Sharpe | (Rendement − taux sans risque) / volatilité | Sharpe de l'indice de référence |
-| Max drawdown | Pire baisse depuis un plus haut | Date du point le plus bas |
+| Tuile | Grand chiffre | Mini-courbe | Ligne du dessous |
+|---|---|---|---|
+| Solde espèces | Versements − retraits − achats + ventes + dividendes − frais (bouton [[Modifier]] pour le saisir) | — | Part des espèces dans le compte |
+| Volatilité | Écart-type des rendements quotidiens × √252 | Volatilité sur 3 mois glissants (2 dernières années) | Volatilité de l'indice de référence |
+| Ratio de Sharpe | (Rendement − taux sans risque) / volatilité | Sharpe sur 12 mois glissants (3 dernières années) | Sharpe de l'indice de référence |
+| Pire baisse | Plus forte baisse depuis un plus haut (max drawdown) | Écart au plus haut, en rouge | Date du point le plus bas |
 
-En mode Essentiel, seule la carte Solde espèces est affichée.
+En mode Essentiel, seule la tuile Solde espèces est affichée. Les mini-courbes montrent une tendance, sans axe : le chiffre exact est le grand chiffre.
 
 ### Lire les couleurs
 
@@ -362,8 +364,8 @@ Au premier lancement, une carte **Bienvenue dans Portfolio Tracker** s'affiche e
 
 ### Les boutons de la carte
 
-- [[J'ai compris]] ferme la carte. Elle ne revient plus sur cet ordinateur (ni dans votre compte, si vous êtes connecté).
-- [[Modèle de fichier]] télécharge un fichier CSV prêt à remplir.
+- [[Masquer ce guide]] ferme la carte. Elle ne revient plus sur cet ordinateur (ni dans votre compte, si vous êtes connecté).
+- [[Télécharger le modèle]] télécharge un fichier CSV prêt à remplir.
 - [[Lire le manuel]] ouvre l'espace « Manuel et aide ».
 
 ### Le bandeau « portefeuille d'exemple »
@@ -388,7 +390,7 @@ Dans la rubrique « Affichage » de la barre latérale, le sélecteur **Expert �
 ## Exporter le portefeuille vers Excel
 <!-- fiche: ecran-export-excel | questions: exporter vers excel ; télécharger mes positions en xlsx ; avoir mes données dans un tableur ; export excel de la performance ; bouton excel ; refaire mes calculs dans excel ; télécharger le tableau des positions | mots: Excel, xlsx, export, tableur, télécharger, classeur, feuilles -->
 
-Le bouton [[Excel]], en haut de la page entre [[Rapport PDF]] et [[Actualiser les cours]], télécharge en un clic un classeur `portefeuille_AAAAMMJJ.xlsx`.
+Le bouton [[Exporter en Excel]], en haut de la page entre [[Créer le rapport PDF]] et [[Actualiser]], télécharge en un clic un classeur `portefeuille_AAAAMMJJ.xlsx`.
 
 | Feuille | Contenu |
 |---|---|
@@ -408,14 +410,14 @@ Le rapport PDF rassemble l'analyse complète du portefeuille dans un document pr
 
 ### En deux temps
 
-1. En haut de la page, sous le bandeau bleu, cliquez sur [[Rapport PDF]]. Le message « Génération du rapport... » s'affiche pendant la préparation, qui peut prendre quelques secondes.
+1. En haut à droite de la page, cliquez sur [[Créer le rapport PDF]]. Le message « Génération du rapport... » s'affiche pendant la préparation, qui peut prendre quelques secondes.
 2. Le bouton devient [[Télécharger le rapport PDF]]. Cliquez dessus : le fichier est enregistré par votre navigateur, en général dans le dossier Téléchargements.
 
 Le fichier s'appelle `rapport_portefeuille_` suivi de la date des dernières données, par exemple `rapport_portefeuille_20261006.pdf`.
 
 ### Le bouton de téléchargement a disparu
 
-Le téléchargement n'est proposé que si le rapport correspond exactement aux réglages actuels. Si vous changez de portefeuille, d'indice de référence, de taux sans risque ou de niveau de VaR, le bouton [[Rapport PDF]] réapparaît : cliquez de nouveau pour préparer un rapport à jour.
+Le téléchargement n'est proposé que si le rapport correspond exactement aux réglages actuels. Si vous changez de portefeuille, d'indice de référence, de taux sans risque ou de niveau de VaR, le bouton [[Créer le rapport PDF]] réapparaît : cliquez de nouveau pour préparer un rapport à jour.
 
 ### Toujours en français et en clair
 
@@ -458,7 +460,7 @@ Si un calcul est impossible (par exemple l'optimisation, avec trop peu de titres
 ## Actualiser les cours
 <!-- fiche: ecran-actualiser-cours | questions: comment mettre à jour les cours ; les prix ne sont pas ceux d'aujourd'hui ; rafraichir les données ; le bouton actualiser les cours ne fait rien ; forcer le téléchargement des cours ; refresh ; les cours datent d'hier ; recharger la page | mots: actualiser, rafraîchir, refresh, mise à jour des cours, cache, recharger, cours du jour, Yahoo Finance -->
 
-Le bouton [[Actualiser les cours]] se trouve en haut de la page, sous le bandeau bleu, à droite des boutons du rapport PDF et d'Excel.
+Le bouton [[Actualiser]] se trouve en haut à droite de la page, à côté des boutons du rapport PDF et d'Excel.
 
 ### À quoi il sert
 
@@ -614,7 +616,7 @@ Cliquez et faites glisser la souris sur la zone qui vous intéresse : le graphiq
 
 ### Choisir une période
 
-Les graphiques « Évolution du portefeuille » et la comparaison avec l'indice ont des boutons au-dessus de la courbe : **1M** (un mois), **6M** (six mois), **YTD** (depuis le 1er janvier), **1A** (un an) et **Tout**.
+La courbe du grand bloc a ses propres boutons (1M, 6M, 1A, 3A, Tout), à droite au-dessus d'elle. Les graphiques « Évolution du portefeuille » (onglet Performance) et la comparaison avec l'indice ont des boutons au-dessus de la courbe : **1M** (un mois), **6M** (six mois), **YTD** (depuis le 1er janvier), **1A** (un an) et **Tout**.
 
 ### Masquer ou isoler une courbe
 

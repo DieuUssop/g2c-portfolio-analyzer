@@ -191,8 +191,11 @@ def afficher(res, cle, code_indice):
             html(ui.titre_section(t("Exposition réelle aux devises"),
                                   t("Tout le portefeuille, ETF répartis selon les pays de leur indice")))
             parts = gi.parts_anneau(devises, positions["valeur"].sum())
-            graphique(gi.fig_anneau(devises, positions["valeur"].sum(), parts=parts))
-            html(ui.legende_parts(parts))
+            if len(parts) <= 4:
+                graphique(gi.fig_anneau(devises, positions["valeur"].sum(), parts=parts))
+                html(ui.legende_parts(parts))
+            else:
+                html(ui.barres_parts(parts))
             html(ui.note(t("Un ETF coté en euros reste exposé aux devises des actions qu'il contient, sauf s'il "
                            "est couvert (« EUR Hedged »). L'or, coté en dollars, est compté à part.")))
         with droite, st.container(border=True):
@@ -263,8 +266,7 @@ def _correlations(positions, div):
                                    key="vue_correlations") or defaut
         if vue == "titre":
             html(ui.titre_section(t("Corrélations entre les titres"),
-                                  t("Titres regroupés par blocs qui évoluent ensemble · rouge = évoluent ensemble, "
-                                    "bleu = en sens inverse")))
+                                  t('Titres regroupés par blocs qui évoluent ensemble. En rouge, ils évoluent ensemble ; en bleu, en sens inverse.')))
             graphique(gi.fig_correlations(div["correlations"], div["ordre"], positions["nom"].to_dict()))
         else:
             groupes = positions[vue].map(td)

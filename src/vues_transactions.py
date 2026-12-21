@@ -128,8 +128,7 @@ def _consultation(transactions, choix_types, choix_titres):
             "frais": st.column_config.NumberColumn(t("Frais"), format=langues.eur_colonne("%.2f")),
             "montant_total": st.column_config.NumberColumn(
                 t("Montant total (€)"), format=langues.eur_colonne("%+.2f"),
-                help=t("Achat : −(quantité × prix + frais) · vente : quantité × prix − frais · dividende : net reçu "
-                       "· versement + · retrait et frais −")),
+                help=t('Achat : −(quantité × prix + frais) ; vente : quantité × prix − frais ; dividende : net reçu ; versement + ; retrait et frais −')),
             "devise": st.column_config.TextColumn(t("Devise")),
             "prix_devise": st.column_config.NumberColumn(t("Prix en devise"), format=langues.nombre_colonne("%.2f"),
                                                          help=t("Prix saisi, avant conversion en euros")),
@@ -328,7 +327,7 @@ def effet_change(tableau, positions):
     with st.container(border=True):
         html(ui.titre_section(
             t("Effet marché et effet change"),
-            t("Titres cotés hors zone euro · effet change total {change}, effet marché {marche}",
+            t('Titres cotés hors zone euro. Effet change total {change}, effet marché {marche}',
               change=euros(total_change, signe=True), marche=euros(total_marche, signe=True))))
         st.dataframe(
             lignes[["ticker", "nom", "devise", "taux_achat", "taux_actuel", "effet_marche", "effet_change",

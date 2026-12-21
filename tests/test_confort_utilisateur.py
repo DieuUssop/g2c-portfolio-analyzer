@@ -348,15 +348,66 @@ def test_fenetre_agrandie_sous_windows(monkeypatch):
     assert lanceur.options_fenetre() == ["--window-size=1280,800"]
 
 
-def test_heros_et_mode_nuit():
+def test_heros_et_mode_clair():
     from src import interface, theme
-    bloc = interface.heros(("Valeur actuelle", "6 728 €", "Avec les espèces : 6 763 €"),
-                           ("Coût d'achat des titres", "6 908 €", "au PRU"),
-                           ("Gain total", "−113 €", "−1,63 %", "negative",
-                            [("Latentes", -180.0, True), ("Réalisées", 67.0, True)]),
-                           lambda x, signe=False: f"{x:+.0f} €")
-    assert "heros-grand" in bloc and "−1,63 %" in bloc and "Coût d&#x27;achat" in bloc
-    # composants récents de Streamlit (react-aria) couverts par le mode nuit
+    bloc = interface.heros("Valeur du portefeuille", "6 728 €", delta=("−1,63 %", "negative", "−113 € sur 1 an"),
+                           detail="Avec les espèces : 6 763 €")
+    assert "heros-grand" in bloc and "▼ −1,63 %" in bloc and "<span>\u202f€</span>" in bloc
+    synthese = interface.synthese_heros([("Coût d'achat des titres", "6 908 €", "au PRU", "", "")],
+                                        [("Latentes", -180.0, True), ("Dividendes", 0.0, False)],
+                                        lambda x, signe=False: f"{x:+.0f} €")
+    assert "Coût d&#x27;achat" in synthese and "Latentes" in synthese and "Dividendes" not in synthese
+    # thème de base : nuit ; le mode clair repeint aussi les composants récents de Streamlit (react-aria)
     for selecteur in ('button[data-variant="segmented_control"]', '[data-testid="stPopoverButton"]',
                       'VirtualDropdown', '.react-aria-ComboBox'):
-        assert selecteur in theme.CSS_NUIT
+        assert selecteur in theme.CSS_CLAIR
+
+
+def test_mini_courbe_et_tuile():
+    from src import interface
+    courbe = interface.mini_courbe(range(500))
+    assert courbe.count(" L") == 2 * 59 + 2 and "viewBox" in courbe   # 60 points au plus (trait + aire fermée)
+    assert interface.mini_courbe([1.0]) == ""                      # pas de courbe avec un seul point
+    tuile = interface.carte("Volatilité", "9,64 %", detail="Indice 14,74 %", courbe=courbe)
+    assert "kpi-courbe" in tuile and "9,64 %" in tuile
+
+
+def test_mac_profil_de_navigateur_separe(monkeypatch, tmp_path):
+    """Mac (09/12/2026) : Chrome refusait le profil habituel (« SingletonLock: Operation not permitted »)."""
+    import lanceur
+    monkeypatch.setattr(lanceur.sys, "platform", "darwin")
+    monkeypatch.setattr(lanceur.os, "name", "posix")
+    monkeypatch.setattr(lanceur, "dossier_profil_mac", lambda: tmp_path / "navigateur")
+    commande = lanceur.commande_navigateur("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                                           "http://localhost:8501")
+    assert f"--user-data-dir={tmp_path / 'navigateur'}" in commande and "--app=http://localhost:8501" in commande
+    assert (tmp_path / "navigateur").is_dir()
+    monkeypatch.setattr(lanceur.sys, "platform", "win32")
+    monkeypatch.setattr(lanceur.os, "name", "nt")
+    assert not any(o.startswith("--user-data-dir") for o in lanceur.commande_navigateur("msedge.exe", "x"))
+
+
+def test_navigateur_qui_echoue_remplace_par_le_navigateur_par_defaut(monkeypatch):
+    import subprocess
+    import lanceur
+
+    class Echec:
+        def __init__(self, *a, **k):
+            pass
+
+        def wait(self, timeout=None):
+            return 1                                    # le navigateur s'arrête aussitôt (erreur)
+    ouverts = []
+    monkeypatch.setattr(lanceur, "navigateur_application", lambda: "chrome")
+    monkeypatch.setattr(lanceur.subprocess, "Popen", Echec)
+    monkeypatch.setattr(lanceur.webbrowser, "open", ouverts.append)
+    lanceur.ouvrir("http://localhost:8501")
+    assert ouverts == ["http://localhost:8501"]
+
+    class Ouvert(Echec):
+        def wait(self, timeout=None):
+            raise subprocess.TimeoutExpired("chrome", timeout)
+    ouverts.clear()
+    monkeypatch.setattr(lanceur.subprocess, "Popen", Ouvert)
+    lanceur.ouvrir("http://localhost:8501")
+    assert ouverts == []

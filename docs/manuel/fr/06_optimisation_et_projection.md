@@ -326,7 +326,7 @@ Ce message, suivi d'une explication, apparaît en cas d'échec du calcul. Causes
 - l'optimiseur numérique n'a pas convergé (message « L'optimisation n'a pas convergé ») ;
 - un titre n'a pas assez d'historique commun avec les autres pour estimer les covariances.
 
-Essayez un autre [[Poids maximal par titre]] ou [[Actualiser les cours]]. Si la frontière seule échoue alors que les deux portefeuilles remarquables sont calculés, le logiciel trace une frontière approchée (voir la fiche correspondante).
+Essayez un autre [[Poids maximal par titre]] ou [[Actualiser]]. Si la frontière seule échoue alors que les deux portefeuilles remarquables sont calculés, le logiciel trace une frontière approchée (voir la fiche correspondante).
 
 Avec 2 ou 3 titres, le curseur du poids maximal ne propose que des plafonds compatibles avec un investissement à 100 % et démarre sur « sans limite ».
 

@@ -99,7 +99,7 @@ def afficher(session, exemple, fichiers_envoyes, modele_csv):
             t("Trois étapes pour analyser votre propre portefeuille. En attendant, un portefeuille d'exemple "
               "est affiché ci-dessous."),
             [(t("Importer vos opérations"),
-              t("Glissez votre relevé de courtier (PDF, CSV, Excel ou photo) dans la zone « Données » de la "
+              t("Glissez votre relevé de courtier (PDF, CSV, Excel ou photo) dans la zone « Importer un relevé » de la "
                 "barre latérale, à gauche. Il est lu automatiquement.")),
              (t("Vérifier le solde espèces"),
               t("Sous la carte « Solde espèces », le crayon ✏️ permet de recopier le solde de votre relevé.")),
@@ -107,15 +107,15 @@ def afficher(session, exemple, fichiers_envoyes, modele_csv):
               t("L'encadré « Ce qu'il faut retenir » résume la performance, le principal risque et une piste. "
                 "Connectez-vous pour enregistrer vos portefeuilles (chiffrés)."))]))
         html(ui.surligner_depot())
-        a, b, c, _ = st.columns([1.2, 1.4, 1.4, 2])
-        a.button(t("J'ai compris"), type="primary", key="fermer_bienvenue", on_click=_fermer, args=(session,))
-        b.download_button(t("Modèle de fichier"), data=modele_csv.encode("utf-8-sig"),
+        a = b = c = st.container(horizontal=True, key="boutons_bienvenue")   # boutons côte à côte, à leur largeur
+        a.button(t("Masquer ce guide"), type="primary", key="fermer_bienvenue", on_click=_fermer, args=(session,))
+        b.download_button(t("Télécharger le modèle"), data=modele_csv.encode("utf-8-sig"),
                           file_name="modele_transactions.csv", mime="text/csv", icon=":material/description:",
                           key="modele_bienvenue")
         c.button(t("Lire le manuel"), icon=":material/menu_book:", key="manuel_bienvenue", on_click=_aller_manuel)
     elif exemple and not fichiers_envoyes:
         html(ui.bandeau_exemple(t("Vous regardez un portefeuille d'exemple. Pour analyser le vôtre : glissez votre "
-                                  "relevé dans la zone « Données » de la barre latérale.")))
+                                  "relevé dans la zone « Importer un relevé » de la barre latérale.")))
 
 
 # ----------------------------------------------------------------------

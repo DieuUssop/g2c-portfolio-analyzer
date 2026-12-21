@@ -481,4 +481,4 @@ Compare strategies with one another rather than retaining an absolute figure, an
 
 ### In case of the "Backtest unavailable" message
 
-The message is followed by the cause. It appears, for example, if the common history of your securities is empty or too short. Check your prices with [[Refresh prices]].
+The message is followed by the cause. It appears, for example, if the common history of your securities is empty or too short. Check your prices with [[Refresh]].

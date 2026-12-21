@@ -10,16 +10,16 @@ The screen is split into two parts: the **sidebar**, on the left, which groups a
 
 ### The sidebar, from top to bottom
 
-1. **The header**: the "PT" monogram, the name "Portfolio Tracker" and the label "Master G2C".
+1. **The header**: the logo (a P whose bowl is an allocation ring, its lower half in gold), the name "Portfolio Tracker" and the label "Master G2C".
 2. **The personal space**: the label "Encrypted personal space" and the [[Sign in]] link. Once signed in, your initials, your username and the [[My account]] and [[Sign out]] links.
-3. **Workspace**: the menu of the four workspaces (Portfolio analysis, Wealth advisory, Asset management, Manual and help), each with a grey line of description. The workspace on screen is highlighted in light blue, with a blue bar on the left. 
+3. **Workspace**: the menu of the four workspaces (Portfolio analysis, Wealth advisory, Asset management, Manual and help), each with a grey line of description. The workspace on screen is highlighted. 
 4. **Portfolio**: the list of portfolios, then the "Import a statement" area ([[Browse]] button, or drag and drop the file: PDF, CSV, Excel or photo), then the [[Add transactions]] link.
 5. **Display**: on a single line, the language (FR · EN) and the background (Light · Dark), then the **Expert · Essential** selector, which chooses the tabs shown (see the entry on Essential mode). The active option is highlighted.
-6. **Tools and settings**: a menu that contains the [[File template]], the [[Open the import assistant]] button (when a file has been uploaded), the benchmark index and the risk-free rate. The small grey line below summarises the current settings. (The VaR confidence level is set in the Risk tab, the only place where it is used.)
+6. **Tools and settings**: a menu that contains the [[Download template]], the [[Open the import assistant]] button (when a file has been uploaded), the benchmark index and the risk-free rate. The small grey line below summarises the current settings. (The VaR confidence level is set in the Risk tab, the only place where it is used.)
 7. **File details**: a folded menu with the information about the portfolio being analysed (file, period, source of prices, exchange rates). The grey line below recalls the number of transactions and the period.
 8. The **Report a problem** button and the version number.
 
-The [[PDF report]], [[Excel]] and [[Refresh prices]] buttons are stacked at the top right of the main area, just under the blue banner.
+The [[Create PDF report]], [[Export to Excel]] and [[Refresh]] buttons are at the top right of the main area, on the same line as the page title.
 
 Block 7 only appears once a portfolio has been analysed: they are absent in the "Manual and help" space and on the "My account" and "Add transactions" pages.
 
@@ -27,7 +27,7 @@ At the bottom right of the screen, on every page, the [[Help]] button opens a sm
 
 ### The main area
 
-In the analysis spaces, it begins with a blue banner (title, period, benchmark index, source of prices), followed by a large block with the three essential figures (current value, cost of the securities, total gain) and, to its right, the [[PDF report]] · [[Excel]] · [[Refresh prices]] buttons, then a row of small cards (only the cash balance in Essential mode), then the tabs of the chosen space. A footer recalls the sources (Yahoo Finance for prices, ECB for the risk-free rate) and that the tool is educational: it does not constitute investment advice.
+In the analysis spaces, it begins with a header (title, source of prices, period, number of holdings, benchmark index, and the buttons on the right), then a large block: on the left the portfolio value, its change and its curve over the chosen period, on the right the total gain, the cost of the securities and the IRR. Four tiles follow (only the cash balance in Essential mode), then the tabs of the chosen space. A footer recalls the sources (Yahoo Finance for prices, ECB for the risk-free rate) and that the tool is educational: it does not constitute investment advice.
 
 ### If the sidebar is hidden
 
@@ -60,7 +60,7 @@ The language is kept for the whole session. It is not saved in your account: the
 ## Turning on night mode (dark background)
 <!-- fiche: ecran-mode-nuit | questions: how do I turn on dark mode ; dark mode ; the screen is too white it hurts my eyes ; switch to night mode ; go back to light mode ; night mode is not remembered ; why is the pdf white when I'm in night mode ; make the background black | mots: night mode, dark mode, theme, black background, midnight blue, light, display -->
 
-The background selector is in the **Display** section of the sidebar, on the right (on the same line as the language): click **Dark** for a midnight-blue background, **Light** to return to the white background. Light mode is the starting mode.
+The background selector is in the **Display** section of the sidebar, on the right (on the same line as the language): click **Dark** for a midnight-blue background, **Light** for a white background. Dark mode is the starting mode (since 22/12/2026).
 
 ### What changes
 
@@ -92,7 +92,7 @@ The **Workspace** menu, in the sidebar, offers four workspaces. Click one to dis
 
 ### What they have in common
 
-The first three workspaces analyse the same portfolio with the same settings. They all display the blue banner and the key figures at the top of the page. The software opens on "Portfolio analysis".
+The first three workspaces analyse the same portfolio with the same settings. They all display the same header and the key figures at the top of the page. The software opens on "Portfolio analysis".
 
 The "Manual and help" workspace opens even if no portfolio could be loaded: you can always look for help there.
 
@@ -286,7 +286,7 @@ The details of the VaR calculation methods are explained in the chapter on risk.
 ## The banner at the top of the page and the "Live prices" badge
 <!-- fiche: ecran-bandeau | questions: what does cached prices offline mean ; orange badge at the top right ; green dot live prices ; data as of which date ; what does the blue banner at the top show ; why are my prices not up to date ; number of lines in the banner ; what is the date at the top right | mots: banner, header, live prices, cached prices, offline, badge, green dot, orange dot, data date -->
 
-In the analysis spaces, the main area begins with a blue banner.
+In the analysis spaces, the main area begins with a header: the page title, then the period, the number of holdings, the benchmark index and the source of prices.
 
 ### On the left
 
@@ -298,42 +298,44 @@ In the analysis spaces, the main area begins with a blue banner.
 
 | Badge | Meaning |
 |---|---|
-| Green dot, "Live prices · Yahoo Finance" | The latest prices were downloaded from Yahoo Finance during the analysis |
-| Orange dot, « Offline · prices of 08 Oct 2026 » | Yahoo Finance did not respond: the software is using the latest prices saved on the computer, at the date shown (« Cached prices (offline) » if that date is unknown) |
+| Green dot, "Live prices (Yahoo Finance)" | The latest prices were downloaded from Yahoo Finance during the analysis |
+| Orange dot, « Offline: prices of 08 Oct 2026 » | Yahoo Finance did not respond: the software is using the latest prices saved on the computer, at the date shown (« Cached prices (offline) » if that date is unknown) |
 
 Under the badge, the "Data as of" line gives the date of the last price in the history: this is the date at which the portfolio is valued.
 
 ### If the badge is orange
 
-The calculations remain correct, but as of the date of the latest known prices. Check your Internet connection, then click [[Refresh prices]] at the top of the page, under the banner. The "Prices" line in the sidebar information specifies the date of the cache used.
+The calculations remain correct, but as of the date of the latest known prices. Check your Internet connection, then click [[Refresh]] at the top of the page, under the banner. The "Prices" line in the sidebar information specifies the date of the cache used.
 
 ### Good to know
 
-The results of an analysis are kept in memory for one hour. The badge describes the situation at the time of that calculation: a green badge from forty minutes ago does not guarantee up-to-the-minute prices. The [[Refresh prices]] button forces a new download.
+The results of an analysis are kept in memory for one hour. The badge describes the situation at the time of that calculation: a green badge from forty minutes ago does not guarantee up-to-the-minute prices. The [[Refresh]] button forces a new download.
 
 ## The key figures at the top of the page
 <!-- fiche: ecran-chiffres-cles | questions: what do the figures at the top mean ; what are the cards at the top ; what is the cost of the securities ; what is invested at average cost ; how is the current value calculated ; does total gain include dividends ; what is annualised performance ; what is the question mark on the cards for ; what is the figure under volatility ; max drawdown at the top of the page | mots: key figures, KPI, indicators, cards, current value, total gain, annualised performance, volatility, Sharpe, max drawdown, summary | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, montant_investi, gain_total, twr_annualise, volatilite, sharpe, max_drawdown -->
 
-Under the banner, a large block highlights the three figures that matter most; a row of small cards completes it. They stay displayed in the three analysis workspaces. Hover over the small **?** next to a label to read its definition.
+Under the header, a large block highlights the portfolio value and its curve, with the total gain, the cost and the IRR on the right; four tiles complete it. They stay displayed in the three analysis workspaces. Hover over the small **?** next to a label to read its definition.
 
 ### The large block
 
 | Figure | Content | Line below |
 |---|---|---|
-| Current value | Quantity × latest price, for each line held, in euros | The value including cash, if the balance is known |
-| Cost of the securities | What the securities held today cost you: quantity × average cost, purchase fees included | "at average cost, purchase fees included" |
-| Total gain | Unrealised gains + realised gains + dividends − account fees | Badge: gain ÷ cost of the securities, then the breakdown (unrealised, realised, dividends) |
+| Portfolio value | Quantity × latest price, for each line held, in euros | Badge: performance over the chosen period excluding deposits and withdrawals (TWR method), then the gain in euros over the period; the value including cash, if the balance is known |
+| Curve | Portfolio value day by day; **1M**, **6M**, **1Y**, **3Y**, **All** buttons (only periods covered by the history are offered) | Hover over the curve to read the date and the value |
+| Total gain | Unrealised gains + realised gains + dividends − account fees | Gain ÷ cost of the securities; the breakdown (unrealised, realised, dividends, account fees) is at the bottom of the column |
+| Cost of the securities | What the securities held today cost you: quantity × average cost, purchase fees included | "At cost price, purchase fees included" |
+| Annual IRR | Internal rate of return: takes the date and amount of each deposit into account | Hidden for a portfolio with fewer than 20 trading days |
 
-### The small cards
+### The tiles
 
-| Card | Big figure | Line below |
-|---|---|---|
-| Cash balance | Deposits − withdrawals − purchases + sales + dividends − fees (with the ✏️ pencil to enter it) | Where the balance comes from |
-| Volatility | Standard deviation of daily returns × √252 | Volatility of the benchmark index |
-| Sharpe | (Return − risk-free rate) / volatility | Sharpe of the benchmark index |
-| Max drawdown | Worst fall from a peak | Date of the lowest point |
+| Tile | Big figure | Mini-curve | Line below |
+|---|---|---|---|
+| Cash balance | Deposits − withdrawals − purchases + sales + dividends − fees ([[Edit]] button to enter it) | — | Share of cash in the account |
+| Volatility | Standard deviation of daily returns × √252 | Rolling 3-month volatility (last 2 years) | Volatility of the benchmark index |
+| Sharpe ratio | (Return − risk-free rate) / volatility | Rolling 12-month Sharpe (last 3 years) | Sharpe of the benchmark index |
+| Worst decline | Largest fall from a peak (max drawdown) | Distance from the peak, in red | Date of the lowest point |
 
-In Essential mode, only the Cash balance card is shown.
+In Essential mode, only the Cash balance tile is shown. The mini-curves show a trend, without an axis: the exact figure is the big figure.
 
 ### Reading the colours
 
@@ -362,8 +364,8 @@ On first launch, a **Welcome to Portfolio Tracker** card appears at the top of t
 
 ### The card's buttons
 
-- [[Got it]] closes the card. It does not come back on this computer (nor in your account, if you are signed in).
-- [[File template]] downloads a CSV file ready to fill in.
+- [[Hide this guide]] closes the card. It does not come back on this computer (nor in your account, if you are signed in).
+- [[Download template]] downloads a CSV file ready to fill in.
 - [[Read the manual]] opens the "Manual and help" workspace.
 
 ### The "sample portfolio" banner
@@ -388,7 +390,7 @@ In the "Display" section of the sidebar, the **Expert · Essential** selector ch
 ## Exporting the portfolio to Excel
 <!-- fiche: ecran-export-excel | questions: export to excel ; download my holdings as xlsx ; get my data in a spreadsheet ; excel export of the performance ; excel button ; redo my calculations in excel ; download the holdings table | mots: Excel, xlsx, export, spreadsheet, download, workbook, sheets -->
 
-The [[Excel]] button, at the top of the page between [[PDF report]] and [[Refresh prices]], downloads a `portefeuille_YYYYMMDD.xlsx` workbook in one click.
+The [[Export to Excel]] button, at the top of the page between [[Create PDF report]] and [[Refresh]], downloads a `portefeuille_YYYYMMDD.xlsx` workbook in one click.
 
 | Sheet | Content |
 |---|---|
@@ -408,14 +410,14 @@ The PDF report gathers the complete portfolio analysis in a document ready to pr
 
 ### In two steps
 
-1. At the top of the page, under the blue banner, click [[PDF report]]. The message "Generating the report..." is displayed during preparation, which may take a few seconds.
+1. At the top right of the page, click [[Create PDF report]]. The message "Generating the report..." is displayed during preparation, which may take a few seconds.
 2. The button becomes [[Download the PDF report]]. Click it: the file is saved by your browser, usually in the Downloads folder.
 
 The file is called `rapport_portefeuille_` followed by the date of the latest data, for example `rapport_portefeuille_20261006.pdf`.
 
 ### The download button has disappeared
 
-Download is only offered if the report matches the current settings exactly. If you change portfolio, benchmark index, risk-free rate or VaR level, the [[PDF report]] button reappears: click again to prepare an up-to-date report.
+Download is only offered if the report matches the current settings exactly. If you change portfolio, benchmark index, risk-free rate or VaR level, the [[Create PDF report]] button reappears: click again to prepare an up-to-date report.
 
 ### Always in French and light
 
@@ -458,7 +460,7 @@ If a calculation is impossible (for example optimisation, with too few securitie
 ## Refreshing prices
 <!-- fiche: ecran-actualiser-cours | questions: how do I update the prices ; the prices are not today's ; refresh the data ; the refresh prices button does nothing ; force the download of prices ; refresh ; the prices are from yesterday ; reload the page | mots: refresh, update, price update, cache, reload, today's prices, Yahoo Finance -->
 
-The [[Refresh prices]] button is at the top of the page, under the blue banner, to the right of the PDF report and Excel buttons.
+The [[Refresh]] button is at the top right of the page, next to the PDF report and Excel buttons.
 
 ### What it is for
 
@@ -614,7 +616,7 @@ Click and drag the mouse over the area that interests you: the chart enlarges on
 
 ### Choosing a period
 
-The "Portfolio value over time" charts and the comparison with the index have buttons above the curve: **1M** (one month), **6M** (six months), **YTD** (since 1 January), **1Y** (one year) and **All**.
+The curve of the large block has its own buttons (1M, 6M, 1Y, 3Y, All), on the right above it. The "Portfolio value over time" chart (Performance tab) and the comparison with the index have buttons above the curve: **1M** (one month), **6M** (six months), **YTD** (since 1 January), **1Y** (one year) and **All**.
 
 ### Hiding or isolating a curve
 

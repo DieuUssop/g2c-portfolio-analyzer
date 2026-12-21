@@ -10,7 +10,7 @@ The "Portfolio analysis" workspace has ten tabs, displayed at the top of the mai
 
 | Tab | What you find there |
 |---|---|
-| [[Overview]] | Change in value and invested capital over time, allocation by holding, world map, breakdowns by asset class, region and sector, gains, dividends and fees |
+| [[Overview]] | Where your money is (asset classes, regions), top holdings, world map, breakdown by sector, dividends and fees |
 | [[Holdings]] | The table of positions held (quantity, cost basis (PRU), price, value, gain, weight) and the chart of unrealised gains by holding |
 | [[Performance]] | Return, IRR (TRI), the same money placed in the index or in a Livret A, base-100 curve, returns by calendar year, drawdown, beta, alpha, correlation, tracking error, information ratio |
 | [[Risk]] | Sharpe, Sortino, VaR and CVaR, distribution of daily returns compared with the normal distribution, skewness, kurtosis, Jarque-Bera test |
@@ -30,34 +30,32 @@ The "Portfolio analysis" workspace has ten tabs, displayed at the top of the mai
 ## What does the Overview tab show?
 <!-- fiche: analyse-vue-ensemble | questions: chart of a single holding ; chart of one etf or share ; see the price with my purchases ; what does the overview show ; what are the coloured rings for ; where do i see the breakdown by asset class ; why is the region breakdown a percentage of the equity portion ; what is the others slice in the pie chart ; where do i see the percentages of the rings ; the four cards at the bottom of the overview ; i dont see the sector ring ; allocation by holding chart | mots: overview, allocation, ring, pie chart, asset class, region, sector, equity portion, summary, donut | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, gain_total, dividendes, frais_totaux -->
 
-The [[Overview]] tab starts with the **Key takeaways** box (three sentences: performance, point to watch, suggestion; dedicated entry), then gives a snapshot of the portfolio in four blocks, from top to bottom.
+The [[Overview]] tab starts with the **Key takeaways** box (three sentences: performance, point to watch, suggestion; dedicated entry), then gives a snapshot of the portfolio, from top to bottom.
 
-### 1. Change in value and allocation
+### 1. Where your money is, top holdings
 
-- On the left, **Portfolio value over time**: market value and invested capital over time (see the dedicated entry).
-- On the right, **Allocation**: one bar per holding, from largest to smallest, with its weight in the total value. Beyond 15 holdings, the smallest are grouped into a grey "Others" bar. Hovering shows the value in euros.
+- On the left, **Where your money is**: one bar split by asset class (equities, bonds, gold, money market), as a % of the total value, with its legend; below it, **equities by region**, in sorted bars.
+- On the right, **Top holdings**: the five largest holdings, with their weight and unrealised gain in %, then the number and weight of the other holdings (full details in the [[Positions]] tab).
+
+The value curve is at the top of the page, in the large block; the detailed curve (invested capital, purchases, sales, dividends, deposits) is in the [[Performance]] tab.
 
 ### 2. Presence around the world
 
 The map colours each country according to its weight in the **equity portion** (dedicated entry). It only appears if the portfolio contains equities whose country is known.
 
-### 3. Three rings
+### 3. By sector
 
-| Ring | Basis of calculation |
-|---|---|
-| By asset class | As a % of the **total value** (equities, bonds, gold, etc.) |
-| By region | As a % of the **equity portion** only |
-| By sector | As a % of the **equity portion** only |
+Equities by sector, in sorted bars (as a % of the **equity portion** only), next to the income and fees cards.
 
-The three rings are calculated **on a look-through basis**: an ETF is split between the countries and sectors of the index it tracks. They are all the same size; under each one, a legend gives every share with its percentage (one decimal place), from largest to smallest, and the centre of the ring shows the largest share. Hovering also gives the amount in euros.
+Asset classes are a % of the **total value**; regions and sectors a % of the **equity portion**. Everything is calculated **on a look-through basis**: an ETF is split between the countries and sectors of the index it tracks.
 
-Shares below 3% are grouped into "Other (n)", n being the number of groups combined; a single small share keeps its own name (there is never "Other (1)"). Each ring shows at most eight named shares. Asset classes always have the same colours throughout the software: equities in blue, bonds in green, gold in golden yellow, money market in light blue, as in the "Allocations compared" chart of the [[Optimisation]] tab. A ring that would contain only one group (for example a 100% equity portfolio for asset classes) is not displayed.
+Shares below 3% are grouped into "Other (n)", n being the number of groups combined; a single small share keeps its own name (there is never "Other (1)"). Each breakdown shows at most eight named shares (five for regions). Asset classes always have the same colours throughout the software: equities in blue, bonds in blue-grey, gold in golden yellow, money market in grey, as in the "Allocations compared" chart of the [[Optimisation]] tab. A breakdown that would contain only one group is not displayed.
 
 ### Chart of one holding
 
-Above the "Portfolio value over time" chart, the **Whole portfolio** menu lets you choose a single holding (an ETF or a share, including a sold holding). Three views: **Value** (value of the holding and money invested at average cost), **Price and average cost** (security price, average cost dotted, purchases ▲ and sales ▼ at the price paid), **Compared with the index** (price since the first purchase, base 100, against the benchmark). Under the chart: unrealised gain, realised gain, dividends and fees of the holding. The same menu is in the [[Performance]] tab (« Chart of one holding »).
+Above the "Portfolio value over time" chart ([[Performance]] tab), the **Whole portfolio** menu lets you choose a single holding (an ETF or a share, including a sold holding). Three views: **Value** (value of the holding and money invested at average cost), **Price and average cost** (security price, average cost dotted, purchases ▲ and sales ▼ at the price paid), **Compared with the index** (price since the first purchase, base 100, against the benchmark). Under the chart: unrealised gain, realised gain, dividends and fees of the holding.
 
-### 4. The cards at the bottom
+### 4. Income and fees
 
 | Card | Content |
 |---|---|
@@ -65,7 +63,7 @@ Above the "Portfolio value over time" chart, the **Whole portfolio** menu lets y
 | Brokerage fees | Total fees on purchases and sales, since inception |
 | Account fees and levies | Custody fees, social levies… (shown if there are any) |
 
-**Unrealised gains** (securities held, not cashed in) and **realised gains** (securities sold, cashed in) are shown at the top of the page, **under the total gain**, in its card: "of which unrealized", "of which realized", then dividends and account fees. Their sum gives the total gain.
+**Unrealised gains** (securities held, not cashed in) and **realised gains** (securities sold, cashed in) are shown at the top of the page, **under the total gain**, in the right-hand column of the large block: unrealised gains, realised gains, then dividends and account fees. Their sum gives the total gain.
 
 ## The "Key takeaways" box
 <!-- fiche: analyse-retenir | questions: what is key takeaways ; summary of my portfolio in one sentence ; is my portfolio doing well ; the three sentences at the top of the overview ; where does the point to watch come from ; is the suggestion advice ; automatic summary | mots: Key takeaways, summary, synthesis, point to watch, suggestion, sentences, in short -->
@@ -86,9 +84,9 @@ The coloured dot to the left of each sentence shows the level: green (good), ora
 - Like the whole diagnosis, the suggestion is educational: it is not investment advice.
 
 ## Reading the "Portfolio value over time" chart
-<!-- fiche: analyse-evolution-valeur | questions: what does the orange line mean ; what are net contributions ; why is the orange line going down ; difference between value and money invested ; the blue area between the two lines ; my value is below the money invested am i losing ; why does the line move in steps ; negative money invested | mots: change in value, market value, net contributions, invested capital, money invested, curve, history, unrealised gain, chart | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, gain_total -->
+<!-- fiche: analyse-evolution-valeur | questions: what does the orange line mean ; what are net contributions ; why is the orange line going down ; difference between value and money invested ; the blue area between the two lines ; my value is below the money invested am i losing ; why does the line move in steps ; negative money invested | mots: change in value, market value, net contributions, invested capital, money invested, curve, history, unrealised gain, chart | aller: Analyse du portefeuille/Performance | chiffres: valeur_actuelle, gain_total -->
 
-This chart, at the top of the [[Overview]] tab, superimposes two curves, trading day by trading day.
+This chart, in the [[Performance]] tab, superimposes two curves, trading day by trading day.
 
 | Curve | Calculation |
 |---|---|
@@ -456,7 +454,7 @@ A difference from your broker does not necessarily point to an error. Here are t
 
 ### What to do
 
-Correct the erroneous transactions in the [[Transactions]] tab (see the chapter on importing), then click [[Refresh prices]] to start again from the most recent prices.
+Correct the erroneous transactions in the [[Transactions]] tab (see the chapter on importing), then click [[Refresh]] to start again from the most recent prices.
 
 ## The holdings table, column by column
 <!-- fiche: analyse-positions | questions: what do the columns of the holdings table mean ; how do i sort the holdings table ; what is the weight column ; the blue bar in the weight column ; why is the region of my etf world ; unclassified in the sector column ; is the price in euros or dollars ; table of my holdings | mots: holdings, table, columns, weight, PRU, price, quantity, ticker, class, sector, region, sorting | aller: Analyse du portefeuille/Positions | chiffres: nb_titres, valeur_actuelle -->
@@ -506,7 +504,7 @@ The [[Performance]] tab answers two questions: how much have you earned, and hav
 1. **Four cards**: Return (total gain ÷ cost of the securities), Annual IRR ("Return on your money, per year"), Compared with the index (in euros: your portfolio minus the same money placed in the index on the same dates) and Securities vs the index (gap in points of the price change, without the effect of deposits).
 2. **The same money elsewhere**: what your deposits would be worth placed in the index or in a Livret A, on the same dates (dedicated entry).
 3. **Performance of the securities compared with the index**: the two curves rebased to 100 at the first common date.
-4. **Chart of one holding**: a single ETF or share (same menu as in the Overview).
+4. **Portfolio value over time**: value, invested capital and transactions (purchases ▲, sales ▼, dividends ●, deposits ■); the menu above it also shows a single ETF or share.
 5. **Calendar-year returns**: the performance of the securities for each year, portfolio and index side by side; the current year is marked "(to date)".
 6. **Drawdown**: the fall from the last peak, with, in the subtitle, the dates of the peak, the trough and the return to the peak.
 7. **Five cards** comparing with the index: Beta, Jensen's alpha, Correlation, Tracking error and Information ratio.

@@ -225,8 +225,7 @@ def afficher(res, cible, session_compte, mode="expert"):
 
     # 2. Fil d'actualité
     with gauche, st.container(border=True):
-        html(ui.titre_section(t("Fil d'actualité"), t("Les plus récents d'abord · le lien ouvre l'article sur le site "
-                                                      "de l'éditeur")))
+        html(ui.titre_section(t("Fil d'actualité"), t("Les plus récents d'abord. Le lien ouvre l'article sur le site de l'éditeur")))
         a, b = st.columns([2, 2])
         choix = a.selectbox(t("Société"), ["*"] + [s["ticker"] for s in societes], key="filtre_actualites",
                             format_func=lambda x: t("Toute la liste") if x == "*" else noms.get(x, x))
