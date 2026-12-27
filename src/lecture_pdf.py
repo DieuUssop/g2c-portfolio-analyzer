@@ -12,8 +12,9 @@ import unicodedata
 
 import pandas as pd
 
+from . import cryptos
 from . import import_fichier as imp
-from . import lecteur_avis, releves_courtiers
+from . import lecteur_avis, places, releves_courtiers
 
 # ----------------------------------------------------------------------
 # 1. Texte « codé » : il s'affiche bien, mais l'extraction donne du charabia
@@ -380,6 +381,12 @@ def lire_avec_modele(texte, modeles=None):
 # 9. Contrôles après lecture
 # ----------------------------------------------------------------------
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+BOURSES_DU_DIMANCHE = {".SR", ".QA", ".KW", ".CA", ".TA"}               # Riyad, Doha, Koweït, Le Caire ; Tel-Aviv jusqu'en janvier 2026
+
+
+def _cote_ce_jour(ticker, jour):
+    """Un cryptoactif cote tous les jours ; quelques bourses, le dimanche."""
+    return cryptos.est_une_crypto(ticker) or (jour == 6 and places.suffixe(ticker) in BOURSES_DU_DIMANCHE)
 
 
 def controles(tableau_avis, transactions):
@@ -408,7 +415,7 @@ def controles(tableau_avis, transactions):
     for _, l in transactions.iterrows():
         date = pd.Timestamp(l["date"])
         # 2. jour sans bourse (samedi, dimanche) : souvent la date d'édition prise pour l'exécution
-        if date.weekday() >= 5 and l["type"] in ("ACHAT", "VENTE"):
+        if date.weekday() >= 5 and l["type"] in ("ACHAT", "VENTE") and not _cote_ce_jour(l["ticker"], date.weekday()):
             messages.append({"texte": "{ticker} : opération datée d'un {jour} ({date}), jour sans bourse : vérifiez "
                                       "la date d'exécution.",
                              "valeurs": {"ticker": l["ticker"], "jour": JOURS[date.weekday()],

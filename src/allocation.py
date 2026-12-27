@@ -15,7 +15,7 @@ quand on choisit ce qu'on achète.
 import pandas as pd
 
 POCHES = ["Actions Monde", "Actions Amérique du Nord", "Actions Europe", "Actions Asie-Pacifique",
-          "Actions émergentes", "Actions autres", "Obligations", "Monétaire", "Or et matières premières", "Autres"]
+          "Actions émergentes", "Actions autres", "Obligations", "Monétaire", "Or et matières premières", "Cryptoactifs", "Autres"]
 REGIONS_POCHE = {
     "Monde (ETF)": "Actions Monde", "Monde": "Actions Monde",
     "États-Unis": "Actions Amérique du Nord", "Canada": "Actions Amérique du Nord",
@@ -26,7 +26,7 @@ REGIONS_POCHE = {
     "Émergents": "Actions émergentes",
 }
 CLASSES_POCHE = {"Obligations": "Obligations", "Monétaire": "Monétaire", "Or": "Or et matières premières",
-                 "Matières premières": "Or et matières premières"}
+                 "Matières premières": "Or et matières premières", "Cryptoactifs": "Cryptoactifs"}
 
 
 def poche(classe, region):

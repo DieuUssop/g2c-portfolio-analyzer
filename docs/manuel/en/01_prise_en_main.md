@@ -288,7 +288,7 @@ The software is designed to work without Internet. It comes with a **local secur
 
 - opening the dashboard, signing in to your account, opening your portfolios;
 - analysing a portfolio whose securities are in the database or in the cache;
-- importing a CSV or Excel file, recognising ISIN codes or names already known to the database or to the securities memory;
+- importing a CSV or Excel file, recognising a ticker, an ISIN code or a name: the directory supplied with the software holds 155,000 listings of shares and ETFs from around the world;
 - converting currencies, comparing with a benchmark index, and opening all the other pages;
 - the assistant and the manual.
 
@@ -307,7 +307,7 @@ Prices are completed automatically at the next analysis. Since results are kept 
 A security that is absent from the local database and has never been encountered before has no price offline: the software flags it.
 
 ## What requires an Internet connection
-<!-- fiche: demarrage-internet-necessaire | questions: when do I need internet ; what doesn't work without a connection ; why does my security have no price ; refresh prices doesn't work ; the world map is empty ; do I need internet to install ; unknown security offline ; what is the connection for | mots: Internet, connection required, online, Yahoo Finance, price download, world map, base map, update -->
+<!-- fiche: demarrage-internet-necessaire | questions: when do I need internet ; what doesn't work without a connection ; why does my security have no price ; refresh prices doesn't work ; do I need internet to install ; unknown security offline ; what is the connection for | mots: Internet, connection required, online, Yahoo Finance, price download, update -->
 
 Most functions work offline. Internet is still needed in the following cases.
 
@@ -316,9 +316,8 @@ Most functions work offline. Internet is still needed in the following cases.
 | Downloading the installer or a new version | The files are on the project's releases page |
 | Getting today's prices | They come from Yahoo Finance |
 | Analysing a security that is absent from the local database | Its history has to be downloaded the first time (it is then added to the database) |
-| Recognising, at import, an unknown ISIN code or company name | The search is made with Yahoo Finance (the result is then remembered) |
+| Recognising, at import, a security missing from the directory (recently listed company, fund) | The search is made with Yahoo Finance (the result is then remembered) |
 | the round arrow at the top right button | It downloads the prices again |
-| Displaying the world map if its base map has never been saved | The country outlines are downloaded once, then kept on the computer |
 | Launching the software from the source code for the first time | The Python libraries have to be installed |
 
 ### The database learns as it goes

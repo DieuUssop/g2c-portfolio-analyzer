@@ -58,13 +58,14 @@ def _tableau(positions):
         tableau[colonne] = tableau[colonne].map(td)
     style = tableau.style.map(lambda x: "color: #3ED58F" if x > 0 else "color: #FF8170" if x < 0 else "", subset=["pv_latente", "pv_latente_pct", "pv_realisee"])
     entier, centimes, colonne = langues.eur_colonne("%.0f"), langues.eur_colonne("%.2f"), st.column_config
+    prix = "%.6g €" if 0 < tableau["cours"].min() < 0.1 else centimes                  # « 0,00 € » pour une action de Jakarta ne dirait rien
     st.dataframe(style, hide_index=True, width="stretch", height=min(len(tableau), 25) * 35 + 38, column_config={
         "ticker": colonne.TextColumn("Ticker", width="small", pinned=True),
         "nom": colonne.TextColumn(t("Titre"), width="medium", pinned=True),
         "classe": colonne.TextColumn(t("Classe")), "region": colonne.TextColumn(t("Région")), "secteur": colonne.TextColumn(t("Secteur")),
         "devise": colonne.TextColumn(t("Devise"), width="small", help=t("Devise de cotation (montants convertis en euros)")),
         "quantite": colonne.NumberColumn(t("Quantité"), format=langues.nombre_colonne("%g")),
-        "pru": colonne.NumberColumn(t("PRU"), format=centimes), "cours": colonne.NumberColumn(t("Cours"), format=centimes),
+        "pru": colonne.NumberColumn(t("PRU"), format=prix), "cours": colonne.NumberColumn(t("Cours"), format=prix),
         "valeur": colonne.NumberColumn(t("Valeur"), format=entier),
         "pv_latente": colonne.NumberColumn(t("+/- value latente"), format=langues.eur_colonne("%+.0f"), help=t("Non encaissée : quantité détenue × (cours − PRU)")),
         "pv_latente_pct": colonne.NumberColumn(t("+/- value latente %"), format=langues.pct_colonne()),

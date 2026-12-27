@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import config, gain, indices
-from .devises import (convertir_cours, decomposer_change, convertir_prix_historiques, convertir_transactions,
+from .devises import (convertir_cours, decomposer_change, convertir_prix_historiques, convertir_transactions, ramener_a_une_cotation,
                       detecter_devises, devises_etrangeres, ticker_change)
 from .market_data import obtenir_cours, obtenir_historique
 from .metrics import (calculer_indicateurs, calculer_indicateurs_avances,
@@ -187,6 +187,15 @@ def _noms_lisibles(portefeuille):
                                          zip(portefeuille.positions.index, portefeuille.positions["nom"])]
 
 
+def jours_de_bourse(prix):
+    """Du lundi au vendredi, plus le tout dernier jour connu. Un cryptoactif cote aussi le week-end, et Riyad, Doha ou Le Caire le
+    dimanche : ces jours-là, les autres titres ne bougent pas et la volatilité, annualisée sur 252 jours, serait sous-estimée.
+    Rien n'est perdu : le mouvement du week-end passe au lundi."""
+    garder = prix.index.dayofweek < 5
+    garder[-1:] = True
+    return prix[garder]
+
+
 def completer_sans_cotation(historique, transactions, cours_saisis):
     """Ajoute à l'historique une série pour chaque titre sans aucun cours : le prix de chaque achat ou vente, puis le
     cours saisi à la main, valable jusqu'au suivant. Renvoie (historique, {ticker: (date, cours, saisi ?)})."""
@@ -253,16 +262,17 @@ def analyse_complete(source_csv,
     cours_du_moment = None
     debut = brut.date_debut()
     recents = prix_hist_brut[prix_hist_brut.index >= debut]
-    if recents.reindex(columns=[t for t in titres if t in recents.columns]).dropna(how="all").empty:
+    reference = indices.tickers_a_telecharger(indice)                 # bitcoin acheté un samedi : lui cote, l'indice pas encore
+    if any(recents.reindex(columns=[t for t in groupe if t in recents.columns]).dropna(how="all").empty for groupe in (titres, reference)):
         cours_du_moment = obtenir_cours(tous + tickers_change)
         cours_du_moment[0].update({t: v[1] for t, v in sans_cours.items()})
         jour = max(pd.Timestamp.today().normalize(), pd.Timestamp(debut).normalize())
         ligne = pd.DataFrame({c: [v] for c, v in cours_du_moment[0].items()}, index=[jour])
         prix_hist_brut = pd.concat([prix_hist_brut, ligne])
         prix_hist_brut = prix_hist_brut[~prix_hist_brut.index.duplicated(keep="last")].sort_index().ffill()
-    manquants = [t for t in tickers_change if t not in prix_hist_brut.columns]
+    manquants = [d for d, t in zip(etrangeres, tickers_change) if t not in prix_hist_brut.columns or prix_hist_brut[t].dropna().empty]
     if manquants:
-        raise ValueError(f"Taux de change introuvables : {manquants}")
+        raise ValueError(f"Taux de change introuvables : {', '.join(manquants)}. Vérifiez la connexion Internet, puis actualisez la page.")
 
     # regroupements d'actions non ajustés par Yahoo (bond ×1 000 du cours) : historique corrigé
     from .mouvements import appliquer_operations_connues, corriger_sauts_de_cours, valeurs_incoherentes
@@ -284,10 +294,16 @@ def analyse_complete(source_csv,
         brut.especes = especes
     taux_hist = prix_hist_brut[tickers_change].copy()
     taux_hist.columns = etrangeres
+    # même titre acheté sur deux bourses (Shopify à Toronto et à New York, même code ISIN) : une seule ligne
+    from .reconnaissance import cotations_a_reunir
+    vers = cotations_a_reunir([tk for tk in brut.transactions["ticker"].unique() if tk in prix_hist_brut.columns and prix_hist_brut[tk].notna().any()])
+    if vers:
+        brut = Portfolio(ramener_a_une_cotation(brut.transactions, vers, info_devises, taux_hist))
+        brut.especes = especes
     # On ne garde que les jours où au moins un titre a coté (les marchés des
     # changes cotent aussi certains jours fériés boursiers).
     colonnes_titres = [c for c in tous if c in prix_hist_brut.columns]
-    prix_hist = prix_hist_brut[colonnes_titres].dropna(how="all")
+    prix_hist = jours_de_bourse(prix_hist_brut[colonnes_titres].dropna(how="all"))
 
     _etape(0.55, "Conversion en euros")
     # Conversion en euros (si nécessaire) des transactions et des cours passés
@@ -311,8 +327,8 @@ def analyse_complete(source_csv,
               cours_du_moment[1])
     prix.update({t: v[1] for t, v in sans_cours.items() if t in portefeuille.tickers()})
     taux_actuels = {d: prix.pop(t) for d, t in zip(etrangeres, tickers_change) if t in prix}
-    if len(taux_actuels) < len(etrangeres):
-        raise ValueError("Taux de change actuels introuvables.")
+    for d, t in zip(etrangeres, tickers_change):                    # monnaie peu échangée : le dernier taux de l'historique
+        taux_actuels.setdefault(d, float(prix_hist_brut[t].dropna().iloc[-1]))
     prix_locaux = dict(prix)                       # cours dans la devise de cotation
     prix = convertir_cours(prix, info_devises, taux_actuels)
     positions = portefeuille.valoriser(prix)

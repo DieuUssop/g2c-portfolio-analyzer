@@ -56,7 +56,8 @@ ISIN_ETF = {
     "IE0002XZSHO1": ("WPEA.PA", "iShares MSCI World Swap PEA UCITS ETF"),
     "FR0011550185": ("ESE.PA", "BNP Paribas Easy S&P 500 UCITS ETF"),
     "FR0011869312": ("PAEJ.PA", "Amundi PEA Asie Pacifique (MSCI AC Asia Pacific Ex Japan) UCITS ETF Acc"),
-    "FR0011871128": ("PE500.PA", "Amundi PEA S&P 500 UCITS ETF"),
+    "FR0011871128": ("PSP5.PA", "Amundi PEA S&P 500 UCITS ETF Acc"),
+    "FR0013412285": ("PE500.PA", "Amundi PEA S&P 500 ESG UCITS ETF Acc"),
     "FR0011871110": ("PUST.PA", "Amundi PEA Nasdaq-100 UCITS ETF"),
     "FR0013412020": ("PAEEM.PA", "Amundi PEA MSCI Emerging Markets UCITS ETF"),
     "LU1681045370": ("AEEM.PA", "Amundi MSCI Emerging Markets UCITS ETF"),
@@ -78,7 +79,7 @@ ISIN_ETF = {
     "IE00B3F81R35": ("EUN5.DE", "iShares Core Euro Corporate Bond UCITS ETF"),
     "IE00B66F4759": ("EUNW.DE", "iShares Euro High Yield Corp Bond UCITS ETF"),
     "DE000A0S9GB0": ("4GLD.DE", "Xetra-Gold"),
-    "LU0290355717": ("DBXN.DE", "Xtrackers II Eurozone Government Bond UCITS ETF 1C"),
+    "LU0290355717": ("XGLE.DE", "Xtrackers II Eurozone Government Bond UCITS ETF 1C"),
     "LU0290358497": ("XEON.DE", "Xtrackers II EUR Overnight Rate Swap UCITS ETF"),
 }
 
@@ -371,9 +372,25 @@ def memoriser(identifiant, ticker, nom="", source="recherche"):
         pass                                             # dossier en lecture seule : tant pis
 
 
+def _retenu(identifiant, sources):
+    memoire = lire_memoire()
+    lignes = memoire[(memoire["identifiant"] == _cle(identifiant)) & memoire["source"].isin(sources)]
+    return (lignes.iloc[-1]["ticker"], lignes.iloc[-1]["nom"]) if len(lignes) else None
+
+
+def choix_retenu(identifiant):
+    """(ticker, nom) choisi par l'utilisateur pour ce code (« AC » -> Accor), ou None. Il l'emporte sur toute autre source."""
+    return _retenu(identifiant, ["choix", "correction"])
+
+
+def recherche_retenue(identifiant):
+    """(ticker, nom) trouvé auparavant sur Internet pour ce code, ou None : la recherche n'est pas refaite."""
+    return _retenu(identifiant, ["recherche"])
+
+
 def chercher_localement(identifiant):
-    """Comme _chercher_dans_la_base, puis, si rien n'est trouvé, dans les tables d'ETF et d'actions connues
-    par leur ticker ou leur nom (« Samsung », « 005930.KS » : revue du 26/11/2026)."""
+    """Comme _chercher_dans_la_base, puis, si rien n'est trouvé, dans les tables d'ETF et d'actions connues par leur ticker ou les
+    premiers mots de leur nom (« Samsung », « 005930.KS »), puis dans l'annuaire mondial (ISIN, ticker ou nom exact)."""
     resultats = _chercher_dans_la_base(identifiant)
     if resultats:
         return resultats
@@ -381,29 +398,14 @@ def chercher_localement(identifiant):
     trouves = []
     for table, genre in ((ISIN_ETF, "ETF"), (ISIN_ACTIONS, "EQUITY")):
         for ticker, nom_titre in table.values():
-            if ticker.upper() == cle or (len(nom) >= 3 and nom in normaliser_nom(nom_titre)):
+            if ticker.upper() == cle or (len(nom) >= 3 and (normaliser_nom(nom_titre) + " ").startswith(nom + " ")):
                 if ticker not in {t["symbol"] for t in trouves}:
                     trouves.append({"symbol": ticker, "longname": nom_titre, "quoteType": genre, "local": True,
                                     "table": True})
     if trouves:
         return trouves
-    from . import annuaire                       # 67 000 actions et ETF du monde entier (ISIN ou nom exact)
+    from . import annuaire                       # 155 000 cotations d'actions et d'ETF du monde entier
     return annuaire.chercher(identifiant)
-
-
-def suggerer(texte, combien=6):
-    """Titres proposés pendant la saisie d'un nom, d'un ticker ou d'un ISIN : ceux du projet et de la base locale, puis
-    l'annuaire mondial. Une société n'est proposée qu'une fois, sur la place de son pays quand elle est connue."""
-    from . import annuaire
-    connus = chercher_localement(texte)
-    principaux = [r for r in connus if r.get("table") or annuaire.fiche(r["symbol"])]
-    retenus, vus = [], set()
-    for r in principaux + annuaire.suggerer(texte, combien) + connus:
-        nom = annuaire._cle_nom(r.get("longname") or r.get("shortname") or r["symbol"])
-        if r["symbol"] not in vus and not any(nom == v or nom.startswith(v + " ") or v.startswith(nom + " ") for v in vus if len(nom) > 3):
-            vus |= {r["symbol"], nom}
-            retenus.append(r)
-    return retenus[:combien]
 
 
 def _chercher_dans_la_base(identifiant):

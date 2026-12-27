@@ -116,11 +116,11 @@ When Yahoo Finance does not respond but the cache is sufficient, there is **no**
 ## "Taux de change introuvables : …" (exchange rates not found)
 <!-- fiche: erreur-taux-de-change | questions: exchange rates not found ; current exchange rates not found ; no exchange rate available for ; my us share blocks the analysis ; eurusd error ; currency not converted ; foreign security offline | mots: exchange rate, currency, EURUSD, conversion, foreign security, offline, cache, local database -->
 
-In English: "Exchange rates not found: …". Variants: "Taux de change actuels introuvables." (current exchange rates not found) and "Aucun taux de change disponible pour …" (no exchange rate available for …).
+In English: "Exchange rates not found: …". Variant: "Aucun taux de change disponible pour …" (no exchange rate available for …).
 
 ### Cause
 
-The portfolio contains a security quoted in a currency other than the euro, and the corresponding exchange rate (for example `EURUSD=X`) could be obtained neither from Yahoo Finance nor from the local database. The local database contains 12 currencies; a rarer currency is available only with Internet.
+The portfolio contains a security quoted in a currency other than the euro, and the corresponding exchange rate (for example `EURUSD=X`) could be obtained neither from Yahoo Finance, nor from the European Central Bank, nor through the dollar, nor in the local database. The local database contains 12 currencies; a rarer currency is available only with Internet.
 
 ### Solution
 
@@ -219,15 +219,15 @@ Rows are numbered from the first data row; beyond five, the list ends with "…"
 
 Wordings:
 
-- at import: "Titre(s) introuvable(s) : …" (securities not found: …), followed by the codes concerned; the assistant opens with the status "not found" in step 3;
-- in manual entry: "Security not found: …. Enter its Yahoo Finance ticker (e.g. MC.PA).";
+- at import: the "Which securities are these?" card, with one list per code; in the assistant, "Titre(s) introuvable(s) : …" (securities not found) or "Titre(s) à préciser : …" (securities to clarify), and the status "not found" or "to clarify" in step 3;
+- in manual entry: "… matches several securities. Which one is yours?", or "…: no known listing";
 - empty field in manual entry: "Enter the security.".
 
 ### Solution
 
-1. Look the security up on the Yahoo Finance website and note its ticker (`AI.PA` for Air Liquide).
-2. Enter it in the [[Yahoo Finance ticker]] column of the assistant, or directly in the "Security" field of [[Manual entry]].
-3. Without a ticker, the rows concerned are ignored.
+1. Choose the right security in the list offered, or type its name, its ticker (`AI.PA` for Air Liquide) or its ISIN code there.
+2. Click [[Confirm these securities]]: the answer is remembered, the file is read again.
+3. Security listed nowhere: keep [[Track without a quote, at the trade price]].
 
 The possible causes are detailed in the entry "A security is not found: the possible causes".
 
@@ -572,9 +572,9 @@ The software knows only the securities that have a **Yahoo Finance ticker** with
 
 ### The causes, in order of frequency
 
-1. **No Internet**: only the 31 ETFs of the built-in table, the memory of recognised securities and the local database are consulted.
-2. **Abbreviated name**: "AM.C.C.40 UC.ETF C" gives nothing; it is the ISIN that allows recognition.
-3. **Ticker without a venue** (`MC`, `AIR`): the software looks for the listing whose price matches your prices (median gap below 15%); failing that, it queries the search engine, which may find nothing.
+1. **Recently listed security**: it is not yet in the software's directory (155,000 listings); it is looked up on Yahoo Finance, with Internet.
+2. **Name too vague**: the label gives only the management company, or a word shared by dozens of securities; the ISIN code settles the question.
+3. **Exchange missing from Yahoo Finance**: Casablanca, Tunis, Lima, Lagos… The security is tracked at the trade price.
 4. **Unlisted product**: euro funds of life insurance (assurance-vie), some UCITS funds (OPCVM), structured products, bonds with no listing on Yahoo Finance. Give them a name ending in `.NC`: they are then tracked at their purchase price, which you can update.
 5. **Delisted or merged security**: Yahoo Finance sometimes no longer has its history.
 

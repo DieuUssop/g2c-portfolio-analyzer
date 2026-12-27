@@ -16,7 +16,7 @@ la demande des cours de bourse.
 |---|---|
 | **Gain réel** | Ce que l'investisseur a vraiment gagné, en euros et en pourcentage de l'argent qu'il a mis, le même chiffre partout : depuis le début, sur la période choisie, mois par mois, année par année, par titre, par classe d'actifs et par secteur |
 | **Lecture des documents** | Avis d'opéré de n'importe quelle banque lus par leur contenu, sans règle par banque : vocabulaire en neuf langues ou familles de langues, puis vérification par le calcul (quantité × cours = brut, brut ± frais = net). Relevés de compte DEGIRO et Trade Republic, relevés de coupons, taxe sur les transactions ; relevés PDF, exports CSV et Excel sans modèle imposé, PDF scannés, photos et captures d'écran (reconnaissance de caractères). Au moindre doute, un formulaire pré-rempli s'ouvre : rien n'est enregistré en silence. Voir docs/GUIDE_IMPORT.md |
-| **Titres** | Annuaire mondial de plus de 60 000 actions et ETF fourni avec le logiciel (ISIN, pays, secteur), une quarantaine de places de cotation avec leur devise, titres non cotés suivis à un prix saisi |
+| **Titres** | Annuaire mondial de 155 000 cotations d'actions et d'ETF fourni avec le logiciel (certificats ADR et GDR compris), sur une soixantaine de bourses avec leur devise ; un titre se trouve par son ticker, son code ISIN, son nom (même abrégé par la banque) ou son code Bloomberg, Google ou Reuters. Si un code désigne plusieurs titres, le logiciel propose la liste au lieu de deviner, puis retient la réponse. Bitcoin, Ether et une quarantaine d'autres cryptoactifs ; titres non cotés suivis à un prix saisi |
 | **Positions** | Liste triable avec la courbe de chaque titre, PRU, plus-value, poids ; titres vendus, dividendes reçus et attendus, effet du change séparé de l'effet des marchés |
 | **Performance** | Le même argent placé dans l'indice ou sur un Livret A, aux mêmes dates ; calendrier des gains ; opérations posées sous la courbe ; mesures de gérant (bêta, alpha de Jensen, tracking error, ratio d'information) |
 | **Diversification** | Chaque ETF réparti selon l'indice qu'il suit : carte du monde, pays, secteurs, monnaies ; repères comparés à une zone de confort et au marché mondial, avec la somme qu'il faudrait pour y revenir ; répartition du prochain versement ; corrélations. Voir docs/GUIDE_EXPOSITIONS.md |
@@ -29,7 +29,7 @@ la demande des cours de bourse.
 | **Hors connexion** | Base locale de plusieurs milliers de titres avec leurs cours depuis 2015 : voir docs/GUIDE_HORS_CONNEXION.md |
 | **Aide** | Manuel de 13 chapitres (écran, Word et PDF) et assistant hors connexion, sans IA générative, depuis toutes les pages |
 | **Affichage** | Français et anglais, mode nuit (par défaut) et mode clair, pages essentielles ou toutes les pages |
-| **Fiabilité** | 536 tests automatiques ; le gain est calculé par deux méthodes indépendantes |
+| **Fiabilité** | 734 tests automatiques ; le gain est calculé par deux méthodes indépendantes |
 
 ## Reprendre le projet (promotions suivantes)
 
@@ -69,7 +69,7 @@ python generer_portefeuille_diversifie.py           # crée le portefeuille dive
 python construire_base_titres.py                    # base locale hors connexion (≈ 1 h, une fois)
 python construire_base_titres.py --mise-a-jour      # ajoute les derniers cours (quelques minutes)
 python mettre_a_jour_titres.py                      # listes officielles Euronext et Xetra (quelques minutes)
-python -m pytest                                    # lance les 536 tests
+python -m pytest                                    # lance les 734 tests
 ```
 
 Python 3.11 ou plus récent est nécessaire, ainsi qu'une connexion Internet pour l'installation.
@@ -121,7 +121,8 @@ portfolio_tracker/
 │   ├── gain.py             # gain réel, sur toute la durée ou par période
 │   ├── lecteur_avis.py     # lecture universelle d'un avis d'opéré
 │   ├── import_fichier.py   # lecture libre des fichiers CSV, Excel, PDF
-│   ├── annuaire.py         # annuaire mondial des titres
+│   ├── reconnaissance.py   # ticker, ISIN ou nom → le titre, ou la liste des titres possibles
+│   ├── annuaire.py · cryptos.py · places.py   # annuaire mondial, cryptoactifs, bourses et devises
 │   ├── expositions.py · diversification.py    # répartition réelle, repères, prochain versement
 │   ├── metrics.py · stress.py · attribution.py · budget_risque.py · backtest.py
 │   ├── navigation.py · vues_*.py              # le menu et une vue par page

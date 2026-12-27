@@ -6,6 +6,8 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 ## Glossary: A
 <!-- fiche: glossaire-a | questions: what does alpha mean ; what is buy and hold ; net contributions definition ; what is look-through analysis ; skewness definition ; what is a trade confirmation ; what does annualise mean ; life insurance in the software ; what is the import wizard | mots: annualisation, buy and hold, refresh prices, alpha, Jensen's alpha, look-through analysis, net contributions, import assistant, import wizard, life insurance, assurance-vie, skewness, trade confirmation, avis d'opéré -->
 
+**ADR, GDR**: certificate listed in New York (ADR) or London (GDR) that represents shares of a foreign company. It has its own ISIN code and may be worth several shares, or a fraction of a share.
+
 **Annualisation** (*annualisation*): conversion of a figure over a period into a "per year" figure. A total return is compounded over 365 days; a volatility is multiplied by √252.
 
 **Buy and hold** (*achat-conservation*): backtest strategy that buys the securities once and never touches them again; weights drift with prices, and the winners grow.
@@ -48,7 +50,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 ## Glossary: C
 <!-- fiche: glossaire-c | questions: what does cache mean ; what is an asset class ; isin check digit ; risk contribution definition ; what is correlation ; closing price definition ; what is a cto ; what does cvar mean ; currency hedging eur hedged | mots: cache, Cariño, asset class, check digit, risk contribution, correlation, Cornish-Fisher, closing price, covariance, securities account, CTO, CVaR, currency hedging -->
 
-**Asset class** (*classe d'actifs*): broad family of an investment: Equities, Bonds, Gold or Money market. A security of unknown class is treated as an equity, as a precaution.
+**Asset class** (*classe d'actifs*): broad family of an investment: Equities, Bonds, Gold, Money market or Crypto-assets. A security of unknown class is treated as an equity, as a precaution.
 
 **Cache**: local copy of the latest downloaded prices (`cache_*.csv` files in the `data` folder). If Yahoo Finance does not respond, the software reads it again and displays "Cached prices (offline)".
 
@@ -65,6 +67,8 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 **Covariance**: measure of how two securities vary together; it combines their correlation and their volatilities. The covariance matrix is the basis of Markowitz and of the risk budget.
 
 **Currency hedging** (*couverture de change*, *EUR Hedged*): technique used by an ETF to neutralise the effect of currencies. An ETF whose name contains "Hedged" or "couvert" is counted in euros in the currency exposure.
+
+**Crypto-asset** (*cryptoactif*): digital asset with no listed issuer (Bitcoin, Ether…). Yahoo Finance quotes it by pair, `BTC-EUR` in euros; it is counted separately, with no country, and cannot go into a PEA.
 
 **CVaR** (*Expected Shortfall*): average loss on the days when the historical VaR is exceeded. It answers "when things go badly, how badly?".
 

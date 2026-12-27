@@ -539,9 +539,11 @@ The dashboard runs on your computer (`localhost`) and accepts no connection from
 | Yahoo Finance | the **codes** of the securities (tickers), of the benchmark index and of the exchange rates, with the **start date** of the history requested (the date of your first transaction) | at each analysis, when prices are not already in memory, and with the round arrow at the top right |
 | Yahoo Finance | a security's code, to find out its trading currency | the first time that security is encountered (the answer is then kept) |
 | Yahoo Finance search engine | an **ISIN code**, a **company name** or a label read from your file, or a ticker without a trading venue | at import, for a security the software does not yet know |
-| GitHub (or, failing that, the jsDelivr service) | a simple request to download the country outlines (Natural Earth) | only once, if the base map is not already on the computer |
+| OpenFIGI (Bloomberg's free service) | an **ISIN code**, nothing else | at import, if neither the software nor Yahoo Finance knows this code |
+| European Central Bank, Stooq | the code of a currency or a security, with the start date | only if Yahoo Finance does not respond |
+| Google News | the **name** of the companies you hold or follow | when you update the [[News]] page, if the box is ticked |
 
-If the base map could never be saved, it is the charting library, in the dashboard window, that downloads its own base map to draw the world map.
+The world map does not need the Internet: the country outlines come with the software.
 
 Like any connection to a site, these requests reveal the IP address of your connection to the service contacted.
 
@@ -562,7 +564,7 @@ Yahoo sees which security codes are requested, and from what date. It sees neith
 
 ### To limit exchanges even further
 
-Offline, the software uses its local database, its securities memory and its cache: it then sends nothing. Securities that are already known are recognised without any online search.
+Offline, the software uses its local database, its securities memory and its cache: it then sends nothing. The securities in its directory (155,000 listings) and those you have already imported are recognised without any online search.
 
 ## GDPR and data protection
 <!-- fiche: compte-rgpd | questions: does the software comply with gdpr ; data protection by design ; gdpr article 25 ; article 32 security of processing ; right to erasure article 17 ; does the software comply with the european regulation ; personal data and wealth management ; how do I exercise my right to be forgotten | mots: GDPR, general data protection regulation, article 25, article 32, article 17, privacy by design, right to erasure, CNIL -->

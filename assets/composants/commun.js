@@ -5,6 +5,9 @@ const FR = D.langue !== "en", calme = matchMedia("(prefers-reduced-motion: reduc
 const format = (x, d = 0, signe = false) => new Intl.NumberFormat(FR ? "fr-FR" : "en-GB",
     { minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: signe ? "exceptZero" : "negative" }).format(x).replace("\u2212", "-");
 const euros = (x, signe = false, d = 0) => FR ? format(x, d, signe) + "\u00a0€" : format(x, d, signe).replace(/^([+-]?)/, "$1€");
+/* prix d'un titre : trois chiffres utiles sous 1 € (une action de Jakarta à 0,00312 €), pas de centimes au-delà de 1 000 € */
+const precision = x => { const a = Math.abs(x); return a >= 1000 ? 0 : a >= 1 || !a ? 2 : Math.min(12, 2 - Math.floor(Math.log10(a))); };
+const prix = x => euros(x, false, precision(x));
 const pct = (x, d = 1, signe = true) => format(x * 100, d, signe) + (FR ? "\u00a0%" : "%");
 const sens = x => x > 0 ? "positive" : x < 0 ? "negative" : "";
 const el = (nom, classe = "", texte = null) => {

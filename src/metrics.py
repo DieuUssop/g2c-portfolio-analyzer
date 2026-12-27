@@ -292,6 +292,8 @@ def ratio_sortino(rendements, taux_sans_risque):
 
         semi-déviation = √( moyenne( min(excédent, 0)² ) ) × √252
     """
+    if len(rendements) < 2:
+        return float("nan")
     excedent = rendements - taux_journalier(taux_sans_risque)
     baisses = excedent.clip(upper=0)          # les hausses sont remplacées par 0
     semi_deviation = np.sqrt((baisses ** 2).mean()) * np.sqrt(JOURS_BOURSE_PAR_AN)
@@ -332,6 +334,8 @@ def beta_alpha(rendements, rendements_bench, taux_sans_risque):
           Alpha > 0 : le choix des titres a créé de la valeur.
     """
     rp, rb = aligner(rendements, rendements_bench)
+    if len(rp) < 2:                                          # portefeuille ouvert hier : rien à mesurer encore
+        return float("nan"), float("nan")
     rf = taux_journalier(taux_sans_risque)
     beta = np.cov(rp, rb, ddof=1)[0, 1] / np.var(rb, ddof=1)
     alpha_jour = (rp - rf).mean() - beta * (rb - rf).mean()

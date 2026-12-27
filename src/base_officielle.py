@@ -22,6 +22,8 @@ import csv
 import io
 import re
 
+from . import places
+
 # Pays d'un ISIN (2 premières lettres) -> pays du projet (composition_etf.PAYS)
 PAYS_ISIN = {
     "FR": "France", "DE": "Allemagne", "NL": "Pays-Bas", "BE": "Belgique", "ES": "Espagne", "IT": "Italie",
@@ -32,6 +34,9 @@ PAYS_ISIN = {
     "IL": "Israël", "ZA": "Afrique du Sud", "CZ": "Tchéquie", "HU": "Hongrie", "SK": "Slovaquie",
     "SI": "Slovénie", "NZ": "Nouvelle-Zélande",
 }
+for _, _pays, _, _prefixes in places.PLACES_COTATION.values():        # Émirats, Argentine, Vietnam… : table unique des places
+    for _prefixe in _prefixes:
+        PAYS_ISIN.setdefault(_prefixe, _pays)
 # Marché Euronext (colonne « Market ») -> suffixe Yahoo Finance
 SUFFIXE_EURONEXT = {
     "euronext paris": ".PA", "euronext growth paris": ".PA", "euronext access paris": ".PA",

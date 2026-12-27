@@ -56,7 +56,7 @@ PROXY_PAR_DEFAUT = "^GSPC"
 PROXIES_SECTEURS = {
     "Obligations d'État": "IEF", "Obligations indexées sur l'inflation": "TIP",
     "Obligations d'entreprises": "LQD", "Obligations à haut rendement": "HYG",
-    "Obligations émergentes": "EMB", "Or": "GLD",
+    "Obligations émergentes": "EMB", "Or": "GLD", "Cryptoactifs": "BTC-USD",
 }
 
 
@@ -131,7 +131,7 @@ def scenarios_hypothetiques(positions, beta, chocs_actions=(-0.10, -0.20, -0.35)
     """
     valeur = positions["valeur"].sum()
     lignes = []
-    for choc in chocs_actions:
+    for choc in chocs_actions if beta == beta else ():                  # portefeuille d'un jour : pas encore de bêta
         v = beta * choc
         lignes.append({"scenario": f"Baisse des actions de {abs(choc):.0%}".replace(".", ","),
                        "hypothese": f"bêta {beta:.2f} × {choc:.0%}".replace(".", ","),

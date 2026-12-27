@@ -200,7 +200,7 @@ Les trois indices de la famille « Mixtes » n'existent pas en bourse : le logic
 ### Les composantes
 
 - **Actions monde** : le MSCI World, suivi par le premier ETF disponible parmi CW8.PA, IWDA.AS et EUNL.DE ;
-- **Obligations** : les emprunts d'État de la zone euro, suivis par DBXN.DE (coupons réinvestis), sinon EUNH.DE.
+- **Obligations** : les emprunts d'État de la zone euro, suivis par XGLE.DE (coupons réinvestis), sinon EUNH.DE.
 
 ### Le calcul
 

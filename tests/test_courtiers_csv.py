@@ -5,6 +5,7 @@ chacun doit être lu sans l'assistant, avec les bons types, quantités, prix et 
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from src import import_fichier as imp
@@ -23,10 +24,22 @@ def _chercher(requete):
     return []
 
 
+def _cours_des_choix(tickers, debut):
+    """Cours des titres possibles : « AMUNDI MSCI WORLD » (Fortuneo, sans code ISIN) est à la fois CW8 (495 €) et MWRD (110 €)."""
+    jours = pd.bdate_range("2024-01-02", "2024-12-31")
+    return {tk: ("EUR", 1.0) for tk in tickers}, pd.DataFrame({tk: pd.Series({"CW8.PA": 495.0, "MWRD.PA": 110.0}.get(tk, 1.0), index=jours) for tk in tickers})
+
+
+def test_nom_partage_par_deux_fonds_sans_internet():
+    """Sans cours pour départager, le titre n'est pas choisi au hasard : l'assistant s'ouvre et le demande."""
+    r = imp.importer_automatiquement((DOSSIER / "fortuneo_fictif.csv").read_bytes(), chercher=lambda q: [], marche=lambda t: ({}, None), marche_des_choix=lambda tickers, debut: ({}, None))
+    assert not r["sur"] and r["raison"] == imp.TITRES_A_CHOISIR + "AMUNDI MSCI WORLD"
+
+
 @pytest.mark.parametrize("courtier", ["degiro", "fortuneo", "boursedirect", "boursorama", "traderepublic"])
 def test_export_de_courtier_lu_automatiquement(courtier):
     brut = (DOSSIER / f"{courtier}_fictif.csv").read_bytes()
-    r = imp.importer_automatiquement(brut, chercher=_chercher, marche=lambda t: ({}, None))
+    r = imp.importer_automatiquement(brut, chercher=_chercher, marche=lambda t: ({}, None), marche_des_choix=_cours_des_choix)
     assert r["sur"], r["raison"]
     t = r["transactions"]
     titres = t[t["ticker"] != "ESPECES"].sort_values("date").reset_index(drop=True)

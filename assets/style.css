@@ -232,6 +232,13 @@ iframe { display: block; border: 0; }
 .stMain .versement p.v-ligne { color: var(--texte-3); margin-top: 2px; }
 .st-key-choix_profil, .st-key-choix_niveau, .st-key-vue_diversification_bloc { gap: 12px !important; }
 
+/* Titres possibles pour un code ou un nom : une ligne à cliquer par titre */
+[class*="st-key-titres_possibles_"] { gap: 0 !important; max-width: 48rem; padding: 4px; border: 1px solid var(--bordure); border-radius: 10px; }
+.stMain [class*="st-key-titres_possibles_"] button[data-testid="stBaseButton-tertiary"] { width: 100%; min-height: 40px; justify-content: flex-start; padding: 8px; border-radius: 8px; text-align: left; }
+.stMain [class*="st-key-titres_possibles_"] button[data-testid="stBaseButton-tertiary"]:hover { background: var(--fond-survol); }
+[class*="st-key-titres_possibles_"] button > div { justify-content: flex-start; }
+[class*="st-key-titres_a_choisir_"] [data-testid="stWidgetLabel"] .stMarkdownColoredText { color: var(--texte-3) !important; }
+
 /* Allocation cible : part actuelle en barre, cible en trait ; au survol, l'écart en euros */
 .ecart { display: grid; grid-template-columns: minmax(0, 11rem) minmax(60px, 1fr) 3.5rem 7.5rem; gap: 12px; align-items: center; min-height: 36px; padding: 0 8px; margin: 0 -8px; border-radius: 8px; font-size: 0.875rem; }
 .ecart:hover { background: var(--fond-survol); }
@@ -283,7 +290,7 @@ iframe { display: block; border: 0; }
 .stMain :is(button[data-testid="stBaseButton-secondary"], [data-testid="stPopoverButton"]) { background: var(--fond-carte); border-color: var(--bordure); color: var(--texte); }
 .stMain :is(button[data-testid="stBaseButton-secondary"], [data-testid="stPopoverButton"]):hover { border-color: var(--primaire); color: var(--primaire); }
 .stApp button[data-testid^="stBaseButton-primary"] { background: var(--primaire); border-color: var(--primaire); color: var(--primaire-texte); }
-.stApp button[data-testid^="stBaseButton-primary"] p { color: var(--primaire-texte); }
+.stApp button[data-testid^="stBaseButton-primary"] :is(p, [data-testid="stIconMaterial"]) { color: var(--primaire-texte) !important; }
 .stApp button[data-testid^="stBaseButton-primary"]:hover { opacity: 0.9; }
 /* Ce qui efface : en rouge, jamais en couleur d'action */
 [class*="st-key-danger"] button[data-testid^="stBaseButton-secondary"], [class*="st-key-danger"] button[data-testid^="stBaseButton-secondary"] :is(p, [data-testid="stIconMaterial"]) { color: var(--negatif) !important; }

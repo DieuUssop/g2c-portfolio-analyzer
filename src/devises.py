@@ -64,7 +64,8 @@ def devise_par_suffixe(ticker):
         return INDICES_CONNUS[ticker]
     if sans_cotation(ticker):
         return "EUR"                 # suivi au prix des avis, ramené en euros à l'import
-    return places.devise(ticker)      # pas de suffixe : action américaine (AAPL, MSFT...) -> USD
+    from . import annuaire             # CSPX.L cote en dollars à Londres ; sinon la devise de la place (pas de suffixe : New York, USD)
+    return annuaire.devise(ticker)
 
 
 def normaliser(devise):
@@ -198,6 +199,25 @@ def convertir_transactions(transactions, info_devises, taux_hist):
             t.loc[div, "frais"] = (t.loc[div, "frais"].to_numpy()
                                    * t.loc[div, "ticker"].map(lambda x: info_devises[x][1]).to_numpy()
                                    / taux_div.to_numpy())
+    return t
+
+
+def ramener_a_une_cotation(transactions, vers, info_devises, taux_hist):
+    """Opérations d'un même titre passées sur deux bourses (vers = {ticker: ticker gardé}, même code ISIN) : elles prennent le ticker gardé, et
+    leur prix est converti dans sa devise, au taux du jour de l'opération."""
+    t = transactions.copy()
+    for ancien, garde in vers.items():
+        lignes = t["ticker"] == ancien
+        jours = pd.DatetimeIndex(t.loc[lignes, "date"])
+
+        def en_euros(ticker):                                            # euros pour 1 de cours affiché, chaque jour
+            devise, facteur = info_devises.get(ticker, ("EUR", 1.0))
+            return facteur if devise == "EUR" else facteur / _taux_aligne(taux_hist, devise, jours).to_numpy()
+        rapport = pd.Series(en_euros(ancien) / en_euros(garde), index=t.index[lignes])
+        t.loc[lignes, "prix"] = t.loc[lignes, "prix"] * rapport
+        retenues = lignes & (t["type"] == "DIVIDENDE")                   # celles d'un dividende sont dans sa devise ; le courtage est déjà en euros
+        t.loc[retenues, "frais"] = t.loc[retenues, "frais"] * rapport.reindex(t.index[retenues])
+        t.loc[lignes, "ticker"] = garde
     return t
 
 

@@ -91,7 +91,6 @@ const COLONNES = [["nom", T.ligne, ""], ["an", T.un_an, "c-courbe"], ["cours", T
 const etat = { tri: "valeur", sens: "desc", classe: "", texte: "", tout: false, ouverte: null };
 const depart = new Date(D.depart + "T12:00:00");
 const jour = n => new Date(depart.getTime() + D.jours[n] * 864e5).toLocaleDateString(FR ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-const prix = x => euros(x, false, Math.abs(x) >= 1000 ? 0 : 2);
 
 function points(s, L, H, marge = 3, autres = []) {           // série -> coordonnées ; les jours sans cours sont sautés
     const v = s.filter(x => x !== null).concat(autres), bas = Math.min(...v), haut = Math.max(...v);

@@ -431,7 +431,7 @@ def fig_frontiere(opti):
 
 
 COULEURS_SENS = {"renforcer": VERT, "alleger": ROUGE, "sortir": ROUGE, "inchange": "#a3a39e"}
-COULEURS_CLASSES = {"Actions": BLEU, "Obligations": PALETTE[5], "Or": PALETTE[3], "Monétaire": ARGENT}
+COULEURS_CLASSES = {"Actions": BLEU, "Obligations": PALETTE[5], "Or": PALETTE[3], "Monétaire": ARGENT, "Cryptoactifs": PALETTE[4]}
 
 
 def _poids_txt(x):

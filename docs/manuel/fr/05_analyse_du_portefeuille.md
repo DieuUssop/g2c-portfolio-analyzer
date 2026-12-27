@@ -851,6 +851,8 @@ La page [[Risque]] montre ce que vous pourriez perdre un mauvais jour, d'après 
 
 Le niveau de la VaR (90, 95 ou 99 %) se règle au-dessus des cartes ([[Niveau de confiance de la VaR]]).
 
+Avec moins de 20 jours de cotation, la page l'explique au lieu d'afficher ces chiffres : ils ne voudraient encore rien dire.
+
 ### Cent jours de bourse
 
 Tous les jours de votre historique sont rangés du pire au meilleur, en cent barres. La zone teintée réunit les jours au-delà de la VaR. Survolez une barre pour lire ce qu'elle représente (« Le 3e plus mauvais jour sur 100 »).
@@ -1300,7 +1302,7 @@ La carte du monde, puis les pays, secteurs, monnaies, classes d'actifs et titres
 
 ### 3. [[Vos repères]]
 
-Six réglettes : premier pays, premier secteur, plus grosse entreprise, monnaies étrangères, lignes qui bougent ensemble, sensibilité aux taux. La bande claire est la zone de confort, le trait le marché mondial, le point votre portefeuille. Ouvrez une ligne pour savoir **d'où vient le chiffre**, ce qu'il risque de coûter, et **combien il faudrait** pour revenir dans la zone : en argent neuf investi ailleurs, ou en déplaçant une somme.
+Une réglette par question, quand elle concerne votre portefeuille : premier pays, premier secteur, plus grosse entreprise, cryptoactifs, monnaies étrangères, lignes qui bougent ensemble, sensibilité aux taux. La bande claire est la zone de confort, le trait le marché mondial, le point votre portefeuille. Ouvrez une ligne pour savoir **d'où vient le chiffre**, ce qu'il risque de coûter, et **combien il faudrait** pour revenir dans la zone : en argent neuf investi ailleurs, ou en déplaçant une somme.
 
 ### 4. [[Votre prochain versement]]
 
@@ -1348,10 +1350,13 @@ Le choix du profil, en haut à droite de la page [[Diversification]], règle la 
 | Premier pays (part de vos actions) | 25 % | 30 % | 40 % |
 | Premier secteur (part de vos actions) | 25 % | 30 % | 40 % |
 | Plus grosse entreprise détenue en direct | 5 % | 10 % | 12 % |
+| Cryptoactifs | 1 % | 2 % | 4 % |
 | Monnaies étrangères | 50 % | 75 % | 93 % |
 | Pays émergents (part de vos actions) | 15 % | 22 % | 30 % |
 | Corrélation moyenne entre les lignes | 0,40 | 0,50 | 0,60 |
 | Sensibilité aux taux des obligations | 5 ans | 7 ans | 9 ans |
+
+Pour les cryptoactifs, les limites suivent les ordres de grandeur publiés par de grands gestionnaires : 1 à 2 % chez BlackRock (décembre 2024), de 0 à 4 % selon le profil chez Morgan Stanley (octobre 2025).
 
 ### Un pays ou un secteur peut peser autant que dans le monde
 

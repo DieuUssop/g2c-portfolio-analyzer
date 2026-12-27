@@ -217,3 +217,9 @@ les cent jours de bourse du pire au meilleur;analyse-onglet-risque
 quel secteur m'a fait gagner le plus d'argent;gestion-classe-secteur
 le bouton point d'interrogation en bas a droite;ecran-bulle-aide
 telecharger mes operations affichees;analyse-transactions,import-sans-compte
+le site me demande de choisir entre plusieurs titres;import-titre-a-preciser
+le code AC c'est accor ou air canada;import-titre-a-preciser,import-ticker-sans-place
+pourquoi on me propose toyota a tokyo et a new york;import-titre-a-preciser
+comment ajouter du bitcoin;import-crypto
+samsung n'est pas reconnu;import-titres-reconnus,erreur-titre-introuvable-causes
+quelles bourses sont prises en charge;import-titres-reconnus

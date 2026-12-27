@@ -14,7 +14,7 @@ The software has no subscription to a professional data provider (Bloomberg, Ref
 | Backup prices if Yahoo Finance does not respond | European Central Bank (reference exchange rates) and Stooq (US, German, UK, Japanese and Hong Kong shares and ETFs) | automatically, security by security, when Yahoo blocks or is down |
 | Quotation currency of each security | Yahoo Finance, otherwise the local database, otherwise a rule based on the security's code | once per security, then kept |
 | List of securities in the local database | Wikipedia pages of 32 stock indices, a list of 66 ETFs and the project's reference file | when the database is built |
-| Matching an ISIN, name or Bloomberg code to a ticker | built-in table of 31 ETFs, local memory, local database, then the Yahoo Finance search engine | at every import of an unknown security |
+| Matching an ISIN, name or code to a ticker | your past choices, built-in tables, world directory (155,000 listings, from the free FinanceDatabase, MIT licence), local database, then the Yahoo Finance search engine | directory supplied with the software, rebuilt once or twice a year; online search at every import of an unknown security |
 | Country, region, sector, asset class, duration | the project's `data/referentiel.csv` file, supplemented by the local database | fixed, shipped with the software |
 | ETF composition by country and sector | MSCI factsheets as of 30/09/2026 and 2025-2026 orders of magnitude | fixed, to be reviewed once a year |
 | Regional index weights for performance attribution | MSCI ACWI IMI as of 30/06/2026 | fixed |
@@ -139,8 +139,7 @@ It is done by the script `construire_base_titres.py` (on Windows, from the sourc
 
 1. reading the composition of the 32 indices on Wikipedia;
 2. adding the 66 ETFs and the securities of the reference file;
-3. downloading the map background;
-4. downloading prices: first the indices and exchange rates from 2007, then the securities from 2015, **in batches of 100 securities**, with a 2-second pause between two batches and up to 3 attempts per batch if Yahoo Finance refuses.
+3. downloading prices: first the indices and exchange rates from 2007, then the securities from 2015, **in batches of 100 securities**, with a 2-second pause between two batches and up to 3 attempts per batch if Yahoo Finance refuses.
 
 The project estimates this at about an hour. If it is interrupted, running the command again resumes where it stopped. Codes that Yahoo Finance does not recognise are listed in `data/base/echecs.csv`.
 
@@ -204,7 +203,7 @@ the round arrow at the top right clears the one-hour memory. The `cache_*.csv` f
 
 ### The principle
 
-When an import asks the Yahoo Finance search engine to recognise an ISIN code, a company name or a ticker, the answer is **kept** in the file `data/base/memoire.csv`. At the next import, the same identifier is recognised instantly, even without Internet.
+When an import asks the Yahoo Finance search engine to recognise an ISIN code, a company name or a ticker, the answer is **kept** in the file `data/base/memoire.csv`. The same goes when you choose a security yourself among several. At the next import, the same identifier is recognised instantly, even without Internet.
 
 Each line contains: the identifier (in capitals), the Yahoo Finance ticker found, the name of the security, the origin of the match and the date. No quantity, no amount, no portfolio data.
 
@@ -212,16 +211,17 @@ Each line contains: the identifier (in capitals), the Yahoo Finance ticker found
 
 For an identifier to be recognised, the software looks in this order:
 
-1. the built-in table of ETF ISINs, then the one of share ISINs (CAC 40 and large US stocks): they take priority over the memory, to repair a wrong match learned earlier;
-2. the memory;
-3. the local securities database;
-4. the Yahoo Finance search engine, as a last resort.
+1. the securities you chose yourself;
+2. the built-in tables of ETF and share ISINs;
+3. the world directory, then the local securities database;
+4. the answers already obtained online;
+5. the Yahoo Finance search engine, as a last resort.
 
-Only answers obtained through the online search are added to the memory.
+A choice made for a code that comes with a label ("AC", AIR CANADA) does not apply to a file that writes the same code with another label or another currency.
 
 ### A wrong match
 
-If an identifier has been matched to the wrong security, the memory will propose it again at every import. Two remedies:
+If an identifier has been matched to the wrong security, it will come back at every import. Two remedies:
 
 - for one file, in the import assistant ([[Open the import assistant]]), correct the [[Yahoo Finance ticker]] column of the securities step; this correction applies to the file but does not change the memory;
 - to correct it permanently, delete the relevant line from `data/base/memoire.csv` (or the whole file). The software does not provide a screen for this.
@@ -231,9 +231,9 @@ If an identifier has been matched to the wrong security, the memory will propose
 The memory is common to all users of the software on the computer: a security recognised by one is recognised for everyone.
 
 ## The built-in tables of ETF and share ISINs
-<!-- fiche: sources-isin-etf | questions: which ETFs are recognised without internet ; my ETF is not recognised at import ; list of built-in ETF ISINs ; is the cw8 isin recognised offline ; trade confirmation ETF abbreviated name ; why is my ETF recognised with the wrong ticker ; table of the 31 ETFs ; are cac 40 shares recognised without a connection ; apple microsoft recognised by their isin offline | mots: ETF, ISIN, built-in table, offline, trade confirmation, CW8, Amundi, iShares, Vanguard, CAC 40, US stocks, recognition -->
+<!-- fiche: sources-isin-etf | questions: which ETFs are recognised without internet ; my ETF is not recognised at import ; list of built-in ETF ISINs ; is the cw8 isin recognised offline ; trade confirmation ETF abbreviated name ; why is my ETF recognised with the wrong ticker ; table of the built-in ETFs ; are cac 40 shares recognised without a connection ; apple microsoft recognised by their isin offline | mots: ETF, ISIN, built-in table, offline, trade confirmation, CW8, Amundi, iShares, Vanguard, CAC 40, US stocks, recognition -->
 
-Trade confirmations and statements often give only an ISIN code and an abbreviated name (for example "AM.C.C.40 UC.ETF C"). To recognise the most common securities **without Internet**, the software contains two tables: **31 ETF ISINs**, and the ISINs of the **CAC 40** shares and of large US stocks, each matched to a Yahoo Finance ticker.
+Trade confirmations and statements often give only an ISIN code and an abbreviated name (for example "AM.C.C.40 UC.ETF C"). To recognise the most common securities **without Internet**, the software contains two tables: **33 ETF ISINs**, and the ISINs of the **CAC 40** shares and of large foreign companies, each matched to a Yahoo Finance ticker. The world directory takes over for all other securities.
 
 ### The ETFs in the table
 
@@ -241,9 +241,9 @@ Trade confirmations and statements often give only an ISIN code and an abbreviat
 |---|---|
 | France and eurozone equities | Amundi CAC 40 Acc (CACC.PA) and Dist (CAC.PA), Amundi Euro Stoxx 50 (MSE.PA), iShares Core DAX (EXS1.DE) |
 | World equities | Amundi MSCI World (CW8.PA), Amundi PEA MSCI World (EWLD.PA), iShares MSCI World Swap PEA (WPEA.PA), iShares Core MSCI World (IWDA.AS), Vanguard FTSE All-World Acc (VWCE.DE) and Dist (VWRL.AS), iShares MSCI ACWI (IUSQ.DE), SPDR MSCI ACWI IMI (SPYI.DE) |
-| US equities | BNP Paribas Easy S&P 500 (ESE.PA), Amundi PEA S&P 500 (PE500.PA), Amundi PEA Nasdaq-100 (PUST.PA), Vanguard S&P 500 (VUSA.AS), iShares Core S&P 500 (SXR8.DE), Invesco Nasdaq-100 (EQQQ.DE) |
+| US equities | BNP Paribas Easy S&P 500 (ESE.PA), Amundi PEA S&P 500 (PSP5.PA) and its ESG version (PE500.PA), Amundi PEA Nasdaq-100 (PUST.PA), Vanguard S&P 500 (VUSA.AS), iShares Core S&P 500 (SXR8.DE), Invesco Nasdaq-100 (EQQQ.DE) |
 | European and emerging equities | Amundi Stoxx Europe 600 (MEUD.PA), iShares Core MSCI Europe (EUNK.DE), Amundi PEA MSCI Emerging Markets (PAEEM.PA), Amundi MSCI Emerging Markets (AEEM.PA), iShares Core MSCI EM IMI (IS3N.DE) |
-| Bonds | iShares Core Euro Govt Bond (EUNH.DE), iShares Euro Inflation Linked Govt Bond (IBCI.DE), iShares Core Euro Corporate Bond (EUN5.DE), iShares Euro High Yield Corp Bond (EUNW.DE), Xtrackers II Eurozone Government Bond 1C (DBXN.DE) |
+| Bonds | iShares Core Euro Govt Bond (EUNH.DE), iShares Euro Inflation Linked Govt Bond (IBCI.DE), iShares Core Euro Corporate Bond (EUN5.DE), iShares Euro High Yield Corp Bond (EUNW.DE), Xtrackers II Eurozone Government Bond 1C (XGLE.DE) |
 | Money market and gold | Amundi Smart Overnight Return (CSH2.PA), Xtrackers II EUR Overnight Rate Swap (XEON.DE), Xetra-Gold (4GLD.DE) |
 
 (PEA = Plan d'Épargne en Actions, the French equity savings plan.)
@@ -257,11 +257,11 @@ Trade confirmations and statements often give only an ISIN code and an abbreviat
 
 ### Priority
 
-The ETF table is consulted **first**, then the share table, before the securities memory and before any online search. They thus repair any wrong match learned earlier.
+The tables are consulted before the directory, the local database and any answer obtained online. They thus repair any wrong match learned earlier. Only a security you chose yourself comes before them.
 
 ### A security missing from the tables
 
-It is looked up in the memory, the local database, then, with Internet, through the Yahoo Finance search engine (by its ISIN, then by its name). The answer is then memorised. Offline and unknown to the memory, it cannot be recognised: the import reports it as not found.
+It is looked up in the world directory and the local database, then, with Internet, through the Yahoo Finance search engine (by its ISIN, then by its name). The answer is then memorised. If it is still unknown, the software asks you which security it is, or tracks it at the trade price.
 
 ### The trading venue chosen
 
@@ -292,15 +292,15 @@ MIC venue codes (`XPAR`, `XETR`…) and usual names ("Euronext Paris") are also 
 
 ### 3. ISIN code or company name
 
-The software searches the tables of ETF and share ISINs, the memory, then the local database (by ticker, by ISIN, then by name). Failing that, it queries the Yahoo Finance search engine with the ISIN, then with the label from the file. Among the answers (shares, ETFs, funds, indices), it prefers the venue of the ISIN's country (Paris for an `FR` ISIN, Frankfurt for `DE`…), then a listing in euros (Paris, Frankfurt, Amsterdam, Milan), then the United States.
+The software searches the built-in tables, then the world directory and the local database (by ticker, by ISIN, then by name, even abbreviated). A name shared by several companies is never settled at random. Failing that, it queries the Yahoo Finance search engine with the ISIN, then with the label from the file. Among the answers (shares, ETFs, funds, indices), it prefers the venue of the ISIN's country (Paris for an `FR` ISIN, Frankfurt for `DE`…), then a listing in euros (Paris, Frankfurt, Amsterdam, Milan), then the United States.
 
 ### 4. Ticker without a venue (`MC`, `AIR`, `TSLA`)
 
-The code may designate several securities. The software tries the possible listings (local database, search results and 9 venues: United States, Paris, Frankfurt, Amsterdam, Milan, Madrid, London, Zurich, Toronto). It keeps the one whose price, on the date of each buy or sell, best matches your prices, provided the median gap stays below 15%. Example taken from the code: "MC" bought at €740 in January 2024 corresponds to `MC.PA` (LVMH), not to `MC` (Moelis, around fifty dollars).
+The code may designate several securities. The label and the currency in the file settle it first; otherwise, the software tries the possible listings (every security in the directory that bears this code) and keeps the one whose price, on the date of each buy or sell, best matches your prices, provided the median gap stays below 15%. Example taken from the code: "MC" bought at €740 in January 2024 corresponds to `MC.PA` (LVMH), not to `MC` (Moelis, around fifty dollars).
 
 ### If nothing matches
 
-The security is declared not found and the import assistant opens: enter its ticker yourself in the [[Yahoo Finance ticker]] column.
+The software shows you the possible securities and you choose: the answer is remembered. You can also type a name, a ticker or an ISIN code, or track the security at the trade price.
 
 ## Converting currencies into euros
 <!-- fiche: sources-devises | questions: how are securities in dollars converted ; which exchange rate is used ; London shares are in pence ; exchange rate on the day of purchase ; where do the exchange rates come from ; are my fees in euros ; currency risk in the performance ; exchange rates not found | mots: currencies, exchange rates, EURUSD, conversion, pence, GBp, currency risk, euro, USD, Yahoo Finance -->
@@ -340,8 +340,9 @@ The performance of a foreign security combines the change in its price and that 
 ### The limits
 
 - The rate is the Yahoo Finance one, not the one applied by your bank.
-- Offline, only currencies whose rate is in the local database (12 currencies) or in the cache can be converted.
-- If a rate is missing, the analysis stops with the message "Taux de change introuvables" (exchange rates not found).
+- For a currency rarely traded against the euro (Chilean peso, Kuwaiti dinar…), the rate goes through the dollar: euro-dollar multiplied by dollar-peso. Currencies tied to the dollar by an official parity (Saudi riyal, UAE dirham, Qatari riyal) use it when nothing else is available.
+- Offline, only currencies whose rate is in the local database (12 currencies), in the cache, or tied to the dollar can be converted.
+- If a rate is still missing, the analysis stops with the message "Taux de change introuvables" (exchange rates not found).
 - Offline, for an uncommon venue, the currency deduced from the code may be wrong (the euro is used by default).
 
 ## ETF composition: where does the look-through analysis come from?
@@ -449,7 +450,7 @@ Composite = X% equity sleeve + Y% bond sleeve, rebalanced at every month end
 ```
 
 - Equity sleeve: MSCI World (CW8.PA, otherwise IWDA.AS, otherwise EUNL.DE).
-- Bond sleeve: eurozone government bonds (DBXN.DE, otherwise EUNH.DE).
+- Bond sleeve: eurozone government bonds (XGLE.DE, otherwise EUNH.DE).
 - Prices converted into euros, series in base 100.
 - On the last trading day of each month, the weights are reset to their target.
 

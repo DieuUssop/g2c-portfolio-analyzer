@@ -23,7 +23,7 @@ python -m streamlit run app.py                     # ouvre l'application
 python -m pytest                                   # vérifie que tout fonctionne
 ```
 
-Si `python -m pytest` affiche « 536 passed » (ou plus), l'installation est bonne.
+Si `python -m pytest` affiche « 734 passed » (ou plus), l'installation est bonne.
 
 ## 2. Travailler avec Claude
 
@@ -84,6 +84,8 @@ de vue de l'utilisateur, avec les formules (chapitre 9).
 - Noms des auteurs : README, `src/rapport.py` (`AUTEURS`), fiche de présentation du manuel.
 - `src/livret_a.py` : taux du Livret A à compléter à chaque changement (1er février, 1er août).
 - `python construire_annuaire.py` : refait l'annuaire mondial des titres (une ou deux fois par an).
+- `src/reconnaissance.py` : `RENOMMES` (symbole remplacé après un changement de nom), `ISIN_REMPLACES`,
+  `SURNOMS` et `SUCCESSEURS`, à compléter quand une grande société change de nom ou fusionne.
 - `src/composition_etf.py` : compositions des indices à rafraîchir de temps en temps (fiches
   gratuites MSCI, S&P, FTSE, Stoxx).
 

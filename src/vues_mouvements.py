@@ -20,7 +20,7 @@ import pandas as pd
 import streamlit as st
 
 from . import vues_signalement
-from . import images, import_fichier, lecture_pdf, mouvements, vues_pdf
+from . import images, import_fichier, lecture_pdf, mouvements, reconnaissance, vues_pdf, vues_titres
 from . import interface as ui
 from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
 from .langues import t, td
@@ -47,32 +47,29 @@ def _trouver_titre():
     """Aide à la saisie manuelle : on tape un nom, un ticker ou un ISIN ; les titres du monde entier sont proposés
     (base locale et annuaire, sans Internet) ; un clic remplit le champ « Titre » du formulaire et propose le
     dernier cours comme prix (si Internet répond)."""
-    from . import base_titres
     recherche = st.text_input(t("Trouver un titre"), placeholder=t("Ex. LVMH, MSCI World, FR0000121014…"),
                               key="recherche_titre_saisie")
     if not recherche or len(recherche.strip()) < 2:
         return
     try:
-        resultats = base_titres.suggerer(recherche.strip())
+        resultats = reconnaissance.proposer(recherche)
     except Exception:
         resultats = []
     if not resultats:
         st.caption(t("Aucun titre connu sur cet ordinateur pour « {texte} » : il sera cherché sur Yahoo Finance à "
                      "l'ajout.", texte=recherche.strip()))
         return
-    for i, r in enumerate(resultats):
-        nom = r.get("longname") or r.get("shortname") or r["symbol"]
-        if st.button(f"{nom}  :gray[{r['symbol']}{', ' + td(r['pays']) if r.get('pays') else ''}]", key=f"suggestion_titre_{i}",
-                     type="tertiary", icon=":material/add_circle:"):
-            st.session_state["saisie_titre_propose"] = r["symbol"]
-            try:
-                from .market_data import obtenir_cours
-                cours = (obtenir_cours([r["symbol"]])[0] or {}).get(r["symbol"])
-                if cours and cours == cours:
-                    st.session_state["saisie_prix_propose"] = round(float(cours), 4)
-            except Exception:
-                pass
-            st.rerun()
+    r = vues_titres.liste(resultats, "recherche", ":material/add_circle:")
+    if r:
+        st.session_state["saisie_titre_propose"] = r["ticker"]
+        try:
+            from .market_data import obtenir_cours
+            cours = (obtenir_cours([r["ticker"]])[0] or {}).get(r["ticker"])
+            if cours and cours == cours:
+                st.session_state["saisie_prix_propose"] = round(float(cours), 4)
+        except Exception:
+            pass
+        st.rerun()
 
 
 def _avis_ost(brut):
@@ -174,7 +171,7 @@ def page(session_compte, importer):
                 if relues is not None:
                     ajoutees.extend({**{k: o[k] for k in mouvements.COLONNES}, "source": empreinte} for o in relues)
                     st.rerun()
-            else:
+            elif not vues_titres.preciser(resultat, brut, f.name, importer, empreinte):
                 st.error(t("{nom} : {raison}", nom=f.name, raison=t(resultat["raison"])))
                 vues_signalement.noter_erreur("ajout d'opérations", t("{nom} : {raison}", nom=f.name, raison=t(resultat["raison"])))
                 st.caption(t("Pour un format inhabituel, envoyez le fichier depuis la barre latérale : "
@@ -212,17 +209,19 @@ def page(session_compte, importer):
                             with st.spinner(t("Recherche du titre...")):
                                 ticker, nom = _resoudre_titre(titre)
                             ajoutees.append({**operation, "ticker": ticker, "nom": nom or titre.strip()})
-                            st.session_state.pop("saisie_non_cotee", None)
-                        except ValueError:                              # titre inconnu partout : jamais d'impasse
-                            st.session_state["saisie_non_cotee"] = operation
+                            st.session_state.pop("saisie_a_preciser", None)
+                        except vues_titres.TitreAChoisir as doute:       # plusieurs titres possibles, ou aucun : jamais d'impasse
+                            st.session_state["saisie_a_preciser"] = (operation, doute.saisie, doute.choix)
                 except Exception as erreur:
                     st.error(str(erreur))
                     vues_signalement.noter_erreur("ajout d'opérations", str(erreur))
-        en_suspens = st.session_state.get("saisie_non_cotee")
-        if en_suspens and vues_pdf.suivre_sans_cotation(en_suspens, "saisie"):
-            from .devises import ticker_non_cote
-            ajoutees.append({**en_suspens, "ticker": ticker_non_cote(en_suspens["nom"])})
-            st.session_state.pop("saisie_non_cotee", None)
+        if "saisie_a_preciser" in st.session_state:
+            operation, saisie, choix = st.session_state["saisie_a_preciser"]
+            choisi = vues_titres.choisir(saisie, choix, "saisie")
+            if choisi:
+                ajoutees.append({**operation, "ticker": choisi[0], "nom": choisi[1]})
+                st.session_state.pop("saisie_a_preciser")
+                st.rerun()
 
     if not ajoutees:
         return

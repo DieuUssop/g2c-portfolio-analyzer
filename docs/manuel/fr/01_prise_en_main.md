@@ -288,7 +288,7 @@ Le logiciel est conçu pour fonctionner sans Internet. Il est livré avec une **
 
 - ouvrir le tableau de bord, se connecter à son compte, ouvrir ses portefeuilles ;
 - analyser un portefeuille dont les titres sont dans la base ou dans le cache ;
-- importer un fichier CSV ou Excel, reconnaître les codes ISIN ou les noms déjà connus de la base ou de la mémoire des titres ;
+- importer un fichier CSV ou Excel, reconnaître un ticker, un code ISIN ou un nom : l'annuaire fourni avec le logiciel contient 155 000 cotations d'actions et d'ETF du monde entier ;
 - convertir les devises, comparer à un indice de référence, et ouvrir toutes les autres pages ;
 - l'assistant et le manuel.
 
@@ -307,7 +307,7 @@ Les cours se complètent automatiquement à la prochaine analyse. Les résultats
 Un titre absent de la base locale et jamais rencontré auparavant n'a pas de cours hors connexion : le logiciel le signale.
 
 ## Ce qui nécessite une connexion Internet
-<!-- fiche: demarrage-internet-necessaire | questions: quand faut il internet ; qu'est-ce qui ne marche pas sans connexion ; pourquoi mon titre n'a pas de cours ; actualiser les cours ne marche pas ; la carte du monde est vide ; il faut internet pour installer ; titre inconnu hors ligne ; à quoi sert la connexion | mots: Internet, connexion requise, en ligne, Yahoo Finance, téléchargement des cours, carte du monde, fond de carte, mise à jour -->
+<!-- fiche: demarrage-internet-necessaire | questions: quand faut il internet ; qu'est-ce qui ne marche pas sans connexion ; pourquoi mon titre n'a pas de cours ; actualiser les cours ne marche pas ; il faut internet pour installer ; titre inconnu hors ligne ; à quoi sert la connexion | mots: Internet, connexion requise, en ligne, Yahoo Finance, téléchargement des cours, mise à jour -->
 
 La plupart des fonctions marchent hors connexion. Internet reste nécessaire dans les cas suivants.
 
@@ -316,9 +316,8 @@ La plupart des fonctions marchent hors connexion. Internet reste nécessaire dan
 | Télécharger l'installateur ou une nouvelle version | Les fichiers sont sur la page des versions du projet |
 | Obtenir les cours du jour | Ils viennent de Yahoo Finance |
 | Analyser un titre absent de la base locale | Son historique doit être téléchargé une première fois (il est ensuite ajouté à la base) |
-| Reconnaître, à l'import, un code ISIN ou un nom de société inconnus | La recherche se fait auprès de Yahoo Finance (le résultat est ensuite mémorisé) |
+| Reconnaître, à l'import, un titre absent de l'annuaire (société cotée depuis peu, fonds) | La recherche se fait auprès de Yahoo Finance (le résultat est ensuite mémorisé) |
 | Flèche ronde, en haut à droite | Il télécharge à nouveau les cours |
-| Afficher la carte du monde si son fond de carte n'a jamais été enregistré | Les contours des pays sont téléchargés une fois, puis gardés sur l'ordinateur |
 | Lancer le logiciel depuis le code source pour la première fois | Les bibliothèques Python doivent être installées |
 
 ### La base apprend au fil de l'eau

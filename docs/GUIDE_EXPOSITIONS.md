@@ -28,8 +28,8 @@ La même analyse alimente la répartition par région de la vue d'ensemble, tout
 
 ### Les repères et la zone de confort
 
-Chaque part (premier pays, premier secteur, plus grosse entreprise, monnaies étrangères, corrélation
-moyenne, sensibilité aux taux) est comparée à une **zone de confort** : un usage de gérant, qui dépend
+Chaque part (premier pays, premier secteur, plus grosse entreprise, cryptoactifs, monnaies étrangères,
+corrélation moyenne, sensibilité aux taux) est comparée à une **zone de confort** : un usage de gérant, qui dépend
 du **profil** (prudent, équilibré, dynamique ; `SEUILS` dans `src/diversification.py`), jamais une règle.
 Un pays ou un secteur peut aussi peser autant que dans le marché mondial (MSCI ACWI), plus une
 tolérance : les États-Unis y pèsent 64 %, et détenir un ETF monde n'est pas un défaut.
@@ -63,7 +63,7 @@ Le logiciel décrit et chiffre ; il ne dit pas quel titre acheter ou vendre.
 | Famille | Indices | Ticker utilisé |
 |---|---|---|
 | Actions | MSCI World, MSCI ACWI, S&P 500, Nasdaq-100, Stoxx Europe 600, Euro Stoxx 50, CAC 40, MSCI Émergents | ETF capitalisants (dividendes réinvestis) ou indices de prix |
-| Obligations | Emprunts d'État zone euro, obligations d'entreprises en euros | DBXN.DE (sinon EUNH.DE), EUN5.DE |
+| Obligations | Emprunts d'État zone euro, obligations d'entreprises en euros | XGLE.DE (sinon DBXN.DE ou EUNH.DE), EUN5.DE |
 | Monétaire | €STR | XEON.DE |
 | Mixtes | Prudent 20/80, Équilibré 60/40, Dynamique 80/20 | **calculés** : MSCI World + emprunts d'État €, rééquilibrés chaque mois |
 

@@ -125,6 +125,10 @@ def _mesures_de_gerant(c):
                        "indice, ils ont peu de sens. Comparez surtout les rendements et les volatilités.",
                        famille=t(famille) if langues.anglais() else famille.lower()), attention=True))
     av = c.av
+    deux = pd.concat({"a": av["indice_portefeuille"], "b": av["indice_reference"]}, axis=1).ffill().dropna()
+    if len(deux) < 2:                                            # premier achat hier : rien à mesurer encore
+        html(ui.note(t("Pas assez de cours pour tracer une courbe.")))
+        return
     html(ui.grille([
         ui.carte(t("Écart avec l'indice"), t("{x} pts", x=ui.nombre_signe((av["twr_portefeuille_meme_periode"] - av["twr_indice"]) * 100, 1)), detail=t("Depuis le début, en points"),
                  aide=t("Performance des titres − performance de l'indice, sur la même période (méthode pondérée par le temps, celle des gérants)")),
@@ -134,7 +138,6 @@ def _mesures_de_gerant(c):
         ui.carte("Tracking error", pct(av["tracking_error"], signe=False), detail=t("Annualisée"), aide=t("Volatilité de l'écart de rendement avec l'indice")),
         ui.carte(t("Ratio d'information"), nombre(av["ratio_information"]), detail=t("Écart / tracking error")),
     ], colonnes=3))
-    deux = pd.concat({"a": av["indice_portefeuille"], "b": av["indice_reference"]}, axis=1).ffill().dropna()
     veille = c.histo.index[c.histo.index < deux.index[0]]
     if len(veille):                                              # base 100 la veille du premier rendement
         deux = pd.concat([pd.DataFrame({"a": 100.0, "b": 100.0}, index=veille[-1:]), deux])

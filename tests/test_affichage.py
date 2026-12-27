@@ -113,3 +113,12 @@ def test_aucun_nombre_modifiable_sans_virgule():
             bloc = fichier.read_text(encoding="utf-8")[debut.start():debut.start() + 1500].split("\n\n")[0]
             for colonne in re.findall(r'"(\w+)": st\.column_config\.NumberColumn', bloc):
                 assert f'"{colonne}"' in re.search(r"disabled=\[(.*?)\]", bloc).group(1), f"{fichier.name} : {colonne}"
+
+
+def test_un_chiffre_inconnu_s_ecrit_avec_un_tiret():
+    """Portefeuille ouvert hier : pas encore de volatilité ni de bêta. « — », jamais « nan % »."""
+    from src import interface, rapport
+    inconnu = float("nan")
+    assert {f(inconnu) for f in (interface.euros, interface.euros_cents, interface.pct, interface.nombre, interface.nombre_signe, rapport.euros, rapport.pct, rapport.nombre)} == {"—"}
+    barres = interface.chocs([{"nom": "Baisse", "detail": "", "variation": inconnu, "montant": "—"}, {"nom": "Hausse", "detail": "", "variation": 0.1, "montant": "1 €"}])
+    assert "nan" not in barres and "width:100.0%" in barres

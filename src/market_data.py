@@ -228,6 +228,36 @@ def _completer_par_secours(histo, tickers, debut):
     return histo.join(secours, how="outer")
 
 
+# Monnaies liées au dollar par une parité officielle fixe : 1 dollar = …
+PARITES_FIXES = {"SAR": 3.75, "AED": 3.6725, "QAR": 3.64, "OMR": 0.3845, "BHD": 0.376}
+
+
+def _completer_par_le_dollar(histo, tickers, debut, en_ligne=True):
+    """Taux « EURxxx=X » que personne ne donne directement (monnaies peu échangées contre l'euro) : l'euro en dollars, multiplié par le
+    dollar dans cette monnaie (« CLP=X » chez Yahoo, ou une parité fixe). Un titre de Santiago ou de Riyad ne bloque pas l'analyse."""
+    manquants = {t: f"{t[3:6]}=X" for t in tickers if sources_secours.devise_du_ticker_change(t) not in (None, "USD")
+                 and (histo.empty or t not in histo.columns or histo[t].dropna().empty)}
+    if not manquants:
+        return histo
+    autres = pd.DataFrame()
+    try:
+        autres = telecharger_historique(["EURUSD=X", *manquants.values()], debut) if en_ligne else _completer_par_la_base(autres, ["EURUSD=X"], debut)
+    except Exception:
+        pass
+    dollar = next((t["EURUSD=X"].dropna() for t in (histo, autres) if "EURUSD=X" in t.columns and t["EURUSD=X"].notna().any()), None)
+    if dollar is None:
+        return histo
+    for taux, monnaie in manquants.items():
+        if monnaie in autres.columns and autres[monnaie].notna().any():
+            croise = dollar * autres[monnaie].dropna().reindex(dollar.index, method="ffill")
+        elif taux[3:6] in PARITES_FIXES:
+            croise = dollar * PARITES_FIXES[taux[3:6]]
+        else:
+            continue
+        histo = histo.drop(columns=taux, errors="ignore").join(croise.rename(taux), how="outer")
+    return histo
+
+
 def _completer_par_la_base(histo, tickers, debut):
     """Ajoute, depuis la base locale, les tickers absents du tableau (hors connexion,
     ou titre momentanément refusé par Yahoo)."""
@@ -237,6 +267,8 @@ def _completer_par_la_base(histo, tickers, debut):
     try:
         from . import base_titres
         complement = base_titres.lire_cours(manquants, pd.Timestamp(debut) - pd.Timedelta(days=10))
+        if complement.empty and histo.empty:                  # achat d'hier, sans connexion : au moins le dernier cours connu
+            complement = base_titres.lire_cours(manquants, pd.Timestamp(debut) - pd.Timedelta(days=400)).ffill().tail(1)
     except Exception:
         return histo
     if complement.empty:
@@ -263,6 +295,7 @@ def obtenir_historique(tickers, debut, chemin_cache=None):
         histo = _completer_par_secours(histo, tickers, debut)
         _enrichir_base(histo)                       # la base garde en mémoire tout ce qui est téléchargé
         histo = _completer_par_la_base(histo, tickers, debut)
+        histo = _completer_par_le_dollar(histo, tickers, debut)
         histo.to_csv(cache)
         source = "Yahoo Finance (en direct)"
     except Exception as erreur:
@@ -277,6 +310,7 @@ def obtenir_historique(tickers, debut, chemin_cache=None):
                 _enrichir_base(secours)
                 return histo, f"Sources de secours en direct ({', '.join(sources)}) — Yahoo Finance injoignable"
         histo = _completer_par_la_base(histo, tickers, debut)
+        histo = _completer_par_le_dollar(histo, tickers, debut, en_ligne=False)
         if histo.empty:
             raise RuntimeError(
                 "Impossible de récupérer l'historique : pas de connexion à Yahoo "

@@ -18,7 +18,7 @@ Appelé par app.py : vues_transactions.afficher(res, contenu, cible, session_com
 import pandas as pd
 import streamlit as st
 
-from . import composants, comptes, langues, mouvements
+from . import composants, comptes, langues, mouvements, reconnaissance
 from . import interface as ui
 from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
 from .devises import devise_par_suffixe
@@ -430,12 +430,12 @@ def titres_sans_cotation(res, contenu, cible, session_compte):
         for ticker, (date, cours, saisi) in suivis.items():
             nom, devise = res["positions"].loc[ticker, "nom"], devise_par_suffixe(ticker)
             gauche, droite = st.columns([3, 1], vertical_alignment="center")
-            gauche.markdown(t("**{nom}** compte à {cours} {devise}, {origine} du {date}", nom=nom, cours=ui.nombre_lisible(cours, 4), devise=devise,
+            gauche.markdown(t("**{nom}** compte à {cours} {devise}, {origine} du {date}", nom=nom, cours=ui.nombre_lisible(cours, max(4, ui.decimales_prix(cours))), devise=devise,
                               origine=t("cours saisi") if saisi else t("prix de l'opération"), date=pd.Timestamp(date).strftime("%d/%m/%Y")))
             if cible.get("type") == "consolide":
                 continue
             with droite.popover(t("Mettre à jour le cours"), icon=":material/edit:"), st.form(f"cours_saisi_{ticker}", border=False):
-                nouveau = st.number_input(t("Cours d'un titre ({devise})", devise=devise), min_value=0.0001, value=float(cours), format="%.4f")
+                nouveau = st.number_input(t("Cours d'un titre ({devise})", devise=devise), min_value=min(0.0001, float(cours) / 1000), value=float(cours), format="%.10g")
                 jour = st.date_input(t("à la date du"), value=pd.Timestamp.today(), max_value=pd.Timestamp.today(), format="DD/MM/YYYY")
                 if st.form_submit_button(t("Enregistrer le cours"), type="primary"):
                     _sauver(mouvements.avec_cours_saisi(contenu, ticker, nom, nouveau, jour), contenu, cible, session_compte,
@@ -476,6 +476,9 @@ def titres_a_verifier(positions, contenu, cible, session_compte):
                                           help=t("Il donne la région et la composition de l'ETF"))
                     if st.form_submit_button(t("Enregistrer"), type="primary"):
                         nouveau_ticker = (nouveau_ticker or ticker).strip().upper()
+                        if nouveau_ticker != ticker:                              # un nom ou un ISIN est accepté aussi
+                            r = reconnaissance.reconnaitre(nouveau_ticker, memoire=False)
+                            nouveau_ticker = r["ticker"] if r["statut"] not in ("introuvable", "à vérifier") else nouveau_ticker
                         base_titres.corriger(nouveau_ticker, nouveau_nom.strip(), indice, choix_pays, secteur)
                         if nouveau_ticker != ticker:
                             base_titres.memoriser(ticker, nouveau_ticker, nouveau_nom.strip(), source="correction")

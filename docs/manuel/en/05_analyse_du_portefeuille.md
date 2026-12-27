@@ -851,6 +851,8 @@ The [[Risk]] page shows what you could lose on a bad day, based on the history o
 
 The VaR level (90, 95 or 99%) is set above the cards ([[VaR confidence level]]).
 
+With fewer than 20 trading days, the page explains it instead of showing these figures: they would not mean anything yet.
+
 ### A hundred trading days
 
 All the days of your history are sorted from worst to best, in a hundred bars. The tinted area holds the days beyond the VaR. Hover over a bar to read what it stands for ("The 3rd worst day out of 100").
@@ -1300,7 +1302,7 @@ The world map, then countries, sectors, currencies, asset classes and securities
 
 ### 3. [[Your benchmarks]]
 
-Six rulers: top country, top sector, largest company, foreign currencies, holdings that move together, sensitivity to interest rates. The light band is the comfort zone, the mark is the world market, the dot is your portfolio. Open a row to know **where the figure comes from**, what it could cost, and **how much it would take** to get back into the zone: with new money invested elsewhere, or by moving a sum.
+One ruler per question, when it applies to your portfolio: top country, top sector, largest company, crypto-assets, foreign currencies, holdings that move together, sensitivity to interest rates. The light band is the comfort zone, the mark is the world market, the dot is your portfolio. Open a row to know **where the figure comes from**, what it could cost, and **how much it would take** to get back into the zone: with new money invested elsewhere, or by moving a sum.
 
 ### 4. [[Your next deposit]]
 
@@ -1348,10 +1350,13 @@ The choice of profile, at the top right of the [[Diversification]] page, sets th
 | Top country (share of your stocks) | 25% | 30% | 40% |
 | Top sector (share of your stocks) | 25% | 30% | 40% |
 | Largest company held directly | 5% | 10% | 12% |
+| Crypto-assets | 1% | 2% | 4% |
 | Foreign currencies | 50% | 75% | 93% |
 | Emerging countries (share of your stocks) | 15% | 22% | 30% |
 | Average correlation between holdings | 0.40 | 0.50 | 0.60 |
 | Sensitivity of bonds to interest rates | 5 years | 7 years | 9 years |
+
+For crypto-assets, the limits follow the orders of magnitude published by large asset managers: 1 to 2% at BlackRock (December 2024), 0 to 4% depending on the profile at Morgan Stanley (October 2025).
 
 ### A country or a sector can weigh as much as it does in the world
 

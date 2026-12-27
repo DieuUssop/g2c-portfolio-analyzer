@@ -200,7 +200,7 @@ The three indices of the "Multi-asset" family do not exist on the stock market: 
 ### The components
 
 - **World equities**: the MSCI World, tracked by the first available ETF among CW8.PA, IWDA.AS and EUNL.DE;
-- **Bonds**: eurozone government bonds, tracked by DBXN.DE (coupons reinvested), otherwise EUNH.DE.
+- **Bonds**: eurozone government bonds, tracked by XGLE.DE (coupons reinvested), otherwise EUNH.DE.
 
 ### The calculation
 

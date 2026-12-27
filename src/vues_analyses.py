@@ -119,7 +119,9 @@ def _stress(res, cle):
         st.warning(t("Stress tests indisponibles : {erreur}", erreur=erreur))
         return
 
-    pire, valeur = historiques.loc[historiques["variation"].idxmin()], res["resume"]["valeur_actuelle"]
+    inconnue = float(historiques["part_inconnue"].max())
+    historiques.loc[historiques["part_inconnue"] > 0.95, ["variation", "perte_euros"]] = float("nan")     # rien n'a pu être rejoué : « — », pas « 0 % »
+    pire, valeur = historiques.loc[historiques["variation"].fillna(0.0).idxmin()], res["resume"]["valeur_actuelle"]
     html(ui.grille([
         ui.carte(t("Pire crise rejouée"), pct(pire["variation"], decimales=1), detail=escape(td(pire["scenario"]))),
         ui.carte(t("Perte correspondante"), euros(pire["perte_euros"], signe=True), detail=t("Sur {montant} aujourd'hui", montant=euros(valeur))),
@@ -134,10 +136,9 @@ def _stress(res, cle):
         html(ui.titre_section(t("Et si demain…"), t("Actions : bêta × choc ; dollar : part investie en dollars ; taux : duration")))
         html(ui.chocs([{"nom": _scenario(s["scenario"]), "detail": _scenario(s["hypothese"]), "variation": s["variation"], "montant": euros(s["perte_euros"], signe=True)}
                        for _, s in hypothetiques.iterrows()]))
-    inconnue = float(historiques["part_inconnue"].max())
     if inconnue > 0.005:
-        html(ui.note(t("{part} du portefeuille (obligations ou or) n'a pas pu être rejoué : le fonds qui sert de comparaison est introuvable hors connexion. Ces lignes comptent pour 0 ; "
-                       "actualisez les cours avec Internet pour un résultat complet.", part=pct(inconnue, signe=False, decimales=0)), attention=True))
+        html(ui.note(t("{part} du portefeuille (obligations, or ou cryptoactifs) n'a pas pu être rejoué et compte pour 0 : "
+                       "aucun fonds comparable à cette date, ou cours non téléchargés.", part=pct(inconnue, signe=False, decimales=0)), attention=True))
     with st.expander(t("Ligne par ligne"), icon=":material/table:"):
         scenario = st.selectbox(t("Crise"), list(historiques["scenario"]), format_func=td, key="crise_detaillee")
         lignes = detail[detail["scenario"] == scenario].sort_values("variation")

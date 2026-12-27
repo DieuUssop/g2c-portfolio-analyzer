@@ -55,7 +55,7 @@ const SIGNES = { ACHAT: "M8 3.5v9M3.5 8h9", VENTE: "M3.5 8h9", DIVIDENDE: "M11.5
 const lignes = D.lignes.map(([date, type, k, quantite, prix, frais, montant, devise, prixDevise, taux]) => ({ date, type, ticker: D.titres[k][0], nom: D.titres[k][1], quantite, prix, frais, montant, devise, prixDevise, taux }));
 const etat = { type: "", annee: "", texte: "", combien: PAS };
 const jour = (d, options) => new Date(d + "T12:00:00").toLocaleDateString(LOCALE, options);
-const prix = x => euros(x, false, Math.abs(x) >= 1000 ? 0 : 2), centimes = (x, signe) => euros(x, signe, Math.abs(x) >= 10000 ? 0 : 2);
+const centimes = (x, signe) => euros(x, signe, Math.abs(x) >= 10000 ? 0 : 2);
 const famille = l => D.familles[l.type];
 
 function choisies() {
@@ -67,8 +67,8 @@ function rangee(l) {
     const r = el("div", "rangee"), signe = el("div", "signe " + l.type.toLowerCase()), dessin = svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }), quoi = el("div", "quoi"), detail = el("div", "detail");
     dessin.append(svg("path", { d: SIGNES[l.type] || SIGNES.SOLDE })); signe.append(dessin); signe.dataset.aide = D.noms[l.type];
     quoi.append(el("div", "", l.nom || D.noms[l.type]), el("small", "", l.ticker && l.ticker !== "ESPECES" ? l.ticker + ", " + D.noms[l.type].toLowerCase() : D.noms[l.type])); quoi.firstChild.title = l.nom;
-    if (l.type === "ACHAT" || l.type === "VENTE") detail.append(el("div", "", T.ordre.replace("{q}", format(l.quantite, l.quantite % 1 ? 4 : 0).replace(/([,.]\d*?)0+$/, "$1").replace(/[,.]$/, "")).replace("{prix}", prix(l.prix))));
-    const plus = [l.frais ? T.frais.replace("{frais}", prix(l.frais)) : "", l.devise && l.devise !== "EUR" && l.taux && l.taux !== 1 ? T.devise.replace("{prix}", format(l.prixDevise, 2) + "\u00a0" + l.devise).replace("{taux}", format(l.taux, 4)) : ""].filter(Boolean).join(", ");
+    if (l.type === "ACHAT" || l.type === "VENTE") detail.append(el("div", "", T.ordre.replace("{q}", format(l.quantite, l.quantite % 1 ? (l.quantite < 1 ? 8 : 4) : 0).replace(/([,.]\d*?)0+$/, "$1").replace(/[,.]$/, "")).replace("{prix}", prix(l.prix))));
+    const plus = [l.frais ? T.frais.replace("{frais}", centimes(l.frais)) : "", l.devise && l.devise !== "EUR" && l.taux && l.taux !== 1 ? T.devise.replace("{prix}", format(l.prixDevise, precision(l.prixDevise)) + "\u00a0" + l.devise).replace("{taux}", format(l.taux, 4)) : ""].filter(Boolean).join(", ");
     if (plus) detail.append(el("small", "", plus));
     r.append(el("div", "date", jour(l.date, { day: "numeric", month: "short" })), signe, quoi, detail, el("div", "montant" + (l.type === "DIVIDENDE" ? " positive" : ""), l.montant ? centimes(l.montant, true) : "—"));
     return r;

@@ -7,12 +7,13 @@ from html import escape
 
 import streamlit as st
 
-from . import composants, config, langues, lecture
+from . import composants, config, langues, lecture, navigation
 from . import graphiques_interactifs as gi
 from . import interface as ui
 from .affichage import cadre, graphique, html
 from .interface import euros, nombre, pct
 from .langues import t
+from .synthese import JOURS_MIN
 
 NIVEAUX_VAR = [0.90, 0.95, 0.99]
 
@@ -30,7 +31,17 @@ def _choisir_niveau():
         st.session_state["niveau_var_choisi"] = choix
 
 
+def _trop_recent(jours):
+    """Quelques jours d'historique ne disent rien du risque : on l'explique, et on montre où regarder en attendant."""
+    with cadre("risque_trop_recent"):
+        html(ui.titre_section(t("Pas encore assez d'historique"), t("Le risque se mesure sur les variations de chaque jour : il en faut au moins {minimum}, votre portefeuille en a {n}.", minimum=JOURS_MIN, n=jours)))
+        st.write(t("En attendant, « Analyses avancées » rejoue les crises passées sur vos titres d'aujourd'hui, et « Diversification » montre où vous êtes concentré."))
+        st.button(t("Voir les crises rejouées"), icon=":material/science:", on_click=navigation.aller, args=("analyses",), key="risque_vers_analyses")
+
+
 def afficher(c):
+    if (jours := c.res.get("jours_de_cotation", 99)) < JOURS_MIN:
+        return _trop_recent(jours)
     av, valeur, niveau = c.av, c.resume["valeur_actuelle"], pct(c.niveau_var, signe=False, decimales=0)
     st.session_state.setdefault("choix_niveau_var", c.niveau_var)
     with st.container(key="choix_niveau", horizontal=True, horizontal_alignment="right", vertical_alignment="center"):

@@ -17,7 +17,7 @@ from .affichage import cadre, choisir, graphique, html
 from .interface import euros, nombre, pct
 from .langues import enumere, t, td
 
-NOMS = {"pays": "Premier pays", "secteur": "Premier secteur", "ligne": "Plus grosse entreprise", "devises": "Monnaies étrangères",
+NOMS = {"pays": "Premier pays", "secteur": "Premier secteur", "ligne": "Plus grosse entreprise", "cryptos": "Cryptoactifs", "devises": "Monnaies étrangères",
         "correlation": "Lignes qui bougent ensemble", "taux": "Sensibilité aux taux"}
 VUES = {"carte": "Carte", "pays": "Pays", "secteur": "Secteurs", "devise": "Monnaies", "classe": "Classes d'actifs", "ligne": "Titres"}
 # Familles de secteurs (Morningstar) : elles ne réagissent pas de la même façon à l'économie
@@ -32,7 +32,7 @@ DETAILS = {"marche": "Face au marché mondial", "monnaies": "Monnaies et taux", 
 @st.cache_data(show_spinner=False)
 def _calculs(cle, _res):
     positions = _res["positions"]
-    transp, div = ex.transparence(positions), ex.diversification(_res["prix_hist"], positions)
+    transp, div = ex.transparence(positions), ex.diversification(_res["prix_hist"], positions, _res.get("sans_cotation") or ())
     try:
         part_risque = budget_risque.analyse_budget_risque(_res["prix_hist"], positions, 0.0)["par_ligne"]["part_risque"]
     except Exception:
@@ -88,15 +88,19 @@ def afficher(c):
 
 def _entete(positions, transp, div, mesures, constats):
     """Ce qu'il faut retenir en une phrase, et ce qui va bien."""
-    lignes, blocs = int((positions["quantite"] > 1e-9).sum()), div["nb_blocs"]
+    detenues, blocs = int((positions["quantite"] > 1e-9).sum()), div["nb_blocs"]
+    lignes = len(div["poids"]) if 1 < len(div["poids"]) < detenues else detenues                    # sans cours de bourse, une ligne ne se compare pas aux autres
     nb_pays = int((ex.repartition(transp, "pays").drop(["Non classé", ex.SANS_PAYS], errors="ignore") > 0.001).sum())
     titre = t("{n} lignes, {k} paris différents", n=lignes, k=blocs) if lignes > 1 and 1 <= blocs < lignes else \
         t("{n} lignes qui bougent chacune à leur façon", n=lignes) if lignes > 1 else t("Une seule ligne")
     texte = t("En regardant dans vos ETF, votre argent est placé dans {n} pays. Des lignes qui montent et baissent ensemble ne comptent que pour un pari : "
-              "c'est ce second chiffre qui dit si vous êtes vraiment diversifié.", n=nb_pays)
+              "c'est ce second chiffre qui dit si vous êtes vraiment diversifié.", n=nb_pays) if nb_pays else \
+        t("Rien de ce que vous détenez n'est rattaché à un pays (or, cryptoactifs, titres non classés).")
+    if lignes < detenues:
+        texte += " " + t("Sans compter {n} ligne(s) sans cours de bourse.", n=detenues - lignes)
     dedans = [m for m in mesures if m["niveau"] == "ok"]
     points = [t(x["titre"], **x["valeurs"]) for x in constats if x["niveau"] == "ok"][:4]
-    html(ui.entete_diversification(titre, texte, t("{n} repères sur {total} dans la zone de confort", n=len(dedans), total=len(mesures)),
+    html(ui.entete_diversification(titre, texte, t("{n} repère(s) sur {total} dans la zone de confort", n=len(dedans), total=len(mesures)),
                                    [(t(NOMS[m["cle"]]), m["niveau"]) for m in mesures], t("Ce qui va bien"), points))
 
 
@@ -106,7 +110,8 @@ def _entete(positions, transp, div, mesures, constats):
 def _ou_va_chaque_euro(positions, transp):
     total = float(positions["valeur"].sum())
     carte = ex.carte_pays(transp, positions)
-    vues = [v for v in VUES if v != "carte" or len(carte)]
+    sans_objet = () if len(carte) else ("carte",) if (transp["classe"] == "Actions").any() else ("carte", "pays", "secteur")
+    vues = [v for v in VUES if v not in sans_objet]
     with st.container(border=True, key="ou_va_chaque_euro"):
         gauche, droite = st.columns([1, 1.6], vertical_alignment="center")
         with gauche:
@@ -144,7 +149,7 @@ def _rectangles(transp, positions, vue, total):
 def _reperes(mesures, constats):
     html(ui.titre_section(t("Vos repères"), t("La bande claire est la zone de confort. Ouvrez une ligne pour savoir d'où vient le chiffre, et combien il faudrait pour le changer.")))
     html(ui.reglettes([_reglette(m) for m in mesures]))
-    autres = [c for c in constats if c["niveau"] != "ok" and not c["titre"].startswith(("{sujet}", "{poids} du portefeuille dépend", "Obligations", "Vos lignes évoluent"))]
+    autres = [c for c in constats if c["niveau"] != "ok" and not c["titre"].startswith(("{sujet}", "{poids} du portefeuille dépend", "Cryptoactifs", "Obligations", "Vos lignes évoluent"))]
     if autres:
         html(ui.constats([(t(c["titre"], **c["valeurs"]), t(c["risque"], **c["valeurs"]) if c["risque"] else "", [t(p, **c["valeurs"]) for p in c["pistes"]]) for c in autres]))
 
@@ -159,7 +164,8 @@ def _reglette(m):
     if m["sources"]:
         phrases.append(t("Cette part vient surtout de {sources}.", sources=", ".join(f"{nom} ({_p0(p)})" for nom, p in m["sources"])))
     choc = {"pays": "Une baisse de 20 % de cette seule bourse ferait perdre environ {perte}.", "secteur": "Une baisse de 20 % de ce seul secteur ferait perdre environ {perte}.",
-            "ligne": "Une chute de 30 % de ce titre coûterait environ {perte}.", "devises": "Si le dollar perdait 10 % face à l'euro, vous perdriez environ {perte}.",
+            "ligne": "Une chute de 30 % de ce titre coûterait environ {perte}.",
+            "cryptos": "Le bitcoin a perdu plus de la moitié de sa valeur en 2018, puis en 2022 : une baisse de 50 % vous coûterait environ {perte}.", "devises": "Si le dollar perdait 10 % face à l'euro, vous perdriez environ {perte}.",
             "taux": "Si les taux montent d'un point, vos obligations perdent environ {perte}."}.get(m["cle"])
     if choc and m["perte"] >= 1:
         phrases.append(t(choc, perte=euros(m["perte"])))

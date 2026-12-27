@@ -83,7 +83,7 @@ def _accorder(texte, valeurs):
     return _A_ACCORDER.sub(remplacer, texte)
 
 
-def t(texte, **valeurs):
+def t(texte, /, **valeurs):
     """Traduit un texte écrit en français ; les {noms} sont remplacés par les valeurs, et « (s) » suit le nombre qui le précède."""
     if anglais():
         traduit = TEXTES.get(texte, DONNEES.get(texte))

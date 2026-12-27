@@ -260,8 +260,8 @@ def lignes_positions(positions, prix_hist, points=126):
         fiche += [(nom, f(p[c])) for nom, c, f in ((t("Déjà gagné sur les ventes"), "pv_realisee", lambda x: euros(x, signe=True)),
                                                    (t("Dividendes reçus"), "dividendes", euros), (t("Frais payés"), "frais_totaux", euros_cents)) if abs(p[c]) >= 0.005]
         sortie.append({
-            "ticker": str(ticker), "nom": str(p["nom"]), "sigle": str(ticker).split(".")[0][:4], "lieu": str(lieu or ""), "classe": td(p["classe"]),
-            "cours": round(float(p["cours"]), 4), "pru": round(float(p["pru"]), 4), "quantite": t("{n} titre" if p["quantite"] < 2 else "{n} titres", n=nombre_lisible(p["quantite"], 4)),
+            "ticker": str(ticker), "nom": str(p["nom"]), "sigle": re.split(r"[.-]", str(ticker))[0][:4], "lieu": str(lieu or ""), "classe": td(p["classe"]),
+            "cours": float(f"{p['cours']:.6g}"), "pru": float(f"{p['pru']:.6g}"), "quantite": t("{n} titre" if p["quantite"] < 2 else "{n} titres", n=nombre_lisible(p["quantite"], 4 if p["quantite"] >= 1 else 8)),
             "valeur": round(float(p["valeur"]), 2), "pv": round(float(p["pv_latente"]), 2), "pv_pct": round(float(p["pv_latente_pct"]) / 100, 5) if p["montant_investi"] else 0,
             "poids": round(float(p["poids_pct"]) / 100, 5), "an": round(float(connus.iloc[-1] / connus.iloc[0] - 1), 5) if len(connus) > 1 else None,
             "serie": [None if x != x else float(f"{x:.5g}") for x in serie], "fiche": [(nom, str(v)) for nom, v in fiche if str(v) not in ("", "nan", "None")]})

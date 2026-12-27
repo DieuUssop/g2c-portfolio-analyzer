@@ -11,7 +11,8 @@
        quand(i)   : appelé à chaque lecture (null : plus rien n'est survolé). */
 const dateDe = (depart, j, options) => new Date(new Date(depart + "T12:00:00").getTime() + j * 864e5).toLocaleDateString(FR ? "fr-FR" : "en-GB", options);
 const LONGUE = { day: "numeric", month: "long", year: "numeric" };
-const utiles = x => [0, 1, 2].find(d => Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-6) ?? 1;      // décimales nécessaires : 1,25 M€ mais 2 M€
+const utiles = x => [0, 1, 2].find(d => Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-6)
+    ?? (Math.abs(x) < 0.01 ? 1 - Math.floor(Math.log10(Math.abs(x))) : 1);                                          // décimales nécessaires : 1,25 M€ mais 2 M€
 const court = x => Math.abs(x) >= 1e6 ? euros(x / 1e6, false, utiles(x / 1e6)).replace("\u00a0€", "\u00a0M€") + (FR ? "" : "m")
     : Math.abs(x) >= 1e4 ? euros(x / 1e3, false, utiles(x / 1e3)).replace("\u00a0€", "\u00a0k€") + (FR ? "" : "k") : euros(x, false, x % 1 ? 2 : 0);
 function pas(etendue, combien = 3) {                         // graduations rondes : 1, 2, 2,5 ou 5 × 10ⁿ
@@ -62,9 +63,11 @@ function graphe(boite, { depart, jours, series, bandes = [], mouvements = null, 
             dessin.append(svg("line", { class: "regle", x1: 0, x2: L - droite, y1: y(v), y2: y(v) }), e);
         }
         const j0 = jours[debut], j1 = jours[fin], nb = Math.max(2, Math.min(6, Math.floor(L / 130)));
-        for (let k = 0; k < nb; k++) {
+        for (let k = 0, precedente = ""; k < nb; k++) {
             const e = svg("text", { x: k * (L - droite) / (nb - 1), y: H - 4, "text-anchor": k === 0 ? "start" : k === nb - 1 ? "end" : "middle" });
-            e.textContent = dateDe(depart, j0 + (j1 - j0) * k / (nb - 1), j1 - j0 > 400 ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); dessin.append(e);
+            e.textContent = dateDe(depart, j0 + (j1 - j0) * k / (nb - 1), j1 - j0 > 400 ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" });
+            if (e.textContent !== precedente) dessin.append(e);                            // historique de deux jours : chaque date une seule fois
+            precedente = e.textContent;
         }
         bandes.forEach((b, n) => { if (!b.cachee) dessin.append(svg("path", { class: "bande", "data-n": n, fill: b.couleur, "fill-opacity": b.opacite, d: "M" + points(etat.zones[n][1]).join("L") + "L" + points(etat.zones[n][0], -1).join("L") + "Z" })); });
         series.forEach((s, n) => {
@@ -171,7 +174,7 @@ function periodes(boite, liste, nom, choisir) {
 }
 
 /* Une case de la légende : couleur, nom, valeur, écart. trait : "", "pointille" ou "zone" ; action : fait de la case un bouton */
-const ECRIRE = { eur: x => euros(x), prix: x => euros(x, false, Math.abs(x) >= 1000 ? 0 : 2), pct: x => pct(x, 1), part: x => pct(x, 1, false) };
+const ECRIRE = { eur: x => euros(x), prix, pct: x => pct(x, 1), part: x => pct(x, 1, false) };
 const AXE = { eur: court, prix: x => euros(x, false, utiles(x)), pct: x => pct(x, utiles(x * 100), false), part: x => pct(x, utiles(x * 100), false) };
 function caseLegende(legende, s, trait, action) {
     const e = el(action ? "button" : "div"), nom = el("div", "nom"), i = el("i", trait); i.style.background = s.couleur; i.style.borderColor = s.couleur;

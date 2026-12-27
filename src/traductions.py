@@ -18,8 +18,6 @@ TEXTES = {
     "Suivi de portefeuille": "Portfolio tracking", "Importer un relevé": "Import a statement", "ou glisser ici : PDF, CSV, Excel, photo": "or drop here: PDF, CSV, Excel, photo",
     "Parcourir": "Browse", "Tous mes comptes ({n})": "All my accounts ({n})", "Portefeuille": "Portfolio",
     "Envoyer un fichier (CSV, Excel, PDF ou image)": "Upload a file (CSV, Excel, PDF or image)",
-    "Colonnes : date, type (ACHAT, VENTE, DIVIDENDE), ticker (code Yahoo Finance), nom, quantite, prix, frais. CSV à virgules ou à points-virgules, fichier Excel, ou PDF (relevé d'opérations, avis d'opéré, relevé de portefeuille), ou photo / capture d'écran d'un avis (JPG, PNG). Plusieurs fichiers à la fois : leurs opérations sont réunies. Prioritaire sur le portefeuille choisi ci-dessus.":
-        "Columns: date, type (ACHAT/BUY, VENTE/SELL, DIVIDENDE/DIVIDEND), ticker (Yahoo Finance code), nom (name), quantite (quantity), prix (price), frais (fees). Comma- or semicolon-separated CSV, Excel file, or PDF (transaction statement, trade confirmation, portfolio statement), or photo / screenshot of a trade confirmation (JPG, PNG). Several files at once: their transactions are combined. Takes priority over the portfolio selected above.",
     "Déjà dans le portefeuille (mis de côté) : {noms}. Vous pouvez les retirer de la zone d'envoi.":
         "Already in the portfolio (set aside): {noms}. You can remove them from the upload area.",
     "Lecture annulée : {nom}": "Reading cancelled: {nom}", "Reprendre": "Resume", "Relire ce fichier": "Read this file again",
@@ -390,7 +388,17 @@ TEXTES = {
     "Une seule ligne": "A single holding",
     "En regardant dans vos ETF, votre argent est placé dans {n} pays. Des lignes qui montent et baissent ensemble ne comptent que pour un pari : c'est ce second chiffre qui dit si vous êtes vraiment diversifié.":
         "Looking inside your ETFs, your money is invested in {n} countries. Holdings that rise and fall together count as one bet: that second figure tells you whether you are really diversified.",
-    "{n} repères sur {total} dans la zone de confort": "{n} benchmarks out of {total} within the comfort zone", "Ce qui va bien": "What works well",
+    "Rien de ce que vous détenez n'est rattaché à un pays (or, cryptoactifs, titres non classés).": "Nothing you hold is tied to a country (gold, crypto-assets, unclassified securities).",
+    "{n} repère(s) sur {total} dans la zone de confort": "{n} benchmark(s) out of {total} within the comfort zone", "Ce qui va bien": "What works well",
+    "Cryptoactifs : {poids} du portefeuille, au-delà de la zone de confort ({confort}).": "Crypto-assets: {poids} of the portfolio, beyond the comfort zone ({confort}).",
+    "Le bitcoin a perdu plus de la moitié de sa valeur en 2018, puis en 2022 : une baisse de 50 % vous coûterait environ {perte}.":
+        "Bitcoin lost more than half its value in 2018, then again in 2022: a 50% fall would cost you about {perte}.",
+    "Cryptoactifs : {poids} du portefeuille, dans la zone de confort.": "Crypto-assets: {poids} of the portfolio, within the comfort zone.",
+    "Sans compter {n} ligne(s) sans cours de bourse.": "Not counting {n} holding(s) with no market price.",
+    "Pas encore assez d'historique": "Not enough history yet", "Voir les crises rejouées": "See the replayed crises",
+    "Le risque se mesure sur les variations de chaque jour : il en faut au moins {minimum}, votre portefeuille en a {n}.": "Risk is measured on daily changes: at least {minimum} are needed, your portfolio has {n}.",
+    "En attendant, « Analyses avancées » rejoue les crises passées sur vos titres d'aujourd'hui, et « Diversification » montre où vous êtes concentré.":
+        "In the meantime, “Advanced analysis” replays past crises on the securities you hold today, and “Diversification” shows where you are concentrated.",
     "Où va chaque euro": "Where each euro goes", "ETF répartis selon leur indice, au {date}": "ETFs split by their index, as of {date}", "Afficher": "Show",
     "Poche actions seulement. Hors carte : {detail}.": "Stocks only. Not on the map: {detail}.", "Plus-value {pv}": "Gain {pv}", "Surtout : {noms}": "Mostly: {noms}",
     "Vos repères": "Your benchmarks",
@@ -555,13 +563,13 @@ TEXTES = {
     "Flux public et gratuit de Google Actualités, en plus de Yahoo Finance. Google voit alors le nom des sociétés recherchées.":
         "Free public Google News feed, in addition to Yahoo Finance. Google then sees the names of the companies searched.",
     "Mettre à jour les actualités": "Update the news", "Télécharge les articles, fiches et rendez-vous (Internet nécessaire)": "Downloads articles, profiles and events (Internet needed)",
-    "Téléchargement des actualités...": "Downloading the news...", "Articles cette semaine": "Articles this week", "Sur {n} sociétés surveillées": "Out of {n} companies followed",
+    "Téléchargement des actualités...": "Downloading the news...", "Articles cette semaine": "Articles this week", "Sur {n} société(s) surveillée(s)": "Out of {n} company(ies) followed",
     "Plus forte variation du jour": "Biggest move of the day", "Dernière séance connue, et son effet sur votre ligne": "Last known session, and its effect on your holding",
     "Prochains résultats": "Next results", "Prochain dividende": "Next dividend", "Le {date}, dans {n} jours": "On {date}, in {n} days",
     "Connu après une mise à jour": "Known after an update", "Mis à jour le {date} à {heure}": "Updated on {date} at {heure}", "Fil d'actualité": "News feed",
     "Pas encore téléchargé": "Not downloaded yet", "Sans réponse : {liste}.": "No answer: {liste}.",
-    "Cliquez sur « Mettre à jour les actualités » pour lire les articles sur vos {n} sociétés, leurs prochains résultats et leurs dividendes (Internet nécessaire). Rien n'est téléchargé tant que vous ne le demandez pas ; ensuite, le fil se relit hors connexion.":
-        "Click \"Update the news\" to read articles about your {n} companies, their next results and dividends (Internet required). Nothing is downloaded until you ask; the feed can then be read offline.",
+    "Cliquez sur « Mettre à jour les actualités » pour lire les articles sur {n} société(s), les prochains résultats et les dividendes (Internet nécessaire). Rien n'est téléchargé tant que vous ne le demandez pas ; ensuite, le fil se relit hors connexion.":
+        "Click \"Update the news\" to read articles about {n} company(ies), the next results and dividends (Internet required). Nothing is downloaded until you ask; the feed can then be read offline.",
     "Pas encore dans le fil : {liste} (mettez à jour).": "Not yet in the feed: {liste} (update).", "Société": "Company", "Toute la liste": "Whole list", "Rechercher": "Search",
     "Mot du titre…": "Word in the title…",
     "{nom} {variation} à la dernière séance{effet} : les articles récents peuvent l'expliquer.": "{nom} {variation} in the last session{effet}: recent articles may explain it.",
@@ -571,7 +579,7 @@ TEXTES = {
     "Aucun article pour cette sélection.": "No article for this selection.", "Hier": "Yesterday", "Date inconnue": "Unknown date", "Liste de surveillance": "Watchlist",
     "Vos lignes y sont d'office ; les plus agitées du jour d'abord": "Your holdings are there by default; the day's biggest movers first", "suivie": "followed",
     "Vue « Tous mes comptes » : la liste se modifie depuis chaque compte.": "\"All my accounts\" view: the list is edited from each account.", "Modifier la liste": "Edit the list",
-    "Ajouter une société": "Add a company", "Nom, ticker ou ISIN…": "Name, ticker or ISIN…", "Le ticker {ticker}": "The ticker {ticker}",
+    "Ajouter une société": "Add a company", "Nom, ticker ou ISIN…": "Name, ticker or ISIN…",
     "Décochez une société pour ne plus voir ses nouvelles ; les ETF et fonds sont décochés au départ.": "Untick a company to stop seeing its news; ETFs and funds start unticked.",
     "Suivre": "Follow", "Alertes de cours": "Price alerts",
     "Vérifiées à l'ouverture du logiciel et signalées dans la Vue d'ensemble ; rien n'est envoyé": "Checked when the app opens and shown in the Overview; nothing is sent",
@@ -603,7 +611,7 @@ TEXTES = {
     "Et si j'achetais…": "What if I bought…",
     "Testez un achat avant de passer l'ordre : effet sur le risque, les expositions et le diagnostic. Rien n'est enregistré.":
         "Test a purchase before placing the order: effect on risk, exposures and the diagnosis. Nothing is saved.",
-    "Autre titre (ticker Yahoo Finance)…": "Other security (Yahoo Finance ticker)…", "Ticker Yahoo Finance": "Yahoo Finance ticker", "Simuler": "Simulate",
+    "Autre titre…": "Other security…", "Nom, ticker ou ISIN": "Name, ticker or ISIN", "Ticker Yahoo Finance": "Yahoo Finance ticker", "Simuler": "Simulate",
     "Simulation impossible : {erreur}": "Simulation not possible: {erreur}",
     "Cours introuvable pour {ticker} (ticker mal écrit, ou pas d'Internet).": "No price found for {ticker} (misspelt ticker, or no Internet).",
     "Simulation de l'achat...": "Simulating the purchase...",
@@ -689,8 +697,8 @@ TEXTES = {
     "1 = bouge comme le marché actions": "1 = moves like the stock market", "Crises rejouées sur votre portefeuille": "Past crises replayed on your portfolio",
     "Du plus haut au plus bas du marché, avec vos lignes d'aujourd'hui": "From the market's peak to its low, with today's holdings", "Et si demain…": "What if tomorrow…",
     "Actions : bêta × choc ; dollar : part investie en dollars ; taux : duration": "Stocks: beta × shock; dollar: share invested in dollars; rates: duration",
-    "{part} du portefeuille (obligations ou or) n'a pas pu être rejoué : le fonds qui sert de comparaison est introuvable hors connexion. Ces lignes comptent pour 0 ; actualisez les cours avec Internet pour un résultat complet.":
-        "{part} of the portfolio (bonds or gold) could not be replayed: the comparison fund is not available offline. These holdings count as 0; refresh prices online for a complete result.",
+    "{part} du portefeuille (obligations, or ou cryptoactifs) n'a pas pu être rejoué et compte pour 0 : aucun fonds comparable à cette date, ou cours non téléchargés.":
+        "{part} of the portfolio (bonds, gold or crypto-assets) could not be replayed and counts as 0: no comparable fund at that date, or prices not downloaded.",
     "Ligne par ligne": "Holding by holding", "Crise": "Crisis", "son propre cours": "its own price", "inconnue, comptée 0": "unknown, counted as 0", "D'après": "Based on",
     "Quand un titre n'était pas encore coté, l'indice boursier de sa région (ou un fonds obligataire de même catégorie) sert d'approximation : {part} du portefeuille ici. Variations en devise locale, hors dividendes. Données : {source}.":
         "When a security was not listed yet, the stock index of its region (or a bond fund of the same category) is used instead: {part} of the portfolio here. Changes in local currency, excluding dividends. Data: {source}.",
@@ -827,8 +835,6 @@ TEXTES = {
     "Interprétation": "Interpretation", "Recherche des tickers Yahoo Finance...": "Looking up Yahoo Finance tickers...", "tel quel": "as is", "trouvé": "found", "introuvable": "not found",
     "converti (Bloomberg, Google, Reuters)": "converted (Bloomberg, Google, Reuters)", "Modifiable : par exemple MC.PA pour LVMH à Paris": "Editable: for example MC.PA for LVMH in Paris",
     "Nom trouvé": "Name found",
-    "Titres introuvables : saisissez leur ticker (recherche sur finance.yahoo.com), ou un nom terminé par .NC pour suivre un titre non coté à son prix d'achat. Sans code, leurs lignes sont ignorées.":
-        "Securities not found: enter their ticker (search on finance.yahoo.com), or a name ending in .NC to track an unlisted security at its purchase price. Without a code, their rows are ignored.",
     "4. Résultat": "4. Result", "Transactions au format du projet": "Transactions in the project format", "Devise des prix du fichier": "Currency of the prices in the file",
     "Détection automatique (recommandé)": "Automatic detection (recommended)", "Devise de cotation de chaque titre": "Trading currency of each security",
     "Tout est en euros": "Everything is in euros",
@@ -925,7 +931,14 @@ TEXTES = {
     "La date est dans le futur.": "The date is in the future.",
     "{titres} : aucune cotation connue. Corrigez le code (ISIN ou ticker Yahoo Finance, ex. MC.PA), ou suivez ce titre au prix de l'opération ; vous mettrez son cours à jour quand vous voudrez.":
         "{titres}: no known listing. Correct the code (ISIN or Yahoo Finance ticker, e.g. MC.PA), or track this security at the transaction price; you can update its price whenever you like.",
-    "Suivre ce titre sans cotation": "Track this unlisted security", "Suivre ces titres sans cotation": "Track these unlisted securities",
+    "Suivre ce titre sans cotation": "Track this unlisted security", "Suivre sans cotation, au prix de l'opération": "Track without a quote, at the trade price",
+    "« {titre} » désigne plusieurs titres. Lequel est le vôtre ?": "“{titre}” matches several securities. Which one is yours?", "« {titre} » : est-ce bien ce titre ?": "“{titre}”: is this the right security?",
+    "Précisez ces titres : un même code ou un même nom peut en désigner plusieurs.": "Clarify these securities: the same code or name can match several.", "Valider ces titres": "Confirm these securities",
+    "Choisissez le titre, ou tapez son nom, son ticker ou son code ISIN": "Choose the security, or type its name, ticker or ISIN code", "Un autre titre": "Another security",
+    "Quels sont ces titres ?": "Which securities are these?", "{quantite} à {prix} le {date}": "{quantite} at {prix} on {date}",
+    "{nom} est lu. Il reste à dire quel titre se cache derrière ces codes ; la réponse est retenue pour les prochains fichiers.":
+        "{nom} has been read. All that remains is to say which security is behind these codes; the answer is remembered for the next files.", "Chercher ce titre": "Find this security",
+    "Aucun titre connu pour « {texte} ».": "No known security for “{texte}”.", "« {texte} » désigne plusieurs titres, tapez le ticker du bon : {titres}.": "“{texte}” matches several securities, type the ticker of the right one: {titres}.", "cryptoactif": "crypto-asset", "n'est plus coté": "delisted", "à préciser": "to clarify",
     "Fichiers non lus, laissés de côté : {noms}.": "Unread files, set aside: {noms}.", "Revenir aux fichiers non lus": "Back to unread files", "Fichiers envoyés": "Files sent",
     "{n} fichiers : chacun est lu, puis toutes les opérations sont réunies dans un même portefeuille":
         "{n} files: each one is read, then all the transactions are combined into one portfolio",
@@ -1093,7 +1106,12 @@ DONNEES = {
     "Australie": "Australia", "Nouvelle-Zélande": "New Zealand", "Hong Kong": "Hong Kong", "Singapour": "Singapore", "Chine": "China", "Taïwan": "Taiwan", "Corée du Sud": "South Korea",
     "Inde": "India", "Brésil": "Brazil", "Mexique": "Mexico", "Afrique du Sud": "South Africa", "Arabie saoudite": "Saudi Arabia", "Émirats arabes unis": "United Arab Emirates",
     "Qatar": "Qatar", "Koweït": "Kuwait", "Indonésie": "Indonesia", "Malaisie": "Malaysia", "Thaïlande": "Thailand", "Philippines": "Philippines", "Turquie": "Turkey", "Chili": "Chile",
-    "Pérou": "Peru", "Colombie": "Colombia", "Égypte": "Egypt", "Zone euro": "Euro area", "Monétaire": "Money market", "Sans pays (or)": "No country (gold)",
+    "Bruxelles": "Brussels", "Lisbonne": "Lisbon", "Francfort": "Frankfurt", "Vienne": "Vienna", "Athènes": "Athens", "Londres": "London", "Copenhague": "Copenhagen", "Varsovie": "Warsaw",
+    "Bucarest": "Bucharest", "Mexico": "Mexico City", "Séoul": "Seoul", "Manille": "Manila", "Hô Chi Minh-Ville": "Ho Chi Minh City", "Riyad": "Riyadh", "Dubaï": "Dubai", "Le Caire": "Cairo",
+    "Moscou": "Moscow", "Hambourg": "Hamburg", "Hanovre": "Hanover", "Brême": "Bremen",
+    "Argentine": "Argentina", "Venezuela": "Venezuela", "Vietnam": "Vietnam", "Sri Lanka": "Sri Lanka", "Roumanie": "Romania", "Russie": "Russia", "Kazakhstan": "Kazakhstan",
+    "Maroc": "Morocco", "Islande": "Iceland", "Estonie": "Estonia", "Lettonie": "Latvia", "Lituanie": "Lithuania", "Chypre": "Cyprus",
+    "Pérou": "Peru", "Colombie": "Colombia", "Égypte": "Egypt", "Zone euro": "Euro area", "Monétaire": "Money market", "Sans pays": "No country", "Cryptoactifs": "Crypto-assets",
     "Autres pays": "Other countries",
 }
 

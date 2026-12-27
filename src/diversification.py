@@ -22,18 +22,20 @@ Les parts viennent de src/expositions.py (chaque ETF réparti selon son indice).
 import pandas as pd
 
 from . import composition_etf as ce
+from . import cryptos
 from . import expositions as ex
 
 MONDE = "MSCI ACWI"
 # (fin de la zone de confort, « nettement au-dessus »[, tolérance au-dessus du marché mondial])
 SEUILS = {
     "Prudent":   {"pays": (0.25, 0.40, 0.10), "secteur": (0.25, 0.35, 0.08), "ligne": (0.05, 0.10), "devises": (0.50, 0.75),
-                  "emergents": (0.15, 0.25), "correlation": (0.40, 0.55), "duration": (5.0, 8.0), "defensifs": 0.12, "doublon": 0.03},
+                  "emergents": (0.15, 0.25), "correlation": (0.40, 0.55), "duration": (5.0, 8.0), "cryptos": (0.01, 0.03), "defensifs": 0.12, "doublon": 0.03},
     "Équilibré": {"pays": (0.30, 0.50, 0.15), "secteur": (0.30, 0.40, 0.12), "ligne": (0.10, 0.15), "devises": (0.75, 0.93),
-                  "emergents": (0.22, 0.35), "correlation": (0.50, 0.65), "duration": (7.0, 10.0), "defensifs": 0.08, "doublon": 0.04},
+                  "emergents": (0.22, 0.35), "correlation": (0.50, 0.65), "duration": (7.0, 10.0), "cryptos": (0.02, 0.05), "defensifs": 0.08, "doublon": 0.04},
     "Dynamique": {"pays": (0.40, 0.60, 0.25), "secteur": (0.40, 0.55, 0.20), "ligne": (0.12, 0.20), "devises": (0.93, 1.01),
-                  "emergents": (0.30, 0.45), "correlation": (0.60, 0.75), "duration": (9.0, 13.0), "defensifs": 0.05, "doublon": 0.05},
+                  "emergents": (0.30, 0.45), "correlation": (0.60, 0.75), "duration": (9.0, 13.0), "cryptos": (0.04, 0.10), "defensifs": 0.05, "doublon": 0.05},
 }
+# Cryptoactifs : 1 à 2 % selon BlackRock (12/2024), 0 à 4 % selon le profil chez Morgan Stanley (10/2025)
 PROFILS = list(SEUILS)
 DIMENSIONS = ["geographie", "secteurs", "devises", "concentration", "taux", "diversification"]
 NIVEAUX = ["ok", "attention", "alerte"]
@@ -81,8 +83,8 @@ def sources(transp, colonne, valeur, classe="Actions", combien=3):
 # ======================================================================
 def reperes(positions, transp, div=None, profil="Équilibré"):
     """Liste de repères : {cle, dimension, sujet, part, confort, limite, monde, maximum, niveau, verser, deplacer, perte, sources}.
-    `perte` : ce que coûterait un choc usuel (20 % sur un pays ou un secteur, 30 % sur une action, 10 % sur le dollar, un point
-    de taux). `monde` : la même part dans le marché mondial, quand elle existe."""
+    `perte` : ce que coûterait un choc usuel (20 % sur un pays ou un secteur, 30 % sur une action, 50 % sur les cryptoactifs, 10 %
+    sur le dollar, un point de taux). `monde` : la même part dans le marché mondial, quand elle existe."""
     s = SEUILS.get(profil, SEUILS["Équilibré"])
     total = float(positions["valeur"].sum())
     part_actions = float(transp.loc[transp["classe"] == "Actions", "poids"].sum())
@@ -111,10 +113,15 @@ def reperes(positions, transp, div=None, profil="Équilibré"):
     if conc["plus_grosse_action"]:
         ticker, part = conc["plus_grosse_action"]
         ajouter("ligne", "concentration", str(positions.at[ticker, "nom"]), part, s["ligne"], total, perte=0.30 * part * total, maximum=0.25)
-    devises = ex.repartition(transp, "devise")
-    hors_euro = devises.drop(["EUR", "Or"], errors="ignore")
-    ajouter("devises", "devises", hors_euro.index[0] if len(hors_euro) else "", hors_euro.sum(), s["devises"], total,
-            perte=0.10 * float(devises.get("USD", 0.0)) * total)
+    part_cryptos = float(transp.loc[transp["classe"] == cryptos.CLASSE, "poids"].sum())
+    if part_cryptos > 0.001:
+        ajouter("cryptos", "concentration", "", part_cryptos, s["cryptos"], total, perte=0.50 * part_cryptos * total, maximum=0.20,
+                origine=sources(transp, "classe", cryptos.CLASSE, None) if (transp["classe"] == cryptos.CLASSE).sum() > 1 else ())
+    devises = ex.repartition(transp, "devise").drop(["Or", cryptos.CLASSE], errors="ignore")
+    hors_euro = devises.drop("EUR", errors="ignore")
+    if devises.sum() > 0.01:                                     # or et cryptoactifs seuls : aucune monnaie à regarder
+        ajouter("devises", "devises", hors_euro.index[0] if len(hors_euro) else "", hors_euro.sum(), s["devises"], total,
+                perte=0.10 * float(devises.get("USD", 0.0)) * total)
     if div is not None and div["moyenne"] == div["moyenne"]:
         ajouter("correlation", "diversification", "", max(div["moyenne"], 0.0), s["correlation"])
     tx = ex.taux(positions)
@@ -230,12 +237,12 @@ def diagnostic(positions, transp, div=None, profil="Équilibré", f_pct=None, f_
                                      monde=f_pct(ce.pays_de(MONDE).groupby(ce.region_du_pays).sum().get("Émergents", 0.0))))
 
     # --- Devises ---
-    r = mesures["devises"]
-    if r["niveau"] != "ok":
+    r = mesures.get("devises")
+    if r and r["niveau"] != "ok":
         hors_zone("devises", "{poids} du portefeuille dépend d'une autre monnaie que l'euro, d'abord le {devise}.",
                   "Si le dollar perdait 10 % face à l'euro, vous perdriez environ {perte}. Il monte aussi souvent pendant les crises : ce risque se compense en partie.",
                   ["Des parts couvertes en euros (« EUR Hedged ») effacent ce risque ; en déplacer {deplacer} ramènerait à {confort}."], devise=f_nom(r["sujet"]))
-    else:
+    elif r:
         constats.append(_constat("devises", "ok", "Monnaies : {poids} hors euro, dans la zone de confort.", poids=f_pct(r["part"])))
 
     # --- Concentration ---
@@ -243,6 +250,12 @@ def diagnostic(positions, transp, div=None, profil="Équilibré", f_pct=None, f_
     if "ligne" in mesures and mesures["ligne"]["niveau"] != "ok":
         hors_zone("ligne", "{sujet} : {poids} du portefeuille sur une seule entreprise (confort : {confort}).",
                   "Une chute de 30 % de ce titre coûterait environ {perte}.", [REVENIR], sujet=mesures["ligne"]["sujet"])
+    if "cryptos" in mesures:
+        if mesures["cryptos"]["niveau"] != "ok":
+            hors_zone("cryptos", "Cryptoactifs : {poids} du portefeuille, au-delà de la zone de confort ({confort}).",
+                      "Le bitcoin a perdu plus de la moitié de sa valeur en 2018, puis en 2022 : une baisse de 50 % vous coûterait environ {perte}.", [REVENIR])
+        else:
+            constats.append(_constat("concentration", "ok", "Cryptoactifs : {poids} du portefeuille, dans la zone de confort.", poids=f_pct(mesures["cryptos"]["part"])))
     if conc["actions_plus_5"] > 0.40:
         constats.append(_constat("concentration", "alerte" if conc["actions_plus_5"] > 0.60 else "attention",
                                  "{n} actions de plus de 5 % totalisent {poids} du portefeuille.",
@@ -254,10 +267,11 @@ def diagnostic(positions, transp, div=None, profil="Équilibré", f_pct=None, f_
                                  "Votre exposition à ces entreprises est plus forte que leur seule ligne ne le montre.",
                                  ["À garder en tête avant de les renforcer."],
                                  noms=", ".join(d["nom"] for d in doublons[:4]) + ("…" if len(doublons) > 4 else ""), indice=doublons[0]["indice"]))
-    if not any(c["dimension"] == "concentration" for c in constats):
-        constats.append(_constat("concentration", "ok", "Aucune entreprise ne pèse trop : la plus grosse, {sujet}, fait {poids}.", sujet=mesures["ligne"]["sujet"],
-                                 poids=f_pct(mesures["ligne"]["part"])) if "ligne" in mesures else
-                        _constat("concentration", "ok", "Aucune action détenue en direct : vos fonds répartissent déjà l'argent entre de nombreuses entreprises."))
+    if not any(c["dimension"] == "concentration" and c["niveau"] != "ok" for c in constats):
+        if "ligne" in mesures:
+            constats.append(_constat("concentration", "ok", "Aucune entreprise ne pèse trop : la plus grosse, {sujet}, fait {poids}.", sujet=mesures["ligne"]["sujet"], poids=f_pct(mesures["ligne"]["part"])))
+        elif (transp["classe"] == "Actions").any():
+            constats.append(_constat("concentration", "ok", "Aucune action détenue en direct : vos fonds répartissent déjà l'argent entre de nombreuses entreprises."))
 
     # --- Taux ---
     if "taux" in mesures:
@@ -298,7 +312,7 @@ def _ensemble(constats, positions, div, mesures, f_pct):
     if poids >= 0.05:
         constats.append(_constat("diversification", "ok", "Des amortisseurs : {noms} ({poids} du portefeuille) évoluent peu avec le reste.",
                                  noms=noms(amortisseurs.index, 3), poids=f_pct(poids)))
-    if not any(c["dimension"] == "diversification" for c in constats):
+    if len(div["poids"]) > 1 and not any(c["dimension"] == "diversification" for c in constats):
         constats.append(_constat("diversification", "ok", "{n} lignes, {blocs} paris différents : elles ne bougent pas toutes ensemble.",
                                  n=len(div["poids"]), blocs=div["nb_blocs"]))
 

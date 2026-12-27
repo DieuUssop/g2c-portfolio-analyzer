@@ -38,7 +38,7 @@ class Indice:
 
 
 ACTIONS_MONDE = ["CW8.PA", "IWDA.AS", "EUNL.DE"]
-OBLIG_ETAT_EURO = ["DBXN.DE", "EUNH.DE"]       # Xtrackers Eurozone Govt Bond 1C (capitalisant), sinon iShares
+OBLIG_ETAT_EURO = ["XGLE.DE", "DBXN.DE", "EUNH.DE"]       # Xtrackers Eurozone Govt Bond 1C (capitalisant), sinon iShares
 
 LISTE = [
     # --- Actions ---

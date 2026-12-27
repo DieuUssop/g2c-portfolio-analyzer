@@ -17,7 +17,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from . import actualites, base_titres, langues, surveillance
+from . import actualites, langues, reconnaissance, surveillance, vues_titres
 from . import interface as ui
 from .affichage import cadre, html
 from .interface import euros, nombre, pct
@@ -181,7 +181,7 @@ def _mise_a_jour(societes, noms, cache):
 
 def _cartes(societes, articles, variations, agenda, noms, positions):
     semaine, prochains = actualites.fil(articles, depuis_jours=7), {g: next((r for r in agenda if r["genre"] == g), None) for g in GENRES_RDV}
-    cartes = [ui.carte(t("Articles cette semaine"), str(len(semaine)), detail=t("Sur {n} sociétés surveillées", n=len(societes)))]
+    cartes = [ui.carte(t("Articles cette semaine"), str(len(semaine)), detail=t("Sur {n} société(s) surveillée(s)", n=len(societes)))]
     if variations:
         x = max(variations, key=lambda k: abs(variations[k]))
         effet = _effet_en_euros(positions, x, variations[x])
@@ -212,7 +212,7 @@ def _fil(articles, societes, noms, fortes, positions, cache):
     if muettes:
         st.caption(t("Sans réponse : {liste}.", liste=", ".join(muettes)))
     if not cache:
-        html(ui.note(t("Cliquez sur « Mettre à jour les actualités » pour lire les articles sur vos {n} sociétés, leurs prochains résultats et leurs dividendes "
+        html(ui.note(t("Cliquez sur « Mettre à jour les actualités » pour lire les articles sur {n} société(s), les prochains résultats et les dividendes "
                        "(Internet nécessaire). Rien n'est téléchargé tant que vous ne le demandez pas ; ensuite, le fil se relit hors connexion.", n=len(societes))))
         return
     nouvelles = [s["nom"] for s in societes if s["ticker"] not in cache.get("societes", [])]
@@ -254,7 +254,7 @@ def _variations(res, cache, visibles):
     prix = res.get("prix_hist")
     if prix is not None and len(prix) >= 2:
         for tk in visibles:
-            if tk in prix.columns:
+            if tk in prix.columns and tk not in (res.get("sans_cotation") or {}):
                 serie = prix[tk].dropna()
                 if len(serie) >= 2 and serie.iloc[-2]:
                     variations[tk] = float(serie.iloc[-1] / serie.iloc[-2] - 1)
@@ -292,17 +292,13 @@ def _liste_de_surveillance(toutes, variations, etat, cible, session_compte, cach
 def _modifier_la_liste(toutes, etat, cible, session_compte):
     recherche = st.text_input(t("Ajouter une société"), placeholder=t("Nom, ticker ou ISIN…"), key="ajout_surveillance").strip()
     if len(recherche) >= 2:
-        try:
-            resultats = base_titres.chercher_localement(recherche)[:5]
-        except Exception:
-            resultats = []
-        propositions = [(r["symbol"], r.get("longname") or r.get("shortname") or r["symbol"]) for r in resultats]
-        if " " not in recherche and recherche.upper() not in {x for x, _ in propositions}:
-            propositions.append((recherche.upper(), recherche.upper()))
-        for i, (ticker, nom) in enumerate(propositions):
-            if st.button(f"{nom} ({ticker})" if nom != ticker else t("Le ticker {ticker}", ticker=ticker), key=f"ajouter_surveillance_{i}", type="tertiary", icon=":material/add:"):
-                _enregistrer(cible, session_compte, surveillance.ajouter(etat, ticker, nom))
-                st.rerun(scope="fragment")
+        propositions = reconnaissance.proposer(recherche)
+        if not propositions and " " not in recherche:                                 # société cotée depuis peu, absente de l'annuaire
+            propositions = [reconnaissance.un_choix(recherche.upper())]
+        choisie = vues_titres.liste(propositions, "surveillance", ":material/add:")
+        if choisie:
+            _enregistrer(cible, session_compte, surveillance.ajouter(etat, choisie["ticker"], choisie["nom"]))
+            st.rerun(scope="fragment")
     st.caption(t("Décochez une société pour ne plus voir ses nouvelles ; les ETF et fonds sont décochés au départ."))
     tableau = pd.DataFrame({"suivre": [not s["masquee"] for s in toutes], "nom": [s["nom"] for s in toutes], "ticker": [s["ticker"] for s in toutes]})
     choix = st.data_editor(tableau, hide_index=True, width="stretch", height=min(len(tableau), 9) * 35 + 38, disabled=["nom", "ticker"],

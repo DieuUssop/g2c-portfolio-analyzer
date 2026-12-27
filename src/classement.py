@@ -25,6 +25,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import composition_etf
+from . import cryptos
 from . import places
 
 CHEMIN_CACHE = Path(__file__).resolve().parent.parent / "data" / "cache_classement.csv"
@@ -68,7 +69,7 @@ _PAR_SYNONYME = {s: secteur for secteur, liste in _SYNONYMES.items() for s in li
 # Secteurs du projet propres aux fonds (gardés tels quels)
 SECTEURS_FONDS = {"ETF diversifié", "Obligations d'État", "Obligations d'entreprises",
                   "Obligations indexées sur l'inflation", "Obligations à haut rendement", "Obligations émergentes",
-                  "Or", "Monétaire"}
+                  "Or", "Monétaire", cryptos.CLASSE}
 
 
 def normaliser_secteur(secteur):
@@ -172,6 +173,8 @@ MOTIF_MONETAIRE = re.compile(r"overnight|overn\b|\bovern\.|monétaire|monetaire|
                              re.IGNORECASE)
 MOTIF_OBLIGATION = re.compile(r"bond|govt|government|treasury|aggregate|oblig|corp(orate)?\b|high yield|"
                               r"inflation linked|\btips\b|souverain", re.IGNORECASE)
+# produit coté qui détient un cryptoactif (« 21Shares Bitcoin ETP »), pas un fonds d'actions sur ce thème (« VanEck Crypto and Blockchain Innovators »)
+MOTIF_CRYPTO = re.compile(r"^(?!.*(?:innovators|equit|miner|econom|companies)).*\b(?:bitcoin|ethereum|solana|xrp|ripple|cardano|polkadot|litecoin|crypto)\b.*\b(?:et[pcn]|physical|trust|staking|basket|etf)\b", re.IGNORECASE)
 MOTIF_PEA = re.compile(r"\bpea\b", re.IGNORECASE)
 _PEA_ABREGE = re.compile(r"\W*(?:AM|AMUN\w*|LYX\w*|BNPP?|BNP PARIBAS)\.? P ", re.IGNORECASE)      # le « P » juste après l'émetteur
 # ETF éligibles au PEA par réplication synthétique (swap) : exposition = l'indice, pas le panier détenu
@@ -281,6 +284,8 @@ def classer(ticker, nom="", fiche=None, yahoo=None):
     fiche = {k: v for k, v in (fiche or {}).items() if isinstance(v, str) and v.strip() and v != "nan"}
     yahoo = yahoo or {}
     nom = nom or fiche.get("nom", "") or yahoo.get("nom", "")
+    if cryptos.est_une_crypto(ticker) or yahoo.get("type", "").upper() == "CRYPTOCURRENCY" or MOTIF_CRYPTO.search(str(nom)):
+        return {"classe": cryptos.CLASSE, "region": "Monde", "pays": "", "secteur": cryptos.CLASSE, "pea_synthetique": False, "indice": ""}
     suffixe = ticker[ticker.rfind("."):] if "." in ticker else ""
     pays_place, region_place = PAYS_PAR_SUFFIXE.get(suffixe, ("", ""))
 

@@ -22,7 +22,7 @@ import pandas as pd
 import streamlit as st
 
 from . import vues_signalement
-from . import annuaire, base_titres, devises, images, import_fichier, lecture_pdf
+from . import images, import_fichier, lecture_pdf, reconnaissance, vues_titres
 from . import interface as ui
 from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
 from .langues import anglais, enumere, t, td
@@ -32,20 +32,22 @@ TYPES = ["ACHAT", "VENTE", "DIVIDENDE"]
 
 
 def resoudre_titre(saisie):
-    """Ticker Yahoo et nom d'un titre saisi à la main (ticker, ISIN, nom ou code Bloomberg)."""
-    saisie = saisie.strip()
+    """Ticker Yahoo et nom d'un titre saisi à la main (ticker, ISIN, nom ou code Bloomberg). TitreAChoisir si la saisie désigne
+    plusieurs titres, ou aucun."""
     from .analyse import charger_referentiel
-    connus = set(charger_referentiel().index)
-    nature = import_fichier.nature_identifiant(saisie, connus)
-    if nature == "ticker":
-        ticker = saisie.upper()
-        return ticker, next((r["longname"] for r in base_titres.chercher_localement(ticker) if r["symbol"] == ticker), "") or (annuaire.fiche(ticker) or {}).get("nom", "")
-    resolution = import_fichier.resoudre_identifiants([saisie], tickers_connus=connus)
-    ligne = resolution.iloc[0]
-    if ligne["statut"] == "introuvable":
-        raise ValueError(t("Titre introuvable : {titre}. Indiquez son ticker Yahoo Finance (ex. MC.PA).",
-                           titre=saisie))
-    return ligne["ticker"], ligne.get("nom", "") or ""
+    r = reconnaissance.reconnaitre(saisie, connus=set(charger_referentiel().index))
+    if r["statut"] in ("introuvable", "à vérifier"):
+        raise vues_titres.TitreAChoisir(r["identifiant"], r["choix"])
+    return r["ticker"], r["nom"]
+
+
+@st.cache_data(show_spinner=False, ttl=3600, max_entries=50)
+def titres_possibles(code, nom="", devise=""):
+    """Titres qu'un code ou un nom lu dans un document peut désigner, le plus probable en premier, et s'il est sûr : (choix, sûr)."""
+    r = reconnaissance.reconnaitre(code, nom, devise)
+    if r["statut"] in ("introuvable", "à vérifier"):
+        return r["choix"], False
+    return [reconnaissance.un_choix(r["ticker"], r["nom"])], True
 
 
 @st.cache_data(show_spinner=False, ttl=3600, max_entries=20)
@@ -392,10 +394,18 @@ def _tableau_a_relire(brut, nom_fichier, cle, c):
             relues.loc[sans, "prix"] = relues["montant"]
         retenues = relues[relues["inclure"].astype(bool)].drop(columns="montant", errors="ignore")
         en_suspens, inconnus = st.session_state.get(f"non_cote_{cle}") or (None, [])
-        if en_suspens and suivre_sans_cotation(inconnus, cle):
-            st.session_state.pop(f"non_cote_{cle}")
-            operations = [{**o, "titre": devises.ticker_non_cote(o["nom"] or o["titre"])} if o["titre"] in inconnus else o for o in en_suspens]
-            return import_fichier.operations_relues(operations)[0].to_dict("records")
+        if en_suspens:                                    # codes inconnus ou ambigus : l'utilisateur choisit, titre par titre
+            fiches = {str(o["titre"]).strip(): o for o in en_suspens}
+            reponses = vues_titres.choisir_plusieurs([{"code": code, "nom": fiches[code]["nom"], "devise": fiches[code]["devise"], "choix": titres_possibles(code, fiches[code]["nom"], fiches[code]["devise"])[0]}
+                                                      for code in inconnus], cle)
+            if reponses:
+                operations = [{**o, "titre": reponses[str(o["titre"]).strip()][0], "nom": reponses[str(o["titre"]).strip()][1] or o["nom"]}
+                              if str(o["titre"]).strip() in reponses else o for o in en_suspens]
+                transactions, inconnus = import_fichier.operations_relues(operations)
+                if not inconnus:
+                    st.session_state.pop(f"non_cote_{cle}")
+                    return transactions.to_dict("records")
+                st.error(t("Titre introuvable : {titre}. Indiquez son ticker Yahoo Finance (ex. MC.PA).", titre=", ".join(inconnus)))
         _texte_lu(c, nom_fichier, cle)
         if not st.button(t("Ajouter ces {n} opérations", n=len(retenues)), type="primary", icon=":material/add:", key=f"relire_ok_{cle}",
                          disabled=retenues.empty):
@@ -483,10 +493,12 @@ def formulaire(brut, nom_fichier, cle, raison=None):
             date = a.date_input(t("Date d'exécution") + suffixe * ("date" in doutes or not date_proposee), value=defaut, format="DD/MM/YYYY",
                                 help=(t("Dates trouvées dans le document : {dates}", dates=", ".join(c["dates"][:6]))
                                       if c["dates"] else None))
-            titres = [f"{isin} · {nom}" if nom else isin for isin, nom in c["isins"]]
-            if not titres and proposition.get("isin"):                      # titre désigné sans code ISIN : son nom, son ticker
-                titres = [proposition["isin"]]
-            titre = b.selectbox(t("Titre"), titres, index=0 if titres else None, accept_new_options=True,
+            titres = {f"{isin} · {nom}" if nom else isin: (isin, nom or "") for isin, nom in c["isins"]}
+            titre_sur = True
+            if not titres and proposition.get("isin"):                      # titre désigné sans code ISIN : son nom, son symbole
+                possibles, titre_sur = titres_possibles(proposition["isin"], proposition.get("libelle") or "", proposition.get("devise") or "")
+                titres = {vues_titres.libelle(x): (x["ticker"], x["nom"]) for x in possibles} | {proposition["isin"]: (proposition["isin"], proposition.get("libelle") or "")}
+            titre = b.selectbox(t("Titre") + suffixe * (not titre_sur), list(titres), index=0 if titres else None, accept_new_options=True,
                                 placeholder=t("Ticker, ISIN, nom ou code Bloomberg"), key=f"pdf_titre_{cle}",
                                 help=t("Code ISIN trouvé dans le document, ou tapez un ticker (ex. MC.PA), un ISIN "
                                        "ou un nom"))
@@ -513,7 +525,7 @@ def formulaire(brut, nom_fichier, cle, raison=None):
         _texte_lu(c, nom_fichier, cle)
 
         en_suspens = st.session_state.get(f"non_cote_{cle}")
-        if en_suspens is None and str(raison or "").startswith(import_fichier.TITRES_INTROUVABLES) and proposition.get("date") and (proposition.get("cours") or proposition.get("montant")):
+        if en_suspens is None and str(raison or "").startswith((import_fichier.TITRES_INTROUVABLES, import_fichier.TITRES_A_CHOISIR)) and proposition.get("date") and (proposition.get("cours") or proposition.get("montant")):
             en_suspens = {"date": pd.to_datetime(proposition["date"], dayfirst=True), "type": sens_propose, "titre": proposition.get("isin") or "", "nom": proposition.get("libelle") or "",
                           "quantite": proposition.get("quantite") or 0.0, "prix": proposition.get("montant") if dividende else proposition.get("cours"),
                           "frais": proposition.get("frais") or 0.0, "devise": devise_lue}            # tout est lu, seul le titre est inconnu
@@ -528,11 +540,13 @@ def formulaire(brut, nom_fichier, cle, raison=None):
                 st.error(manque)
                 vues_signalement.noter_erreur('lecture PDF', manque)
                 return None
-            code, _, nom_lu = str(titre).partition(" · ")
+            code, nom_lu = titres.get(titre) or (str(titre).strip(), "")
             ligne = {"date": pd.Timestamp(date), "type": type_operation, "titre": code.strip(), "nom": nom_lu.strip(), "quantite": quantite or 0.0,
                      "prix": prix, "frais": frais or 0.0, "devise": devise}
-        elif en_suspens and suivre_sans_cotation([en_suspens["nom"] or en_suspens["titre"]], cle):
-            ligne = {**en_suspens, "titre": devises.ticker_non_cote(en_suspens["nom"] or en_suspens["titre"])}
+        elif en_suspens:
+            code = en_suspens["titre"] or en_suspens["nom"]
+            choisi = vues_titres.choisir(code, titres_possibles(code, en_suspens["nom"], en_suspens["devise"])[0], cle, en_suspens["nom"], en_suspens["devise"])
+            ligne = {**en_suspens, "titre": choisi[0], "nom": choisi[1]} if choisi else None
         if ligne is None:
             return None
         with st.spinner(t("Recherche du titre...")):
@@ -548,14 +562,6 @@ def formulaire(brut, nom_fichier, cle, raison=None):
             import_fichier._GRILLES_PDF.clear()          # relire les PDF avec ce nouveau modèle
         st.session_state.pop(f"non_cote_{cle}", None)
         return transactions.iloc[0].to_dict()
-
-
-def suivre_sans_cotation(titres, cle):
-    """Titres introuvables (société non cotée, SCPI, fonds de salariés…) : deux issues, jamais d'impasse. Vrai si
-    l'utilisateur choisit de les suivre au prix de l'opération."""
-    html(ui.note(t("{titres} : aucune cotation connue. Corrigez le code (ISIN ou ticker Yahoo Finance, ex. MC.PA), ou suivez ce titre "
-                   "au prix de l'opération ; vous mettrez son cours à jour quand vous voudrez.", titres=", ".join(titres)), attention=True))
-    return st.button(t("Suivre ce titre sans cotation") if len(titres) == 1 else t("Suivre ces titres sans cotation"), icon=":material/edit_note:", key=f"suivre_{cle}")
 
 
 # ----------------------------------------------------------------------
@@ -618,6 +624,8 @@ def lot_de_fichiers(fichiers, importer):
                 if relues is not None:
                     etat["operations"][empreinte] = [{k: o[k] for k in import_fichier.COLONNES} for o in relues]
                     st.rerun()
+                en_attente.append(nom)
+            elif vues_titres.preciser(resultat, brut, nom, importer, f"lot_{empreinte}"):
                 en_attente.append(nom)
             else:
                 st.error(t("{nom} : {raison}", nom=nom, raison=t(resultat["raison"])))

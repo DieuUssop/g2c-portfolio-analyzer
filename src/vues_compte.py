@@ -14,7 +14,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from . import comptes, import_fichier
+from . import comptes, import_fichier, vues_titres
 from . import interface as ui
 from .affichage import cadre, choisir, html
 from .langues import moment, t
@@ -172,7 +172,7 @@ def page_compte(s, importer=None):
                         s.enregistrer(nom, import_fichier.en_csv(auto["transactions"]))
                         deja[empreinte] = nom.strip() or Path(fichier.name).stem
                         st.rerun()
-                else:
+                elif not vues_titres.preciser(auto, brut, fichier.name, importer, f"compte_{empreinte[:12]}"):
                     st.warning(t("Ce fichier n'a pas pu être lu automatiquement. Envoyez-le depuis la barre "
                                  "latérale (« Importer un relevé ») : l'assistant d'import vous guidera, "
                                  "puis le bouton « Enregistrer dans mon espace » apparaîtra sous l'envoi."))

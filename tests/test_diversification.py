@@ -80,3 +80,23 @@ def test_diagnostic_decrit_sans_ordonner():
 
 def test_reference_mondiale_complete():
     assert ce.pays_de(dv.MONDE).sum() == pytest.approx(1, abs=0.02) and ce.secteurs_de(dv.MONDE).sum() == pytest.approx(1, abs=0.02)
+
+
+def _avec_bitcoin(part):
+    return _positions([("CW8.PA", "Amundi MSCI World", "Actions", "Monde", "Monde (ETF)", "ETF diversifié", "EUR", 10_000.0 * (1 - part), None, "MSCI World"),
+                       ("BTC-EUR", "Bitcoin", "Cryptoactifs", "", "Monde", "Cryptoactifs", "EUR", 10_000.0 * part, None, None)][0 if part < 1 else 1:])
+
+
+@pytest.mark.parametrize("part, profil, niveau", [(0.02, "Équilibré", "ok"), (0.02, "Prudent", "attention"), (0.04, "Dynamique", "ok"), (0.08, "Équilibré", "alerte"), (1.0, "Dynamique", "alerte")])
+def test_la_part_de_cryptoactifs_depend_du_profil(part, profil, niveau):
+    r = _reperes(_avec_bitcoin(part), profil)["cryptos"]
+    assert r["niveau"] == niveau and r["part"] == pytest.approx(part) and r["perte"] == pytest.approx(0.5 * part * 10_000, rel=0.05)
+
+
+def test_un_portefeuille_sans_action_ne_parle_pas_de_fonds():
+    """Tout en bitcoin ou tout en or : ni pays, ni monnaie, ni « vos fonds répartissent déjà l'argent »."""
+    for p in (_avec_bitcoin(1.0), _positions([("4GLD.DE", "Xetra-Gold", "Or", "", "", "", "EUR", 1000.0, None, None)])):
+        constats = dv.diagnostic(p, ex.transparence(p))
+        assert not any("vos fonds" in c["titre"] or "Monnaies" in c["titre"] for c in constats), constats
+    constats = dv.diagnostic(_avec_bitcoin(0.02), ex.transparence(_avec_bitcoin(0.02)))
+    assert any(c["titre"].startswith("Aucune action détenue en direct") for c in constats) and any(c["titre"].startswith("Cryptoactifs") and c["niveau"] == "ok" for c in constats)

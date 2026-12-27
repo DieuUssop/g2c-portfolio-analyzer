@@ -20,6 +20,7 @@ import streamlit as st
 
 from . import vues_signalement
 from . import import_fichier as imp
+from . import vues_titres
 from . import interface as ui
 from .affichage import cadre, html
 from .analyse import charger_referentiel
@@ -112,9 +113,14 @@ def texte_resume(resume):
 
 
 @st.cache_data(show_spinner=False, ttl=24 * 3600)
-def _resoudre(valeurs, noms, tickers_connus):
+def _resoudre(valeurs, noms, tickers_connus, devises, bourses):
     """Recherche des tickers (mise en cache : une seule recherche par fichier)."""
-    return imp.resoudre_identifiants(list(valeurs), dict(noms), set(tickers_connus))
+    return imp.resoudre_identifiants(list(valeurs), dict(noms), set(tickers_connus), devises=dict(devises), bourses=dict(bourses))
+
+
+@st.cache_data(show_spinner=False, max_entries=5)
+def _separer(tableau, colonnes):
+    return imp.separer_les_codes_partages(tableau, dict(colonnes))
 
 
 def _libelle_type(code):
@@ -202,6 +208,7 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
     # 3. Types d'opération et titres
     # ------------------------------------------------------------------
     types = None
+    tableau = _separer(tableau, tuple(sorted((c, v) for c, v in correspondance.items() if v)))
     with cadre("import_types"):
         html(ui.titre_section(t("3. Types d'opération et titres"),
                               t("Vérifier l'interprétation proposée ; les cellules modifiables sont en blanc")))
@@ -229,15 +236,12 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
         with droite:
             colonne_id = correspondance["identifiant"]
             identifiants = [v for v in tableau[colonne_id].astype(str).str.strip().unique() if v and v != "nan"]
-            noms = {}
-            if correspondance.get("nom"):
-                for v, n in zip(tableau[colonne_id].astype(str).str.strip(), tableau[correspondance["nom"]].astype(str)):
-                    if v and n.strip() and n != "nan":
-                        noms.setdefault(v, n.strip())
             tickers_connus = tuple(charger_referentiel().index)
+            noms, devises, bourses = imp.indices_du_fichier(tableau, correspondance)
             with st.spinner(t("Recherche des tickers Yahoo Finance...")):
-                resolution = _resoudre(tuple(identifiants), tuple(sorted(noms.items())), tickers_connus)
-            statuts = {"tel quel": t("tel quel"), "trouvé": t("trouvé"), "introuvable": t("introuvable"),
+                resolution = _resoudre(tuple(identifiants), tuple(sorted(noms.items())), tickers_connus, tuple(sorted(devises.items())), tuple(sorted(bourses.items())))
+            a_preciser = resolution[resolution["statut"].isin(["à vérifier", "introuvable"])]
+            statuts = {"à vérifier": t("à préciser"), "tel quel": t("tel quel"), "trouvé": t("trouvé"), "introuvable": t("introuvable"),
                        "converti": t("converti (Bloomberg, Google, Reuters)")}
             edition = st.data_editor(
                 resolution.assign(statut=resolution["statut"].map(statuts))[["identifiant", "ticker", "nom", "statut"]],
@@ -253,9 +257,11 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
             )
             correspondances_titres = {str(i): str(tk).strip().upper() if pd.notna(tk) else ""
                                       for i, tk in zip(edition["identifiant"], edition["ticker"])}
-            if (resolution["statut"] == "introuvable").any():
-                st.caption(t("Titres introuvables : saisissez leur ticker (recherche sur finance.yahoo.com), ou un nom terminé par "
-                             ".NC pour suivre un titre non coté à son prix d'achat. Sans code, leurs lignes sont ignorées."))
+            if len(a_preciser):
+                reponses = vues_titres.choisir_plusieurs([{"code": i, "nom": noms.get(i, ""), "devise": devises.get(i, ""), "choix": c} for i, c in zip(a_preciser["identifiant"], a_preciser["choix"])], f"import_{cle}")
+                if reponses:                                              # retenus sur cet ordinateur : la recherche les retrouve
+                    _resoudre.clear()
+                    st.rerun()
 
     # ------------------------------------------------------------------
     # 4. Résultat

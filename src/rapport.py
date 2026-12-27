@@ -29,6 +29,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 from . import expositions as ex
 from . import graphiques as g
 from . import diversification, langues, lecture
+from .interface import decimales_prix
 
 # Couleurs (les mêmes que le tableau de bord)
 MARINE = colors.HexColor("#0f2a4a")
@@ -46,17 +47,32 @@ LARGEUR_UTILE = A4[0] - 3.6 * cm      # largeur de page moins les marges
 # Mise en forme des nombres (caractères compatibles avec les polices PDF)
 # ----------------------------------------------------------------------
 def euros(x, signe=False, decimales=0):
+    if x != x:
+        return "—"
     texte = f"{x:+,.{decimales}f}" if signe else f"{x:,.{decimales}f}"
     return texte.replace(",", " ").replace(".", ",").replace(" ", " ") + " €"
 
 
 def pct(x, signe=True, decimales=2):
+    if x != x:
+        return "—"
     texte = f"{x * 100:+.{decimales}f}" if signe else f"{x * 100:.{decimales}f}"
     return texte.replace(".", ",") + " %"
 
 
 def nombre(x, decimales=2):
-    return f"{x:.{decimales}f}".replace(".", ",")
+    return f"{x:.{decimales}f}".replace(".", ",") if x == x else "—"
+
+
+def quantite(x):
+    """2500.0 -> « 2 500 » ; 0.0125 -> « 0,0125 » (jamais « 1.25e+07 »)."""
+    texte = f"{x:,.{4 if x >= 1 else 8}f}".rstrip("0").rstrip(".")
+    return texte.replace(",", "\xa0").replace(".", ",")
+
+
+def combien(n, nom):
+    """(1, "ligne") -> « 1 ligne » ; (3, "bloc indépendant") -> « 3 blocs indépendants »."""
+    return f"{n} {nom}" if n < 2 else f"{n} " + " ".join(mot + "s" for mot in nom.split())
 
 
 # ----------------------------------------------------------------------
@@ -222,7 +238,7 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
 
     # ---------------- Page 1 : synthèse ----------------
     story.append(_bandeau(st, "Rapport de suivi de portefeuille",
-                          f"Période du {debut} au {fin} · {resume['nb_lignes']} lignes · "
+                          f"Période du {debut} au {fin} · {combien(resume['nb_lignes'], 'ligne')} · "
                           f"Référence : {nom_indice}"))
     story.append(Spacer(1, 14))
     story.append(Paragraph("Synthèse", st["h1"]))
@@ -264,8 +280,8 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
     story.append(Paragraph("Positions détenues", st["h1"]))
     lignes = []
     for ticker, p in positions.iterrows():
-        lignes.append([ticker, Paragraph(escape(str(p["nom"])), st["cellule"]), f"{p['quantite']:g}",
-                       euros(p["pru"], decimales=2), euros(p["cours"], decimales=2),
+        lignes.append([ticker, Paragraph(escape(str(p["nom"])), st["cellule"]), quantite(p["quantite"]),
+                       euros(p["pru"], decimales=decimales_prix(p["pru"])), euros(p["cours"], decimales=decimales_prix(p["cours"])),
                        euros(p["valeur"]), pct(p["pv_latente_pct"] / 100, decimales=1),
                        pct(p["poids_pct"] / 100, signe=False, decimales=1)])
     story.append(_tableau(
@@ -304,7 +320,7 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
 
     # ---------------- Page 2 bis : expositions et diversification ----------------
     story.append(Paragraph("Diversification", st["h1"]))
-    div = ex.diversification(res["prix_hist"], positions)
+    div = ex.diversification(res["prix_hist"], positions, res.get("sans_cotation") or ())
     try:
         from .analyse import charger_fiches
         doublons = ex.doublons_probables(positions, transp, charger_fiches())
@@ -330,7 +346,7 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
         story.append(Spacer(1, 4))
     story.append(Paragraph(escape(
         f"Corrélation moyenne pondérée entre les lignes : {nombre(div['moyenne'])} · ratio de diversification : "
-        f"{nombre(div['ratio'])} · {div['nb_blocs']} blocs indépendants pour {len(div['poids'])} lignes."),
+        f"{nombre(div['ratio'])} · {combien(div['nb_blocs'], 'bloc indépendant')} pour {combien(len(div['poids']), 'ligne')}."),
         st["texte"]))
     if len(div["correlations"]) >= 2:
         if len(div["correlations"]) <= 25:

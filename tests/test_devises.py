@@ -77,3 +77,15 @@ def test_risque_de_change():
     taux = pd.DataFrame({"USD": [1.00, 1.25]}, index=dates)
     eur = devises.convertir_prix_historiques(prix, {"AAPL": ("USD", 1.0)}, taux)
     assert eur["AAPL"].iloc[1] / eur["AAPL"].iloc[0] - 1 == pytest.approx(-0.20)
+
+
+def test_taux_rare_croise_par_le_dollar(monkeypatch):
+    """Yahoo ne donne pas l'euro en peso chilien : euro-dollar × dollar-peso. Le riyal, lui, est lié au dollar par une parité fixe."""
+    from src import market_data
+    jours = pd.bdate_range("2026-01-05", periods=3)
+    histo = pd.DataFrame({"FALABELLA.SN": [4000.0, 4100.0, 4200.0], "EURUSD=X": [1.10, 1.12, 1.15]}, index=jours)
+    monkeypatch.setattr(market_data, "telecharger_historique", lambda tickers, debut: pd.DataFrame({"CLP=X": [900.0, 910.0, 920.0]}, index=jours))
+    r = market_data._completer_par_le_dollar(histo, ["FALABELLA.SN", "EURUSD=X", "EURCLP=X", "EURSAR=X"], "2026-01-05")
+    assert r["EURCLP=X"].tolist() == pytest.approx([990.0, 1019.2, 1058.0])
+    assert r["EURSAR=X"].tolist() == pytest.approx([4.125, 4.2, 4.3125])
+    assert "EURXAF=X" not in market_data._completer_par_le_dollar(histo, ["EURXAF=X"], "2026-01-05")             # rien ne le donne : l'analyse le dira

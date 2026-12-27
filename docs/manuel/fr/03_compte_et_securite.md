@@ -539,9 +539,11 @@ Le tableau de bord tourne sur votre ordinateur (`localhost`) et n'accepte aucune
 | Yahoo Finance | les **codes** des titres (tickers), de l'indice de référence et des taux de change, avec la **date de début** de l'historique demandé (la date de votre première opération) | à chaque analyse, quand les cours ne sont pas déjà en mémoire, et avec la flèche ronde en haut à droite |
 | Yahoo Finance | le code d'un titre, pour connaître sa devise de cotation | la première fois que ce titre est rencontré (la réponse est ensuite gardée) |
 | Moteur de recherche de Yahoo Finance | un **code ISIN**, un **nom de société** ou un libellé lu dans votre fichier, ou un ticker sans place de cotation | à l'import, pour un titre que le logiciel ne connaît pas encore |
-| GitHub (ou, à défaut, le service jsDelivr) | une simple demande de téléchargement des contours des pays (Natural Earth) | une seule fois, si le fond de carte n'est pas déjà sur l'ordinateur |
+| OpenFIGI (service gratuit de Bloomberg) | un **code ISIN**, sans rien d'autre | à l'import, si ni le logiciel ni Yahoo Finance ne connaissent ce code |
+| Banque centrale européenne, Stooq | le code d'une devise ou d'un titre, avec la date de début | seulement si Yahoo Finance ne répond pas |
+| Google Actualités | le **nom** des sociétés que vous détenez ou suivez | quand vous mettez à jour la page [[Actualités]], si la case est cochée |
 
-Si le fond de carte n'a jamais pu être enregistré, c'est la bibliothèque de graphiques, dans la fenêtre du tableau de bord, qui télécharge son propre fond de carte pour dessiner la carte du monde.
+La carte du monde n'a pas besoin d'Internet : les contours des pays sont fournis avec le logiciel.
 
 Comme toute connexion à un site, ces demandes révèlent l'adresse IP de votre connexion au service contacté.
 
@@ -562,7 +564,7 @@ Yahoo voit quels codes de titres sont demandés, et à partir de quelle date. Il
 
 ### Pour limiter encore les échanges
 
-Hors connexion, le logiciel utilise sa base locale, sa mémoire des titres et son cache : il n'envoie alors rien. Les titres déjà connus sont reconnus sans aucune recherche en ligne.
+Hors connexion, le logiciel utilise sa base locale, sa mémoire des titres et son cache : il n'envoie alors rien. Les titres de son annuaire (155 000 cotations) et ceux que vous avez déjà importés sont reconnus sans aucune recherche en ligne.
 
 ## Le RGPD et la protection des données
 <!-- fiche: compte-rgpd | questions: le logiciel respecte-t-il le rgpd ; protection des données dès la conception ; article 25 rgpd ; article 32 sécurité du traitement ; droit à l'effacement article 17 ; le logiciel est-il conforme au règlement européen ; données personnelles et gestion de patrimoine ; comment exercer mon droit à l'oubli | mots: RGPD, GDPR, règlement général sur la protection des données, article 25, article 32, article 17, privacy by design, droit à l'effacement, CNIL -->

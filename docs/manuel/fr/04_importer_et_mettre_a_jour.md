@@ -413,7 +413,7 @@ Pour chaque information, un menu indique la colonne de votre fichier qui la cont
 ### 3. Types d'opération et titres
 
 - À gauche (si une colonne de type est associée), chaque valeur distincte du fichier, son nombre de lignes et son [[Interprétation]] : Achat, Vente, Dividende ou [[Ignorer la ligne]]. Modifiez au besoin.
-- À droite, chaque titre du fichier, le [[Ticker Yahoo Finance]] proposé (modifiable, par exemple `MC.PA` pour LVMH à Paris), le [[Nom trouvé]] et le [[Statut]] : « tel quel », « converti (Bloomberg, Google, Reuters) », « trouvé » ou « introuvable ». Pour un titre introuvable, saisissez son ticker à la main, sinon ses lignes risquent d'être ignorées.
+- À droite, chaque titre du fichier, le [[Ticker Yahoo Finance]] proposé (modifiable, par exemple `MC.PA` pour LVMH à Paris), le [[Nom trouvé]] et le [[Statut]] : « tel quel », « converti (Bloomberg, Google, Reuters) », « trouvé », « à préciser » ou « introuvable ». Sous le tableau, une liste par titre à préciser propose les titres possibles : choisissez, puis cliquez sur [[Valider ces titres]] (voir la fiche « Le logiciel me demande quel est ce titre »).
 
 ### 4. Résultat
 
@@ -438,26 +438,59 @@ Le logiciel a besoin, pour chaque titre, de son **ticker Yahoo Finance**, c'est-
 |---|---|---|
 | Ticker Yahoo | `MC.PA`, `AAPL` | Utilisé tel quel |
 | Code ISIN | `FR0000121014` | Recherché (voir ci-dessous) |
-| Nom de société | `Air Liquide` | Recherché |
+| Nom de société ou de fonds | `Air Liquide`, `MUENCHENER RUECKVERS` | Recherché, même abrégé ou coupé par le relevé |
+| Cryptoactif | `Bitcoin`, `BTC-EUR`, `ETH/EUR` | Suivi en euros ou en dollars (voir la fiche dédiée) |
 | Code Bloomberg, Google, Reuters | `MC FP`, `EPA:MC`, `AAPL.O` | Traduit sans connexion (voir la fiche dédiée) |
-| Ticker sans place | `MC`, `AIR`, `TSLA` | Place retrouvée grâce aux cours (voir la fiche dédiée) |
+| Ticker sans place | `MC`, `AIR`, `TSLA` | Départagé par le libellé, la devise, puis les prix (voir la fiche dédiée) |
+| Autres écritures | `BAC PRL`, `REI.UN.TO`, `BRK.B` | Traduites (`BAC-PL`, `REI-UN.TO`, `BRK-B`) |
 
 Un code de 12 caractères commençant par deux lettres et finissant par un chiffre est traité comme un ISIN ; sa clé de contrôle (algorithme de Luhn) est vérifiée lors de la reconnaissance des colonnes et dans les PDF.
 
 ### L'ordre de recherche d'un ISIN ou d'un nom
 
-1. **Hors connexion d'abord** : la table intégrée des ISIN d'ETF courants, puis celle des actions du CAC 40 et des grandes valeurs américaines, puis la mémoire des titres déjà reconnus, puis la base locale de titres (par ticker, par ISIN, ou par nom).
-2. **Sinon, le moteur de recherche de Yahoo Finance** (Internet nécessaire), avec l'ISIN puis, si le fichier en contient un, le nom du titre.
+1. **Vos réponses passées** : un titre que vous avez choisi une fois n'est plus demandé.
+2. **Les tables du logiciel**, sans Internet : ETF courants, actions du CAC 40, grandes valeurs, puis l'annuaire mondial (155 000 cotations d'actions et d'ETF, certificats ADR et GDR compris) et la base locale.
+3. **Sinon, le moteur de recherche de Yahoo Finance** (Internet nécessaire), avec l'ISIN, le ticker ou le nom, puis le service gratuit OpenFIGI pour un code ISIN.
+
+Quand un code ou un nom désigne plusieurs titres, le logiciel ne choisit pas à votre place : il vous les propose (voir la fiche suivante).
 
 Parmi les réponses, seuls les actions, ETF, fonds et indices sont retenus, et la cotation préférée est celle de la **Bourse du pays de l'ISIN** : FR → Paris, DE → Xetra puis Francfort, NL → Amsterdam, IT → Milan, ES → Madrid, GB → Londres, CH → Suisse, US → New York, etc. Pour un ISIN irlandais (IE) ou luxembourgeois (LU), typique des ETF, une cotation en euros est privilégiée (Paris, Xetra, Amsterdam, Milan), puis Londres et New York.
 
+Si le fichier écrit la devise, le logiciel prend la cotation du titre dans cette devise : Shopify en dollars est suivi à New York (`SHOP`), en dollars canadiens à Toronto (`SHOP.TO`).
+
 ### La réponse est mémorisée
 
-Un titre trouvé en ligne est retenu dans la mémoire locale : la fois suivante, il est reconnu immédiatement, même sans Internet.
+Un titre trouvé en ligne, ou choisi par vous, est retenu dans la mémoire locale : la fois suivante, il est reconnu immédiatement, même sans Internet.
 
 ### Si la place choisie ne vous convient pas
 
-Dans l'assistant (étape 3), remplacez le ticker proposé, par exemple `SAP.DE` par un autre ticker du même titre. Le choix de la place change la devise et les cours utilisés, pas la quantité détenue.
+Dans l'assistant (étape 3), remplacez le ticker proposé, par exemple `SAP.DE` par un autre ticker du même titre. Le choix de la place change la devise et les cours utilisés, pas la quantité détenue. Un même titre acheté sur deux bourses (même code ISIN) ne fait qu'une ligne dans l'analyse.
+
+## Le logiciel me demande quel est ce titre
+<!-- fiche: import-titre-a-preciser | questions: le logiciel me demande quel est ce titre ; ce code désigne plusieurs titres lequel est le vôtre ; pourquoi il me propose accor et air canada ; titre à préciser ; quels sont ces titres ; choisir entre l'action et l'adr ; aucun des titres proposés n'est le bon ; le logiciel a retenu le mauvais choix ; changer un titre que j'ai choisi ; certificat adr de new york ou action | mots: titre à préciser, plusieurs titres, homonyme, choix du titre, ADR, certificat, liste, valider, mémoire des choix, AC, Accor, Air Canada -->
+
+Un même code ou un même nom désigne parfois plusieurs titres : « AC » est Accor à Paris et Air Canada à Toronto ; « MERCK », une société allemande et une américaine ; « TOYOTA MOTOR », l'action de Tokyo et son certificat de New York (ADR), qui vaut plusieurs actions. Un mauvais choix fausserait tout votre portefeuille, sans que rien ne le signale. Le logiciel pose donc la question.
+
+### Avant de vous demander
+
+Il essaie de trancher seul, avec ce que dit votre fichier : le libellé, la devise, la bourse, puis les prix comparés aux cours du jour de chaque opération. La question n'apparaît que si cela ne suffit pas.
+
+### Répondre
+
+- **À l'envoi d'un fichier** : si tout le reste est compris, seule la carte « Quels sont ces titres ? » s'affiche. Une liste par code propose les titres possibles, avec leur bourse et leur devise. Choisissez, puis cliquez sur [[Valider ces titres]] : le fichier est relu et analysé.
+- **À la saisie manuelle** : cliquez sur le bon titre.
+- **Aucun ne convient ?** Tapez un nom, un ticker ou un code ISIN dans la liste, ou dans le champ [[Un autre titre]].
+- **Titre non coté** : choisissez [[Suivre sans cotation, au prix de l'opération]].
+
+### La réponse est retenue
+
+La question n'est posée qu'une fois par code sur cet ordinateur. Si un autre fichier écrit le même code avec un autre libellé ou une autre devise, votre réponse n'est pas réutilisée.
+
+Vous vous êtes trompé ? Dans l'assistant ([[Ouvrir l'assistant d'import]]), corrigez le ticker de ce titre pour ce fichier. Pour effacer la réponse, supprimez sa ligne de `memoire.csv`, dans le dossier de la base de titres.
+
+### Action ou certificat (ADR) ?
+
+Regardez la devise et la bourse de votre avis d'opéré : une action japonaise payée en yens est celle de Tokyo ; payée en dollars à New York, c'est le certificat. Le code ISIN tranche toujours : il commence par `US` pour un certificat américain.
 
 ## Codes Bloomberg, Google Finance, Reuters et colonne « Place »
 <!-- fiche: import-codes-bloomberg | questions: mon fichier contient des tickers bloomberg ; MC FP equity c'est reconnu ; code reuters ric accepté ; format EPA:MC de google finance ; j'ai une colonne place de cotation ; code mic xpar ; convertir un ticker bloomberg en yahoo ; AAPL US Equity | mots: Bloomberg, Google Finance, Reuters, RIC, code MIC, place de cotation, XPAR, FP, EPA, yellow key, Equity, conversion de ticker -->
@@ -480,7 +513,7 @@ Les codes de titres utilisés par les terminaux professionnels sont traduits en 
 
 Pour Bloomberg, le mot `Equity` (la « yellow key ») est facultatif. Les codes de place Bloomberg reconnus incluent notamment FP (Paris), GY et GR (Xetra), NA (Amsterdam), IM (Milan), SM (Madrid), LN (Londres), SW (Suisse), US, UN, UW et UQ (États-Unis), JP (Tokyo), CN (Toronto), HK (Hong Kong). Côté Reuters, les suffixes .O, .N, .OQ, .A, .P et .K renvoient aux États-Unis, .S et .VX à la Suisse, .MA à Madrid et .I à Dublin.
 
-Limite : un code Reuters dont le suffixe est identique à celui de Yahoo (par exemple `LVMH.PA`) est pris tel quel, alors que le ticker Yahoo de LVMH est `MC.PA`. Corrigez-le dans l'assistant si le titre n'a pas de cours.
+Un code Reuters dont le suffixe est celui de Yahoo (`LVMH.PA`) est traduit lui aussi, quand il commence par le nom d'une société de cette bourse : `MC.PA`. Un symbole remplacé est mis à jour (`FP.PA`, l'ancien code de TotalEnergies, devient `TTE.PA`).
 
 ### Une colonne « Place » séparée
 
@@ -495,14 +528,14 @@ Le résumé de l'import indique combien de codes ont été convertis : « … co
 ## Mon fichier donne un ticker sans place de cotation (MC, AIR, TSLA)
 <!-- fiche: import-ticker-sans-place | questions: mon fichier contient MC au lieu de MC.PA ; ticker sans suffixe ; le logiciel a pris moelis au lieu de lvmh ; comment il devine la bourse d'un ticker court ; AIR c'est airbus ou autre chose ; tickers courts sans .PA ; mauvais titre reconnu à l'import | mots: ticker court, ticker nu, sans suffixe, place de cotation, reconnaissance par les prix, homonyme, MC, Moelis, LVMH -->
 
-Beaucoup de fichiers écrivent `MC` pour LVMH ou `AIR` pour Airbus, sans indiquer la Bourse. Or `MC` seul désigne, sur Yahoo Finance, une société américaine (Moelis) ; LVMH est `MC.PA`. Le logiciel lève l'ambiguïté **grâce aux prix de votre fichier**.
+Beaucoup de fichiers écrivent `MC` pour LVMH ou `AIR` pour Airbus, sans indiquer la Bourse. Or `MC` seul désigne, sur Yahoo Finance, une société américaine (Moelis) ; LVMH est `MC.PA`. Le logiciel lève l'ambiguïté avec ce que dit votre fichier : **le libellé et la devise d'abord, les prix ensuite**.
 
 ### La méthode
 
-Pour chaque ticker court (1 à 6 caractères, sans suffixe) qui n'est pas déjà un ticker connu :
+Pour chaque ticker court (1 à 6 caractères, sans suffixe) :
 
-1. il rassemble des candidats : les titres de la base locale qui ont cette racine, les premières réponses du moteur de recherche de Yahoo Finance, et le code suivi des suffixes des grandes places (New York, Paris, Xetra, Amsterdam, Milan, Madrid, Londres, Suisse, Toronto) ;
-2. il récupère les cours de ces candidats ;
+1. il rassemble tous les titres cotés sous ce code dans le monde (annuaire du logiciel), garde ceux que votre fichier peut désigner, et n'en retient qu'un si le libellé ou la devise le désigne (« AC », AIR CANADA) ;
+2. s'il en reste plusieurs, il récupère les cours de ces candidats ;
 3. pour chacun, il compare les prix d'achat et de vente de votre fichier au cours du jour de chaque opération, en lisant le prix dans la devise de cotation, dans la devise principale ou en euros ;
 4. il retient le candidat dont l'**écart médian** est le plus faible, à condition qu'il soit **inférieur à 15 %**. À écart presque égal (même titre coté à Paris et à Francfort, par exemple), l'ordre de préférence est conservé.
 
@@ -512,7 +545,7 @@ Exemple : `MC` acheté à 740 € en janvier 2024 correspond au cours de LVMH à
 
 - La méthode n'utilise que les achats et les ventes (pas les dividendes).
 - Elle a besoin des cours des candidats : sans Internet, seuls les titres déjà présents dans la base locale peuvent être comparés.
-- Si aucun candidat ne colle à moins de 15 %, le code passe par le moteur de recherche ; s'il reste introuvable, l'assistant s'ouvre pour que vous saisissiez le ticker.
+- Si aucun candidat ne colle à moins de 15 %, rien n'est deviné : le logiciel vous propose les titres possibles (voir la fiche « Le logiciel me demande quel est ce titre »).
 - Le résumé indique « … ticker(s) sans place de cotation identifié(s) grâce aux cours. ».
 - Si votre fichier contient aussi une colonne de place (XPAR, Euronext Paris…), elle est utilisée en priorité.
 
@@ -521,7 +554,7 @@ Exemple : `MC` acheté à 740 € en janvier 2024 correspond au cours de LVMH à
 
 ### La table des ISIN d'ETF
 
-Les avis d'opéré et les relevés ne donnent souvent qu'un code ISIN et un libellé abrégé (« AM.C.C.40 UC.ETF C »). Pour reconnaître les ETF les plus courants **sans Internet**, le logiciel contient une table de 31 ISIN, parmi lesquels :
+Les avis d'opéré et les relevés ne donnent souvent qu'un code ISIN et un libellé abrégé (« AM.C.C.40 UC.ETF C »). Pour reconnaître les ETF les plus courants **sans Internet**, le logiciel contient une table de 33 ISIN, parmi lesquels :
 
 | ISIN | Ticker | ETF |
 |---|---|---|
@@ -529,13 +562,14 @@ Les avis d'opéré et les relevés ne donnent souvent qu'un code ISIN et un libe
 | LU1681043599 | CW8.PA | Amundi MSCI World UCITS ETF Acc |
 | FR0011869353 | EWLD.PA | Amundi PEA MSCI World UCITS ETF |
 | IE0002XZSHO1 | WPEA.PA | iShares MSCI World Swap PEA UCITS ETF |
-| FR0011871128 | PE500.PA | Amundi PEA S&P 500 UCITS ETF |
+| FR0011871128 | PSP5.PA | Amundi PEA S&P 500 UCITS ETF |
+| FR0013412285 | PE500.PA | Amundi PEA S&P 500 ESG UCITS ETF |
 | IE00B4L5Y983 | IWDA.AS | iShares Core MSCI World UCITS ETF |
 | IE00BK5BQT80 | VWCE.DE | Vanguard FTSE All-World UCITS ETF Acc |
 | IE00B5BMR087 | SXR8.DE | iShares Core S&P 500 UCITS ETF |
 | DE000A0S9GB0 | 4GLD.DE | Xetra-Gold |
 
-La table couvre aussi des ETF Amundi (Euro Stoxx 50, Nasdaq-100, marchés émergents, Stoxx Europe 600, monétaire), iShares, Vanguard, SPDR, Invesco et Xtrackers, actions comme obligations. Elle est consultée **en premier**, avant la mémoire : elle corrige ainsi une mauvaise correspondance qui aurait été apprise auparavant.
+La table couvre aussi des ETF Amundi (Euro Stoxx 50, Nasdaq-100, marchés émergents, Stoxx Europe 600, monétaire), iShares, Vanguard, SPDR, Invesco et Xtrackers, actions comme obligations. Elle passe avant les réponses retenues du moteur de recherche : elle corrige ainsi une mauvaise correspondance qui aurait été apprise auparavant. Seul un titre que vous avez choisi vous-même passe avant elle.
 
 ### La table des ISIN d'actions
 
@@ -548,34 +582,35 @@ Chaque fois qu'un ISIN, un nom ou un code est trouvé grâce au moteur de recher
 - La mémoire est commune à tous les utilisateurs du logiciel sur cet ordinateur.
 - Elle ne contient **aucune donnée de portefeuille** : seulement des correspondances entre codes (par exemple FR0000121014 → MC.PA), avec un nom et une date.
 
-### La base locale de titres
+### L'annuaire mondial et la base locale
 
-Après la table et la mémoire, le logiciel cherche dans la base locale de titres livrée avec le logiciel : par ticker, par code ISIN, puis par nom (« LVMH » retrouve « LVMH Moët Hennessy Louis Vuitton »).
+Pour tous les autres titres, le logiciel est livré avec un annuaire de **155 000 cotations** d'actions et d'ETF, sur une soixantaine de bourses : New York, l'Europe, le Japon, la Corée, Hong Kong, l'Inde, le Brésil, le Golfe, l'Australie… Il contient les certificats américains et internationaux (ADR, GDR). Il est consulté par ticker, par code ISIN, puis par nom ; la base locale de titres le complète.
 
 ### Sans Internet, concrètement
 
-Un ISIN d'ETF ou d'action des deux tables, un titre déjà rencontré ou un titre de la base locale sont reconnus. Un titre totalement nouveau ne peut pas l'être : l'assistant s'ouvre et vous pouvez saisir son ticker à la main.
+Presque tous les titres cotés sont reconnus sans connexion. Seuls échappent à l'annuaire les sociétés introduites en bourse depuis sa dernière mise à jour, les produits dérivés et la plupart des fonds non cotés (OPCVM) : pour eux, le logiciel vous demande de quel titre il s'agit, ou les suit au prix de l'opération.
 
 ## Un titre est introuvable : que faire ?
 <!-- fiche: import-titre-introuvable | questions: titre introuvable à l'import ; le logiciel ne trouve pas mon isin ; comment saisir le ticker à la main ; statut introuvable dans l'assistant ; mon fonds n'existe pas sur yahoo ; pas de cours pour mon titre ; sicav ou fonds non coté ; le ticker proposé est faux | mots: introuvable, ticker manuel, ISIN inconnu, fonds non coté, OPCVM, Yahoo Finance, correction du ticker, recherche -->
 
 ### Le message
 
-Lors d'un import automatique, un titre non identifié empêche l'analyse directe : l'assistant s'ouvre et indique « Titre(s) introuvable(s) : … » suivi des codes concernés. À l'étape 3, ces titres ont le statut « introuvable ».
+Lors d'un import automatique, un titre non identifié n'arrête pas la lecture : si tout le reste est compris, la carte « Quels sont ces titres ? » ne vous demande que ceux-là. Dans l'assistant, à l'étape 3, ils ont le statut « introuvable ».
 
 ### La solution
 
-1. Cherchez le titre sur le site de Yahoo Finance (par son nom ou son ISIN) et notez son ticker, par exemple `AI.PA` pour Air Liquide.
-2. Dans l'assistant, étape 3, saisissez ce ticker dans la colonne [[Ticker Yahoo Finance]] de la ligne concernée.
-3. Vérifiez le résultat à l'étape 4, puis cliquez sur [[Analyser ce portefeuille]].
+1. Dans la liste de ce titre, tapez son nom, son ticker ou son code ISIN. Si vous ne connaissez que le nom, le site de Yahoo Finance donne le ticker, par exemple `AI.PA` pour Air Liquide.
+2. Si le titre n'est coté nulle part, gardez [[Suivre sans cotation, au prix de l'opération]].
+3. Cliquez sur [[Valider ces titres]] : le fichier est relu.
 
-Sans ticker, les lignes d'un ISIN introuvable sont ignorées (motif « titre manquant »). Pour un nom introuvable, le nom lui-même est gardé comme code, ce qui ne permettra pas de trouver de cours : corrigez-le.
+Dans l'assistant, vous pouvez aussi écrire le ticker dans la colonne [[Ticker Yahoo Finance]] de l'étape 3.
 
 ### Causes fréquentes
 
-- **Pas de connexion** : la recherche en ligne est impossible ; seuls les titres des tables d'ISIN (ETF, CAC 40, grandes valeurs américaines), de la mémoire et de la base locale sont reconnus.
+- **Société cotée depuis peu** : elle n'est pas encore dans l'annuaire ; avec Internet, elle est cherchée sur Yahoo Finance.
+- **Bourse absente de Yahoo Finance** (Casablanca, Tunis, Lima, Lagos…) : aucun cours n'est disponible, le titre se suit au prix de l'opération.
 - **Titre non coté** (société non cotée, SCPI, certains fonds, produits structurés) : voir ci-dessous.
-- **Nom trop vague ou abrégé** : un libellé comme « AM.C.C.40 UC.ETF C » ne donne rien ; c'est l'ISIN qui permet la reconnaissance.
+- **Nom trop vague** : « ISHARES III PUBLIC LIM » est la société qui abrite des dizaines de fonds ; c'est l'ISIN qui dit lequel.
 
 ### Suivre un titre sans cotation
 
@@ -584,6 +619,51 @@ Donnez-lui un nom qui finit par `.NC`, par exemple `MA-SOCIETE.NC`, ou cliquez s
 ### Si le ticker proposé est faux
 
 Remplacez-le de la même façon à l'étape 3. Le contrôle des prix vous aide à repérer une erreur : un titre dont les prix s'écartent de plus de 25 % du cours du jour est signalé (voir la fiche sur la vérification de l'import).
+
+## Quels titres et quelles bourses sont reconnus ?
+<!-- fiche: import-titres-reconnus | questions: quelles bourses sont reconnues ; combien d'actions le logiciel connaît ; samsung n'est pas reconnu ; les actions coréennes japonaises ou indiennes sont-elles reconnues ; est-ce que les adr sont reconnus ; mon action est cotée à casablanca ; actions de dubaï ou d'arabie saoudite ; liste des places boursières prises en charge ; mon entreprise étrangère n'est pas reconnue | mots: bourses, places de cotation, annuaire mondial, nombre de titres, ADR, GDR, Corée, Japon, Inde, Brésil, Arabie saoudite, Samsung, Casablanca, étranger -->
+
+Le logiciel est livré avec un annuaire de **155 000 cotations** d'actions et d'ETF, consulté sans Internet.
+
+| Région | Bourses |
+|---|---|
+| Europe | Paris, Francfort (Xetra), Amsterdam, Bruxelles, Milan, Madrid, Lisbonne, Dublin, Vienne, Zurich, Londres, Copenhague, Stockholm, Oslo, Helsinki, Reykjavik, Tallinn, Riga, Vilnius, Athènes, Varsovie, Prague, Budapest, Bucarest, Istanbul |
+| Amériques | New York, Toronto, São Paulo, Mexico, Buenos Aires, Santiago, Bogota, Caracas |
+| Asie et Océanie | Tokyo, Séoul (Kospi et Kosdaq), Hong Kong, Shanghai, Shenzhen, Taipei, Singapour, Mumbai, Jakarta, Bangkok, Kuala Lumpur, Colombo, Sydney, Wellington |
+| Moyen-Orient et Afrique | Riyad, Dubaï, Doha, Koweït, Tel-Aviv, Le Caire, Johannesburg |
+
+Le prix s'écrit dans la monnaie de la bourse (won à Séoul, yen à Tokyo) ; le logiciel convertit en euros au taux du jour.
+
+### Certificats ADR et GDR
+
+Le certificat américain (ADR) d'une société étrangère se suit comme une action de New York, en dollars. Son code ISIN commence par `US`. Il peut valoir plusieurs actions, ou une fraction d'action : ne le remplacez pas par l'action d'origine. Les certificats de Londres (GDR) sont reconnus aussi, par exemple `SMSN.IL` pour Samsung.
+
+### Ce que l'annuaire ne contient pas
+
+- **Les bourses absentes de Yahoo Finance** : Casablanca, Tunis, Lima, Lagos…
+- **Les options, contrats à terme, warrants et turbos**, et la plupart des fonds non cotés (OPCVM).
+- **Les sociétés introduites en bourse depuis la dernière mise à jour** : avec Internet, elles sont cherchées sur Yahoo Finance.
+
+Un titre sans cours se suit quand même, au prix de votre opération : voir la fiche « Un titre est introuvable : que faire ? ».
+
+## Suivre du Bitcoin ou un autre cryptoactif
+<!-- fiche: import-crypto | questions: comment ajouter du bitcoin ; suivre mes cryptos ; ethereum dans mon portefeuille ; les cryptomonnaies sont-elles reconnues ; faut il écrire BTC ou BTC-EUR ; acheter une fraction de bitcoin ; crypto achetée un samedi ; bitcoin dans mon relevé trade republic | mots: Bitcoin, BTC, Ethereum, ETH, Solana, XRP, crypto, cryptomonnaie, cryptoactif, BTC-EUR, week-end, fraction, ETP -->
+
+Un cryptoactif coté sur Yahoo Finance se suit comme une action. Bitcoin, Ether, Solana, XRP et une quarantaine d'autres sont reconnus par leur nom.
+
+### Ajouter un achat
+
+1. Page [[Ajouter des opérations]], onglet [[Saisie manuelle]].
+2. Titre : `Bitcoin` ou `BTC-EUR`. `BTC` seul est aussi le code de fonds cotés en bourse : le logiciel vous demande lequel vous détenez.
+3. Quantité : la fraction exacte, par exemple 0,0125. Prix unitaire : celui d'un bitcoin entier, en euros.
+
+Pour un cryptoactif qui n'est pas reconnu par son nom, écrivez son symbole suivi de `-EUR`, par exemple `KAS-EUR`. Dans un fichier, le nom, la paire (`BTC/EUR`) et les codes de Trade Republic (`XF000BTC0017`) sont lus aussi.
+
+### Dans les analyses
+
+- Un cryptoactif a sa propre classe, « Cryptoactifs », sans pays. Il n'entre pas dans un PEA.
+- Il cote aussi le week-end : la valeur affichée tient compte du dernier cours, mais la volatilité se mesure sur les jours de bourse, du lundi au vendredi, pour rester comparable à celle des actions.
+- Un produit coté en bourse qui détient du bitcoin (ETP) se suit par son code ISIN ; il est classé avec les cryptoactifs.
 
 ## Titres étrangers : dans quelle devise mettre le prix ?
 <!-- fiche: import-devises | questions: mon relevé donne des prix en euros pour des actions américaines ; dans quelle devise saisir le prix d'apple ; le logiciel convertit il les dollars ; montants en euros convertis ça veut dire quoi ; conversion de devise à l'import ; taux de change utilisé ; détection automatique devise ; tout est en euros option ; frais en dollars | mots: devise, devise de cotation, conversion, taux de change, dollar, USD, EUR, EURUSD, détection automatique, prix en euros -->
@@ -865,7 +945,7 @@ Mesure plus large du 27/12/2026, sur 1 927 documents anonymisés de 113 banques 
 
 ### Les limites
 
-- Un avis sans code ISIN (cryptomonnaies, options, certains produits dérivés) n'est pas lu automatiquement : le formulaire [[Compléter l'opération]] prend le relais.
+- Un avis sans code ISIN (options, certains produits dérivés, certaines cryptomonnaies) n'est pas lu automatiquement : le formulaire [[Compléter l'opération]] prend le relais.
 - Pour une opération en devise étrangère, le cours retenu est celui écrit à côté de la quantité ; vérifiez la devise sur la page [[Transactions]].
 - Les opérations sur titres (fusion, remboursement) ne sont pas encore lues automatiquement. Les obligations et les fonds ont leur propre fiche.
 

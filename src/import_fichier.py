@@ -129,7 +129,7 @@ MOTIF_TICKER = re.compile(r"^[A-Z0-9^][A-Z0-9\-=&]{0,11}(\.[A-Z]{1,3})?$")
 SUFFIXES_YAHOO = {".PA", ".DE", ".F", ".AS", ".BR", ".MC", ".MI", ".LS", ".L", ".SW", ".T", ".TO", ".V", ".AX",
                   ".HK", ".CO", ".ST", ".HE", ".OL", ".VI", ".IR", ".NZ", ".SI", ".KS", ".SA", ".MX", ".JO",
                   ".TW", ".SS", ".SZ", ".NS", ".BO", ".WA", ".PR", ".AT", ".IS", ".TA", ".BK", ".JK", ".KL"}
-SUFFIXES_YAHOO |= {s for s in places.PLACES_COTATION if s}       # .KQ (KOSDAQ), .TWO… : table unique
+SUFFIXES_YAHOO |= {s for s in (*places.PLACES_COTATION, *places.PLACES_SECONDAIRES) if s}       # .KQ (KOSDAQ), .TWO, .IL… : table unique
 # Codes de place -> suffixe Yahoo ("" = États-Unis). Valent pour :
 #   Bloomberg  "MC FP", "AAPL US Equity"      Google Finance "EPA:MC", "NASDAQ:AAPL"
 #   Reuters    "LVMH.PA", "AAPL.O", "NESN.S"  codes MIC "XPAR", "XNAS" et noms "Euronext Paris"
@@ -182,7 +182,16 @@ for _code, _suffixe in {
         "SHANGHAI": ".SS", "SHENZHEN": ".SZ", "SINGAPOUR": ".SI", "SINGAPORE": ".SI", "JOHANNESBURG": ".JO",
         "TEL AVIV": ".TA", "SAO PAULO": ".SA", "MEXICO": ".MX", "VARSOVIE": ".WA", "WARSAW": ".WA",
         "PRAGUE": ".PR", "ATHENES": ".AT", "ATHENS": ".AT", "ISTANBUL": ".IS", "WELLINGTON": ".NZ",
-        "KUALA LUMPUR": ".KL", "JAKARTA": ".JK", "BANGKOK": ".BK"}.items():
+        "KUALA LUMPUR": ".KL", "JAKARTA": ".JK", "BANGKOK": ".BK",
+        # bourses ajoutées le 27/12/2026 : codes Bloomberg (« 2222 AB », « COMI EY »), MIC et noms usuels
+        "KP": ".KS", "AB": ".SR", "UH": ".AE", "DH": ".AE", "DU": ".AE", "QD": ".QA", "KK": ".KW", "EY": ".CA", "HB": ".BD", "RO": ".RO", "RE": ".RO", "IR": ".IC",
+        "ET": ".TL", "LR": ".RG", "LH": ".VS", "AR": ".BA", "CI": ".SN", "CB": ".CL", "PM": ".PS", "VN": ".VN", "CF": ".CN", "CV": ".V", "RM": ".ME", "SL": ".CM",
+        "PQ": "", "XSAU": ".SR", "TADAWUL": ".SR", "XADS": ".AE", "XDFM": ".AE", "DFM": ".AE", "ADX": ".AE", "DSMD": ".QA", "XKUW": ".KW", "XCAI": ".CA", "EGX": ".CA",
+        "XBUD": ".BD", "BET": ".BD", "XBSE": ".RO", "BVB": ".RO", "XICE": ".IC", "XTAL": ".TL", "XRIS": ".RG", "XLIT": ".VS", "XBUE": ".BA", "BCBA": ".BA", "BYMA": ".BA",
+        "XSGO": ".SN", "XBOG": ".CL", "BVC": ".CL", "XPHS": ".PS", "PSE": ".PS", "XSTC": ".VN", "HOSE": ".VN", "HNX": ".VN", "XCNQ": ".CN", "CSE": ".CN", "NEOE": ".NE",
+        "RIYAD": ".SR", "RIYADH": ".SR", "DUBAI": ".AE", "ABU DHABI": ".AE", "DOHA": ".QA", "KOWEIT": ".KW", "KUWAIT": ".KW", "LE CAIRE": ".CA", "CAIRO": ".CA",
+        "BUDAPEST": ".BD", "BUCAREST": ".RO", "BUCHAREST": ".RO", "REYKJAVIK": ".IC", "TALLINN": ".TL", "RIGA": ".RG", "VILNIUS": ".VS", "BUENOS AIRES": ".BA",
+        "SANTIAGO": ".SN", "BOGOTA": ".CL", "MANILLE": ".PS", "MANILA": ".PS", "MOSCOU": ".ME", "MOSCOW": ".ME"}.items():
     PLACES.setdefault(_code, _suffixe)
 # Suffixes Reuters (RIC) qui diffèrent de ceux de Yahoo
 SUFFIXES_REUTERS = {".O": "", ".N": "", ".OQ": "", ".A": "", ".P": "", ".K": "", ".S": ".SW", ".VX": ".SW",
@@ -280,18 +289,22 @@ for _pays, _places in places.suffixes_par_pays_isin().items():     # Corée (KR 
 # ======================================================================
 # Outils
 # ======================================================================
-def isin_valide(code):
-    """Vrai si le code est un ISIN correct : format ET clé de contrôle (algorithme de Luhn).
-    Ex. FR0000121014 (LVMH) -> vrai ; FR0000121015 -> faux (dernier chiffre erroné)."""
-    code = str(code).strip().upper()
-    if not MOTIF_ISIN.match(code):
-        return False
-    chiffres = "".join(str(int(c, 36)) for c in code[:-1])     # lettres : A = 10 ... Z = 35
+def cle_isin(code):
+    """Clé de contrôle (dernier chiffre) d'un ISIN dont on donne les 11 premiers caractères (algorithme de Luhn)."""
+    chiffres = "".join(str(int(c, 36)) for c in code)     # lettres : A = 10 ... Z = 35
     total = 0
     for i, c in enumerate(reversed(chiffres)):
         n = int(c) * (2 if i % 2 == 0 else 1)
         total += n - 9 if n > 9 else n
-    return (10 - total % 10) % 10 == int(code[-1])
+    return str((10 - total % 10) % 10)
+
+
+def isin_valide(code):
+    """Vrai si le code est un ISIN correct : format ET clé de contrôle.
+    Ex. FR0000121014 (LVMH) -> vrai ; FR0000121015 -> faux (dernier chiffre erroné)."""
+    code = str(code).strip().upper()
+    return bool(MOTIF_ISIN.match(code)) and cle_isin(code[:-1]) == code[-1]
+
 
 def normaliser(texte):
     """'  Quantité ' -> 'quantite' (sans accents, minuscules, espaces simples)."""
@@ -1179,7 +1192,7 @@ def appliquer_correspondance(tableau, correspondance, types=None, identifiants=N
             ~identifiant.isin(list((identifiants or {}).keys()))
         # assemblage case par case : avec pandas 3 + pyarrow (application installée), une colonne de
         # texte « Arrow » refuse d'être additionnée à une colonne mixte (suffixes, avec des cases vides)
-        df.loc[nus, "ticker"] = [str(t) + str(x) for t, x in zip(df.loc[nus, "ticker"], suffixes[nus])]
+        df.loc[nus, "ticker"] = [_code_avec_place(str(t), str(x)) for t, x in zip(df.loc[nus, "ticker"], suffixes[nus])]
     df["nom"] = col("nom").astype(str).str.strip() if correspondance.get("nom") else identifiant
     quantite = convertir_nombres(col("quantite"))
     prix = convertir_nombres(col("prix")) if correspondance.get("prix") else None
@@ -1407,87 +1420,22 @@ def _place_preferee(symbole, isin):
     return suffixe == preferees[0]
 
 
-def resoudre_identifiants(valeurs, noms=None, tickers_connus=(), chercher=None, memoire=True):
-    """Pour chaque identifiant du fichier, propose un ticker Yahoo Finance.
+def resoudre_identifiants(valeurs, noms=None, tickers_connus=(), chercher=None, memoire=True, devises=None, bourses=None):
+    """Pour chaque identifiant du fichier, propose un ticker Yahoo Finance (src/reconnaissance.py).
 
     valeurs : identifiants distincts (tickers, codes ISIN ou noms)
-    noms    : {identifiant: nom du titre} si le fichier contient aussi le nom
+    noms    : {identifiant: nom du titre} si le fichier contient aussi le nom ; devises : {identifiant: devise écrite} ;
+              bourses : {identifiant: suffixe Yahoo de la bourse écrite}
     chercher: fonction de recherche (remplaçable dans les tests)
     memoire : consulter puis enrichir la mémoire locale (src/base_titres.py)
 
-    Renvoie un tableau : identifiant, nature, ticker proposé, nom trouvé, statut
-    ("tel quel", "converti" (format Bloomberg, Google...), "trouvé", "introuvable").
+    Renvoie un tableau : identifiant, nature, ticker proposé, nom trouvé, statut ("tel quel", "converti" (format Bloomberg,
+    Google...), "trouvé", "à vérifier", "introuvable"), choix (titres possibles quand il faut vérifier).
     """
-    chercher = chercher or _chercher_yahoo
-    lignes = []
-    for identifiant in valeurs:
-        identifiant = str(identifiant).strip()
-        # « ESEd », « BRK B », « ESE SBF » : symboles écrits à la façon du courtier
-        valeur = normaliser_symbole_courtier(identifiant)
-        if noms and identifiant in noms and valeur not in noms:
-            noms = {**noms, valeur: noms[identifiant]}
-        nature = nature_identifiant(valeur, tickers_connus)
-        nom = (noms or {}).get(valeur, "")
-        # un « libellé » qui n'est que le code lui-même (avis d'opéré sans désignation : le libellé vaut
-        # l'ISIN) n'est pas un nom : le nom trouvé dans la base ou chez Yahoo le remplace
-        if str(nom).strip().upper() in (valeur.upper(), identifiant.upper()) or MOTIF_ISIN.match(str(nom).strip().upper()):
-            nom = ""
-        ticker, statut = valeur.upper(), "tel quel"
-        if nature == "global":
-            ticker, statut = convertir_code_global(valeur), "converti"
-        elif nature != "ticker":
-            requetes = [valeur] + ([noms[valeur]] if noms and noms.get(valeur) and nature == "isin" else [])
-            resultat = None
-            # 1. D'abord la mémoire et la base locale de titres (rapide, et marche hors connexion)
-            if memoire:
-                try:
-                    from . import base_titres
-                    resultat = _meilleur_resultat(base_titres.chercher_localement(valeur),
-                                                  valeur.upper() if nature == "isin" else None)
-                except Exception:
-                    resultat = None
-            # 1 bis. Trouvé localement, mais sur une autre place que celle du pays de l'ISIN (ETF français
-            #        connu seulement par la liste de Xetra : ESEE.DE au lieu de ESE.PA) : on demande aussi à
-            #        Yahoo (avec Internet) la cotation de Paris ; hors connexion, la fiche locale est gardée
-            if resultat and nature == "isin" and not resultat.get("table") and not _place_preferee(resultat["symbol"], valeur.upper()):
-                from . import annuaire
-                mondial = _meilleur_resultat(annuaire.chercher(valeur), valeur.upper()) if memoire else None
-                if mondial and _place_preferee(mondial["symbol"], valeur.upper()):
-                    resultat = mondial                       # place du pays de la société, trouvée dans l'annuaire
-            if resultat and nature == "isin" and not resultat.get("table") and not _place_preferee(resultat["symbol"], valeur.upper()):
-                try:
-                    en_ligne = _meilleur_resultat(chercher(valeur), valeur.upper())
-                except Exception:
-                    en_ligne = None
-                if en_ligne and _place_preferee(en_ligne["symbol"], valeur.upper()):
-                    resultat = {**en_ligne, "longname": en_ligne.get("longname") or resultat.get("longname")}
-            # 2. Sinon, le moteur de recherche de Yahoo Finance
-            for requete in ([] if resultat else requetes):
-                try:
-                    resultat = _meilleur_resultat(chercher(requete), valeur.upper() if nature == "isin" else None)
-                except Exception:
-                    resultat = None
-                if resultat:
-                    break
-            if resultat is None and nature == "isin" and chercher is _chercher_yahoo:      # 3. OpenFIGI (gratuit, sans clé)
-                from . import sources_secours
-                resultat = _meilleur_resultat(sources_secours.identifier(valeur), valeur.upper())
-            if resultat:
-                ticker = resultat["symbol"]
-                nom = nom or resultat.get("longname") or resultat.get("shortname") or ""
-                statut = "trouvé"
-                if memoire and not resultat.get("local"):
-                    try:                                 # on retient la réponse pour la prochaine fois
-                        from . import base_titres
-                        base_titres.memoriser(valeur, ticker, nom)
-                    except Exception:
-                        pass
-            else:
-                ticker, statut = ("" if nature == "isin" else valeur.upper()), "introuvable"
-        if statut == "tel quel" and valeur != identifiant:
-            statut = "converti"
-        lignes.append({"identifiant": identifiant, "nature": nature, "ticker": ticker, "nom": nom, "statut": statut})
-    return pd.DataFrame(lignes, columns=["identifiant", "nature", "ticker", "nom", "statut"])
+    from . import reconnaissance
+    lignes = [{**reconnaissance.reconnaitre(v, (noms or {}).get(v) or (noms or {}).get(str(v).strip()) or "", (devises or {}).get(v) or "",
+                                            tickers_connus, chercher, memoire, (bourses or {}).get(v)), "identifiant": str(v).strip()} for v in valeurs]
+    return pd.DataFrame(lignes, columns=["identifiant", "nature", "ticker", "nom", "statut", "choix"])
 
 
 def marche_des_candidats(tickers, debut):
@@ -1525,12 +1473,13 @@ def _ecart_median(lignes, cours, devise, facteur, taux):
     return meilleur
 
 
-def reconnaitre_par_les_prix(transactions, codes, tickers_connus=(), chercher=None, marche=marche_des_candidats):
-    """Retrouve la place de cotation d'un ticker "nu" (MC, AIR, TTE, TSLA) : on essaie
-    plusieurs places (New York, Paris, Francfort...) et on garde celle dont le cours
-    correspond le mieux aux prix d'achat et de vente du fichier, à la date de chaque opération.
+def reconnaitre_par_les_prix(transactions, codes, tickers_connus=(), chercher=None, marche=marche_des_candidats, choix=None):
+    """Retrouve la place de cotation d'un ticker "nu" (MC, AIR, TTE, TSLA), ou la société parmi plusieurs homonymes : on
+    essaie les titres possibles et on garde celui dont le cours correspond le mieux aux prix d'achat et de vente du
+    fichier, à la date de chaque opération.
 
     Exemple : "MC" à 740 € en janvier 2024 -> MC.PA (LVMH, 740 €) et non MC (Moelis, 50 $).
+    choix : {code: [tickers possibles]} (src/reconnaissance.py) ; un code absent est cherché sur Yahoo et sur les places usuelles.
     Renvoie {code: ticker Yahoo} pour les codes reconnus avec un écart médian < 15 %.
     """
     chercher = chercher or _chercher_yahoo
@@ -1539,6 +1488,9 @@ def reconnaitre_par_les_prix(transactions, codes, tickers_connus=(), chercher=No
         bases.setdefault(str(t).split(".")[0].upper(), []).append(t)
     candidats = {}
     for code in codes:
+        if (choix or {}).get(code):
+            candidats[code] = list(choix[code])
+            continue
         liste = list(bases.get(code, []))
         try:
             liste += [r["symbol"] for r in chercher(code)[:5]
@@ -1866,23 +1818,29 @@ def donnees_de_marche(transactions, chemin_cache=None):
 # ======================================================================
 # Tout en une fois
 # ======================================================================
+def _base_titres():
+    from . import base_titres
+    return base_titres
+
+
 TITRES_INTROUVABLES = "Titre(s) introuvable(s) : "
+TITRES_A_CHOISIR = "Titre(s) à préciser : "                              # un même code ou un même nom désigne plusieurs titres
 LUS_AVEC_DEVISE = ("pdf_contenu", "pdf_ocr", "pdf_modele", "pdf_releve", "releve_compte")        # la devise est écrite sur chaque ligne
 
 
 def operations_relues(lignes, chercher=None, marche=donnees_de_marche):
     """Opérations vérifiées à la main par l'utilisateur (dict : date, type, titre, nom, quantite, prix, frais, devise) -> même
     résultat qu'un import automatique : titres reconnus, montants dans l'unité de cotation. Un code ISIN exact sans
-    cotation connue est gardé (le titre est suivi au prix de l'avis). Renvoie (transactions ou None, titres introuvables)."""
+    cotation connue est gardé (le titre est suivi au prix de l'avis). Renvoie (transactions ou None, titres introuvables ou ambigus)."""
     from .analyse import charger_referentiel
     codes = {str(l["titre"]).strip(): l.get("nom") or "" for l in lignes if l["type"] not in TYPES_ESPECES}
-    resolution = resoudre_identifiants(list(codes), {c: n for c, n in codes.items() if n}, set(charger_referentiel().index), chercher=chercher) if codes else pd.DataFrame()
+    devises = {str(l["titre"]).strip(): l.get("devise") or "" for l in lignes if l["type"] not in TYPES_ESPECES}
+    resolution = resoudre_identifiants(list(codes), {c: n for c, n in codes.items() if n}, set(charger_referentiel().index), chercher=chercher, devises=devises) if codes else pd.DataFrame()
     trouves, inconnus = {}, []
-    for _, r in resolution.iterrows():
-        code = r["identifiant"]
-        if r["statut"] != "introuvable" and r["ticker"]:
+    for code, (_, r) in zip(codes, resolution.iterrows()):
+        if r["statut"] not in ("introuvable", "à vérifier") and r["ticker"]:
             trouves[code] = (r["ticker"], r["nom"] or codes[code] or r["ticker"])
-        elif isin_valide(code.upper()):
+        elif isin_valide(code.upper()) and r["statut"] == "introuvable":
             trouves[code] = (code.upper(), codes[code] or code.upper())
         else:
             inconnus.append(code)
@@ -1903,14 +1861,70 @@ def operations_relues(lignes, chercher=None, marche=donnees_de_marche):
     return harmoniser_devises(t, info, historique, mode="ecrite")[0], []
 
 
-def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
-    """Enchaîne toutes les étapes sans intervention.
+def indices_du_fichier(tableau, correspondance):
+    """Ce que le fichier écrit à côté de chaque titre et qui départage les homonymes : ({identifiant: libellé}, {identifiant: devise},
+    {identifiant: suffixe Yahoo de la bourse}). Un libellé qui ne nomme rien (« Achat ») cède la place au suivant ; une devise qui change
+    d'une ligne à l'autre n'est pas retenue."""
+    from .reconnaissance import vague
+    titres = tableau[correspondance["identifiant"]].astype(str).str.strip()
+    noms, devises, bourses = {}, {}, {}
+    if correspondance.get("nom"):
+        for v, n in zip(titres, tableau[correspondance["nom"]].astype(str).str.strip()):
+            if v and n and n != "nan" and (v not in noms or vague(noms[v]) and not vague(n)):
+                noms[v] = n
+    if correspondance.get("devise"):
+        for v, d in zip(titres, tableau[correspondance["devise"]].astype(str).str.strip().str.upper()):
+            devises[v] = d if devises.get(v, d) == d else ""
+    if correspondance.get("place"):
+        bourses = {v: s for v, s in zip(titres, tableau[correspondance["place"]].map(suffixe_de_place)) if isinstance(s, str)}
+    return noms, devises, bourses
+
+
+def separer_les_codes_partages(tableau, correspondance):
+    """Un même symbole pour deux sociétés dans un même fichier (« SAN » : Sanofi, puis Santander) : chaque ligne reçoit le ticker que son
+    libellé et sa devise désignent, s'ils le font sans aucun doute. Sinon, le tableau est rendu tel quel. Sans Internet."""
+    from . import reconnaissance
+    colonne = correspondance["identifiant"]
+    a_cote = {c: correspondance[c] for c in ("nom", "devise") if correspondance.get(c) and correspondance[c] != colonne}
+    if not a_cote:
+        return tableau
+    codes = tableau[colonne].astype(str).str.strip()
+    contextes = list(zip(*(tableau[c].astype(str).str.strip() for c in a_cote.values())))
+    par_code, nouveaux = {}, {}
+    for code, contexte in zip(codes, contextes):
+        par_code.setdefault(code, {})[contexte] = None
+
+    def se_contredisent(a, b):
+        a, b = dict(zip(a_cote, a)), dict(zip(a_cote, b))
+        libelles = [x.get("nom", "") for x in (a, b)]
+        return a.get("devise") != b.get("devise") or not any(map(reconnaissance.vague, libelles)) and not reconnaissance.noms_compatibles(*libelles)
+    for code, vus in par_code.items():
+        # plus de huit libellés pour un code : ils décrivent l'opération, pas le titre
+        if not 2 <= len(vus) <= 8 or nature_identifiant(code) != "court" or not any(se_contredisent(a, b) for a in vus for b in vus):
+            continue
+        trouves = {c: reconnaissance.reconnaitre(code, chercher=lambda requete: [], memoire=False, **dict(zip(a_cote, c))) for c in vus}
+        surs = {c: r for c, r in trouves.items() if r["statut"] in ("tel quel", "converti", "trouvé")}
+        noms = {r["ticker"]: r["nom"] for r in surs.values()}
+        if any(not reconnaissance.noms_compatibles(a, b) for a in noms.values() for b in noms.values()):
+            nouveaux |= {(code, c): r["ticker"] for c, r in surs.items()}
+    return tableau.assign(**{colonne: [nouveaux.get((code, c), brut) for code, c, brut in zip(codes, contextes, tableau[colonne])]}) if nouveaux else tableau
+
+
+def _premiere_operation(transactions, code):
+    """La première opération sur ce titre : elle aide l'utilisateur à le reconnaître."""
+    lignes = transactions[transactions["ticker"] == str(code).upper()]
+    return lignes.iloc[0][["type", "date", "quantite", "prix"]].to_dict() if len(lignes) else None
+
+
+def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche, marche_des_choix=marche_des_candidats):
+    """Enchaîne toutes les étapes sans intervention. marche, marche_des_choix : cours et devises (remplaçables dans les tests).
 
     Renvoie un dictionnaire :
         "sur"          : vrai si le résultat est fiable (sinon ouvrir l'assistant)
         "transactions" : transactions au format du projet (ou None)
         "resume"       : ce que l'outil a compris (pour l'afficher)
         "raison"       : pourquoi ce n'est pas sûr (si "sur" est faux)
+        "titres"       : si seuls des titres restent à préciser, la liste de leurs codes, avec les titres possibles
     """
     resume = {}
     try:
@@ -1938,57 +1952,47 @@ def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
         return {"sur": False, "transactions": None, "resume": resume, "raison": raison}
     ordre, ambigu = ordre_des_dates(tableau[correspondance["date"]])
     resume["ordre_dates"], resume["dates_ambigues"] = ordre, ambigu
+    tableau = separer_les_codes_partages(tableau, correspondance)
 
     # Codes ISIN et noms -> tickers
     colonne_id = correspondance["identifiant"]
     identifiants = [v for v in tableau[colonne_id].astype(str).str.strip().unique()
                     if v and v != "nan" and v.upper() not in (TICKER_ESPECES, "CASH", "-")]
-    noms = {}
-    if correspondance.get("nom"):
-        for v, n in zip(tableau[colonne_id].astype(str).str.strip(), tableau[correspondance["nom"]].astype(str)):
-            if v and n.strip() and n != "nan":
-                noms.setdefault(v, n.strip())
+    noms, devises, bourses = indices_du_fichier(tableau, correspondance)
     from .analyse import charger_referentiel
     connus = set(charger_referentiel().index)
     natures = {v: nature_identifiant(v, connus) for v in identifiants}
     if correspondance.get("nom") == colonne_id:          # colonne de libellés (Fortuneo) : « LVMH » est un nom
         natures = {v: n if n == "isin" else "nom" for v, n in natures.items()}
-    a_chercher = [v for v in identifiants if natures[v] in ("isin", "nom", "global")]
-    courts = [v for v in identifiants if natures[v] == "court"]
+    from . import reconnaissance
+    connu = {v: natures[v] == "ticker" and reconnaissance.existe(v.upper()) and not reconnaissance.remplace(v.upper()) for v in identifiants}
+    provisoire, _ = appliquer_correspondance(tableau, correspondance)
+    avec_place = {v for v in identifiants if natures[v] == "court" and not (provisoire["ticker"] == v.upper()).any()}         # colonne « place » : MC + XPAR
+    a_chercher = [v for v in identifiants if not connu[v] and v not in avec_place]
     correspondances_titres, noms_trouves = {}, {}
-
-    # Tickers sans place de cotation (MC, AIR, TSLA) : identifiés grâce aux cours du marché
-    # Codes chiffrés connus (005930 = Samsung à Séoul, 2330 = TSMC à Taïwan) : sans Internet et sans essayer
-    # les places européennes (revue du 26/11/2026)
-    for c in list(courts):
-        connu = _ticker_par_code_chiffre(c)
-        if connu:
-            correspondances_titres[c] = connu
-            courts.remove(c)
-    if courts:
-        provisoire, _ = appliquer_correspondance(tableau, correspondance)
-        restants = [c for c in courts if (provisoire["ticker"] == c.upper()).any()]   # sans colonne "place"
-        try:
-            from . import base_titres
-            racines = connus | set(base_titres.lire_titres().index) | \
-                {t for t, _ in list(base_titres.ISIN_ETF.values()) + list(base_titres.ISIN_ACTIONS.values())}
-        except Exception:
-            racines = connus
-        reconnus = reconnaitre_par_les_prix(provisoire, [c.upper() for c in restants], racines, chercher=chercher)
-        for c in restants:
-            if c.upper() in reconnus:
-                correspondances_titres[c] = reconnus[c.upper()]
-            else:
-                a_chercher.append(c)                      # sinon : moteur de recherche
-        resume["tickers_reconnus"] = sum(1 for c in restants if c.upper() in reconnus)
-
     if a_chercher:
-        resolution = resoudre_identifiants(a_chercher, noms, connus, chercher=chercher)
-        resume["titres_convertis"] = int(resolution["statut"].isin(["trouvé", "converti"]).sum())
+        # chaque titre : sans Internet d'abord ; le nom et la devise du fichier départagent les homonymes (« AC » : Accor ou Air Canada)
+        resolution = resoudre_identifiants(a_chercher, noms, connus, chercher=chercher, devises=devises, bourses=bourses)
+        ambigus = resolution[resolution["statut"] == "à vérifier"]
+        if len(ambigus) or (resolution["statut"] == "introuvable").any():      # puis les prix : on garde le titre dont le cours ce jour-là est celui du fichier
+            codes = {str(v).upper(): [c["ticker"] for c in choix] for v, choix, statut, nature in zip(resolution["identifiant"], resolution["choix"], resolution["statut"], resolution["nature"])
+                     if statut == "à vérifier" or statut == "introuvable" and nature == "court"}
+            racines = connus | {t for t, _ in list(_base_titres().ISIN_ETF.values()) + list(_base_titres().ISIN_ACTIONS.values())}
+            reconnus = reconnaitre_par_les_prix(provisoire, list(codes), racines, chercher=chercher, marche=marche_des_choix, choix=codes) if codes else {}
+            retenus = [reconnus.get(str(v).upper()) if st in ("à vérifier", "introuvable") else None for v, st in zip(resolution["identifiant"], resolution["statut"])]
+            resolution = resolution.assign(ticker=[r or tk for r, tk in zip(retenus, resolution["ticker"])], nom=[reconnaissance.nom_du_titre(r) if r else n for r, n in zip(retenus, resolution["nom"])],
+                                           statut=["trouvé" if r else st for r, st in zip(retenus, resolution["statut"])])
+            resume["tickers_reconnus"] = sum(r is not None for r in retenus)
+        resume["titres_convertis"] = int(resolution["statut"].isin(["trouvé", "converti"]).sum()) - resume.get("tickers_reconnus", 0)
         introuvables = resolution[resolution["statut"] == "introuvable"]
         inconnus = [v for v in introuvables["identifiant"] if not isin_valide(str(v).upper())]
-        if inconnus:
-            return {"sur": False, "transactions": None, "resume": resume, "raison": TITRES_INTROUVABLES + ", ".join(inconnus)}
+        ambigus = [str(v) for v in resolution.loc[resolution["statut"] == "à vérifier", "identifiant"]]
+        if inconnus or ambigus:                              # le reste du fichier est compris : l'écran ne demande que ces titres (vues_titres.preciser)
+            possibles = dict(zip(resolution["identifiant"], resolution["choix"]))
+            return {"sur": False, "transactions": None, "resume": resume,
+                    "raison": TITRES_INTROUVABLES + ", ".join(inconnus) if inconnus else TITRES_A_CHOISIR + ", ".join(ambigus),
+                    "titres": [{"code": str(v), "nom": noms.get(v, ""), "devise": devises.get(v, ""), "choix": possibles[v] or [], "exemple": _premiere_operation(provisoire, v)}
+                               for v in resolution["identifiant"] if v in ambigus or v in inconnus]}
         # code ISIN exact, mais aucune cotation connue : le titre est suivi au prix de l'avis, sous son code ISIN
         resume["sans_cotation"] = [noms.get(v) or v for v in introuvables["identifiant"]]
         resolution = resolution.assign(ticker=[tk or str(v).upper() for tk, v in zip(resolution["ticker"], resolution["identifiant"])])

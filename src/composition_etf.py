@@ -55,6 +55,12 @@ PAYS = {   # nom -> (ISO-3, devise, région)
     "Philippines": ("PHL", "PHP", "Émergents"), "Turquie": ("TUR", "TRY", "Émergents"),
     "Chili": ("CHL", "CLP", "Émergents"), "Pérou": ("PER", "PEN", "Émergents"),
     "Colombie": ("COL", "COP", "Émergents"), "Égypte": ("EGY", "EGP", "Émergents"),
+    "Argentine": ("ARG", "ARS", "Émergents"), "Venezuela": ("VEN", "VES", "Émergents"),
+    "Vietnam": ("VNM", "VND", "Émergents"), "Sri Lanka": ("LKA", "LKR", "Émergents"),
+    "Roumanie": ("ROU", "RON", "Émergents"), "Russie": ("RUS", "RUB", "Émergents"),
+    "Kazakhstan": ("KAZ", "KZT", "Émergents"), "Maroc": ("MAR", "MAD", "Émergents"),
+    "Islande": ("ISL", "ISK", "Europe"), "Estonie": ("EST", "EUR", "Europe"),
+    "Lettonie": ("LVA", "EUR", "Europe"), "Lituanie": ("LTU", "EUR", "Europe"), "Chypre": ("CYP", "EUR", "Europe"),
 }
 AUTRES = "Autres pays"
 
@@ -339,7 +345,7 @@ ETF_INDICE = {
     "CAC.PA": "CAC 40", "CACC.PA": "CAC 40", "C40.PA": "CAC 40", "MSE.PA": "Euro Stoxx 50", "C50.PA": "Euro Stoxx 50", "EXS1.DE": "DAX",
     "EUNK.DE": "MSCI Europe", "MEUD.PA": "MSCI Europe",
     "VEA": "MSCI EAFE", "EFA": "MSCI EAFE", "VTI": "US Total Market", "IWM": "Russell 2000",
-    "IBCA.DE": "Emprunts d'État zone euro", "EUNH.DE": "Emprunts d'État zone euro", "DBXN.DE": "Emprunts d'État zone euro",
+    "IBCA.DE": "Emprunts d'État zone euro", "EUNH.DE": "Emprunts d'État zone euro", "DBXN.DE": "Emprunts d'État zone euro", "XGLE.DE": "Emprunts d'État zone euro",
     "IBCI.DE": "Emprunts d'État zone euro", "EUN5.DE": "Obligations d'entreprises euro",
     "EUNW.DE": "Haut rendement euro", "TLT": "Emprunts d'État américains", "IEF": "Emprunts d'État américains",
     "SHY": "Emprunts d'État américains", "TIP": "Emprunts d'État américains", "AGG": "Emprunts d'État américains",

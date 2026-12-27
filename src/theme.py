@@ -185,6 +185,7 @@ section[data-testid="stSidebar"] [data-testid="stPopoverButton"] { background-co
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--texte-3) !important; opacity: 1; }
 :is([data-testid="stSidebarCollapseButton"], [data-testid="stExpandSidebarButton"], [data-testid="stSidebarHeader"]) :is(svg, button, [data-testid="stIconMaterial"]) { color: var(--texte-2) !important; }
 [data-testid="stTooltipIcon"] :is(svg, button) { color: var(--texte-3) !important; stroke: var(--texte-3) !important; }
+[data-testid="stTooltipIcon"] svg { fill: none !important; }
 .stApp :is(input, textarea)::placeholder, [data-testid="stPopoverBody"] :is(input, textarea)::placeholder { color: var(--texte-3) !important; opacity: 1 !important; }
 
 /* Tableaux de données : dessinés dans un canvas aux couleurs de nuit, on les inverse (teintes conservées) */

@@ -413,7 +413,7 @@ For each piece of information, a menu shows the column of your file that contain
 ### 3. Transaction types and securities
 
 - On the left (if a type column is matched), each distinct value in the file, its number of rows and its [[Interpretation]]: Buy, Sell, Dividend or [[Ignore the row]]. Change as needed.
-- On the right, each security in the file, the proposed [[Yahoo Finance ticker]] (editable, for example `MC.PA` for LVMH in Paris), the [[Name found]] and the [[Status]]: "as is", "converted (Bloomberg, Google, Reuters)", "found" or "not found". For a security that is not found, type in its ticker by hand, otherwise its rows are likely to be ignored.
+- On the right, each security in the file, the proposed [[Yahoo Finance ticker]] (editable, for example `MC.PA` for LVMH in Paris), the [[Name found]] and the [[Status]]: "as is", "converted (Bloomberg, Google, Reuters)", "found", "to clarify" or "not found". Under the table, one list per security to clarify offers the possible securities: choose, then click [[Confirm these securities]] (see the entry "The software asks me which security this is").
 
 ### 4. Result
 
@@ -438,26 +438,59 @@ For each security, the software needs its **Yahoo Finance ticker**, that is, the
 |---|---|---|
 | Yahoo ticker | `MC.PA`, `AAPL` | Used as is |
 | ISIN code | `FR0000121014` | Looked up (see below) |
-| Company name | `Air Liquide` | Looked up |
+| Company or fund name | `Air Liquide`, `MUENCHENER RUECKVERS` | Looked up, even when abbreviated or cut short by the statement |
+| Crypto-asset | `Bitcoin`, `BTC-EUR`, `ETH/EUR` | Tracked in euros or in dollars (see the dedicated entry) |
 | Bloomberg, Google, Reuters code | `MC FP`, `EPA:MC`, `AAPL.O` | Translated offline (see the dedicated entry) |
-| Ticker without an exchange | `MC`, `AIR`, `TSLA` | Exchange found thanks to prices (see the dedicated entry) |
+| Ticker without an exchange | `MC`, `AIR`, `TSLA` | Settled by the label, the currency, then the prices (see the dedicated entry) |
+| Other notations | `BAC PRL`, `REI.UN.TO`, `BRK.B` | Translated (`BAC-PL`, `REI-UN.TO`, `BRK-B`) |
 
 A 12-character code starting with two letters and ending with a digit is treated as an ISIN; its check digit (Luhn algorithm) is verified during column recognition and in PDFs.
 
 ### The search order for an ISIN or a name
 
-1. **Offline first**: the built-in table of common ETF ISINs, then the one for CAC 40 shares and large US stocks, then the memory of securities already recognised, then the local securities database (by ticker, by ISIN, or by name).
-2. **Otherwise, the Yahoo Finance search engine** (Internet required), with the ISIN and then, if the file contains one, the name of the security.
+1. **Your past answers**: a security you have chosen once is not asked again.
+2. **The software's tables**, without Internet: common ETFs, CAC 40 shares, large companies, then the world directory (155,000 share and ETF listings, including ADR and GDR certificates) and the local database.
+3. **Otherwise, the Yahoo Finance search engine** (Internet required), with the ISIN, the ticker or the name, then the free OpenFIGI service for an ISIN code.
+
+When a code or a name matches several securities, the software does not choose for you: it offers them to you (see the next entry).
 
 Among the answers, only equities, ETFs, funds and indices are kept, and the preferred listing is that of the **stock exchange of the ISIN's country**: FR → Paris, DE → Xetra then Frankfurt, NL → Amsterdam, IT → Milan, ES → Madrid, GB → London, CH → Switzerland, US → New York, etc. For an Irish (IE) or Luxembourg (LU) ISIN, typical of ETFs, a euro listing is preferred (Paris, Xetra, Amsterdam, Milan), then London and New York.
 
+If the file gives the currency, the software takes the listing in that currency: Shopify in dollars is tracked in New York (`SHOP`), in Canadian dollars in Toronto (`SHOP.TO`).
+
 ### The answer is remembered
 
-A security found online is kept in the local memory: next time, it is recognised immediately, even without Internet.
+A security found online, or chosen by you, is kept in the local memory: next time, it is recognised immediately, even without Internet.
 
 ### If the chosen exchange does not suit you
 
-In the assistant (step 3), replace the proposed ticker, for example `SAP.DE`, with another ticker for the same security. The choice of exchange changes the currency and the prices used, not the quantity held.
+In the assistant (step 3), replace the proposed ticker, for example `SAP.DE`, with another ticker for the same security. The choice of exchange changes the currency and the prices used, not the quantity held. The same security bought on two exchanges (same ISIN code) makes a single line in the analysis.
+
+## The software asks me which security this is
+<!-- fiche: import-titre-a-preciser | questions: the software asks me which security this is ; this code matches several securities which one is yours ; why does it offer accor and air canada ; security to clarify ; which securities are these ; choose between the share and the adr ; none of the securities offered is the right one ; the software remembered the wrong choice ; change a security I chose ; new york adr certificate or share | mots: security to clarify, several securities, namesake, choice of security, ADR, certificate, list, confirm, memory of choices, AC, Accor, Air Canada -->
+
+The same code or name sometimes matches several securities: "AC" is Accor in Paris and Air Canada in Toronto; "MERCK", a German company and an American one; "TOYOTA MOTOR", the Tokyo share and its New York certificate (ADR), which is worth several shares. A wrong choice would distort your whole portfolio without anything pointing it out. So the software asks.
+
+### Before asking you
+
+It tries to settle the matter alone, with what your file says: the label, the currency, the exchange, then the prices compared with the market price on the day of each transaction. The question appears only if that is not enough.
+
+### Answering
+
+- **When you upload a file**: if everything else is understood, only the "Which securities are these?" card is shown. One list per code offers the possible securities, with their exchange and currency. Choose, then click [[Confirm these securities]]: the file is read again and analysed.
+- **In manual entry**: click the right security.
+- **None of them fits?** Type a name, a ticker or an ISIN code in the list, or in the [[Another security]] field.
+- **Unlisted security**: choose [[Track without a quote, at the trade price]].
+
+### The answer is remembered
+
+The question is asked only once per code on this computer. If another file writes the same code with another label or another currency, your answer is not reused.
+
+Made a mistake? In the assistant ([[Open the import assistant]]), correct the ticker of this security for this file. To erase the answer, delete its line from `memoire.csv`, in the securities database folder.
+
+### Share or certificate (ADR)?
+
+Look at the currency and the exchange on your trade confirmation: a Japanese share paid in yen is the Tokyo one; paid in dollars in New York, it is the certificate. The ISIN code always settles it: it starts with `US` for an American certificate.
 
 ## Bloomberg, Google Finance, Reuters codes and the "Exchange" column
 <!-- fiche: import-codes-bloomberg | questions: my file contains bloomberg tickers ; is MC FP equity recognised ; is a reuters ric code accepted ; google finance EPA:MC format ; I have an exchange column ; mic code xpar ; convert a bloomberg ticker to yahoo ; AAPL US Equity | mots: Bloomberg, Google Finance, Reuters, RIC, MIC code, exchange, XPAR, FP, EPA, yellow key, Equity, ticker conversion -->
@@ -480,7 +513,7 @@ The security codes used by professional terminals are translated into Yahoo Fina
 
 For Bloomberg, the word `Equity` (the "yellow key") is optional. The recognised Bloomberg exchange codes include in particular FP (Paris), GY and GR (Xetra), NA (Amsterdam), IM (Milan), SM (Madrid), LN (London), SW (Switzerland), US, UN, UW and UQ (United States), JP (Tokyo), CN (Toronto), HK (Hong Kong). On the Reuters side, the suffixes .O, .N, .OQ, .A, .P and .K point to the United States, .S and .VX to Switzerland, .MA to Madrid and .I to Dublin.
 
-Limitation: a Reuters code whose suffix is identical to Yahoo's (for example `LVMH.PA`) is taken as it is, whereas LVMH's Yahoo ticker is `MC.PA`. Correct it in the assistant if the security has no prices.
+A Reuters code whose suffix is the same as Yahoo's (`LVMH.PA`) is translated too, when it starts with the name of a company on that exchange: `MC.PA`. A replaced symbol is updated (`FP.PA`, TotalEnergies' former code, becomes `TTE.PA`).
 
 ### A separate "Exchange" column
 
@@ -495,14 +528,14 @@ The import summary says how many codes were converted: "… ISIN, Bloomberg code
 ## My file gives a ticker without an exchange (MC, AIR, TSLA)
 <!-- fiche: import-ticker-sans-place | questions: my file has MC instead of MC.PA ; ticker without suffix ; the software picked moelis instead of lvmh ; how does it guess the exchange of a short ticker ; is AIR airbus or something else ; short tickers without .PA ; wrong security recognised on import | mots: short ticker, bare ticker, no suffix, exchange, recognition by prices, namesake, MC, Moelis, LVMH -->
 
-Many files write `MC` for LVMH or `AIR` for Airbus, without indicating the exchange. But `MC` alone designates, on Yahoo Finance, a US company (Moelis); LVMH is `MC.PA`. The software resolves the ambiguity **using the prices in your file**.
+Many files write `MC` for LVMH or `AIR` for Airbus, without indicating the exchange. But `MC` alone designates, on Yahoo Finance, a US company (Moelis); LVMH is `MC.PA`. The software resolves the ambiguity with what your file says: **the label and the currency first, the prices next**.
 
 ### The method
 
-For each short ticker (1 to 6 characters, with no suffix) that is not already a known ticker:
+For each short ticker (1 to 6 characters, with no suffix):
 
-1. it gathers candidates: the securities in the local database that have this root, the first answers from the Yahoo Finance search engine, and the code followed by the suffixes of the main exchanges (New York, Paris, Xetra, Amsterdam, Milan, Madrid, London, Switzerland, Toronto);
-2. it retrieves the prices of these candidates;
+1. it gathers every security listed under this code in the world (the software's directory), keeps those your file may mean, and only one if the label or the currency points to it ("AC", AIR CANADA);
+2. if several remain, it retrieves the prices of these candidates;
 3. for each one, it compares the purchase and sale prices in your file with the price of the day of each transaction, reading the price in the trading currency, in the main currency or in euros;
 4. it keeps the candidate whose **median gap** is the smallest, provided it is **below 15%**. If the gaps are almost equal (the same security listed in Paris and Frankfurt, for example), the order of preference is kept.
 
@@ -512,7 +545,7 @@ Example: `MC` bought at €740 in January 2024 matches the LVMH price in Paris, 
 
 - The method uses only purchases and sales (not dividends).
 - It needs the candidates' prices: without Internet, only securities already in the local database can be compared.
-- If no candidate fits within 15%, the code goes through the search engine; if it is still not found, the assistant opens so that you can enter the ticker.
+- If no candidate fits within 15%, nothing is guessed: the software offers you the possible securities (see the entry "The software asks me which security this is").
 - The summary says "… ticker(s) without an exchange identified from market prices.".
 - If your file also contains an exchange column (XPAR, Euronext Paris…), it is used first.
 
@@ -521,7 +554,7 @@ Example: `MC` bought at €740 in January 2024 matches the LVMH price in Paris, 
 
 ### The ETF ISIN table
 
-Trade confirmations and statements often give only an ISIN code and an abbreviated label ("AM.C.C.40 UC.ETF C"). To recognise the most common ETFs **without Internet**, the software contains a table of 31 ISINs, including:
+Trade confirmations and statements often give only an ISIN code and an abbreviated label ("AM.C.C.40 UC.ETF C"). To recognise the most common ETFs **without Internet**, the software contains a table of 33 ISINs, including:
 
 | ISIN | Ticker | ETF |
 |---|---|---|
@@ -529,13 +562,14 @@ Trade confirmations and statements often give only an ISIN code and an abbreviat
 | LU1681043599 | CW8.PA | Amundi MSCI World UCITS ETF Acc |
 | FR0011869353 | EWLD.PA | Amundi PEA MSCI World UCITS ETF |
 | IE0002XZSHO1 | WPEA.PA | iShares MSCI World Swap PEA UCITS ETF |
-| FR0011871128 | PE500.PA | Amundi PEA S&P 500 UCITS ETF |
+| FR0011871128 | PSP5.PA | Amundi PEA S&P 500 UCITS ETF |
+| FR0013412285 | PE500.PA | Amundi PEA S&P 500 ESG UCITS ETF |
 | IE00B4L5Y983 | IWDA.AS | iShares Core MSCI World UCITS ETF |
 | IE00BK5BQT80 | VWCE.DE | Vanguard FTSE All-World UCITS ETF Acc |
 | IE00B5BMR087 | SXR8.DE | iShares Core S&P 500 UCITS ETF |
 | DE000A0S9GB0 | 4GLD.DE | Xetra-Gold |
 
-The table also covers Amundi ETFs (Euro Stoxx 50, Nasdaq-100, emerging markets, Stoxx Europe 600, money market), iShares, Vanguard, SPDR, Invesco and Xtrackers, equity as well as bond funds. It is consulted **first**, before the memory: it thus corrects a wrong match that might have been learned earlier.
+The table also covers Amundi ETFs (Euro Stoxx 50, Nasdaq-100, emerging markets, Stoxx Europe 600, money market), iShares, Vanguard, SPDR, Invesco and Xtrackers, equity as well as bond funds. It comes before the answers kept from the search engine: it thus corrects a wrong match that might have been learned earlier. Only a security you chose yourself comes before it.
 
 ### The share ISIN table
 
@@ -548,34 +582,35 @@ Whenever an ISIN, a name or a code is found through the Yahoo Finance search eng
 - The memory is shared by all users of the software on this computer.
 - It contains **no portfolio data**: only matches between codes (for example FR0000121014 → MC.PA), with a name and a date.
 
-### The local securities database
+### The world directory and the local database
 
-After the table and the memory, the software searches the local securities database supplied with the software: by ticker, by ISIN code, then by name ("LVMH" finds "LVMH Moët Hennessy Louis Vuitton").
+For all other securities, the software comes with a directory of **155,000 listings** of shares and ETFs, on some sixty exchanges: New York, Europe, Japan, Korea, Hong Kong, India, Brazil, the Gulf, Australia… It includes American and international certificates (ADR, GDR). It is searched by ticker, by ISIN code, then by name; the local securities database completes it.
 
 ### Without Internet, in practice
 
-An ETF or share ISIN from the two tables, a security already encountered or a security in the local database are recognised. A completely new security cannot be: the assistant opens and you can enter its ticker by hand.
+Almost every listed security is recognised without a connection. Only companies listed since the directory was last updated, derivatives and most unlisted funds escape it: for those, the software asks you which security it is, or tracks them at the trade price.
 
 ## A security is not found: what should I do?
 <!-- fiche: import-titre-introuvable | questions: security not found on import ; the software doesnt find my isin ; how do I enter the ticker by hand ; not found status in the assistant ; my fund doesnt exist on yahoo ; no prices for my security ; sicav or unlisted fund ; the proposed ticker is wrong | mots: not found, manual ticker, unknown ISIN, unlisted fund, UCITS, Yahoo Finance, ticker correction, search -->
 
 ### The message
 
-During an automatic import, an unidentified security prevents direct analysis: the assistant opens and displays "Security(ies) not found: …" followed by the codes concerned. At step 3, these securities have the status "not found".
+During an automatic import, an unidentified security does not stop the reading: if everything else is understood, the "Which securities are these?" card asks only for those. In the assistant, at step 3, they have the status "not found".
 
 ### The solution
 
-1. Look the security up on the Yahoo Finance website (by name or ISIN) and note its ticker, for example `AI.PA` for Air Liquide.
-2. In the assistant, step 3, type this ticker in the [[Yahoo Finance ticker]] column of the row concerned.
-3. Check the result at step 4, then click [[Analyse this portfolio]].
+1. In the list for this security, type its name, ticker or ISIN code. If you only know the name, the Yahoo Finance website gives the ticker, for example `AI.PA` for Air Liquide.
+2. If the security is not listed anywhere, keep [[Track without a quote, at the trade price]].
+3. Click [[Confirm these securities]]: the file is read again.
 
-Without a ticker, the rows of an ISIN that is not found are ignored (reason "a missing security"). For a name that is not found, the name itself is kept as the code, which will make it impossible to find prices: correct it.
+In the assistant, you can also write the ticker in the [[Yahoo Finance ticker]] column of step 3.
 
 ### Frequent causes
 
-- **No connection**: online search is impossible; only securities from the ISIN tables (ETFs, CAC 40, large US stocks), the memory and the local database are recognised.
+- **Recently listed company**: it is not yet in the directory; with Internet, it is looked up on Yahoo Finance.
+- **Exchange missing from Yahoo Finance** (Casablanca, Tunis, Lima, Lagos…): no price is available, the security is tracked at the trade price.
 - **Unlisted security** (private company, SCPI property fund, some funds, structured products): see below.
-- **Name too vague or abbreviated**: a label such as "AM.C.C.40 UC.ETF C" yields nothing; it is the ISIN that allows recognition.
+- **Name too vague**: "ISHARES III PUBLIC LIM" is the company that houses dozens of funds; it is the ISIN that says which one.
 
 ### Tracking an unlisted security
 
@@ -584,6 +619,51 @@ Give it a name ending in `.NC`, for example `MY-COMPANY.NC`, or click [[Track th
 ### If the proposed ticker is wrong
 
 Replace it in the same way at step 3. The price check helps you spot an error: a security whose prices differ by more than 25% from the price of the day is flagged (see the entry on checking the import).
+
+## Which securities and exchanges are recognised?
+<!-- fiche: import-titres-reconnus | questions: which stock exchanges are recognised ; how many shares does the software know ; samsung is not recognised ; are korean japanese or indian shares recognised ; are adrs recognised ; my share is listed in casablanca ; shares from dubai or saudi arabia ; list of supported stock exchanges ; my foreign company is not recognised | mots: exchanges, listings, world directory, number of securities, ADR, GDR, Korea, Japan, India, Brazil, Saudi Arabia, Samsung, Casablanca, foreign -->
+
+The software comes with a directory of **155,000 listings** of shares and ETFs, searched without Internet.
+
+| Region | Exchanges |
+|---|---|
+| Europe | Paris, Frankfurt (Xetra), Amsterdam, Brussels, Milan, Madrid, Lisbon, Dublin, Vienna, Zurich, London, Copenhagen, Stockholm, Oslo, Helsinki, Reykjavik, Tallinn, Riga, Vilnius, Athens, Warsaw, Prague, Budapest, Bucharest, Istanbul |
+| Americas | New York, Toronto, São Paulo, Mexico City, Buenos Aires, Santiago, Bogotá, Caracas |
+| Asia and Oceania | Tokyo, Seoul (Kospi and Kosdaq), Hong Kong, Shanghai, Shenzhen, Taipei, Singapore, Mumbai, Jakarta, Bangkok, Kuala Lumpur, Colombo, Sydney, Wellington |
+| Middle East and Africa | Riyadh, Dubai, Doha, Kuwait, Tel Aviv, Cairo, Johannesburg |
+
+The price is written in the currency of the exchange (won in Seoul, yen in Tokyo); the software converts it into euros at the rate of the day.
+
+### ADR and GDR certificates
+
+The American certificate (ADR) of a foreign company is tracked like a New York share, in dollars. Its ISIN code starts with `US`. It may be worth several shares, or a fraction of a share: do not replace it with the original share. London certificates (GDR) are recognised too, for example `SMSN.IL` for Samsung.
+
+### What the directory does not contain
+
+- **Exchanges missing from Yahoo Finance**: Casablanca, Tunis, Lima, Lagos…
+- **Options, futures, warrants and turbos**, and most unlisted funds.
+- **Companies listed since the last update**: with Internet, they are looked up on Yahoo Finance.
+
+A security without prices can still be tracked, at the price of your transaction: see the entry "A security is not found: what should I do?".
+
+## Tracking Bitcoin or another crypto-asset
+<!-- fiche: import-crypto | questions: how do I add bitcoin ; track my cryptos ; ethereum in my portfolio ; are cryptocurrencies recognised ; should I write BTC or BTC-EUR ; buying a fraction of a bitcoin ; crypto bought on a saturday ; bitcoin in my trade republic statement | mots: Bitcoin, BTC, Ethereum, ETH, Solana, XRP, crypto, cryptocurrency, crypto-asset, BTC-EUR, weekend, fraction, ETP -->
+
+A crypto-asset quoted on Yahoo Finance is tracked like a share. Bitcoin, Ether, Solana, XRP and about forty others are recognised by name.
+
+### Adding a purchase
+
+1. [[Add transactions]] page, [[Manual entry]] tab.
+2. Security: `Bitcoin` or `BTC-EUR`. `BTC` alone is also the code of exchange-traded funds: the software asks which one you hold.
+3. Quantity: the exact fraction, for example 0.0125. Unit price: that of a whole bitcoin, in euros.
+
+For a crypto-asset that is not recognised by name, write its symbol followed by `-EUR`, for example `KAS-EUR`. In a file, the name, the pair (`BTC/EUR`) and Trade Republic's codes (`XF000BTC0017`) are read too.
+
+### In the analyses
+
+- A crypto-asset has its own class, "Crypto-assets", with no country. It cannot go into a PEA.
+- It also trades at weekends: the value shown takes the latest price into account, but volatility is measured on trading days, Monday to Friday, so that it can be compared with that of shares.
+- An exchange-traded product that holds bitcoin (ETP) is tracked by its ISIN code; it is classified with the crypto-assets.
 
 ## Foreign securities: in which currency should I put the price?
 <!-- fiche: import-devises | questions: my statement gives prices in euros for american shares ; which currency should I enter the apple price in ; does the software convert dollars ; amounts in euros converted what does that mean ; currency conversion on import ; exchange rate used ; automatic currency detection ; everything is in euros option ; fees in dollars | mots: currency, trading currency, conversion, exchange rate, dollar, USD, EUR, EURUSD, automatic detection, price in euros -->
@@ -865,7 +945,7 @@ A wider measurement on 27/12/2026, over 1,927 anonymised documents from 113 bank
 
 ### Limits
 
-- A note without an ISIN code (crypto-currencies, options, some derivatives) is not read automatically: the [[Complete the transaction]] form takes over.
+- A note without an ISIN code (options, some derivatives, some crypto-currencies) is not read automatically: the [[Complete the transaction]] form takes over.
 - For a transaction in a foreign currency, the price kept is the one written next to the quantity; check the currency on the [[Transactions]] page.
 - Corporate actions (merger, redemption) are not read automatically yet. Bonds and funds have their own entry.
 

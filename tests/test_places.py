@@ -61,7 +61,7 @@ def test_samsung_dans_un_petit_fichier_csv():
     r = importer("Date;Titre;Quantité;Cours;Devise\n20/11/2026;SAMSUNG ELECTRONICS CO LTD (005930 KRX);10;71400;KRW\n")
     assert r["sur"], r.get("raison")
     ligne = r["transactions"].iloc[0]
-    assert (ligne["ticker"], ligne["nom"]) == ("005930.KS", "SAMSUNG ELECTRONICS CO LTD")
+    assert (ligne["ticker"], ligne["nom"]) == ("005930.KS", "Samsung Electronics")
     r = importer("Date,Symbol,Description,Quantity,Price\n2026-11-20,005930,SAMSUNG ELECTRONICS CO LTD,10,71400\n")
     ligne = r["transactions"].iloc[0]
     assert ligne["ticker"] == "005930.KS" and ligne["frais"] == 0

@@ -14,7 +14,7 @@ Le logiciel n'a pas d'abonnement à un fournisseur professionnel (Bloomberg, Ref
 | Cours de secours si Yahoo Finance ne répond pas | Banque centrale européenne (taux de change de référence) et Stooq (actions et ETF américains, allemands, britanniques, japonais, de Hong Kong) | automatiquement, titre par titre, quand Yahoo bloque ou est en panne |
 | Devise de cotation de chaque titre | Yahoo Finance, sinon base locale, sinon règle d'après le code du titre | une fois par titre, puis gardée |
 | Liste des titres de la base locale | pages Wikipédia de 32 indices boursiers, une liste de 66 ETF et le référentiel du projet | à la construction de la base |
-| Correspondance ISIN, nom ou code Bloomberg vers le ticker | table intégrée de 31 ETF, mémoire locale, base locale, puis moteur de recherche de Yahoo Finance | à chaque import d'un titre inconnu |
+| Correspondance ISIN, nom ou code vers le ticker | vos choix passés, tables intégrées, annuaire mondial (155 000 cotations, tiré de la base libre FinanceDatabase, licence MIT), base locale, puis moteur de recherche de Yahoo Finance | annuaire livré avec le logiciel, refait une ou deux fois par an ; recherche en ligne à chaque import d'un titre inconnu |
 | Pays, région, secteur, classe d'actifs, duration | fichier `data/referentiel.csv` du projet, complété par la base locale | fixe, livré avec le logiciel |
 | Composition des ETF par pays et secteur | fiches MSCI au 30/09/2026 et ordres de grandeur 2025-2026 | fixe, à revoir une fois par an |
 | Poids régionaux de l'indice pour l'attribution de performance | MSCI ACWI IMI au 30/06/2026 | fixe |
@@ -139,8 +139,7 @@ Elle est faite par le script `construire_base_titres.py` (sous Windows, depuis l
 
 1. lecture de la composition des 32 indices sur Wikipédia ;
 2. ajout des 66 ETF et des titres du référentiel ;
-3. téléchargement du fond de carte ;
-4. téléchargement des cours : d'abord les indices et taux de change depuis 2007, puis les titres depuis 2015, **par lots de 100 titres**, avec une pause de 2 secondes entre deux lots et jusqu'à 3 essais par lot en cas de refus de Yahoo Finance.
+3. téléchargement des cours : d'abord les indices et taux de change depuis 2007, puis les titres depuis 2015, **par lots de 100 titres**, avec une pause de 2 secondes entre deux lots et jusqu'à 3 essais par lot en cas de refus de Yahoo Finance.
 
 Le projet l'estime à environ une heure. En cas d'interruption, relancer la commande reprend là où elle s'était arrêtée. Les codes que Yahoo Finance ne reconnaît pas sont listés dans `data/base/echecs.csv`.
 
@@ -204,7 +203,7 @@ la flèche ronde en haut à droite vide la mémoire d'une heure. Les fichiers `c
 
 ### Le principe
 
-Quand un import demande au moteur de recherche de Yahoo Finance de reconnaître un code ISIN, un nom de société ou un ticker, la réponse est **retenue** dans le fichier `data/base/memoire.csv`. À l'import suivant, le même identifiant est reconnu instantanément, même sans Internet.
+Quand un import demande au moteur de recherche de Yahoo Finance de reconnaître un code ISIN, un nom de société ou un ticker, la réponse est **retenue** dans le fichier `data/base/memoire.csv`. Il en va de même quand vous choisissez vous-même un titre parmi plusieurs. À l'import suivant, le même identifiant est reconnu instantanément, même sans Internet.
 
 Chaque ligne contient : l'identifiant (en majuscules), le ticker Yahoo Finance trouvé, le nom du titre, l'origine de la correspondance et la date. Aucune quantité, aucun montant, aucune donnée de portefeuille.
 
@@ -212,16 +211,17 @@ Chaque ligne contient : l'identifiant (en majuscules), le ticker Yahoo Finance t
 
 Pour un identifiant à reconnaître, le logiciel consulte dans cet ordre :
 
-1. la table intégrée des ISIN d'ETF, puis celle des ISIN d'actions (CAC 40 et grandes valeurs américaines) : elles priment sur la mémoire, pour réparer une mauvaise correspondance apprise auparavant ;
-2. la mémoire ;
-3. la base locale de titres ;
-4. le moteur de recherche de Yahoo Finance, en dernier recours.
+1. les titres que vous avez choisis vous-même ;
+2. les tables intégrées des ISIN d'ETF et d'actions ;
+3. l'annuaire mondial, puis la base locale de titres ;
+4. les réponses déjà obtenues en ligne ;
+5. le moteur de recherche de Yahoo Finance, en dernier recours.
 
-Seules les réponses obtenues par la recherche en ligne sont ajoutées à la mémoire.
+Un choix fait pour un code accompagné d'un libellé (« AC », AIR CANADA) ne vaut pas pour un fichier qui écrit le même code avec un autre libellé ou une autre devise.
 
 ### Une mauvaise correspondance
 
-Si un identifiant a été associé au mauvais titre, la mémoire le reproposera à chaque import. Deux remèdes :
+Si un identifiant a été associé au mauvais titre, il reviendra à chaque import. Deux remèdes :
 
 - pour un fichier, dans l'assistant d'import ([[Ouvrir l'assistant d'import]]), corrigez la colonne [[Ticker Yahoo Finance]] de l'étape des titres ; cette correction vaut pour le fichier, mais ne modifie pas la mémoire ;
 - pour corriger durablement, supprimez la ligne concernée de `data/base/memoire.csv` (ou le fichier entier). Le logiciel ne propose pas d'écran pour cela.
@@ -231,9 +231,9 @@ Si un identifiant a été associé au mauvais titre, la mémoire le reproposera 
 La mémoire est commune à tous les utilisateurs du logiciel sur l'ordinateur : un titre reconnu par l'un est reconnu pour tous.
 
 ## Les tables intégrées des ISIN d'ETF et d'actions
-<!-- fiche: sources-isin-etf | questions: quels etf sont reconnus sans internet ; mon etf n'est pas reconnu à l'import ; liste des isin d'etf intégrés ; cw8 isin reconnu hors ligne ; avis d'opéré etf libellé abrégé ; pourquoi mon etf est reconnu avec le mauvais ticker ; table des 31 etf ; les actions du cac 40 sont elles reconnues sans connexion ; apple microsoft reconnus par leur isin hors ligne | mots: ETF, ISIN, table intégrée, hors connexion, avis d'opéré, CW8, Amundi, iShares, Vanguard, CAC 40, actions américaines, reconnaissance -->
+<!-- fiche: sources-isin-etf | questions: quels etf sont reconnus sans internet ; mon etf n'est pas reconnu à l'import ; liste des isin d'etf intégrés ; cw8 isin reconnu hors ligne ; avis d'opéré etf libellé abrégé ; pourquoi mon etf est reconnu avec le mauvais ticker ; table des etf intégrés ; les actions du cac 40 sont elles reconnues sans connexion ; apple microsoft reconnus par leur isin hors ligne | mots: ETF, ISIN, table intégrée, hors connexion, avis d'opéré, CW8, Amundi, iShares, Vanguard, CAC 40, actions américaines, reconnaissance -->
 
-Les avis d'opéré et relevés ne donnent souvent qu'un code ISIN et un libellé abrégé (« AM.C.C.40 UC.ETF C », par exemple). Pour reconnaître les titres les plus courants **sans Internet**, le logiciel contient deux tables : **31 ISIN d'ETF**, et les ISIN des actions du **CAC 40** et de grandes valeurs américaines, chacun associé à un ticker Yahoo Finance.
+Les avis d'opéré et relevés ne donnent souvent qu'un code ISIN et un libellé abrégé (« AM.C.C.40 UC.ETF C », par exemple). Pour reconnaître les titres les plus courants **sans Internet**, le logiciel contient deux tables : **33 ISIN d'ETF**, et les ISIN des actions du **CAC 40** et de grandes valeurs étrangères, chacun associé à un ticker Yahoo Finance. L'annuaire mondial prend le relais pour tous les autres titres.
 
 ### Les ETF de la table
 
@@ -241,9 +241,9 @@ Les avis d'opéré et relevés ne donnent souvent qu'un code ISIN et un libellé
 |---|---|
 | Actions France et zone euro | Amundi CAC 40 Acc (CACC.PA) et Dist (CAC.PA), Amundi Euro Stoxx 50 (MSE.PA), iShares Core DAX (EXS1.DE) |
 | Actions monde | Amundi MSCI World (CW8.PA), Amundi PEA MSCI World (EWLD.PA), iShares MSCI World Swap PEA (WPEA.PA), iShares Core MSCI World (IWDA.AS), Vanguard FTSE All-World Acc (VWCE.DE) et Dist (VWRL.AS), iShares MSCI ACWI (IUSQ.DE), SPDR MSCI ACWI IMI (SPYI.DE) |
-| Actions États-Unis | BNP Paribas Easy S&P 500 (ESE.PA), Amundi PEA S&P 500 (PE500.PA), Amundi PEA Nasdaq-100 (PUST.PA), Vanguard S&P 500 (VUSA.AS), iShares Core S&P 500 (SXR8.DE), Invesco Nasdaq-100 (EQQQ.DE) |
+| Actions États-Unis | BNP Paribas Easy S&P 500 (ESE.PA), Amundi PEA S&P 500 (PSP5.PA) et sa version ESG (PE500.PA), Amundi PEA Nasdaq-100 (PUST.PA), Vanguard S&P 500 (VUSA.AS), iShares Core S&P 500 (SXR8.DE), Invesco Nasdaq-100 (EQQQ.DE) |
 | Actions Europe et émergents | Amundi Stoxx Europe 600 (MEUD.PA), iShares Core MSCI Europe (EUNK.DE), Amundi PEA MSCI Emerging Markets (PAEEM.PA), Amundi MSCI Emerging Markets (AEEM.PA), iShares Core MSCI EM IMI (IS3N.DE) |
-| Obligations | iShares Core Euro Govt Bond (EUNH.DE), iShares Euro Inflation Linked Govt Bond (IBCI.DE), iShares Core Euro Corporate Bond (EUN5.DE), iShares Euro High Yield Corp Bond (EUNW.DE), Xtrackers II Eurozone Government Bond 1C (DBXN.DE) |
+| Obligations | iShares Core Euro Govt Bond (EUNH.DE), iShares Euro Inflation Linked Govt Bond (IBCI.DE), iShares Core Euro Corporate Bond (EUN5.DE), iShares Euro High Yield Corp Bond (EUNW.DE), Xtrackers II Eurozone Government Bond 1C (XGLE.DE) |
 | Monétaire et or | Amundi Smart Overnight Return (CSH2.PA), Xtrackers II EUR Overnight Rate Swap (XEON.DE), Xetra-Gold (4GLD.DE) |
 
 ### Les actions de la table
@@ -255,11 +255,11 @@ Les avis d'opéré et relevés ne donnent souvent qu'un code ISIN et un libellé
 
 ### Priorité
 
-La table des ETF est consultée **en premier**, puis celle des actions, avant la mémoire des titres et avant toute recherche en ligne. Elles réparent ainsi une éventuelle mauvaise correspondance apprise auparavant.
+Les tables sont consultées avant l'annuaire, la base locale et toute réponse obtenue en ligne. Elles réparent ainsi une éventuelle mauvaise correspondance apprise auparavant. Seul un titre que vous avez choisi vous-même passe avant elles.
 
 ### Un titre absent des tables
 
-Il est cherché dans la mémoire, la base locale, puis, avec Internet, par le moteur de recherche de Yahoo Finance (par son ISIN, puis par son libellé). La réponse est ensuite mémorisée. Hors connexion et inconnu de la mémoire, il ne peut pas être reconnu : l'import le signale comme introuvable.
+Il est cherché dans l'annuaire mondial et la base locale, puis, avec Internet, par le moteur de recherche de Yahoo Finance (par son ISIN, puis par son libellé). La réponse est ensuite mémorisée. S'il reste inconnu, le logiciel vous demande de quel titre il s'agit, ou le suit au prix de l'opération.
 
 ### La place de cotation choisie
 
@@ -290,15 +290,15 @@ Les codes de place MIC (`XPAR`, `XETR`…) et les noms usuels (« Euronext Paris
 
 ### 3. Code ISIN ou nom de société
 
-Le logiciel cherche dans les tables des ISIN d'ETF et d'actions, la mémoire, puis la base locale (par ticker, par ISIN, puis par nom). À défaut, il interroge le moteur de recherche de Yahoo Finance avec l'ISIN, puis avec le libellé du fichier. Parmi les réponses (actions, ETF, fonds, indices), il préfère la place du pays de l'ISIN (Paris pour un ISIN `FR`, Francfort pour `DE`…), puis une cotation en euros (Paris, Francfort, Amsterdam, Milan), puis les États-Unis.
+Le logiciel cherche dans les tables intégrées, puis dans l'annuaire mondial et la base locale (par ticker, par ISIN, puis par nom, même abrégé). Un nom porté par plusieurs sociétés n'est jamais tranché au hasard. À défaut, il interroge le moteur de recherche de Yahoo Finance avec l'ISIN, puis avec le libellé du fichier. Parmi les réponses (actions, ETF, fonds, indices), il préfère la place du pays de l'ISIN (Paris pour un ISIN `FR`, Francfort pour `DE`…), puis une cotation en euros (Paris, Francfort, Amsterdam, Milan), puis les États-Unis.
 
 ### 4. Ticker sans place (`MC`, `AIR`, `TSLA`)
 
-Le code peut désigner plusieurs titres. Le logiciel essaie les cotations possibles (base locale, résultats de recherche et 9 places : États-Unis, Paris, Francfort, Amsterdam, Milan, Madrid, Londres, Zurich, Toronto). Il garde celle dont le cours, à la date de chaque achat ou vente, colle le mieux à vos prix, à condition que l'écart médian reste inférieur à 15 %. Exemple tiré du code : « MC » acheté à 740 € en janvier 2024 correspond à `MC.PA` (LVMH), pas à `MC` (Moelis, une cinquantaine de dollars).
+Le code peut désigner plusieurs titres. Le libellé et la devise du fichier départagent d'abord ; sinon, le logiciel essaie les cotations possibles (tous les titres de l'annuaire qui portent ce code) et garde celle dont le cours, à la date de chaque achat ou vente, colle le mieux à vos prix, à condition que l'écart médian reste inférieur à 15 %. Exemple tiré du code : « MC » acheté à 740 € en janvier 2024 correspond à `MC.PA` (LVMH), pas à `MC` (Moelis, une cinquantaine de dollars).
 
 ### Si rien ne correspond
 
-Le titre est déclaré introuvable et l'assistant d'import s'ouvre : saisissez vous-même son ticker dans la colonne [[Ticker Yahoo Finance]].
+Le logiciel vous montre les titres possibles et vous choisissez : la réponse est retenue. Vous pouvez aussi taper un nom, un ticker ou un code ISIN, ou suivre le titre au prix de l'opération.
 
 ## La conversion des devises en euros
 <!-- fiche: sources-devises | questions: comment sont convertis les titres en dollars ; quel taux de change est utilisé ; les actions de londres sont en pence ; taux de change du jour de l'achat ; d'où viennent les taux de change ; mes frais sont ils en euros ; risque de change dans la performance ; taux de change introuvables | mots: devises, taux de change, EURUSD, conversion, pence, GBp, risque de change, euro, USD, Yahoo Finance -->
@@ -338,8 +338,9 @@ La performance d'un titre étranger combine la variation de son cours et celle d
 ### Les limites
 
 - Le taux est celui de Yahoo Finance, pas celui appliqué par votre banque.
-- Hors connexion, seules les devises dont le taux est dans la base locale (12 devises) ou dans le cache peuvent être converties.
-- Si un taux manque, l'analyse s'arrête avec le message « Taux de change introuvables ».
+- Pour une monnaie peu échangée contre l'euro (peso chilien, dinar koweïtien…), le taux passe par le dollar : euro-dollar multiplié par dollar-peso. Les monnaies liées au dollar par une parité officielle (riyal saoudien, dirham des Émirats, riyal du Qatar) l'utilisent si rien d'autre n'est disponible.
+- Hors connexion, seules les devises dont le taux est dans la base locale (12 devises), dans le cache, ou lié au dollar peuvent être converties.
+- Si un taux manque malgré tout, l'analyse s'arrête avec le message « Taux de change introuvables ».
 - Hors connexion, pour une place peu courante, la devise déduite du code peut être fausse (l'euro est retenu par défaut).
 
 ## La composition des ETF : d'où vient l'analyse en transparence ?
@@ -447,7 +448,7 @@ Composite = X % poche actions + Y % poche obligations, rééquilibré à chaque 
 ```
 
 - Poche actions : MSCI World (CW8.PA, sinon IWDA.AS, sinon EUNL.DE).
-- Poche obligations : emprunts d'État zone euro (DBXN.DE, sinon EUNH.DE).
+- Poche obligations : emprunts d'État zone euro (XGLE.DE, sinon EUNH.DE).
 - Cours convertis en euros, série en base 100.
 - Au dernier jour de bourse de chaque mois, les poids sont remis à leur cible.
 

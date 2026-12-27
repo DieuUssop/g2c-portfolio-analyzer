@@ -30,7 +30,7 @@ from src import gain as gain_reel
 from src import (config, consolidation, export_excel, expositions, images, import_fichier, indices, langues, navigation, theme,
                  vues_actualites, vues_allocation, vues_analyses, vues_bienvenue, vues_compte, vues_diversification, vues_ensemble, vues_import,
                  vues_manuel, vues_mouvements, vues_optimisation, vues_pdf, vues_performance, vues_positions, vues_projection, vues_risque,
-                 vues_signalement, vues_transactions)
+                 vues_signalement, vues_titres, vues_transactions)
 from src import interface as ui
 from src.affichage import html
 from src.interface import euros, nombre, pct, tendance
@@ -155,14 +155,12 @@ with st.sidebar:
         fichier_choisi = st.selectbox(
             t("Portefeuille"), choix, label_visibility="collapsed", key="portefeuille_choisi" if not personnels else None,
             format_func=lambda f: f[2] if isinstance(f, tuple) else t(NOMS_PORTEFEUILLES[f.name]) if f.name in NOMS_PORTEFEUILLES else f.name) if choix else None
-        fichiers_envoyes = st.file_uploader(
-            t("Envoyer un fichier (CSV, Excel, PDF ou image)"), type=["csv", "xlsx", "pdf"] + images.EXTENSIONS, accept_multiple_files=True,
-            label_visibility="collapsed",
-            help=t("Colonnes : date, type (ACHAT, VENTE, DIVIDENDE), ticker (code Yahoo Finance), nom, "
-                   "quantite, prix, frais. CSV à virgules ou à points-virgules, fichier Excel, ou PDF "
-                   "(relevé d'opérations, avis d'opéré, relevé de portefeuille), ou photo / capture d'écran d'un avis "
-                   "(JPG, PNG). Plusieurs fichiers à la fois : "
-                   "leurs opérations sont réunies. Prioritaire sur le portefeuille choisi ci-dessus.")) or []
+        # Pour Streamlit, un champ dont le texte change est un autre champ : tant qu'un fichier est là, son texte reste dans la
+        # langue du départ (il est masqué, seuls les lecteurs d'écran le lisent). Sinon, passer en anglais effacerait le fichier.
+        if not st.session_state.get("fichiers_envoyes"):
+            st.session_state["texte_envoi"] = t("Envoyer un fichier (CSV, Excel, PDF ou image)")
+        fichiers_envoyes = st.file_uploader(st.session_state["texte_envoi"], type=["csv", "xlsx", "pdf"] + images.EXTENSIONS, accept_multiple_files=True,
+                                            label_visibility="collapsed", key="fichiers_envoyes") or []
         # fichiers dont la lecture est annulée, et relevés d'espèces déjà ajoutés au portefeuille choisi : mis de côté
         annules = [f for f in fichiers_envoyes if vues_pdf.est_annule(f.getvalue())]
         ajoutes = [f for f in fichiers_envoyes if f not in annules and hashlib.md5(f.getvalue()).hexdigest()[:12] in st.session_state.get("imports_ajoutes", set())]
@@ -291,6 +289,16 @@ elif fichier_envoye is not None:
                     st.rerun()
         else:
             erreur_directe = auto["raison"]
+            if auto.get("titres") and import_fichier.nature_fichier(brut) != "pdf":            # tout est compris, sauf quelques titres
+                tete, droite = st.columns([5, 1], vertical_alignment="top")
+                with tete:
+                    html(ui.entete(t("Importer un relevé")))
+                vues_pdf.bouton_annuler(brut, cle_import, droite)
+                vues_titres.preciser(auto, brut, nom_fichier, importer_auto, cle_import)
+                if st.button(t("Ouvrir l'assistant d'import"), icon=":material/tune:", type="tertiary", key="assistant_titres"):
+                    st.session_state["assistant_force"] = cle_import
+                    st.rerun()
+                st.stop()
     if cle_import not in imports and not assistant_demande and import_fichier.nature_fichier(brut) == "pdf" \
             and vues_pdf.formulaire_utile(brut):
         # PDF dont aucune opération n'a été lue : formulaire pré-rempli (src/vues_pdf.py)

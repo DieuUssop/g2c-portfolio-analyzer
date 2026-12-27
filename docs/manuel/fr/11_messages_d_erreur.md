@@ -114,11 +114,11 @@ Quand Yahoo Finance ne répond pas mais que le cache suffit, il n'y a **pas** d'
 ## « Taux de change introuvables : … »
 <!-- fiche: erreur-taux-de-change | questions: taux de change introuvables ; taux de change actuels introuvables ; aucun taux de change disponible pour ; mon action américaine bloque l'analyse ; erreur eurusd ; devise non convertie ; titre étranger hors connexion | mots: taux de change, devise, EURUSD, conversion, titre étranger, hors connexion, cache, base locale -->
 
-Variantes : « Taux de change actuels introuvables. » et « Aucun taux de change disponible pour … ».
+Variante : « Aucun taux de change disponible pour … ».
 
 ### Cause
 
-Le portefeuille contient un titre coté dans une autre devise que l'euro, et le taux de change correspondant (par exemple `EURUSD=X`) n'a pu être obtenu ni de Yahoo Finance ni de la base locale. La base locale contient 12 devises ; une devise plus rare n'est disponible qu'avec Internet.
+Le portefeuille contient un titre coté dans une autre devise que l'euro, et le taux de change correspondant (par exemple `EURUSD=X`) n'a pu être obtenu ni de Yahoo Finance, ni de la Banque centrale européenne, ni en passant par le dollar, ni dans la base locale. La base locale contient 12 devises ; une devise plus rare n'est disponible qu'avec Internet.
 
 ### Solution
 
@@ -215,15 +215,15 @@ Les lignes sont numérotées à partir de la première ligne de données ; au-de
 
 Formulations :
 
-- à l'import : « Titre(s) introuvable(s) : … », suivi des codes concernés ; l'assistant s'ouvre avec le statut « introuvable » à l'étape 3 ;
-- à la saisie manuelle : « Titre introuvable : … Indiquez son ticker Yahoo Finance (ex. MC.PA). » ;
+- à l'import : la carte « Quels sont ces titres ? », avec une liste par code ; dans l'assistant, « Titre(s) introuvable(s) : … » ou « Titre(s) à préciser : … », et le statut « introuvable » ou « à préciser » à l'étape 3 ;
+- à la saisie manuelle : « … désigne plusieurs titres. Lequel est le vôtre ? », ou « … : aucune cotation connue » ;
 - champ vide à la saisie : « Indiquez le titre. ».
 
 ### Solution
 
-1. Cherchez le titre sur le site de Yahoo Finance et notez son ticker (`AI.PA` pour Air Liquide).
-2. Saisissez-le dans la colonne [[Ticker Yahoo Finance]] de l'assistant, ou directement dans le champ « Titre » de la [[Saisie manuelle]].
-3. Sans ticker, les lignes concernées sont ignorées.
+1. Choisissez le bon titre dans la liste proposée, ou tapez-y son nom, son ticker (`AI.PA` pour Air Liquide) ou son code ISIN.
+2. Cliquez sur [[Valider ces titres]] : la réponse est retenue, le fichier est relu.
+3. Titre coté nulle part : gardez [[Suivre sans cotation, au prix de l'opération]].
 
 Les causes possibles sont détaillées dans la fiche « Un titre est introuvable : les causes possibles ».
 
@@ -568,9 +568,9 @@ Le logiciel ne connaît que les titres qui ont un **ticker Yahoo Finance** avec 
 
 ### Les causes, par ordre de fréquence
 
-1. **Pas d'Internet** : seuls les 31 ETF de la table intégrée, la mémoire des titres reconnus et la base locale sont consultés.
-2. **Libellé abrégé** : « AM.C.C.40 UC.ETF C » ne donne rien ; c'est l'ISIN qui permet la reconnaissance.
-3. **Ticker sans place** (`MC`, `AIR`) : le logiciel cherche la cotation dont le cours colle à vos prix (écart médian inférieur à 15 %) ; à défaut, il interroge le moteur de recherche, qui peut ne rien trouver.
+1. **Titre coté depuis peu** : il n'est pas encore dans l'annuaire du logiciel (155 000 cotations) ; il est cherché sur Yahoo Finance, avec Internet.
+2. **Nom trop vague** : le libellé ne donne que la société de gestion, ou un mot que portent des dizaines de titres ; le code ISIN règle la question.
+3. **Bourse absente de Yahoo Finance** : Casablanca, Tunis, Lima, Lagos… Le titre se suit au prix de l'opération.
 4. **Produit non coté** : fonds en euros d'assurance-vie, certains OPCVM, produits structurés, obligations sans cotation sur Yahoo Finance. Donnez-leur un nom qui finit par `.NC` : ils sont alors suivis à leur prix d'achat, que vous pouvez mettre à jour.
 5. **Titre radié ou fusionné** : Yahoo Finance n'a parfois plus son historique.
 

@@ -10,6 +10,8 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Actualiser les cours** : flèche ronde en haut à droite de la page, qui efface les résultats gardés en mémoire (une heure) et télécharge de nouveau les cours. Internet est nécessaire.
 
+**ADR, GDR** : certificat coté à New York (ADR) ou à Londres (GDR) qui représente des actions d'une société étrangère. Il a son propre code ISIN et peut valoir plusieurs actions, ou une fraction d'action.
+
 **Alpha de Jensen** : performance annuelle qui ne s'explique pas par l'exposition au marché, selon le MEDAF. Positif, le choix des titres a créé de la valeur par rapport à l'indice.
 
 **Analyse en transparence** : méthode qui répartit chaque ETF selon la composition de l'indice qu'il suit (pays, secteurs, devises). Un ETF MSCI World de 10 000 € compte ainsi pour environ 7 300 € d'actions américaines.
@@ -52,7 +54,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Cariño (lissage de)** : méthode qui relie des effets d'attribution mensuels pour que leur somme tombe exactement sur l'écart de performance composé de toute la période.
 
-**Classe d'actifs** : grande famille d'un placement : Actions, Obligations, Or ou Monétaire. Un titre de classe inconnue est traité comme une action, par prudence.
+**Classe d'actifs** : grande famille d'un placement : Actions, Obligations, Or, Monétaire ou Cryptoactifs. Un titre de classe inconnue est traité comme une action, par prudence.
 
 **Clé de contrôle** : dernier chiffre d'un code ISIN, calculé à partir des autres. Le logiciel n'accepte un ISIN que si sa clé est juste.
 
@@ -69,6 +71,8 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 **Cours de clôture** : dernier cours d'une séance de bourse. Le logiciel utilise le cours de clôture non ajusté des dividendes.
 
 **Covariance** : mesure de la façon dont deux titres varient ensemble ; elle combine leur corrélation et leurs volatilités. La matrice de covariance est la base de Markowitz et du budget de risque.
+
+**Cryptoactif** : actif numérique sans émetteur coté (Bitcoin, Ether…). Yahoo Finance le cote par paire, `BTC-EUR` en euros ; il compte à part, sans pays, et n'entre pas dans un PEA.
 
 **CVaR** (*Expected Shortfall*) : perte moyenne des jours où la VaR historique est dépassée. Elle répond à « quand ça va mal, ça va mal comment ? ».
 

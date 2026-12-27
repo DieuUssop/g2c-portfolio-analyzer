@@ -37,11 +37,12 @@ Dans la plupart des cas, il n'y a **rien à faire** : l'outil comprend seul le f
    | Google Finance | `EPA:MC`, `NASDAQ:AAPL` | MC.PA, AAPL |
    | Reuters (RIC) | `AAPL.O`, `NESN.S` | AAPL, NESN.SW |
    | Ticker + colonne « Place » | `MC` + `XPAR` (code MIC), `Euronext Paris`, `FP`… | MC.PA |
-   | Ticker **sans place** | `MC`, `AIR`, `TTE`, `TSLA` | l'outil essaie les grandes places (New York, Paris, Francfort, Amsterdam, Milan, Madrid, Londres, Zurich, Toronto) et garde celle dont le **cours correspond aux prix du fichier** : `MC` à 740 € est LVMH (MC.PA), pas Moelis (MC à New York, 50 $) |
-   | Code **ISIN** | `FR0000121014` | recherche Yahoo Finance, Bourse du pays privilégiée → MC.PA |
-   | Nom de société | `LVMH`, `Microsoft` | recherche Yahoo Finance |
+   | Ticker **sans place** | `MC`, `AIR`, `TTE`, `TSLA` | le libellé et la devise du fichier départagent, puis le **cours, comparé aux prix du fichier** : `MC` à 740 € est LVMH (MC.PA), pas Moelis (MC à New York, 50 $) ; sinon, la liste des titres possibles s'affiche |
+   | Code **ISIN** | `FR0000121014` | annuaire fourni avec le logiciel, cotation de la devise écrite, sinon Bourse du pays → MC.PA |
+   | Nom de société ou de fonds | `LVMH`, `MUENCHENER RUECKVERS`, `AMUNDI S.A.` | annuaire, même si la banque abrège ou coupe le nom ; un nom porté par plusieurs sociétés est demandé |
+   | Cryptoactif | `Bitcoin`, `BTC/EUR` | BTC-EUR |
 
-   Les conversions Bloomberg, Google et Reuters se font **sans connexion** (table des codes de place). Pour les tickers Bloomberg, la « yellow key » (`Equity`) est facultative.
+   Tout cela se fait **sans connexion** : l'annuaire (`assets/annuaire.csv.gz`) contient 155 000 cotations d'actions et d'ETF, certificats ADR et GDR compris. Internet ne sert que pour un titre qui n'y est pas. Pour les tickers Bloomberg, la « yellow key » (`Equity`) est facultative.
 
 4. **Les devises** : l'outil compare chaque prix au **vrai cours de clôture du jour**, selon trois lectures (devise de cotation, devise principale — livres au lieu de pence —, ou euros) et garde la plus proche. Un relevé bancaire en euros pour une action américaine est ainsi **reconverti en dollars** automatiquement, avec le taux de change du jour. Par prudence, la conversion n'est faite que si elle colle nettement mieux au marché (plus de 2 % d'écart).
 
@@ -49,7 +50,7 @@ Dans la plupart des cas, il n'y a **rien à faire** : l'outil comprend seul le f
 
 6. **Le contrôle qualité** : un prix à plus de 25 % du cours du jour est signalé (mauvais ticker, mauvaise devise, division d'actions…).
 
-Si un point reste incertain (colonnes de nombres impossibles à départager, titre introuvable, lignes illisibles), **l'assistant d'import s'ouvre**, déjà pré-rempli : il suffit de vérifier.
+Si seul un titre reste incertain, la carte **« Quels sont ces titres ? »** propose les titres possibles, code par code ; la réponse est retenue pour les fichiers suivants. Si un autre point reste incertain (colonnes de nombres impossibles à départager, lignes illisibles), **l'assistant d'import s'ouvre**, déjà pré-rempli : il suffit de vérifier.
 
 ## L'assistant d'import
 
@@ -59,7 +60,7 @@ Quand la détection automatique a un doute, l'assistant s'ouvre, en 4 étapes (i
 |---|---|---|
 | 1. Le fichier | Trouve la ligne des titres de colonnes, même après des lignes d'en-tête (« Relevé des opérations », n° de compte…) | Choisit la feuille Excel si besoin, corrige la ligne |
 | 2. Correspondance | Devine la colonne de chaque information (date, type, titre, quantité, prix unitaire **ou** montant total, frais) | Vérifie, corrige avec les menus |
-| 3. Types et titres | Classe les opérations (« Achat Comptant » → achat, « Coupons » → dividende, « Frais de garde » → ignorée) et cherche le **ticker Yahoo Finance** de chaque ISIN ou nom | Corrige une interprétation ou saisit un ticker introuvable |
+| 3. Types et titres | Classe les opérations (« Achat Comptant » → achat, « Coupons » → dividende, « Frais de garde » → ignorée) et cherche le **ticker Yahoo Finance** de chaque ISIN ou nom | Corrige une interprétation, choisit parmi les titres possibles ou tape un nom, un ticker ou un ISIN |
 | 4. Résultat | Montre les transactions converties et les lignes ignorées | Clique sur **Analyser ce portefeuille** (ou télécharge le fichier converti) |
 
 À tout moment, le bouton **« Ouvrir l'assistant d'import »** (barre latérale) permet de reprendre la lecture du fichier à la main.
@@ -69,15 +70,15 @@ Quand la détection automatique a un doute, l'assistant s'ouvre, en 4 étapes (i
 - **Montant total au lieu du prix unitaire** : prix = montant ÷ quantité. Si le montant est « net » (frais inclus) : achat = quantité × prix + frais, donc prix = (montant − frais) ÷ quantité ; vente = quantité × prix − frais.
 - **Quantité négative** : elle est rendue positive ; sans colonne « type », elle signifie une vente.
 - **Dividendes** : le montant total reçu est conservé, la quantité est mise à 0 (convention du projet).
-- **ISIN → ticker** : recherche sur le moteur de Yahoo Finance, en privilégiant la **Bourse du pays** de l'ISIN (FR → Paris « .PA », DE → Francfort « .DE », US → New York…). Pour un ETF irlandais ou luxembourgeois, une cotation en euros est privilégiée.
+- **ISIN → ticker** : annuaire du logiciel, puis moteur de recherche de Yahoo Finance et OpenFIGI ; la cotation dans la devise du fichier est prise si elle est écrite, sinon celle de la **Bourse du pays** de l'ISIN (FR → Paris « .PA », DE → Francfort « .DE », US → New York…). Pour un ETF irlandais ou luxembourgeois, une cotation en euros est privilégiée.
 
 ## Limites
 
 - Il faut un **historique d'opérations** (avec des dates) : une simple liste de positions ne permet pas de calculer les performances.
-- La recherche des tickers a besoin d'Internet ; un titre introuvable doit être saisi à la main.
+- Un titre absent de l'annuaire (société cotée depuis peu, fonds) est cherché en ligne ; s'il reste inconnu, l'utilisateur le nomme ou le suit au prix de l'opération.
 - Les frais de garde, virements et impôts sont ignorés (ils ne concernent pas un titre).
 - La conversion des devises utilise le taux de change du marché ; celui de la banque diffère légèrement (sa marge de change), d'où de petits écarts.
-- La vérification des prix et la recherche des tickers ont besoin d'Internet ; sans connexion, les prix sont gardés tels quels et c'est signalé.
+- La vérification des prix a besoin d'Internet ; sans connexion, les prix sont gardés tels quels et c'est signalé.
 - Un **PDF scanné** (photo ou scan papier) ne contient pas de texte : il est lu par reconnaissance de caractères si un moteur est installé (requirements-ocr.txt). Sinon, ou si rien n'est reconnu, le formulaire « Compléter l'opération » s'ouvre (voir plus bas).
 - Un fichier très inhabituel (deux tableaux d'opérations l'un sous l'autre, cellules fusionnées, tableau collé à un autre sans colonne vide) peut encore demander l'assistant.
 
@@ -103,6 +104,7 @@ Quand la détection automatique a un doute, l'assistant s'ouvre, en 4 étapes (i
 - **N'importe quel courtier : lecture par le contenu** (`src/lecture_pdf.py`). Si les intitulés ne sont pas reconnus, l'outil ne se fie plus à la mise en page : il repère le code ISIN (clé de contrôle), la date d'exécution (en chiffres ou en lettres, en français ou en anglais ; dates d'édition, de règlement et de valeur écartées), tous les nombres de la page, et cherche les trois qui vérifient **quantité × cours = montant brut** au centime près (ou quantité × cours ± frais = montant net). Les frais sont les nombres qui suivent « courtage, commission, frais, costs, TTF… », le sens vient des mots achat / vente / buy / sell / dividende. Plusieurs opérations sur une page : une par code ISIN. Exemple : « Buy 15 VANGUARD S&P 500 … at 85.12 EUR · Value 1,276.80 » → 15 × 85,12 = 1 276,80.
 - **Texte « codé »** : certains PDF s'affichent bien mais leur texte extrait est du charabia (police à encodage maison). C'est détecté, et la page est lue comme une image (reconnaissance de caractères).
 - **Formulaire « Compléter l'opération »** (`src/vues_pdf.py`) : si rien n'est sûr, pas de message d'erreur sec. Le formulaire propose ce qui a été trouvé : date probable, code ISIN et nom, sens, et pour la quantité, le prix unitaire et les frais la liste des nombres du document, chacun avec les mots qui l'entourent, la meilleure proposition déjà choisie (on peut taper une autre valeur). Une ligne « Contrôle : q × p = m » aide à vérifier. Rien n'est inventé. Il s'ouvre sur la page « Ajouter des opérations » et lors d'un envoi depuis la barre latérale.
+- **Quel titre ?** (`src/reconnaissance.py`, `src/vues_titres.py`) : ticker, code ISIN, nom même abrégé, code Bloomberg, Google ou Reuters. Un code qui désigne plusieurs titres est départagé par le libellé, puis la devise, puis la bourse écrite, puis les prix ; s'il reste un doute, le logiciel affiche la liste des titres possibles (carte « Quels sont ces titres ? ») et retient la réponse dans `data/base/memoire.csv`. Un fichier dont tout le reste est compris ne pose que cette question.
 - **Départage par le marché** : si plusieurs lectures sont cohérentes (quantité × cours = montant), celle dont le cours est à moins de 5 % du cours de clôture du jour (Yahoo Finance) remplace une lecture à plus de 15 %. Le formulaire affiche aussi ce cours de clôture.
 - **Modèles appris** : quand le formulaire est validé, le logiciel retient l'intitulé qui précède chaque valeur (« Nominal », « Px moyen »…) et le code du sens (« Sens : S » = vente) ; le prochain document du même type est lu tout seul. Fichier local `data/base/modeles_pdf.json`, sans montant ni nom en clair (vocabulaire haché).
 - **Intitulés au-dessus des valeurs** (colonnes sans traits de tableau) : la position des mots sur la page relie chaque valeur à son intitulé.

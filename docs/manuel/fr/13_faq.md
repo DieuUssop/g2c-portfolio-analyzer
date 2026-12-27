@@ -262,9 +262,9 @@ Inutile de tout renvoyer : avec [[Ajouter des opérations]], envoyez seulement l
 
 ### Comment ils sont traités
 
-- **Classe d'actifs** : Actions, Obligations, Or ou Monétaire, d'après le référentiel du projet, sinon la base locale. Un titre de classe inconnue est compté comme une action.
+- **Classe d'actifs** : Actions, Obligations, Or, Monétaire ou Cryptoactifs, d'après le référentiel du projet, sinon la base locale. Un titre de classe inconnue est compté comme une action.
 - **Obligations** : leur **duration** (si le référentiel la donne) sert à la sensibilité aux taux et au choc de taux.
-- **Or** : compté à part, « sans pays », dans l'analyse en transparence.
+- **Or et cryptoactifs** : comptés à part, « sans pays », dans l'analyse en transparence.
 - **Indices de référence** adaptés : emprunts d'État zone euro, obligations d'entreprises, monétaire €STR, ou mixtes 20/80, 60/40 et 80/20.
 - **Coupons** : à enregistrer comme des dividendes (type DIVIDENDE).
 

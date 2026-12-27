@@ -15,6 +15,7 @@ chaque morceau sur une seule ligne, sans indentation.
 """
 
 from html import escape
+from math import floor, log10
 
 from .langues import anglais, t
 from .theme import couleur
@@ -25,7 +26,9 @@ from .theme import couleur
 # est choisi dans la barre latérale)
 # ----------------------------------------------------------------------
 def euros(x, signe=False):
-    """1234.5 -> '1 235 €' (ou '+1 235 €' avec signe=True) ; en anglais '€1,235'."""
+    """1234.5 -> '1 235 €' (ou '+1 235 €' avec signe=True) ; en anglais '€1,235' ; « — » si le chiffre n'existe pas."""
+    if x != x:
+        return "—"
     if anglais():
         prefixe = "-" if x < 0 else ("+" if signe else "")
         return f"{prefixe}€{abs(x):,.0f}"
@@ -35,6 +38,8 @@ def euros(x, signe=False):
 
 def euros_cents(x, signe=False):
     """1234.5 -> '1 234,50 €' (montants d'espèces, frais : au centime) ; en anglais '€1,234.50'."""
+    if x != x:
+        return "—"
     if anglais():
         prefixe = "-" if x < 0 else ("+" if signe else "")
         return f"{prefixe}€{abs(x):,.2f}"
@@ -44,18 +49,24 @@ def euros_cents(x, signe=False):
 
 def pct(x, signe=True, decimales=2):
     """0.1234 -> '+12,34 %' ; en anglais '+12.34%'."""
+    if x != x:
+        return "—"
     texte = f"{x * 100:+.{decimales}f}" if signe else f"{x * 100:.{decimales}f}"
+    if not texte.strip("+-0."):                                    # jamais « -0,0 % »
+        texte = texte.lstrip("+-")
     return texte + "%" if anglais() else texte.replace(".", ",") + " %"
 
 
 def nombre(x, decimales=2):
     """1.234 -> '1,23' ; en anglais '1.23'."""
-    texte = f"{x:.{decimales}f}"
+    texte = f"{x:.{decimales}f}" if x == x else "—"
     return texte if anglais() else texte.replace(".", ",")
 
 
 def nombre_signe(x, decimales=1):
     """12.34 -> '+12,3' (points de pourcentage)."""
+    if x != x:
+        return "—"
     return f"{x:+.{decimales}f}" if anglais() else f"{x:+.{decimales}f}".replace(".", ",")
 
 
@@ -67,6 +78,11 @@ def nombre_lisible(x, decimales=6):
     if "." in texte and len(texte.split(".")[1]) == 1:
         texte += "0"
     return texte if anglais() else texte.replace(",", "\u202f").replace(".", ",")
+
+
+def decimales_prix(x):
+    """Décimales utiles pour le prix d'un titre : deux, ou assez pour garder trois chiffres sous 1 € (Jakarta : 0,00312 €)."""
+    return 2 if not x or x != x or abs(x) >= 1 else min(12, 2 - floor(log10(abs(x))))
 
 
 def tendance(x):
@@ -374,10 +390,11 @@ def chocs(lignes):
     """Une ligne par scénario (ou par groupe de titres) : son nom, une barre proportionnelle à la perte ou au gain, le chiffre ; au
     survol, l'autre chiffre. lignes : [dict(nom, detail, variation, montant, texte, sens)] ; texte : remplace la variation en % ;
     sens : « neutre » quand la barre n'est ni un gain ni une perte."""
-    borne = max((abs(l["variation"]) for l in lignes), default=0) or 1
+    borne = max((abs(l["variation"]) for l in lignes if l["variation"] == l["variation"]), default=0) or 1
+    largeur = lambda x: f"{abs(x) / borne * 100:.1f}%" if x == x else "0"
     return '<div class="chocs">' + "".join(
         f'<div class="choc {l.get("sens") or tendance(l["variation"])}"><span class="choc-nom">{escape(l["nom"])}<small>{escape(l["detail"])}</small></span>'
-        f'<b>{escape(l.get("texte") or pct(l["variation"], decimales=1))}</b><em>{escape(l["montant"])}</em><span class="choc-barre"><i style="width:{abs(l["variation"]) / borne * 100:.1f}%"></i></span></div>' for l in lignes) + "</div>"
+        f'<b>{escape(l.get("texte") or pct(l["variation"], decimales=1))}</b><em>{escape(l["montant"])}</em><span class="choc-barre"><i style="width:{largeur(l["variation"])}"></i></span></div>' for l in lignes) + "</div>"
 
 
 def tableau(entetes, lignes, textes=1, teintes=(), pied="", haut=False):

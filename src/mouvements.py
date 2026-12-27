@@ -61,15 +61,23 @@ def _trier(tableau):
     return t.sort_values(["date", "_ordre"], kind="stable").drop(columns="_ordre").reset_index(drop=True)
 
 
+def _titres(tickers):
+    """{ticker: code ISIN, ou le ticker s'il est inconnu} : le même titre peut figurer sous deux tickers (deux bourses, deux versions du logiciel)."""
+    from .reconnaissance import code_isin
+    return {tk: code_isin(tk) or tk for tk in set(tickers)}
+
+
 def _meme_operation(a, b):
     """Même titre, même type, même quantité et même argent, à 0,5 % près : le prix, le total frais compris (un relevé de
     compte ne sépare pas toujours les frais) ou le dividende net. Le même jour ; à cinq jours près pour une quantité qui
     n'appartient qu'à un ordre (« 0,344871 »), datée de l'exécution dans l'avis et de la valeur dans le relevé."""
-    if a["ticker"] != b["ticker"] or a["type"] != b["type"] or abs(a["quantite"] - b["quantite"]) > 1e-6:
+    if a["type"] != b["type"] or abs(a["quantite"] - b["quantite"]) > 1e-6:
         return False
     rare = abs(round(a["quantite"], 2) - a["quantite"]) > 1e-6
     if abs((a["date"] - b["date"]).days) > (5 if rare else 0):
         return False
+    if a["ticker"] != b["ticker"]:                                     # même titre sur une autre bourse : les prix sont en deux devises
+        return a["quantite"] > 0
 
     def proche(x, y, tolerance=TOLERANCE_PRIX, centimes=0.0):
         return abs(x - y) <= max(tolerance * max(abs(x), abs(y)), centimes, 1e-9)
@@ -83,10 +91,11 @@ def reperer_doublons(existant, nouvelles):
     """Série booléenne (index des nouvelles) : vrai si l'opération est déjà dans l'existant. Une opération existante ne
     compte qu'une fois : deux achats identiques le même jour dans un relevé restent deux achats."""
     restantes, deja = {}, []
+    titres = _titres([*existant["ticker"], *nouvelles["ticker"]])
     for _, e in existant.iterrows():
-        restantes.setdefault((e["ticker"], e["type"]), []).append(e)
+        restantes.setdefault((titres[e["ticker"]], e["type"]), []).append(e)
     for _, n in nouvelles.iterrows():
-        candidates = restantes.get((n["ticker"], n["type"]), [])
+        candidates = restantes.get((titres[n["ticker"]], n["type"]), [])
         pareilles = [(abs((c["date"] - n["date"]).days), k) for k, c in enumerate(candidates) if _meme_operation(n, c)]
         deja.append(bool(pareilles))
         if pareilles:
@@ -113,18 +122,18 @@ def controler(fusion, aujourdhui=None):
                         "message": "Quantité ou prix nul pour {titre}, le {date}.",
                         "valeurs": {"titre": ligne["nom"] or ligne["ticker"],
                                     "date": ligne["date"].strftime("%d/%m/%Y")}})
-    detenu = {}
+    detenu, titres = {}, _titres(fusion["ticker"])
     for _, ligne in _trier(fusion).iterrows():
-        signe = {"ACHAT": 1, "VENTE": -1}.get(ligne["type"], 0)
-        detenu[ligne["ticker"]] = detenu.get(ligne["ticker"], 0.0) + signe * ligne["quantite"]
-        if detenu[ligne["ticker"]] < -1e-6:
+        signe, titre = {"ACHAT": 1, "VENTE": -1}.get(ligne["type"], 0), titres[ligne["ticker"]]
+        detenu[titre] = detenu.get(titre, 0.0) + signe * ligne["quantite"]
+        if detenu[titre] < -1e-6:
             alertes.append({"bloquant": True, "ticker": ligne["ticker"], "date": ligne["date"],
                             "message": "Vente de {quantite} {titre} le {date}, mais seulement {detenu} détenu(s) "
                                        "à cette date.",
                             "valeurs": {"titre": ligne["nom"] or ligne["ticker"], "quantite": nombre_lisible(ligne["quantite"]),
                                         "date": ligne["date"].strftime("%d/%m/%Y"),
-                                        "detenu": nombre_lisible(detenu[ligne["ticker"]] + ligne["quantite"])}})
-            detenu[ligne["ticker"]] = 0.0
+                                        "detenu": nombre_lisible(detenu[titre] + ligne["quantite"])}})
+            detenu[titre] = 0.0
     return alertes
 
 

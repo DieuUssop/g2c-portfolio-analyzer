@@ -1,8 +1,10 @@
 """Chaque page du tableau de bord s'ouvre sans erreur, sans connexion, avec un marché simulé (cours inventés, toujours les mêmes).
 C'est le test qui voit tout de suite une page cassée ; il ne vérifie pas l'apparence."""
 
+import re
 import zlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -24,7 +26,7 @@ DEVISES = {".HK": "HKD", ".T": "JPY", ".SW": "CHF", ".L": "GBP", ".ST": "SEK", "
 
 
 def _devise(ticker):
-    return next((d for suffixe, d in DEVISES.items() if ticker.endswith(suffixe)), "EUR" if "." in ticker or ticker.startswith("^") else "USD")
+    return next((d for suffixe, d in DEVISES.items() if ticker.endswith(suffixe)), "EUR" if "." in ticker or ticker.startswith("^") or ticker.endswith("-EUR") else "USD")
 
 
 def _serie(ticker, jours):
@@ -89,6 +91,31 @@ def test_la_page_s_ouvre_en_anglais_et_en_clair(page, marche_simule):
     langues.MANQUANTS.clear()
     _ouvrir(page, langue="en", theme="clair")
     assert not langues.MANQUANTS, "Textes sans traduction : " + " | ".join(sorted(langues.MANQUANTS))
+
+
+@pytest.fixture
+def fichier_envoye(monkeypatch):
+    """AppTest ne sait pas déposer un fichier : la zone d'envoi de la barre latérale rend celui-ci."""
+    def deposer(texte, nom="releve.csv"):
+        fichier = SimpleNamespace(name=nom, getvalue=lambda: texte.encode("utf-8"))
+        monkeypatch.setattr("streamlit.file_uploader", lambda *_, key=None, **__: [fichier] if key == "fichiers_envoyes" else [])
+    return deposer
+
+
+@pytest.mark.parametrize("page", [p.cle for p in navigation.PAGES if p.cle != "manuel"])
+def test_un_portefeuille_ouvert_hier(page, marche_simule, fichier_envoye):
+    """Premier achat le dernier jour connu, et c'est du bitcoin : chaque page s'ouvre, et ce qui ne se mesure pas encore s'écrit « — », jamais « nan »."""
+    fichier_envoye(f"date,ticker,nom,type,quantite,prix,frais\n{FIN},BTC-EUR,Bitcoin,ACHAT,0.0125,62500,1.2\n")
+    textes = _textes(_ouvrir(page, vue_diversification="devise"))
+    assert "entete" in textes and not re.search(r"\bnan\b", textes), page
+
+
+def test_un_portefeuille_tout_en_cryptoactifs(marche_simule, fichier_envoye):
+    """Ni « rien à signaler », ni « vos fonds répartissent déjà l'argent » : la part de cryptoactifs est le premier constat."""
+    fichier_envoye("date,ticker,nom,type,quantite,prix,frais\n2025-03-01,BTC-EUR,Bitcoin,ACHAT,0.0125,62500,1.2\n")
+    assert "Cryptoactifs : 100 % du portefeuille" in re.sub(r"\s", " ", _textes(_ouvrir("ensemble")))                 # espaces insécables comprises
+    diversification = _textes(_ouvrir("diversification"))
+    assert "fonds répartissent déjà" not in diversification and "0 pays" not in diversification
 
 
 def test_affichage_essentiel(marche_simule):

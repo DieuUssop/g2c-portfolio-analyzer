@@ -59,3 +59,6 @@ how is my gain calculated;analyse-gain-total,formule-plus-values
 where is the world map;analyse-carte-monde,ecran-espaces,analyse-vue-ensemble
 what is the comfort zone;analyse-seuils-profil
 which sector earned me the most money;gestion-classe-secteur
+the app asks me to choose between several securities;import-titre-a-preciser
+how do I add bitcoin;import-crypto
+which exchanges are supported;import-titres-reconnus

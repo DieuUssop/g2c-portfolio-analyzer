@@ -10,7 +10,7 @@ portefeuille de l'espace personnel, pour la session sinon.
 import pandas as pd
 import streamlit as st
 
-from . import allocation, langues, simulation_achat
+from . import allocation, langues, reconnaissance, simulation_achat, vues_titres
 from . import interface as ui
 from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
 from .interface import euros, nombre, nombre_lisible, pct
@@ -54,7 +54,7 @@ def _allocation(res, cible, session_compte):
     positions = res["positions"]
     actuelle, enregistres = allocation.repartition_actuelle(positions), _objectifs_enregistres(cible, session_compte)
     defaut = allocation.cible_par_defaut(actuelle)
-    poches = [p for p in allocation.POCHES if p != "Autres" or p in actuelle.index]
+    poches = [p for p in allocation.POCHES if p not in ("Cryptoactifs", "Autres") or p in actuelle.index]
     objectifs = pd.Series({p: float(enregistres.get(p, defaut.get(p, 0.0))) for p in poches})
     with cadre("objectifs"):
         html(ui.titre_section(t("Vos objectifs"), t("Modifiez la colonne « Cible » ; un ETF MSCI World compte dans « Actions Monde »") if enregistres else
@@ -116,15 +116,21 @@ def _simulateur(res, contenu, analyser, profil):
         choix = [autre] + list(positions.sort_values("valeur", ascending=False).index)
         a, b, c = st.columns([3, 2, 1.4], vertical_alignment="bottom")
         titre = a.selectbox(t("Titre"), choix, index=1 if len(choix) > 1 else 0, key="simulation_titre",
-                            format_func=lambda tk: t("Autre titre (ticker Yahoo Finance)…") if tk == autre
+                            format_func=lambda tk: t("Autre titre…") if tk == autre
                             else f"{positions.at[tk, 'nom']} ({tk})")
         st.session_state.setdefault("simulation_montant", 1000.0)
         montant = b.number_input(t("Montant (€)"), min_value=0.0, step=100.0, format="%.0f", key="simulation_montant")
         ticker, nom = titre, None
         if titre == autre:
-            ticker = st.text_input(t("Ticker Yahoo Finance"), placeholder="CW8.PA, AAPL, PAEJ.PA…",
-                                   key="simulation_ticker").strip().upper()
-            nom = ticker
+            saisie = st.text_input(t("Nom, ticker ou ISIN"), placeholder="CW8.PA, AAPL, LVMH…", key="simulation_ticker").strip()
+            trouve = reconnaissance.reconnaitre(saisie, connus=positions.index) if saisie else {"statut": "", "ticker": "", "nom": ""}
+            ticker, nom = trouve["ticker"], trouve["nom"] or trouve["ticker"]
+            if trouve["statut"] in ("à vérifier", "introuvable"):
+                if vues_titres.choisir(saisie, trouve["choix"], "simulation", sans_cotation=False):
+                    st.rerun(scope="fragment")                                # le choix est retenu : la recherche le retrouve
+                ticker = ""
+            elif ticker:
+                st.caption(vues_titres.libelle(reconnaissance.un_choix(ticker, nom)))
         else:
             nom = positions.at[titre, "nom"]
         lancer = c.button(t("Simuler"), type="primary", key="simulation_lancer", width="stretch",

@@ -39,7 +39,7 @@ améliorée par les promotions suivantes.
    ne pas la remplacer par une base de test.
 4. **Jamais de valeur fausse en silence.** En cas de doute à l'import, ouvrir le formulaire
    « Compléter l'opération » ou afficher un avertissement plutôt que deviner.
-5. **Tout doit passer les tests** : `python -m pytest` (536 tests au 27/12/2026). Toute
+5. **Tout doit passer les tests** : `python -m pytest` (734 tests au 27/12/2026). Toute
    correction ou fonctionnalité ajoute au moins un test.
 6. **Pas de code en double** : une amélioration de lecture doit profiter à tous les chemins
    (PDF texte, PDF image, photo, CSV, Excel).
@@ -85,7 +85,7 @@ python diagnostic_pdf.py relevé.pdf --anonyme    # ce que l'application lit dan
 | `app.py` | Tableau de bord Streamlit : barre latérale, choix du portefeuille, analyse, puis UNE page à la fois (`VUES`) |
 | `main.py` | Analyse complète en ligne de commande (terminal, graphiques, rapport PDF) |
 | `lanceur.py` | Ouvre le tableau de bord dans une fenêtre d'application (utilisé par l'installateur) ; `options_fenetre` : fenêtre agrandie sous Windows (le bouton Aide n'est plus caché par la barre des tâches) |
-| `construire_annuaire.py` | Refait l'annuaire mondial des titres (`assets/annuaire.csv.gz`) à partir de FinanceDatabase (licence MIT) ; une ou deux fois par an |
+| `construire_annuaire.py` | Refait l'annuaire mondial des titres (`assets/annuaire.csv.gz`, 155 000 cotations) à partir de FinanceDatabase (licence MIT) ; une ou deux fois par an. Les codes ISIN dont le CUSIP désigne une obligation sont écartés |
 | `construire_base_titres.py` | Remplit la base locale hors connexion (`data/base/`) : titres et cours depuis 2015 |
 | `mettre_a_jour_titres.py` | Télécharge les listes officielles Euronext et Xetra vers `data/base/titres.csv` |
 | `diagnostic_pdf.py` | Montre ce que l'application lit dans un PDF (option `--anonyme`) |
@@ -101,7 +101,7 @@ python diagnostic_pdf.py relevé.pdf --anonyme    # ce que l'application lit dan
 | `analyse.py` | `analyse_complete` : toute l'analyse en une fonction (utilisée par app, main, rapport) |
 | `gain.py` | GAIN RÉEL : argent investi (maximum des apports nets), déjà récupéré, gain et pourcentage ; par période, par mois (`sur_periode`, `par_mois`) |
 | `metrics.py` | Indicateurs de performance et de risque (TWR, TRI, volatilité, VaR, Sharpe…) |
-| `market_data.py` | Cours de bourse (yfinance), caches, mode hors connexion |
+| `market_data.py` | Cours de bourse (yfinance), caches, mode hors connexion ; taux manquant : croisement par le dollar (`_completer_par_le_dollar`), parités officielles (`PARITES_FIXES`) |
 | `sources_secours.py` | Cours de secours BCE et Stooq si Yahoo ne répond pas |
 | `devises.py` | Titres en devises : conversion, effet marché / effet change |
 | `mouvements.py` | Ajout d'opérations, doublons, divisions et regroupements (`OPERATIONS_CONNUES`) |
@@ -132,8 +132,10 @@ python diagnostic_pdf.py relevé.pdf --anonyme    # ce que l'application lit dan
 
 | Fichier | Rôle |
 |---|---|
-| `base_titres.py` | Base locale des titres (ISIN, ticker, nom, classement), mémoire des titres reconnus |
-| `annuaire.py` | Annuaire mondial hors connexion (plus de 60 000 actions et ETF) : ISIN → ticker, nom, pays, secteur ; recherche par nom |
+| `reconnaissance.py` | RECONNAÎTRE UN TITRE : `reconnaitre(saisie, nom, devise)` → un titre sûr, ou les titres possibles (`choix`) ; noms remplacés (`RENOMMES`, `ISIN_REMPLACES`), surnoms, successeurs ; `retenir` garde la réponse de l'utilisateur |
+| `annuaire.py` | Annuaire mondial hors connexion (155 000 cotations d'actions et d'ETF, ADR et GDR compris) : ISIN, ticker ou nom → cotations, nom, pays, secteur ; noms abrégés, coupés ou sans accents |
+| `cryptos.py` | Cryptoactifs : « BTC », « Bitcoin », « ETH/EUR » → symbole de Yahoo ; classe « Cryptoactifs » |
+| `base_titres.py` | Base locale des titres (ISIN, ticker, nom, classement), mémoire des titres trouvés en ligne ou choisis par l'utilisateur (`memoire.csv`) |
 | `base_officielle.py` | Lecture des listes officielles Euronext et Xetra |
 | `classement.py` | Classe d'actifs, région, pays, secteur de chaque titre ; ETF PEA par swap |
 | `places.py` | TABLE UNIQUE des places de cotation : suffixe Yahoo → devise, pays, région, préfixes ISIN ; sous-unités (pence, cents ZAc, agorot ILA) |
@@ -165,6 +167,7 @@ python diagnostic_pdf.py relevé.pdf --anonyme    # ce que l'application lit dan
 | `vues_performance.py`, `vues_risque.py`, `vues_diversification.py` | Pages « Performance », « Risque », « Diversification » |
 | `vues_projection.py`, `vues_optimisation.py`, `vues_analyses.py` | Pages « Projection », « Optimisation », « Analyses avancées » (six analyses, `ANALYSES`) |
 | `vues_import.py`, `vues_mouvements.py`, `vues_pdf.py` | Assistant d'import, ajout d'opérations, formulaire « Compléter l'opération » |
+| `vues_titres.py` | « Lequel est le vôtre ? » : liste des titres possibles et champ « Un autre titre » (`choisir`, `choisir_plusieurs`) ; carte « Quels sont ces titres ? » quand un fichier est compris sauf ses titres (`preciser`) |
 | `vues_ligne.py` | Courbe d'une seule ligne (valeur, cours et PRU, comparaison à l'indice) : `portfolio.suivi_ligne`, page Performance |
 | `vues_bienvenue.py` | Carte « Bienvenue », portefeuille d'exemple, « Ce qu'il faut retenir » |
 | `vues_allocation.py` | Page « Allocation cible » et simulateur « Et si j'achetais… » |
@@ -204,6 +207,12 @@ Retirés le 27/12/2026, à supprimer s'ils sont encore là : `src/vues_conseil.p
   Tout code qui parcourt les tickers d'un fichier brut doit ignorer `ESPECES`. Les frais de compte
   diminuent le gain (flux d'apport sans valeur dans `historique`) ; le solde espèces n'est connu que
   si le fichier contient des versements (`Portfolio.solde_especes()` renvoie sinon `None`).
+- **Un titre n'est jamais choisi en silence** (`reconnaissance.py`). Un code ou un nom qui désigne plusieurs titres se départage dans
+  cet ordre : libellé du fichier, devise, bourse écrite, prix du jour ; s'il reste un doute, l'écran demande (`vues_titres.py`) et
+  la réponse est retenue pour ce code (et ce libellé, cette devise). Tout écran qui reçoit un titre passe par `reconnaitre`
+  et montre les `choix` au lieu d'une erreur. Un libellé vague (« Vente », « Stock », « Santé » : `vague`) ne départage rien. Action
+  ou certificat de New York (ADR) : demandé, un ADR peut valoir plusieurs actions. Société absorbée (`SUCCESSEURS`) : toujours demandé.
+  Une grande société change de nom ou de symbole : compléter `RENOMMES` ou `ISIN_REMPLACES`, avec un cas dans `tests/test_reconnaissance.py`.
 - **Titres saisis par leur ISIN** : `import_fichier.tickers_depuis_isin` les convertit en tickers Yahoo
   (sinon nom = ISIN et classement deviné) ; `analyse.analyse_complete` le refait par sécurité et
   `vues_transactions.reparer_isin` réécrit le fichier du portefeuille. Pour un ISIN français (ou un ETF
@@ -218,8 +227,10 @@ Retirés le 27/12/2026, à supprimer s'ils sont encore là : `src/vues_conseil.p
 - **Zones de confort** (`diversification.SEUILS`) : elles dépendent du profil ; un pays ou un secteur peut aussi peser son
   poids mondial plus une tolérance (un ETF monde n'est pas un défaut). Les constats décrivent et chiffrent (somme à
   investir ailleurs ou à déplacer) ; ils ne disent jamais quel titre acheter ou vendre.
-- **Même titre sur deux places** (Paris et Cboe Europe « .XC ») : `import_fichier.regrouper_cotations` ramène
-  la place secondaire (`SUFFIXES_SECONDAIRES`) sur la principale si les cours concordent (analyse).
+- **Même titre sur deux places** : deux tickers du même code ISIN (Shopify à New York et à Toronto) ne font qu'une ligne
+  (`reconnaissance.cotations_a_reunir`, `devises.ramener_a_une_cotation` : prix convertis au taux du jour) ; `mouvements` cherche
+  les doublons et les ventes non détenues par titre, pas par ticker. Cboe Europe (« .XC ») : `import_fichier.regrouper_cotations`
+  ramène la place secondaire (`SUFFIXES_SECONDAIRES`) sur la principale si les cours concordent.
 - **Vue « Tous mes comptes »** : lecture seule (`cible["type"] == "consolide"`) ; les versements, retraits et soldes
   saisis sont retirés du fichier réuni (un SOLDE remettrait à zéro les autres comptes) et le solde total est la
   somme des soldes de chaque compte (`consolidation.especes_totales`).
@@ -260,6 +271,17 @@ Retirés le 27/12/2026, à supprimer s'ils sont encore là : `src/vues_conseil.p
 - **Places de cotation** : une nouvelle place s'ajoute UNIQUEMENT dans `places.PLACES_COTATION` (devise, pays,
   région, préfixe ISIN) ; `tests/test_places.py` échoue si un suffixe de `import_fichier.SUFFIXES_YAHOO` ou un code
   de `import_fichier.PLACES` n'y figure pas. Johannesburg (ZAc) et Tel-Aviv (ILA) cotent en centièmes, comme Londres.
+  Casablanca, Tunis, Lima ou Lagos ne sont pas sur Yahoo Finance : le titre se suit au prix de l'opération.
+- **Week-ends** : un cryptoactif cote tous les jours ; Riyad, Doha ou Le Caire, le dimanche. `analyse.jours_de_bourse` ne garde que du
+  lundi au vendredi (plus le tout dernier jour connu) : avec les samedis et dimanches, la volatilité annualisée sur 252 jours serait
+  sous-estimée pour tout le portefeuille (13 % affichés au lieu de 16 % avec un seul euro de bitcoin).
+- **Prix minuscules** (action de Jakarta à 0,003 €, 0,00012345 bitcoin) : `interface.decimales_prix` en Python, `prix` et `precision`
+  dans `commun.js` ; jamais « 0,00 € ».
+- **Portefeuille ouvert hier** : ce qui ne se calcule pas encore s'écrit « — » (`pct`, `nombre`, `euros` de `interface.py` et
+  `rapport.py`), jamais « nan » ; la page Risque attend 20 jours de cotation (`synthese.JOURS_MIN`). `tests/test_pages.py`
+  ouvre chaque page avec un portefeuille d'un jour.
+- **Zone d'envoi** (`app.py`, clé `fichiers_envoyes`) : son libellé ne change pas tant qu'un fichier est là. Pour Streamlit, un
+  champ dont le texte change est un autre champ : passer en anglais effaçait le fichier envoyé.
 - **Actualités** : rien n'est téléchargé à l'ouverture (bouton « Mettre à jour ») ; seuls titre, source, date et lien
   sont affichés (droits d'auteur) ; tests avec des réponses fictives (`lire_yahoo`, `lire_texte`).
 - **Refontes visuelles (21 et 22/12/2026), règles gardées par `tests/test_refonte.py`** : 3 graisses de police (400,

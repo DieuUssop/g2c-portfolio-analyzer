@@ -262,9 +262,9 @@ No need to send everything again: with [[Add transactions]], upload only the new
 
 ### How they are treated
 
-- **Asset class**: Equities, Bonds, Gold or Money market, from the project's reference database, otherwise the local database. A security of unknown class is counted as an equity.
+- **Asset class**: Equities, Bonds, Gold, Money market or Crypto-assets, from the project's reference database, otherwise the local database. A security of unknown class is counted as an equity.
 - **Bonds**: their **duration** (if the reference database gives it) is used for interest-rate sensitivity and the rate shock.
-- **Gold**: counted separately, "without country", in the look-through analysis.
+- **Gold and crypto-assets**: counted separately, "without country", in the look-through analysis.
 - **Suitable benchmark indices**: euro-zone government bonds, corporate bonds, €STR money market, or mixed 20/80, 60/40 and 80/20.
 - **Coupons**: to be recorded as dividends (DIVIDENDE type).
 

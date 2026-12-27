@@ -35,8 +35,9 @@ from scipy.cluster.hierarchy import fcluster, leaves_list, linkage
 from scipy.spatial.distance import squareform
 
 from . import composition_etf as ce
+from . import cryptos
 
-SANS_PAYS = "Sans pays (or)"
+SANS_PAYS = "Sans pays"                    # or, cryptoactifs
 NON_CLASSE = "Non classé"
 REGIONS_FONDS = {"Monde", "Monde (ETF)", "Zone euro", "Émergents"}
 SEUIL_BLOC = 0.7                 # corrélation à partir de laquelle deux titres forment un même « pari »
@@ -77,9 +78,9 @@ def transparence(positions):
         nom = p.get("nom", ticker)
         devise_cot = p.get("devise", "EUR")
         base = {"ticker": ticker, "nom": nom, "classe": classe}
-        if classe == "Or":
+        if classe in ("Or", cryptos.CLASSE):
             lignes.append({**base, "pays": SANS_PAYS, "region": SANS_PAYS, "secteur": None,
-                           "devise": "Or", "poids": w, "indice": None})
+                           "devise": classe, "poids": w, "indice": None})
             continue
         indice = (p.get("indice") if p.get("indice") in ce.PAYS_PAR_INDICE else None) or \
             (ce.indice_suivi(ticker, nom) if (_est_un_fonds(ticker, p) or classe == "Obligations") else None)
@@ -392,9 +393,10 @@ def correlations_par_groupe(rendements, poids, groupes):
     return tableau.corr(), poids_groupes
 
 
-def diversification(prix_hist, positions):
-    """Tous les indicateurs de diversification réelle."""
-    tickers = [t for t in positions.index if t in prix_hist.columns]
+def diversification(prix_hist, positions, sans=()):
+    """Tous les indicateurs de diversification réelle. sans : les titres sans cotation, dont le prix saisi ne bouge pas : les compter
+    parmi les lignes qui amortissent les baisses serait faux."""
+    tickers = [t for t in positions.index if t in prix_hist.columns and t not in sans]
     poids = (positions["valeur"] / positions["valeur"].sum()).reindex(tickers)
     rendements = rendements_quotidiens(prix_hist, tickers)
     rendements = rendements.loc[:, rendements.std() > 0]
