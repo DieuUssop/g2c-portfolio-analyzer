@@ -1,106 +1,79 @@
 """
-fond_de_carte.py — Contours des pays pour la carte du monde, utilisables HORS CONNEXION.
+fond_de_carte.py — Contours des pays pour la carte du monde, fournis avec le logiciel (aucune connexion).
 
-Par défaut, Plotly télécharge le fond de carte sur Internet à chaque affichage :
-sans connexion, la carte resterait vide. On garde donc une copie locale des
-contours des pays (Natural Earth, domaine public, échelle 1:110 000 000) dans
-data/base/pays.geojson.
+assets/pays.geojson.gz : Natural Earth, échelle 1:110 000 000, domaine public ; un contour par pays (identifiant : code ISO
+à 3 lettres), coordonnées arrondies à 0,1 degré (40 Ko). L'Antarctique est retirée, et la France est réduite à la
+métropole : sinon une action française colorerait aussi la Guyane, en Amérique du Sud.
 
-Ce fichier est téléchargé une seule fois, avec Internet :
-    - par construire_base_titres.py (construction de la base) ;
-    - par fabriquer_installateur.ps1 (version installée) ;
-    - ou automatiquement par le tableau de bord, la première fois qu'il en a besoin.
-Les coordonnées sont arrondies (≈ 1 km) pour alléger le fichier (≈ 400 Ko).
+La projection est « Natural Earth » (Tom Patterson, 2008) : les pays gardent à peu près leur forme et leur taille, au
+contraire de Mercator, qui gonfle le Canada et la Russie. Le résultat est un tracé SVG par pays, calculé une seule fois.
 """
 
+import functools
+import gzip
 import json
-import urllib.request
+from math import radians
+from pathlib import Path
 
-from . import base_titres
-
-SOURCES = [
-    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson",
-    "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_110m_admin_0_countries.geojson",
-]
-EXCLUS = {"ATA"}                    # Antarctique : prend de la place, aucune bourse
-# Territoires d'outre-mer dessinés avec leur pays dans Natural Earth (la Guyane fait partie du
-# polygone « France ») : on ne garde que la partie métropolitaine, sinon une action française
-# colore aussi l'Amérique du Sud. Pays -> (longitude min, longitude max) de la partie gardée.
-METROPOLE = {"FRA": (-10, 20)}
+FICHIER = Path(__file__).resolve().parent.parent / "assets" / "pays.geojson.gz"
+LARGEUR = 10_000                                             # unités du dessin : des entiers, plus courts que des décimales
+NORD, SUD = 84.0, -57.0
+POINTS = {"HKG": (114.2, 22.3), "SGP": (103.8, 1.35)}        # trop petits pour avoir un contour à cette échelle
+ZONES = {"europe": (-13, 35, 36, 70.5), "ameriques": (-128, -56, -34, 60), "asie": (62, -45, 178, 54)}    # ouest, sud, est, nord
 
 
-def _centre(polygone):
-    """Longitude moyenne du contour extérieur d'un polygone."""
-    points = polygone[0]
-    return sum(p[0] for p in points) / len(points)
+def _brut(lon, lat):
+    """Projection Natural Earth I, en radians (polynôme de Šavrič, Jenny, Patterson et al., 2011)."""
+    l, p = radians(lon), radians(lat)
+    p2 = p * p
+    p4 = p2 * p2
+    return (l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4))),
+            p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4))))
 
 
-def _sans_outre_mer(code, geometrie):
-    if code not in METROPOLE or geometrie["type"] != "MultiPolygon":
-        return geometrie
-    mini, maxi = METROPOLE[code]
-    gardes = [p for p in geometrie["coordinates"] if mini <= _centre(p) <= maxi]
-    return {"type": "MultiPolygon", "coordinates": gardes} if gardes else geometrie
+ECHELLE = LARGEUR / (2 * _brut(180, 0)[0])
+HAUTEUR = round((_brut(0, NORD)[1] - _brut(0, SUD)[1]) * ECHELLE)
 
 
-def chemin():
-    return base_titres._dossier() / "pays.geojson"
+def projeter(lon, lat):
+    """Longitude et latitude -> position dans le dessin (x vers la droite, y vers le bas)."""
+    x, y = _brut(lon, min(max(lat, SUD), NORD))
+    return round(LARGEUR / 2 + x * ECHELLE), round((_brut(0, NORD)[1] - y) * ECHELLE)
 
 
-def _arrondir(coordonnees, decimales=2):
-    if isinstance(coordonnees, (int, float)):
-        return round(coordonnees, decimales)
-    return [_arrondir(c, decimales) for c in coordonnees]
+def _trace(geometrie):
+    """Un tracé SVG en coordonnées relatives, et le milieu du plus grand morceau (pour y poser la bulle)."""
+    morceaux = geometrie["coordinates"] if geometrie["type"] == "MultiPolygon" else [geometrie["coordinates"]]
+    trace, plus_grand, milieu = [], -1, (0, 0)
+    for morceau in morceaux:
+        for anneau in morceau:
+            points = [projeter(*c[:2]) for c in anneau]
+            x, y = points[0]
+            pas = [f"M{x} {y}l"]
+            for a, b in points[1:-1]:
+                if (a, b) != (x, y):
+                    pas.append(f"{a - x} {b - y}")
+                    x, y = a, b
+            trace.append(pas[0] + " ".join(pas[1:]) + "z")
+        xs, ys = zip(*(projeter(*c[:2]) for c in morceau[0]))
+        surface = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if surface > plus_grand:
+            plus_grand, milieu = surface, ((max(xs) + min(xs)) // 2, (max(ys) + min(ys)) // 2)
+    return "".join(trace), milieu
 
 
-def simplifier(geojson):
-    """Garde le code ISO-3 (identifiant) et le nom de chaque pays, coordonnées arrondies."""
-    pays = []
-    for f in geojson.get("features", []):
-        prop = f.get("properties", {})
-        code = prop.get("ADM0_A3") or prop.get("ISO_A3") or prop.get("iso_a3") or f.get("id")
-        if not code or code in EXCLUS or code == "-99":
-            continue
-        pays.append({"type": "Feature", "id": code, "properties": {"nom": prop.get("NAME") or prop.get("name", "")},
-                     "geometry": _sans_outre_mer(code, {"type": f["geometry"]["type"],
-                                                         "coordinates": _arrondir(f["geometry"]["coordinates"])})})
-    return {"type": "FeatureCollection", "features": pays}
-
-
-def telecharger(delai=20):
-    """Télécharge et enregistre le fond de carte. Renvoie True si c'est fait."""
-    for url in SOURCES:
-        try:
-            demande = urllib.request.Request(url, headers={"User-Agent": "portfolio_tracker"})
-            with urllib.request.urlopen(demande, timeout=delai) as reponse:
-                donnees = simplifier(json.loads(reponse.read().decode("utf-8")))
-            if len(donnees["features"]) < 100:
-                continue
-            chemin().parent.mkdir(parents=True, exist_ok=True)
-            temporaire = chemin().with_suffix(".tmp")
-            temporaire.write_text(json.dumps(donnees, separators=(",", ":")), encoding="utf-8")
-            temporaire.replace(chemin())
-            return True
-        except Exception:
-            continue
-    return False
-
-
-_CACHE = {}
-
-
-def charger(telecharger_si_absent=True):
-    """Le fond de carte (dict GeoJSON), ou None s'il n'est pas disponible."""
-    fichier = chemin()
-    if not fichier.exists() and telecharger_si_absent and not _CACHE.get("essai"):
-        _CACHE["essai"] = True                       # un seul essai par session
-        telecharger(delai=8)
-    if not fichier.exists():
+@functools.lru_cache(maxsize=1)
+def dessin():
+    """{"cadre": [largeur, hauteur], "pays": {code ISO: (tracé SVG, milieu)}, "zones": {nom: [x, y, l, h]}} ; None si le fichier manque.
+    Le tracé est vide pour Hong Kong et Singapour, dessinés comme un point."""
+    if not FICHIER.exists():
         return None
-    cle = (str(fichier), fichier.stat().st_mtime)
-    if _CACHE.get("cle") != cle:
-        donnees = json.loads(fichier.read_text(encoding="utf-8"))
-        for f in donnees.get("features", []):          # fichiers téléchargés avant cette correction
-            f["geometry"] = _sans_outre_mer(f.get("id"), f["geometry"])
-        _CACHE["cle"], _CACHE["donnees"] = cle, donnees
-    return _CACHE["donnees"]
+    contours = json.loads(gzip.decompress(FICHIER.read_bytes()).decode("utf-8"))
+    pays = {f["id"]: _trace(f["geometry"]) for f in contours["features"]}
+    pays.update({iso: ("", projeter(*lieu)) for iso, lieu in POINTS.items()})
+    zones = {"monde": [0, 0, LARGEUR, HAUTEUR]}
+    for nom, (ouest, sud, est, nord) in ZONES.items():
+        xs = [projeter(lon, lat)[0] for lon in (ouest, est) for lat in (sud, (sud + nord) / 2, nord)]
+        haut, bas = projeter(0, nord)[1], projeter(0, sud)[1]
+        zones[nom] = [min(xs), haut, max(xs) - min(xs), bas - haut]
+    return {"cadre": [LARGEUR, HAUTEUR], "pays": pays, "zones": zones}

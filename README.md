@@ -4,34 +4,32 @@ Projet réalisé dans le cadre du Master G2C (Gestion d'actifs, Contrôle des ri
 Destiné à tous les étudiants de l'IAE Caen (et à leurs enseignants), pas seulement au Master G2C.
 
 
-Outil en Python qui lit l'historique des transactions d'un portefeuille (achats, ventes,
-dividendes), le valorise aux cours de marché et calcule les indicateurs de performance et
-de risque utilisés par les professionnels de la gestion. Les résultats sont présentés dans
-un tableau de bord web interactif et dans un rapport PDF généré automatiquement.
+Le logiciel lit l'historique des opérations d'un portefeuille (relevés et avis d'opéré de n'importe
+quel courtier, fichier CSV ou Excel, photo), le valorise aux cours de marché et répond à cinq
+questions : combien ai-je gagné, où est mon argent, est-il bien réparti, combien puis-je perdre, et
+que faire du prochain versement ? Tout se passe sur l'ordinateur : rien n'est envoyé en ligne, hormis
+la demande des cours de bourse.
 
 ## Fonctionnalités
 
-| Domaine | Ce que fait l'outil |
+| Domaine | Ce que fait le logiciel |
 |---|---|
-| **Suivi** | PRU, plus-values latentes (titres détenus) et réalisées (titres vendus) affichées séparément, frais de transaction par ligne, **espèces** (versements, retraits, frais de compte et prélèvements lus dans les relevés ; solde espèces modifiable au crayon puis tenu à jour automatiquement, solde négatif refusé ; valeur du compte) ; titres mal reconnus signalés et corrigeables au crayon ; « Signaler un problème » : message libre envoyé par e-mail ; courbe d'une seule ligne (valeur, cours avec achats / ventes et PRU, comparaison à l'indice), dividendes (brut, retenues à la source, net ; par année et **estimation des 12 prochains mois**), **comparaison avec un Livret A**, **allocation cible** et répartition du prochain versement, simulateur **« Et si j'achetais… »**, **plusieurs comptes** (PEA, CTO, assurance-vie) et vue **« Tous mes comptes »**, export **Excel** en un clic, **journal des modifications** et annulations successives, **sauvegardes automatiques** chiffrées, mode **Essentiel / Expert**, carte de bienvenue et encadré **« Ce qu'il faut retenir »**, frais, valorisation quotidienne, titres en devises étrangères convertis en euros avec **effet marché / effet change** séparés ; divisions d'actions oubliées détectées (Yahoo Finance) et ajustées après confirmation ; titres reçus sans prix (scission) signalés |
-| **Actualités** | Onglet « Actualités » : articles récents sur les sociétés détenues ou suivies (Yahoo Finance, Google Actualités, titre et lien seulement), **liste de surveillance**, **alertes de cours** vérifiées à l'ouverture, fiche société, agenda des résultats et dividendes ; opérations (achats, ventes, dividendes, versements) marquées sur la courbe d'évolution ; une quarantaine de places de cotation (Séoul, Taïwan, Inde, Johannesburg…) avec leur devise et leur pays |
-| **Performance** | Rendement réel (gain ÷ coût d'achat des titres), TRI, le même argent placé dans l'indice ou sur un Livret A, performance des titres par année civile |
-| **Risque** | Volatilité, maximum drawdown, VaR historique, loi normale et Cornish-Fisher, CVaR ; distribution des rendements comparée à la loi normale (asymétrie, kurtosis, test de Jarque-Bera) ; corrélations |
-| **Performance relative** | Ratios de Sharpe et de Sortino, bêta, alpha de Jensen, tracking error, ratio d'information |
-| **Optimisation** | Markowitz : variance minimale, Sharpe maximal, frontière efficiente, droite de marché des capitaux ; « Répartitions comparées » (ce qu'il faudrait changer, titre par titre et par classe d'actifs, avec les montants) |
-| **Projection** | Simulation de Monte-Carlo (loi normale ou bootstrap historique), versements mensuels, objectif, nuage de points par tranche de probabilité ; distribution de la valeur finale (zone de 90 %, probabilités, échelle logarithmique) |
-| **Conseil patrimonial** | Fiscalité comparée CTO / PEA / assurance-vie (taux 2026) ; stress tests (5 crises historiques et chocs hypothétiques) |
-| **Gestion d'actifs** | Performance par classe d'actifs et par secteur (gain, rendement et contribution, méthode de Dietz modifiée) ; attribution de performance de Brinson-Fachler face au MSCI ACWI (lissage de Cariño) ; budget de risque et parité des risques ; backtest de stratégies de rééquilibrage et d'investissement progressif |
-| **Restitution** | Tableau de bord Streamlit en 4 espaces (analyse, conseil patrimonial, gestion d'actifs, manuel et aide), mode clair / nuit, version en ligne de commande, rapport PDF de synthèse |
-| **Manuel et assistant** | Manuel complet (13 chapitres, plus de 300 fiches, français et anglais, aussi en Word et PDF) ; assistant « Poser une question » hors connexion, sans IA générative, aussi accessible depuis toutes les pages par la bulle « Aide » en bas à droite : recherche tolérante aux fautes et aux synonymes, réponses avec les chiffres du portefeuille, aveu honnête quand rien ne correspond, journal local des questions sans réponse |
-| **Langues** | Tableau de bord disponible en français et en anglais (sélecteur FR / EN dans la barre latérale) ; le rapport PDF et la version en ligne de commande restent en français |
-| **Import libre** | Fichier CSV, Excel ou PDF (relevé, avis d'opéré) quelconque (export de banque ou de courtier, tableau personnel, même sans ligne de titres) : colonnes reconnues par leur nom, leur contenu et la cohérence des chiffres, codes ISIN, tickers Bloomberg / Google / Reuters et tickers sans place de cotation convertis en tickers Yahoo, prix vérifiés avec les cours du jour et reconvertis dans la devise du titre ; avis d'opéré PDF de n'importe quel courtier lus par leur contenu (ISIN, date, quantité × cours = montant), texte « codé », scans, photos et captures d'écran (JPG, PNG : feuille redressée, ombres retirées, plan B « 4 coins ») lus par reconnaissance de caractères, formulaire pré-rempli si rien n'est sûr, qui apprend la mise en page pour la fois suivante ; départage par les cours du marché, contrôles après lecture, relevé de portefeuille, PDF protégé, plusieurs fichiers d'un coup, divisions d'actions ; assistant d'import en cas de doute — voir docs/GUIDE_IMPORT.md |
-| **Hors connexion** | Base locale de plusieurs milliers de titres (grands indices mondiaux, ETF, indices, taux de change) avec leurs cours depuis 2015 ; mémoire des titres reconnus (ISIN, noms) ; l'application et l'import de fichiers fonctionnent sans Internet — voir docs/GUIDE_HORS_CONNEXION.md |
-| **Espace personnel** | Comptes utilisateurs ; portefeuilles enregistrés chiffrés avec le mot de passe (PBKDF2 + AES), lisibles par leur seul propriétaire ; changement de mot de passe, suppression du compte (RGPD) |
-| **Expositions** | Analyse en transparence (ETF répartis selon leur indice) : carte du monde, pays, secteurs, devise réelle, concentration (règle 5/10/40), sensibilité aux taux, diversification réelle (blocs de titres corrélés, ratio de diversification) ; diagnostic vert / orange / rouge avec risques et pistes, selon le profil — voir docs/GUIDE_EXPOSITIONS.md |
-| **Indices de référence** | 14 indices : actions (monde, États-Unis, Europe, France, émergents), obligations, monétaire (€STR) et mixtes 20/80, 60/40, 80/20 calculés par l'outil |
-| **Mise à jour** | Ajout de nouvelles opérations sans renvoyer tout l'historique (avis d'opéré PDF, Excel, CSV, saisie manuelle), doublons détectés, contrôles ; suppression ou correction de n'importe quelle opération (onglet Transactions) ; annulation de la dernière modification |
-| **Fiabilité** | 391 tests automatiques, contrôle croisé du gain total, base cumulative hors ligne |
+| **Gain réel** | Ce que l'investisseur a vraiment gagné, en euros et en pourcentage de l'argent qu'il a mis, le même chiffre partout : depuis le début, sur la période choisie, mois par mois, année par année, par titre, par classe d'actifs et par secteur |
+| **Lecture des documents** | Avis d'opéré de n'importe quelle banque lus par leur contenu, sans règle par banque : vocabulaire en neuf langues ou familles de langues, puis vérification par le calcul (quantité × cours = brut, brut ± frais = net). Relevés de compte DEGIRO et Trade Republic, relevés de coupons, taxe sur les transactions ; relevés PDF, exports CSV et Excel sans modèle imposé, PDF scannés, photos et captures d'écran (reconnaissance de caractères). Au moindre doute, un formulaire pré-rempli s'ouvre : rien n'est enregistré en silence. Voir docs/GUIDE_IMPORT.md |
+| **Titres** | Annuaire mondial de plus de 60 000 actions et ETF fourni avec le logiciel (ISIN, pays, secteur), une quarantaine de places de cotation avec leur devise, titres non cotés suivis à un prix saisi |
+| **Positions** | Liste triable avec la courbe de chaque titre, PRU, plus-value, poids ; titres vendus, dividendes reçus et attendus, effet du change séparé de l'effet des marchés |
+| **Performance** | Le même argent placé dans l'indice ou sur un Livret A, aux mêmes dates ; calendrier des gains ; opérations posées sous la courbe ; mesures de gérant (bêta, alpha de Jensen, tracking error, ratio d'information) |
+| **Diversification** | Chaque ETF réparti selon l'indice qu'il suit : carte du monde, pays, secteurs, monnaies ; repères comparés à une zone de confort et au marché mondial, avec la somme qu'il faudrait pour y revenir ; répartition du prochain versement ; corrélations. Voir docs/GUIDE_EXPOSITIONS.md |
+| **Risque** | VaR historique, loi normale et Cornish-Fisher, CVaR, Sharpe, Sortino, distribution des rendements, cent jours de bourse du pire au meilleur |
+| **Décider** | Allocation cible et simulateur « Et si j'achetais… », projection de Monte-Carlo, optimisation de Markowitz |
+| **Analyses avancées** | Cinq crises rejouées et chocs hypothétiques, attribution de Brinson-Fachler, budget de risque et parité des risques, comparaison de stratégies, éligibilité au PEA |
+| **Actualités** | Articles sur les sociétés détenues ou suivies (titre et lien seulement), liste de surveillance, alertes de cours vérifiées à l'ouverture, agenda des résultats et des dividendes |
+| **Comptes** | Portefeuilles chiffrés avec le mot de passe (PBKDF2 et AES), plusieurs comptes réunis dans « Tous mes comptes », journal des modifications, annulations successives, sauvegardes hebdomadaires |
+| **Exports** | Rapport PDF, classeur Excel, opérations en CSV |
+| **Hors connexion** | Base locale de plusieurs milliers de titres avec leurs cours depuis 2015 : voir docs/GUIDE_HORS_CONNEXION.md |
+| **Aide** | Manuel de 13 chapitres (écran, Word et PDF) et assistant hors connexion, sans IA générative, depuis toutes les pages |
+| **Affichage** | Français et anglais, mode nuit (par défaut) et mode clair, pages essentielles ou toutes les pages |
+| **Fiabilité** | 536 tests automatiques ; le gain est calculé par deux méthodes indépendantes |
 
 ## Reprendre le projet (promotions suivantes)
 
@@ -65,12 +63,13 @@ python -m pip install -r requirements-photos.txt    # facultatif : clic sur les 
 python -m streamlit run app.py                      # tableau de bord web
 python main.py                                      # analyse de data/transactions.csv
 python main.py data/transactions_mondial.csv        # analyse d'un autre portefeuille
+python construire_annuaire.py                       # refait l'annuaire mondial des titres (une ou deux fois par an)
 python generer_portefeuille_mondial.py              # crée le fonds actions monde (69 titres)
 python generer_portefeuille_diversifie.py           # crée le portefeuille diversifié (50 lignes, depuis 2017)
 python construire_base_titres.py                    # base locale hors connexion (≈ 1 h, une fois)
 python construire_base_titres.py --mise-a-jour      # ajoute les derniers cours (quelques minutes)
 python mettre_a_jour_titres.py                      # listes officielles Euronext et Xetra (quelques minutes)
-python -m pytest                                    # lance les 391 tests
+python -m pytest                                    # lance les 536 tests
 ```
 
 Python 3.11 ou plus récent est nécessaire, ainsi qu'une connexion Internet pour l'installation.
@@ -106,7 +105,7 @@ Le fichier `data/referentiel.csv` associe à chaque ticker sa région, son secte
                          \                     |                     /
                           +---------  src/analyse.py  --------------+
                                             |
-      portfolio.py · market_data.py · devises.py · metrics.py · optimisation.py · simulation.py
+      portfolio.py · gain.py · market_data.py · devises.py · metrics.py · expositions.py · diversification.py
 ```
 
 Les modules de calcul ne dépendent ni de la source des données ni de l'affichage : ils sont
@@ -114,76 +113,25 @@ testés isolément. `app.py` et `main.py` ne font qu'**afficher** les résultats
 
 ```
 portfolio_tracker/
-├── app.py                           # tableau de bord web (Streamlit)
-├── main.py                          # version en ligne de commande + rapport PDF
-├── generer_transactions.py          # enrichit data/transactions.csv (vrais cours et dividendes)
-├── generer_portefeuille_mondial.py  # fonds actions monde : 69 titres, 8 devises
-├── generer_portefeuille_diversifie.py # portefeuille diversifié : actions, obligations, or
-├── lancer_tableau_de_bord.bat       # raccourcis Windows
-├── lancer_analyse.bat
-├── construire_base_titres.py · construire_base.bat  # base locale de titres (hors connexion)
-├── mettre_a_jour_titres.py · mettre_a_jour_titres.bat  # listes officielles Euronext / Xetra
-├── lanceur.py                       # ouvre le tableau de bord (raccourci, .bat), sur cet ordinateur uniquement
-├── fabriquer_installateur.bat/.ps1  # fabrique l'installateur Windows (Python embarqué + Inno Setup)
-├── installateur/portfolio_tracker.iss  # recette de l'installateur (Inno Setup)
-├── exporter_manuel.py               # versions Word et PDF du manuel (pandoc, LibreOffice)
-├── requirements.txt · pytest.ini · .gitignore
-├── data/
-│   ├── transactions.csv             # portefeuille du particulier
-│   ├── transactions_mondial.csv     # fonds actions monde (créé par le script)
-│   ├── transactions_diversifie.csv  # portefeuille diversifié multi-actifs (créé par le script)
-│   ├── referentiel.csv              # région, secteur, pays, classe d'actifs, duration de chaque titre
-│   ├── base/                        # base locale : titres.csv, memoire.csv, cours/ (32 paquets .npz)
-│   └── comptes/                     # espaces personnels chiffrés (jamais publiés sur GitHub)
+├── app.py                  # tableau de bord web (Streamlit) : une page affichée à la fois
+├── main.py                 # version en ligne de commande et rapport PDF
 ├── src/
-│   ├── config.py                    # réglages (indice, taux sans risque, VaR, poids max, projection)
-│   ├── portfolio.py                 # transactions, PRU, plus-values, historique jour par jour
-│   ├── market_data.py               # cours Yahoo Finance, complétés par la base locale hors ligne
-│   ├── indices.py                   # indices de référence (actions, obligations, monétaire, mixtes)
-│   ├── composition_etf.py           # composition par pays et secteurs des indices suivis par les ETF
-│   ├── expositions.py               # expositions en transparence, corrélations, diagnostic
-│   ├── fond_de_carte.py             # contours des pays (carte du monde hors connexion)
-│   ├── ocr.py                       # reconnaissance de caractères des PDF « image »
-│   ├── mouvements.py                # ajout de nouvelles opérations (doublons, contrôles, fusion)
-│   ├── base_titres.py               # base locale de titres, cours depuis 2015 et mémoire des titres
-│   ├── devises.py                   # détection des devises et conversion en euros
-│   ├── metrics.py                   # TWR, TRI, volatilité, drawdown, Sharpe, bêta, VaR...
-│   ├── optimisation.py              # Markowitz (SciPy, SLSQP)
-│   ├── simulation.py                # Monte-Carlo
-│   ├── fiscalite.py                 # CTO, PEA, assurance-vie (taux 2026)
-│   ├── stress.py                    # stress tests historiques et hypothétiques
-│   ├── attribution.py               # attribution de Brinson-Fachler
-│   ├── budget_risque.py             # contributions au risque, parité des risques
-│   ├── backtest.py                  # stratégies de rééquilibrage, DCA
-│   ├── extensions.py                # calcule les analyses ci-dessus (main.py, PDF)
-│   ├── analyse.py                   # enchaînement complet de l'analyse
-│   ├── graphiques.py                # graphiques matplotlib (rapport PDF)
-│   ├── graphiques_interactifs.py    # graphiques Plotly (tableau de bord)
-│   ├── interface.py                 # éléments visuels du tableau de bord
-│   ├── import_fichier.py            # lecture libre des fichiers (correspondance, ISIN -> ticker)
-│   ├── vues_import.py               # assistant d'import du tableau de bord
-│   ├── coffre.py                    # empreinte des mots de passe et chiffrement (PBKDF2, Fernet)
-│   ├── comptes.py                   # comptes utilisateurs et espaces personnels chiffrés
-│   ├── vues_expositions.py          # onglet « Expositions »
-│   ├── vues_mouvements.py           # page « Ajouter des opérations »
-│   ├── vues_compte.py               # connexion, « Mon espace », page « Mon compte »
-│   ├── langues.py                   # choix de la langue (FR / EN) et fonctions de traduction
-│   ├── traductions.py               # dictionnaire français -> anglais du tableau de bord
-│   ├── vues_conseil.py              # espace « Conseil patrimonial » du tableau de bord
-│   ├── vues_gestion.py              # espace « Gestion d'actifs » du tableau de bord
-│   ├── vues_transactions.py         # onglet « Transactions » : consulter, supprimer, corriger
-│   ├── vues_manuel.py               # espace « Manuel et aide » (assistant, sommaire)
-│   ├── manuel.py                    # lecture du manuel et moteur de recherche de l'assistant
-│   ├── lecture_pdf.py               # lecture des avis d'opéré PDF par leur contenu (tous courtiers)
-│   ├── vues_pdf.py                  # formulaire « Compléter l'opération » (PDF non reconnu)
-│   ├── classement.py                # classe d'actifs, région, secteur (ETF selon l'indice suivi, PEA par swap)
-│   ├── images.py                    # photos et captures d'écran : redressement, éclairage, taille
-│   ├── lecture.py                   # phrases de lecture automatique des graphiques
-│   ├── theme.py                     # mode clair / nuit
-│   └── rapport.py                   # rapport PDF (reportlab)
-├── assets/style.css · assets/icone.ico · .streamlit/config.toml   # apparence du tableau de bord
-├── tests/                           # 391 tests automatiques (pytest)
-└── docs/                            # guides pas à pas ; docs/manuel/ : le manuel (fr, en, Word, PDF)
+│   ├── analyse.py          # enchaînement complet de l'analyse
+│   ├── portfolio.py        # opérations, PRU, plus-values, historique jour par jour
+│   ├── gain.py             # gain réel, sur toute la durée ou par période
+│   ├── lecteur_avis.py     # lecture universelle d'un avis d'opéré
+│   ├── import_fichier.py   # lecture libre des fichiers CSV, Excel, PDF
+│   ├── annuaire.py         # annuaire mondial des titres
+│   ├── expositions.py · diversification.py    # répartition réelle, repères, prochain versement
+│   ├── metrics.py · stress.py · attribution.py · budget_risque.py · backtest.py
+│   ├── navigation.py · vues_*.py              # le menu et une vue par page
+│   ├── composants.py · interface.py · theme.py # ce qui se voit
+│   └── ...                 # la carte complète est dans CLAUDE.md
+├── assets/                 # feuille de style, blocs interactifs, annuaire, contours des pays, logo
+├── data/                   # portefeuilles d'exemple, référentiel, base locale de cours
+├── installateur/           # fabrication des versions Windows et Mac
+├── tests/                  # tests automatiques (pytest)
+└── docs/                   # guides ; docs/manuel/ : le manuel (français, anglais, Word, PDF)
 ```
 
 ## Tests
@@ -195,8 +143,9 @@ python -m pytest
 Chaque formule est vérifiée sur un cas dont le résultat se calcule à la main : PRU avec frais,
 rendement en présence d'apports, TWR indépendant des flux, TRI d'un placement simple, drawdown,
 VaR, solution analytique de Markowitz à deux titres, médiane théorique du mouvement brownien
-géométrique, conversion des devises, barèmes fiscaux, propriété d'Euler des contributions au
-risque, égalité des effets de Brinson avec l'écart de performance, etc. Un test croise deux méthodes indépendantes de calcul
+géométrique, conversion des devises, propriété d'Euler des contributions au risque, égalité des
+effets de Brinson avec l'écart de performance, etc. Chaque page du tableau de bord est aussi ouverte
+sur un marché simulé, en français et en anglais, en mode clair et en mode nuit. Un test croise deux méthodes indépendantes de calcul
 du gain total (ligne par ligne et jour par jour).
 
 ## Choix méthodologiques
@@ -205,11 +154,11 @@ du gain total (ligne par ligne et jour par jour).
 - **Plus-value réalisée** : `quantité vendue × (prix de vente − PRU) − frais de vente`.
 - **Valorisation** : dernier cours de clôture **non ajusté** (le cours réellement affiché en bourse).
 - **Plus-value latente** : `quantité × (cours − PRU)`, hors frais de vente éventuels.
-- **Gain total** : plus-values latentes + plus-values réalisées + dividendes (frais déjà déduits).
+- **Gain réel** : valeur + argent déjà récupéré − argent investi, où l'argent investi est le plus d'argent sorti de la poche de l'investisseur à un moment donné. Il est égal aux plus-values latentes + réalisées + dividendes, frais déduits ; son pourcentage est rapporté à l'argent investi. Sur une période : variation de la valeur − argent ajouté.
 - **Historique** : chaque transaction est rattachée au premier jour de bourse suivant (ou égal à) sa date. Quantités cumulées × cours de clôture non ajustés = valeur quotidienne.
 - **Flux** : un achat est un apport (+ montant + frais) ; une vente (− montant net de frais) et un dividende (− montant) sont des retraits. `gain = valeur − apports nets cumulés`.
 - **Pourquoi des cours non ajustés ?** Les dividendes sont déjà comptés comme des flux. Utiliser des cours « ajustés des dividendes » les compterait deux fois.
-- **Contrôle de cohérence** : le gain du dernier jour de l'historique est égal au gain total calculé position par position (test automatique).
+- **Contrôle de cohérence** : le gain du dernier jour de l'historique est égal au gain calculé position par position (test automatique).
 - **Rendement quotidien** : `r(t) = (valeur(t) − flux(t)) / valeur(t−1) − 1`. Les flux sont supposés faits au cours du jour, donc en fin de journée. Le premier jour : `valeur / flux − 1`.
 - **TWR** : produit des `(1 + r)` − 1 ; mesure la qualité des choix de placement, indépendamment des apports (norme GIPS).
 - **TRI** : taux annuel qui annule la valeur actuelle nette des flux (achats < 0, ventes et dividendes > 0, valeur finale > 0). Il est résolu par dichotomie.
@@ -225,14 +174,13 @@ du gain total (ligne par ligne et jour par jour).
 - **Monte-Carlo** : pas mensuel ; loi normale (mouvement brownien géométrique, log-rendement ~ N((μ − σ²/2)·dt, σ·√dt)) ou bootstrap de 21 rendements quotidiens historiques par mois (recentrés sur le rendement supposé). 5 000 scénarios, graine fixe (résultats reproductibles).
 - **Devises** : prix saisis dans la devise de cotation Yahoo (pence pour Londres), frais en euros. Conversion au taux EURxxx=X du jour de l'opération (transactions) ou du jour de cotation (historique, valorisation).
 - **Rapport PDF** : reportlab, graphiques matplotlib intégrés ; généré par `python main.py` ou depuis le tableau de bord.
-- **Portefeuille actions monde** : allocation cible par région (États-Unis 55 %, Europe 18 %, Japon 6 %, Royaume-Uni 5 %, Émergents 5 %, Suisse 4 %, Asie-Pacifique 4 %, Canada 3 %), équipondération dans chaque région ; 2 M€ investis le 15/01/2024 ; souscription de 100 000 € et rééquilibrage chaque trimestre (bande de tolérance de 10 %) ; frais de 0,05 % (minimum 5 €).
-- **Portefeuille diversifié (multi-actifs)** : allocation stratégique 60 % actions (39 sociétés, 8 régions, 11 secteurs, équipondérées dans chaque région), 35 % obligations (10 ETF : États zone euro et États-Unis, indexées sur l'inflation, entreprises, haut rendement, émergents), 5 % or physique ; 500 000 € investis le 16/01/2017 ; versement de 10 000 € et rééquilibrage chaque trimestre (bande de tolérance de 10 %) ; frais de 0,10 % (minimum 5 €).
+- **Exemple « actions du monde »** : allocation cible par région (États-Unis 55 %, Europe 18 %, Japon 6 %, Royaume-Uni 5 %, Émergents 5 %, Suisse 4 %, Asie-Pacifique 4 %, Canada 3 %), équipondération dans chaque région ; 2 M€ investis le 15/01/2024 ; souscription de 100 000 € et rééquilibrage chaque trimestre (bande de tolérance de 10 %) ; frais de 0,05 % (minimum 5 €).
+- **Exemple « diversifié »** : allocation stratégique 60 % actions (39 sociétés, 8 régions, 11 secteurs, équipondérées dans chaque région), 35 % obligations (10 ETF : États zone euro et États-Unis, indexées sur l'inflation, entreprises, haut rendement, émergents), 5 % or physique ; 500 000 € investis le 16/01/2017 ; versement de 10 000 € et rééquilibrage chaque trimestre (bande de tolérance de 10 %) ; frais de 0,10 % (minimum 5 €).
 - **Classes d'actifs** : le référentiel indique la classe (Actions, Obligations, Or) et la duration des fonds obligataires. Elles servent à l'éligibilité au PEA (actions uniquement), aux stress tests (fonds obligataire de même catégorie comme approximation, choc de taux ≈ −duration × 1 %) et à l'attribution (poche actions seulement).
 - **Nuage de points Monte-Carlo** : 400 scénarios affichés tous les 6 mois, classés par tranche de probabilité (< 5 %, 5-25 %, 25-75 %, 75-95 %, > 95 %) selon les percentiles de l'ensemble des 5 000 scénarios.
 - **Cache** : chaque récupération de cours est enregistrée dans `data/cache_prix.csv`. Si Yahoo Finance est injoignable, l'outil utilise ces derniers cours et l'indique.
 
-- **Fiscalité (2026)** : flat tax 31,4 % (12,8 % + 18,6 % de prélèvements sociaux, LFSS 2026) ; PEA après 5 ans : 18,6 % ; assurance-vie : 17,2 % de prélèvements sociaux, 7,5 % après 8 ans au-delà de l'abattement de 4 600 € (9 200 € pour un couple).
-- **Stress tests** : variation du plus haut au plus bas de 5 crises (2008, 2011, 2020, 2022, 2024) appliquée aux lignes actuelles ; indice régional (ou fonds obligataire de même catégorie) si le titre n'était pas coté ; chocs hypothétiques : actions via le bêta, dollar, hausse des taux via la duration.
+- **Stress tests** : variation du plus haut au plus bas de 5 crises (2008, 2011, 2020, 2022, 2024) appliquée aux lignes actuelles ; indice régional (ou fonds obligataire de même catégorie) si le titre n'était pas coté ; chocs hypothétiques : actions via le bêta, baisse du dollar sur la part investie en dollars (mesurée à travers les ETF), hausse des taux via la duration.
 - **Attribution** : Brinson-Fachler mensuel par région, poids de début de mois, lissage de Cariño ; référence : poids régionaux du MSCI ACWI IMI au 30/06/2026 et indices régionaux convertis en euros.
 - **Budget de risque** : contributions d'Euler `wᵢ(Σw)ᵢ/σ` ; parité des risques par la méthode de Spinu ; nombre effectif de paris `1/Σ(CRᵢ/σ)²`.
 - **Backtest** : mêmes titres et poids de départ que le portefeuille actuel ; rééquilibrage mensuel, trimestriel ou annuel avec frais de 0,1 % ; investissement progressif sur 12 mois, liquidités rémunérées au taux sans risque.
@@ -240,13 +188,14 @@ du gain total (ligne par ligne et jour par jour).
 ## Limites
 
 - Historique court (depuis 2024) : estimations de rendement espéré, bêta et alpha fragiles.
-- Taux sans risque constant ; dividendes bruts ; fiscalité et frais de gestion non modélisés.
+- Taux sans risque constant ; ni impôts, ni frais de gestion des contrats.
 - Hypothèse de normalité (VaR paramétrique, Monte-Carlo par loi normale) : risques extrêmes sous-estimés.
 - Optimisation de Markowitz sensible à l'erreur d'estimation des rendements espérés.
 - Données Yahoo Finance gratuites, sans garantie d'exactitude.
 - Hors connexion, les cours ne sont pas plus récents que la dernière mise à jour de la base ; un titre absent de la base doit être importé par son ticker Yahoo.
 - Sur la version en ligne (Streamlit Community Cloud), les comptes sont effacés à chaque redémarrage du site : l'espace personnel est fait pour l'application installée sur l'ordinateur ou sur un serveur privé. Mot de passe oublié = portefeuilles illisibles (aucune porte dérobée).
-- Fiscalité simplifiée (pas de barème progressif, plafonds de 150 000 € non modélisés).
+- Aucune lecture automatique ne comprend tous les documents : en cas de doute, l'opération est à vérifier dans un formulaire.
+- La composition des ETF est celle de leur indice, à une date donnée : une approximation, pas l'inventaire du fonds.
 - Stress tests et attribution calculés sur des indices hors dividendes et, pour les stress tests, en devise locale.
 
 *Outil pédagogique : les résultats ne constituent pas un conseil en investissement.*

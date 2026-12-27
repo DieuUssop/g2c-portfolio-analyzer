@@ -110,3 +110,29 @@ def test_annuler_la_derniere_modification():
     assert b"AI.PA" not in s.lire(ident)
     s.annuler_derniere_modification(ident)
     assert s.lire(ident) == AVEC_VENTE
+
+
+# ----------------------------------------------------------------------
+# Un relevé qui chevauche des avis déjà importés
+# ----------------------------------------------------------------------
+def test_meme_operation_lue_dans_un_avis_puis_dans_un_releve():
+    avis = _nouvelles([["2026-08-03", "ACHAT", "ASML.AS", "ASML", 0.344871, 869.89, 1.0],        # avis : frais à part
+                       ["2026-08-07", "DIVIDENDE", "AAPL", "Apple", 0, 0.44, 0.06]])              # brut et retenue
+    releve = _nouvelles([["2026-08-05", "ACHAT", "ASML.AS", "ASML", 0.344871, 872.79, 0],         # relevé : frais compris, date de valeur
+                         ["2026-08-07", "DIVIDENDE", "AAPL", "Apple", 0, 0.38, 0],                # net
+                         ["2026-08-05", "ACHAT", "ASML.AS", "ASML", 0.1, 870.0, 0]])
+    assert list(mv.reperer_doublons(mv.lire(avis), mv.lire(releve))) == [True, True, False]
+
+
+def test_deux_ordres_identiques_le_meme_jour_restent_deux_ordres():
+    deux = _nouvelles([["2026-09-24", "ACHAT", "OR.PA", "L'Oréal", 2, 370, 4.59]] * 2)
+    preparees, _ = mv.preparer(EXISTANT, deux)
+    assert preparees["inclure"].all() and set(preparees["statut"]) == {"écrite deux fois : à vérifier"}
+    un_seul = mv.en_csv(mv.fusionner(EXISTANT, deux.head(1)))
+    assert list(mv.reperer_doublons(mv.lire(un_seul), mv.lire(deux))) == [True, False]
+
+
+def test_les_montants_gardent_leurs_centimes():
+    tableau = mv.lire(_nouvelles([["2026-01-02", "VERSEMENT", "ESPECES", "Virement", 0, 12345.67, 0], ["2026-01-03", "ACHAT", "BTC-EUR", "Bitcoin", 0.00021345, 81234.56, 1]]))
+    relu = mv.lire(mv.en_csv(tableau))
+    assert relu["prix"].tolist() == [12345.67, 81234.56] and relu["quantite"].tolist() == [0, 0.00021345]

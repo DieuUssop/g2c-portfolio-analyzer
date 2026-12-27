@@ -11,12 +11,18 @@ clé ni compte, prennent alors le relais, titre par titre :
       britanniques, japonais et de Hong Kong (le symbole Yahoo est traduit : AAPL → aapl.us,
       SAP.DE → sap.de, VOD.L → vod.uk).
 
+Et pour reconnaître un titre que ni l'annuaire local ni Yahoo Finance ne connaissent :
+
+    - OpenFIGI (Bloomberg, gratuit, sans clé : 25 demandes par minute) : code ISIN, WKN, SEDOL ou CUSIP
+      -> symbole et place de cotation.
+
 Si aucune source ne répond, l'application garde ses cours en mémoire (cache local et base de
 titres), comme avant. Rien n'est payant ; aucune donnée personnelle n'est envoyée (seulement les
 codes des titres).
 """
 
 import io
+import json
 import os
 import urllib.error
 import urllib.request
@@ -100,6 +106,42 @@ def historique_stooq(ticker, debut, lire=_lire):
     if serie.empty:
         raise ValueError(f"{ticker} : aucun cours chez Stooq")
     return serie.sort_index()
+
+
+# ----------------------------------------------------------------------
+# Reconnaître un titre : OpenFIGI
+# ----------------------------------------------------------------------
+URL_OPENFIGI = "https://api.openfigi.com/v3/mapping"
+
+
+def _demander_openfigi(genre, code):
+    requete = urllib.request.Request(URL_OPENFIGI, data=json.dumps([{"idType": genre, "idValue": code}]).encode(),
+                                     headers={"User-Agent": AGENT, "Content-Type": "application/json"})
+    with urllib.request.urlopen(requete, timeout=DELAI) as reponse:
+        return json.loads(reponse.read().decode("utf-8"))
+
+
+def identifier(code, demander=_demander_openfigi):
+    """Cotations d'un titre d'après son code (ISIN, WKN, SEDOL ou CUSIP), au format de la recherche Yahoo :
+    [{"symbol", "longname", "quoteType"}] ; [] si le titre est inconnu ou le service injoignable."""
+    from .import_fichier import convertir_code_global
+    code = str(code).strip().upper()
+    genre = {12: "ID_ISIN", 9: "ID_CUSIP", 7: "ID_SEDOL", 6: "ID_WERTPAPIER"}.get(len(code)) if code.isalnum() else None
+    if genre is None or (os.environ.get("PORTFOLIO_SANS_SECOURS") and demander is _demander_openfigi):
+        return []
+    try:
+        reponses = demander(genre, code)
+    except Exception:
+        return []
+    resultats, vus = [], set()
+    for d in (reponses[0].get("data") or []) if reponses else []:
+        place = str(d.get("exchCode") or "")
+        symbole = convertir_code_global(f"{d.get('ticker')} {place}") if place else None      # « AI FP » -> « AI.PA »
+        if symbole and symbole not in vus:
+            vus.add(symbole)
+            fonds = "ETF" if "ETP" in str(d.get("securityType")) or "Fund" in str(d.get("securityType2")) else "EQUITY"
+            resultats.append({"symbol": symbole, "longname": str(d.get("name") or "").title(), "quoteType": fonds})
+    return resultats
 
 
 # ----------------------------------------------------------------------

@@ -1,5 +1,5 @@
 """
-vues_allocation.py — L'onglet « Allocation cible » : objectifs par poche (src/allocation.py),
+vues_allocation.py — La page « Allocation cible » : objectifs par poche (src/allocation.py),
 répartition du prochain versement sans rien vendre, et simulateur « Et si j'achetais… »
 (src/simulation_achat.py).
 
@@ -11,14 +11,11 @@ import pandas as pd
 import streamlit as st
 
 from . import allocation, langues, simulation_achat
-from . import graphiques_interactifs as gi
 from . import interface as ui
-from .interface import euros, nombre, pct
+from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
+from .interface import euros, nombre, nombre_lisible, pct
 from .langues import t, td
 
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
 
 
 def _cle(cible):
@@ -44,89 +41,65 @@ def _enregistrer(cible, session_compte, objectifs):
 
 
 # ----------------------------------------------------------------------
-# Allocation cible
+# Objectifs et prochain versement
 # ----------------------------------------------------------------------
-def afficher(res, contenu, cible, session_compte, analyser, graphique, profil="Équilibré"):
-    """L'onglet entier. Chaque bloc est un « fragment » Streamlit : modifier une cible ou lancer une simulation
-    ne recalcule que ce bloc, pas toute la page (revue du 23/11/2026)."""
-    _allocation(res, cible, session_compte, graphique)
+def afficher(res, contenu, cible, session_compte, analyser, profil="Équilibré"):
+    """La page entière. Chaque bloc est un « fragment » Streamlit : modifier une cible ou lancer une simulation ne recalcule que lui."""
+    _allocation(res, cible, session_compte)
     _simulateur(res, contenu, analyser, profil)
 
 
 @st.fragment
-def _allocation(res, cible, session_compte, graphique):
+def _allocation(res, cible, session_compte):
     positions = res["positions"]
-    actuelle = allocation.repartition_actuelle(positions)
-    enregistres = _objectifs_enregistres(cible, session_compte)
+    actuelle, enregistres = allocation.repartition_actuelle(positions), _objectifs_enregistres(cible, session_compte)
     defaut = allocation.cible_par_defaut(actuelle)
     poches = [p for p in allocation.POCHES if p != "Autres" or p in actuelle.index]
     objectifs = pd.Series({p: float(enregistres.get(p, defaut.get(p, 0.0))) for p in poches})
-
-    with st.container(border=True):
-        html(ui.titre_section(t("Allocation cible"),
-                              t("Fixez votre répartition idéale par grande poche : l'application calcule comment "
-                                "investir votre prochain versement pour vous en rapprocher, sans rien vendre.")))
-        if not enregistres:
-            st.caption(t("Proposition de départ : votre répartition actuelle, arrondie à 5 points. Modifiez la "
-                         "colonne « Cible ». Une ligne MSCI World compte dans « Actions Monde »."))
-        gauche, droite = st.columns([3, 2], gap="medium")
+    with cadre("objectifs"):
+        html(ui.titre_section(t("Vos objectifs"), t("Modifiez la colonne « Cible » ; un ETF MSCI World compte dans « Actions Monde »") if enregistres else
+                              t("Au départ : votre répartition actuelle, arrondie à 5 points. Modifiez la colonne « Cible » ; un ETF MSCI World compte dans « Actions Monde »")))
+        gauche, droite = st.columns([1, 1.5], gap="medium")
         with gauche:
-            tableau = pd.DataFrame({"poche": [td(p) for p in poches],
-                                    "actuel": [round(float(actuelle["poids"].get(p, 0.0)), 1) for p in poches],
-                                    "cible": objectifs.values})
-            edite = st.data_editor(
-                tableau, hide_index=True, width="stretch", num_rows="fixed", key=f"editeur_{_cle(cible)}",
-                disabled=["poche", "actuel"],
-                column_config={
-                    "poche": st.column_config.TextColumn(t("Poche")),
-                    "actuel": st.column_config.NumberColumn(t("Actuel (%)"), format=langues.nombre_colonne("%.1f")),
-                    "cible": st.column_config.NumberColumn(t("Cible (%)"), min_value=0.0, max_value=100.0, step=5.0,
-                                                           format=langues.nombre_colonne("%.0f")),
-                })
-            nouveaux = pd.Series(pd.DataFrame(edite)["cible"].astype(float).values, index=poches)
-            total = float(nouveaux.sum())
-            if abs(total - 100) > 0.05:
-                html(ui.note(t("Total des cibles : {total} (il faut 100 %).", total=pct(total / 100, signe=False,
-                                                                                      decimales=1)), attention=True))
-            elif nouveaux.round(4).to_dict() != objectifs.round(4).to_dict() or not enregistres:
+            tableau = pd.DataFrame({"poche": [td(p) for p in poches], "cible": objectifs.values})
+            edite = tableau_a_remplir(tableau, ["cible"], key=f"editeur_{_cle(cible)}", disabled=["poche"],
+                                      column_config={"poche": st.column_config.TextColumn(t("Poche")), "cible": colonne_nombre(t("Cible (%)"))})
+        nouveaux = pd.Series(edite["cible"].fillna(0.0).values, index=poches)
+        total = float(nouveaux.sum())
+        juste = abs(total - 100) <= 0.05
+        with droite:
+            if not juste:
+                html(ui.note(t("Total des cibles : {total}. Retirez {n} points pour revenir à 100 %." if total > 100 else "Total des cibles : {total}. Ajoutez {n} points pour arriver à 100 %.",
+                               total=pct(total / 100, signe=False, decimales=1), n=nombre_lisible(abs(total - 100), 1)), attention=True))
+                return
+            detail = allocation.tableau(positions, nouveaux[nouveaux > 0] if total else nouveaux, 0.0)
+            html(ui.ecarts_cible([{"nom": td(p), "actuel": l["actuel"] / 100, "cible": l["cible"] / 100, "texte": pct(l["actuel"] / 100, signe=False, decimales=1),
+                                   "ecart": t("{n} pts", n=("+" if l["actuel"] >= l["cible"] else "") + nombre(l["actuel"] - l["cible"], 1)),
+                                   "survol": t("{montant} de trop", montant=euros(d)) if d >= 1 else t("il manque {montant}", montant=euros(-d)) if d <= -1 else t("sur la cible")}
+                                  for p, l in detail.iterrows() for d in [(l["actuel"] - l["cible"]) / 100 * actuelle["valeur"].sum()] if l["actuel"] > 0.05 or l["cible"] > 0],
+                                 t("Trait : votre cible. Survolez une ligne pour lire l'écart en euros.")))
+            if nouveaux.round(4).to_dict() != objectifs.round(4).to_dict() or not enregistres:
                 if st.button(t("Enregistrer ces objectifs"), type="primary", key="enregistrer_allocation"):
                     _enregistrer(cible, session_compte, {k: float(v) for k, v in nouveaux.items() if v > 0})
                     st.rerun()
-        with droite:
-            montant = st.number_input(t("Montant du prochain versement (€)"), min_value=0.0, max_value=10_000_000.0,
-                                      value=500.0, step=100.0, key="versement_allocation")
-            if abs(total - 100) <= 0.05:
-                detail = allocation.tableau(positions, nouveaux[nouveaux > 0] if nouveaux.sum() else nouveaux, montant)
-                ecart = allocation.ecart_total(detail)
-                html(ui.grille([
-                    ui.carte(t("Écart à la cible"), t("{n} points", n=nombre(ecart, 1)),
-                             detail=ui.pastille(t("aligné") if ecart < 2 else t("à rééquilibrer"),
-                                                "positive" if ecart < 2 else "attention"),
-                             aide=t("Somme des écarts des poches au-dessus de leur cible")),
-                    ui.carte(t("Écart après le versement"),
-                             t("{n} points", n=nombre(float((detail["apres"] - detail["cible"]).clip(lower=0).sum()), 1))),
-                ]))
-                necessaire = allocation.versement_necessaire(actuelle["valeur"], nouveaux)
-                html(ui.note(t("Pour atteindre exactement la cible sans rien vendre, il faudrait verser {montant}.",
-                               montant=euros(necessaire)) if necessaire > 0.5
-                             else t("Votre portefeuille est déjà sur la cible.")))
-        if abs(total - 100) <= 0.05:
-            achats = detail[detail["a_investir"] > 0.5].sort_values("a_investir", ascending=False)
-            if len(achats) and montant > 0:
-                html(ui.titre_section(t("Où investir les {montant}", montant=euros(montant))))
-                st.dataframe(pd.DataFrame({
-                    t("Poche"): [td(p) for p in achats.index],
-                    t("À investir"): [euros(v) for v in achats["a_investir"]],
-                    t("Actuel"): [pct(v / 100, signe=False, decimales=1) for v in achats["actuel"]],
-                    t("Cible"): [pct(v / 100, signe=False, decimales=0) for v in achats["cible"]],
-                    t("Après"): [pct(v / 100, signe=False, decimales=1) for v in achats["apres"]],
-                    t("Par exemple via"): [n or t("(aucune ligne détenue : à choisir)") for n in achats["ligne"]],
-                }), hide_index=True, width="stretch")
-            graphique(gi.fig_allocation(detail))
-            html(ui.note(t("Rééquilibrage par les apports : on renforce les poches en retard au lieu de vendre "
-                           "celles en avance (pas de frais de vente, pas d'impôt sur une plus-value). Exercice "
-                           "pédagogique, pas un conseil en investissement.")))
-
+    with cadre("versement"):
+        gauche, droite = st.columns([2.2, 1], vertical_alignment="bottom")
+        with gauche:
+            html(ui.titre_section(t("Votre prochain versement"), t("Réparti vers les poches en retard sur leur cible, sans rien vendre")))
+        st.session_state.setdefault("versement_allocation", 500.0)
+        montant = droite.number_input(t("Montant du prochain versement (€)"), min_value=0.0, max_value=10_000_000.0, step=100.0, format="%.0f", key="versement_allocation")
+        detail = allocation.tableau(positions, nouveaux[nouveaux > 0] if total else nouveaux, montant)
+        achats = detail[detail["a_investir"] > 0.5].sort_values("a_investir", ascending=False)
+        if len(achats) and montant > 0:
+            html(ui.versement([{"zone": td(p), "montant": euros(l["a_investir"]), "avant": l["actuel"] / 100, "apres": l["apres"] / 100, "monde": l["cible"] / 100,
+                                "texte": t("{avant} aujourd'hui, {apres} après ; votre cible est {cible}", avant=pct(l["actuel"] / 100, signe=False, decimales=1),
+                                           apres=pct(l["apres"] / 100, signe=False, decimales=1), cible=pct(l["cible"] / 100, signe=False, decimales=0)),
+                                "ligne": t("Vous y avez déjà une ligne : {nom}", nom=l["ligne"]) if l["ligne"] else t("Aucune ligne détenue dans cette poche")} for p, l in achats.iterrows()]))
+        ecart, apres, necessaire = allocation.ecart_total(detail), float((detail["apres"] - detail["cible"]).clip(lower=0).sum()), allocation.versement_necessaire(actuelle["valeur"], nouveaux)
+        html(ui.note(t("Votre portefeuille est déjà sur la cible.") if necessaire <= 0.5 else
+                     t("Écart à la cible : {avant} points, {apres} après ce versement. Pour l'atteindre exactement sans rien vendre, il faudrait verser {montant}.",
+                       avant=nombre(ecart, 1), apres=nombre(apres, 1), montant=euros(necessaire))))
+        st.caption(t("Renforcer les poches en retard évite de vendre celles en avance : ni frais de vente, ni impôt sur une plus-value. Exercice pédagogique, pas un conseil en investissement."))
 
 
 # ----------------------------------------------------------------------
@@ -135,7 +108,7 @@ def _allocation(res, cible, session_compte, graphique):
 @st.fragment
 def _simulateur(res, contenu, analyser, profil):
     positions = res["positions"]
-    with st.container(border=True):
+    with cadre("simulateur"):
         html(ui.titre_section(t("Et si j'achetais…"),
                               t("Testez un achat avant de passer l'ordre : effet sur le risque, les expositions et le "
                                 "diagnostic. Rien n'est enregistré.")))
@@ -145,7 +118,8 @@ def _simulateur(res, contenu, analyser, profil):
         titre = a.selectbox(t("Titre"), choix, index=1 if len(choix) > 1 else 0, key="simulation_titre",
                             format_func=lambda tk: t("Autre titre (ticker Yahoo Finance)…") if tk == autre
                             else f"{positions.at[tk, 'nom']} ({tk})")
-        montant = b.number_input(t("Montant (€)"), min_value=0.0, value=1000.0, step=100.0, key="simulation_montant")
+        st.session_state.setdefault("simulation_montant", 1000.0)
+        montant = b.number_input(t("Montant (€)"), min_value=0.0, step=100.0, format="%.0f", key="simulation_montant")
         ticker, nom = titre, None
         if titre == autre:
             ticker = st.text_input(t("Ticker Yahoo Finance"), placeholder="CW8.PA, AAPL, PAEJ.PA…",
@@ -198,9 +172,8 @@ def _resultat(res, avant, apres, quantite, nom):
     st.caption(t("Achat fictif de {q} × {nom} au dernier cours, le {date}.", q=nombre(quantite, 4), nom=nom,
                  date=langues.date(res["historique"].index[-1])))
 
-    def ligne(libelle, f, cle_, variation=None):
-        return {t("Indicateur"): libelle, t("Avant"): f(avant[cle_]), t("Après l'achat"): f(apres[cle_]),
-                t("Variation"): variation(avant[cle_], apres[cle_]) if variation else ""}
+    def ligne(libelle, f, cle_, variation):
+        return libelle, f(avant[cle_]), f(apres[cle_]), variation(avant[cle_], apres[cle_])
 
     def part(v):
         return f"{td(v[0])} {pct(v[1], signe=False, decimales=0)}" if v[0] else "—"
@@ -208,7 +181,7 @@ def _resultat(res, avant, apres, quantite, nom):
     def points(a, b):
         return t("{n} pts", n=nombre((b - a) * 100, 2)) if a == a and b == b else ""
 
-    st.dataframe(pd.DataFrame([
+    html(ui.tableau([t("Indicateur"), t("Avant"), t("Après l'achat"), t("Variation")], [
         ligne(t("Valeur des titres"), euros, "valeur", lambda a, b: euros(b - a, signe=True)),
         ligne(t("Volatilité de la répartition (3 ans)"), lambda v: pct(v, signe=False) if v == v else "—",
               "volatilite", points),
@@ -218,7 +191,7 @@ def _resultat(res, avant, apres, quantite, nom):
         ligne(t("Premier secteur (actions)"), part, "secteur", lambda a, b: points(a[1], b[1])),
         ligne(t("Alertes du diagnostic"), str, "alertes", lambda a, b: f"{b - a:+d}" if b != a else "="),
         ligne(t("Points d'attention"), str, "attentions", lambda a, b: f"{b - a:+d}" if b != a else "="),
-    ]), hide_index=True, width="stretch")
+    ]))
     nouveaux, disparus = simulation_achat.nouveaux_constats(avant, apres)
     for c_ in nouveaux:
         html(ui.note(t("Nouveau : {texte}", texte=t(c_["titre"], **c_["valeurs"])), attention=True))

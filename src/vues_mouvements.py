@@ -22,11 +22,9 @@ import streamlit as st
 from . import vues_signalement
 from . import images, import_fichier, lecture_pdf, mouvements, vues_pdf
 from . import interface as ui
+from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
 from .langues import t, td
 
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
 
 
 def ouvrir(cible):
@@ -46,16 +44,16 @@ _resoudre_titre = vues_pdf.resoudre_titre       # ticker et nom d'un titre saisi
 
 @st.fragment
 def _trouver_titre():
-    """Aide à la saisie manuelle (revue du 23/11/2026) : on tape un nom, un ticker ou un ISIN ; les titres
-    connus sur cet ordinateur sont proposés, avec leur nom complet ; un clic remplit le champ « Titre » du
-    formulaire et propose le dernier cours comme prix (si Internet répond)."""
+    """Aide à la saisie manuelle : on tape un nom, un ticker ou un ISIN ; les titres du monde entier sont proposés
+    (base locale et annuaire, sans Internet) ; un clic remplit le champ « Titre » du formulaire et propose le
+    dernier cours comme prix (si Internet répond)."""
     from . import base_titres
     recherche = st.text_input(t("Trouver un titre"), placeholder=t("Ex. LVMH, MSCI World, FR0000121014…"),
                               key="recherche_titre_saisie")
     if not recherche or len(recherche.strip()) < 2:
         return
     try:
-        resultats = base_titres.chercher_localement(recherche.strip())[:5]
+        resultats = base_titres.suggerer(recherche.strip())
     except Exception:
         resultats = []
     if not resultats:
@@ -64,8 +62,8 @@ def _trouver_titre():
         return
     for i, r in enumerate(resultats):
         nom = r.get("longname") or r.get("shortname") or r["symbol"]
-        if st.button(f"{nom} · {r['symbol']}", key=f"suggestion_titre_{i}", type="tertiary",
-                     icon=":material/check_circle:"):
+        if st.button(f"{nom}  :gray[{r['symbol']}{', ' + td(r['pays']) if r.get('pays') else ''}]", key=f"suggestion_titre_{i}",
+                     type="tertiary", icon=":material/add_circle:"):
             st.session_state["saisie_titre_propose"] = r["symbol"]
             try:
                 from .market_data import obtenir_cours
@@ -90,7 +88,7 @@ def _avis_ost(brut):
 
 def _proposer_ost(ost, nom_fichier, empreinte, cible, session_compte):
     """Avis d'opération sur titres : propose d'ajuster les opérations antérieures du titre."""
-    with st.container(border=True):
+    with cadre("operation_sur_titres", empreinte):
         html(ui.titre_section(t("Opération sur titres"), nom_fichier))
         try:
             ticker, nom = vues_pdf.resoudre_titre(ost["isin"])
@@ -126,19 +124,20 @@ def _proposer_ost(ost, nom_fichier, empreinte, cible, session_compte):
 def page(session_compte, importer):
     cible = st.session_state["ajout_operations"]
     ajoutees = st.session_state.setdefault("ops_ajoutees", [])
-    html(ui.titre_section(t("Ajouter des opérations"), t("Portefeuille : {nom}", nom=cible["nom"])))
-    if st.button(t("Retour au tableau de bord"), icon=":material/arrow_back:", key="retour_ajout"):
-        fermer()
-        st.rerun()
-    html(ui.note(t("Envoyez seulement les nouveaux mouvements : un avis d'opéré (PDF), un export des dernières "
-                   "opérations (Excel, CSV ou PDF), ou saisissez un ordre à la main. Les opérations déjà présentes "
-                   "sont reconnues et ne sont pas ajoutées deux fois.")))
+    gauche, droite = st.columns([2.6, 1], vertical_alignment="top")
+    with gauche:
+        html(ui.entete(t("Ajouter des opérations"), t("Dans « {nom} »", nom=cible["nom"]) if cible["type"] == "perso" else t("Celles que votre portefeuille contient déjà sont reconnues : rien n'est compté deux fois")))
+    with droite, st.container(key="boutons_actions", horizontal=True):
+        if st.button(t("Retour au tableau de bord"), icon=":material/arrow_back:", key="retour_ajout"):
+            fermer()
+            st.rerun()
 
     fichier_tab, saisie_tab = st.tabs([t("Depuis un fichier"), t("Saisie manuelle")])
     with fichier_tab:
         fichiers = st.file_uploader(t("Fichiers (CSV, Excel, PDF ou image)"),
                                     type=["csv", "xlsx", "pdf"] + images.EXTENSIONS,
                                     accept_multiple_files=True, key="ops_fichiers")
+        lectures = st.session_state.setdefault("lectures", {})
         for f in fichiers or []:
             if vues_pdf.est_annule(f.getvalue()):
                 st.caption(t("Lecture annulée : {nom}", nom=f.name))
@@ -146,6 +145,8 @@ def page(session_compte, importer):
             brut = vues_pdf.version_lisible(f.getvalue())          # PDF déchiffré si mot de passe donné
             empreinte = hashlib.md5(brut).hexdigest()[:12]
             if any(a.get("source") == empreinte for a in ajoutees):
+                if lectures.get(empreinte):
+                    vues_pdf.operations_lues(nom_fichier=f.name, **lectures[empreinte])
                 continue
             if import_fichier.est_protege(brut):
                 vues_pdf.demander_mot_de_passe(brut, f.name, empreinte)
@@ -161,12 +162,17 @@ def page(session_compte, importer):
                 tableau = resultat["transactions"][mouvements.COLONNES].copy()
                 tableau["source"] = empreinte
                 ajoutees.extend(tableau.to_dict("records"))
-                st.success(t("{nom} : {n} opération(s) lue(s).", nom=f.name, n=len(tableau)))
+                lus, especes = resultat["resume"].get("lus"), resultat["resume"].get("especes_lues")
+                lectures[empreinte] = {"lus": lus or [], "especes": especes} if lus or especes else None
+                if lectures[empreinte]:
+                    vues_pdf.operations_lues(nom_fichier=f.name, **lectures[empreinte])
+                else:
+                    st.success(t("{nom} : {n} opération(s) lue(s).", nom=f.name, n=len(tableau)))
             elif import_fichier.nature_fichier(brut) == "pdf":
-                # PDF non lu automatiquement : formulaire pré-rempli avec ce qui a été trouvé
-                operation = vues_pdf.formulaire(brut, f.name, empreinte, raison=resultat["raison"])
-                if operation is not None:
-                    ajoutees.append({**operation, "source": empreinte})
+                # PDF dont un point reste douteux : l'utilisateur relit ce qui a été trouvé
+                relues = vues_pdf.relire(brut, f.name, empreinte, raison=resultat["raison"])
+                if relues is not None:
+                    ajoutees.extend({**{k: o[k] for k in mouvements.COLONNES}, "source": empreinte} for o in relues)
                     st.rerun()
             else:
                 st.error(t("{nom} : {raison}", nom=f.name, raison=t(resultat["raison"])))
@@ -181,58 +187,63 @@ def page(session_compte, importer):
             a, b, c = st.columns(3)
             date = a.date_input(t("Date"), value=pd.Timestamp.today(), format="DD/MM/YYYY")
             sens = b.selectbox(t("Type"), ["ACHAT", "VENTE", "DIVIDENDE", "VERSEMENT", "RETRAIT", "FRAIS"],
-                               format_func=td, help=t("Versement, retrait, frais : mouvements d'espèces du compte "
-                                                      "(sans titre : le montant va dans « prix »)"))
+                               format_func=td, help=t("Versement, retrait et frais : mouvements d'espèces du compte, sans titre"))
             titre = c.text_input(t("Titre"), placeholder=t("Ticker, ISIN, nom ou code Bloomberg"),
                                  key="saisie_titre")
             a, b, c = st.columns(3)
-            quantite = a.number_input(t("Quantité"), min_value=0.0, value=1.0, step=1.0)
-            prix = b.number_input(t("Prix unitaire (devise du titre) ou montant du dividende"), min_value=0.0,
-                                  value=float(st.session_state.pop("saisie_prix_propose", 0.0)), step=1.0)
-            frais = c.number_input(t("Frais (€)"), min_value=0.0, value=0.0, step=0.5)
+            quantite = a.number_input(t("Quantité"), min_value=0.0, value=1.0, step=1.0, format="%.10g")            # tous les chiffres saisis restent affichés
+            prix = b.number_input(t("Prix unitaire ou montant"), min_value=0.0, help=t("Prix d'un titre dans sa devise de cotation ; pour un dividende, un versement, un retrait ou des frais : le montant total"),
+                                  value=float(st.session_state.pop("saisie_prix_propose", 0.0)), step=1.0, format="%.10g")
+            frais = c.number_input(t("Frais (€)"), min_value=0.0, value=0.0, step=0.5, format="%.10g")
             if st.form_submit_button(t("Ajouter à la liste"), icon=":material/add:"):
                 try:
                     if sens in ("VERSEMENT", "RETRAIT", "FRAIS"):
                         if prix <= 0:
-                            raise ValueError(t("Indiquez le montant dans « prix »."))
+                            raise ValueError(t("Indiquez le montant."))
                         ajoutees.append({"date": pd.Timestamp(date), "type": sens, "ticker": "ESPECES",
                                          "nom": titre.strip() or td(sens).capitalize(), "quantite": 0.0,
                                          "prix": prix, "frais": 0.0, "source": "saisie"})
                     else:
                         if not titre.strip():
                             raise ValueError(t("Indiquez le titre."))
-                        with st.spinner(t("Recherche du titre...")):
-                            ticker, nom = _resoudre_titre(titre)
-                        ajoutees.append({"date": pd.Timestamp(date), "type": sens, "ticker": ticker,
-                                         "nom": nom or titre.strip(), "quantite": quantite, "prix": prix,
-                                         "frais": frais, "source": "saisie"})
+                        operation = {"date": pd.Timestamp(date), "type": sens, "nom": titre.strip(),
+                                     "quantite": 0.0 if sens == "DIVIDENDE" else quantite, "prix": prix, "frais": frais, "source": "saisie"}
+                        try:
+                            with st.spinner(t("Recherche du titre...")):
+                                ticker, nom = _resoudre_titre(titre)
+                            ajoutees.append({**operation, "ticker": ticker, "nom": nom or titre.strip()})
+                            st.session_state.pop("saisie_non_cotee", None)
+                        except ValueError:                              # titre inconnu partout : jamais d'impasse
+                            st.session_state["saisie_non_cotee"] = operation
                 except Exception as erreur:
                     st.error(str(erreur))
                     vues_signalement.noter_erreur("ajout d'opérations", str(erreur))
+        en_suspens = st.session_state.get("saisie_non_cotee")
+        if en_suspens and vues_pdf.suivre_sans_cotation(en_suspens, "saisie"):
+            from .devises import ticker_non_cote
+            ajoutees.append({**en_suspens, "ticker": ticker_non_cote(en_suspens["nom"])})
+            st.session_state.pop("saisie_non_cotee", None)
 
     if not ajoutees:
         return
     # ------------------------------------------------------------------ vérification
     nouvelles = pd.DataFrame(ajoutees)[mouvements.COLONNES]
     preparees, _ = mouvements.preparer(cible["contenu"], nouvelles)
-    with st.container(border=True):
+    with cadre("verification"):
         html(ui.titre_section(t("Vérification avant enregistrement"),
                               t("Décochez une ligne pour ne pas l'ajouter. Les cellules sont modifiables.")))
         affichage = preparees.assign(statut=preparees["statut"].map(t))
-        modifiees = st.data_editor(
-            affichage[["inclure", "statut"] + mouvements.COLONNES], hide_index=True, width="stretch",
-            key="verification_ops", disabled=["statut"],
+        modifiees = tableau_a_remplir(
+            affichage[["inclure", "statut"] + mouvements.COLONNES], ["quantite", "prix", "frais"], key="verification_ops", disabled=["statut"],
             column_config={
                 "inclure": st.column_config.CheckboxColumn(t("Ajouter")),
                 "statut": st.column_config.TextColumn(t("Statut")),
                 "date": st.column_config.DateColumn("Date", format="DD/MM/YYYY"),
                 "type": st.column_config.SelectboxColumn(t("Type"), options=["ACHAT", "VENTE", "DIVIDENDE", "VERSEMENT",
-                                                                             "RETRAIT", "FRAIS", "SOLDE"]),
+                                                                             "RETRAIT", "FRAIS", "SOLDE", "COURS"]),
                 "ticker": st.column_config.TextColumn("Ticker"),
                 "nom": st.column_config.TextColumn(t("Titre")),
-                "quantite": st.column_config.NumberColumn(t("Quantité")),
-                "prix": st.column_config.NumberColumn(t("Prix")),
-                "frais": st.column_config.NumberColumn(t("Frais")),
+                "quantite": colonne_nombre(t("Quantité")), "prix": colonne_nombre(t("Prix")), "frais": colonne_nombre(t("Frais")),
             })
         retenues = modifiees[modifiees["inclure"].astype(bool)]
         fusion = mouvements.fusionner(cible["contenu"], modifiees)
@@ -245,8 +256,8 @@ def page(session_compte, importer):
         if controle_du_solde(fusion, ajoutees, "ajout", cible["contenu"]):
             bloquantes = bloquantes + [{"message": "solde"}]
         avant = mouvements.lire(cible["contenu"])
-        st.caption(t("{n} opération(s) ajoutée(s) · {total} au total ({avant} avant)", n=len(retenues),
-                     total=len(fusion), avant=len(avant)))
+        st.caption(t("{n} opération(s) ajoutée(s), {total} au total ({avant} avant)", n=len(retenues),
+                     total=ui.nombre(len(fusion), 0), avant=ui.nombre(len(avant), 0)))
         a, b, _ = st.columns([2, 1, 2])
         if a.button(t("Enregistrer les opérations"), type="primary", icon=":material/save:",
                     disabled=bool(bloquantes) or retenues.empty, key="enregistrer_ops", width="stretch"):
@@ -292,7 +303,7 @@ def especes_seules(contenu, fichiers, fichier_choisi, session_compte, fusion_ses
     portefeuille, complété, s'affiche."""
     from pathlib import Path
     especes = mouvements.lire(contenu)
-    with st.container(border=True):
+    with cadre("mouvements"):
         html(ui.titre_section(t("Mouvements d'espèces"),
                               t("{n} opération(s) : versements, retraits ou frais, sans achat ni vente de titres",
                                 n=len(especes))))

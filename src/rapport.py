@@ -17,7 +17,6 @@ import io
 from datetime import date
 from html import escape
 
-import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -29,11 +28,11 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 
 from . import expositions as ex
 from . import graphiques as g
-from . import fiscalite, langues, lecture
+from . import diversification, langues, lecture
 
 # Couleurs (les mêmes que le tableau de bord)
 MARINE = colors.HexColor("#0f2a4a")
-BLEU = colors.HexColor("#1c5cab")
+BLEU = colors.HexColor("#3047C9")
 GRIS_TEXTE = colors.HexColor("#5f5e5a")
 GRIS_CLAIR = colors.HexColor("#f3f5f8")
 BORDURE = colors.HexColor("#e4e7ec")
@@ -227,12 +226,13 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
                           f"Référence : {nom_indice}"))
     story.append(Spacer(1, 14))
     story.append(Paragraph("Synthèse", st["h1"]))
-    rendement_investi = resume["gain_total"] / resume["montant_investi"]
+    investi = resume.get("argent_investi") or resume["montant_investi"]
+    rendement = resume["gain_total"] / investi if investi else 0.0
     story.append(_cartes([
         ("Valeur actuelle", euros(resume["valeur_actuelle"])),
         ("Gain total", euros(resume["gain_total"], signe=True), _couleur(resume["gain_total"])),
-        ("Rendement (gain / coût d'achat)", pct(rendement_investi), _couleur(rendement_investi)),
-        ("Coût d'achat des titres", euros(resume["montant_investi"])),
+        ("Gain / argent investi", pct(rendement), _couleur(rendement)),
+        ("Argent investi", euros(investi)),
         ("TRI annuel", pct(ind["tri_annuel"]), _couleur(ind["tri_annuel"])),
         ("Volatilité annuelle", pct(ind["volatilite"], signe=False)),
         ("Ratio de Sharpe", nombre(av["sharpe"])),
@@ -243,7 +243,8 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
     story.append(_image_graphique(g.graphique_historique, histo))
     story.append(Spacer(1, 6))
     story.append(_cartes([
-        ("Montant investi (au PRU)", euros(resume["montant_investi"])),
+        ("Déjà récupéré (ventes, dividendes)", euros(resume.get("argent_recupere", 0))),
+        ("Coût d'achat des titres détenus", euros(resume["montant_investi"])),
         ("Plus-values latentes", euros(resume["pv_latentes"], signe=True), _couleur(resume["pv_latentes"])),
         ("Plus-values réalisées", euros(resume["pv_realisees"], signe=True), _couleur(resume["pv_realisees"])),
         ("Dividendes perçus (nets)", euros(resume["dividendes"])),
@@ -302,7 +303,7 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
     story.append(PageBreak())
 
     # ---------------- Page 2 bis : expositions et diversification ----------------
-    story.append(Paragraph("Expositions et diversification", st["h1"]))
+    story.append(Paragraph("Diversification", st["h1"]))
     div = ex.diversification(res["prix_hist"], positions)
     try:
         from .analyse import charger_fiches
@@ -310,12 +311,12 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
     except Exception:
         doublons = []
     f_pct = lambda x: pct(x, signe=False, decimales=0)
-    constats = ex.diagnostic(positions, transp, div, f_pct=f_pct, doublons=doublons)
-    niveaux = ex.synthese(constats)
+    constats = diversification.diagnostic(positions, transp, div, f_pct=f_pct, f_eur=euros, doublons=doublons)
+    niveaux = diversification.synthese(constats)
     libelles = {"geographie": "Géographie", "secteurs": "Secteurs", "devises": "Devises",
                 "concentration": "Concentration", "taux": "Taux", "diversification": "Diversification réelle"}
-    etats = {"ok": "Bon", "attention": "À surveiller", "alerte": "À corriger", None: "Non concerné"}
-    story.append(_tableau(["Dimension", "Diagnostic"], [[libelles[d], etats[niveaux[d]]] for d in ex.DIMENSIONS],
+    etats = {"ok": "Dans la zone de confort", "attention": "Un peu au-delà", "alerte": "Nettement au-delà", None: "Non concerné"}
+    story.append(_tableau(["Dimension", "Repère"], [[libelles[d], etats[niveaux[d]]] for d in diversification.DIMENSIONS],
                           largeurs=[6 * cm, LARGEUR_UTILE - 6 * cm]))
     story.append(Spacer(1, 6))
     for c in [c for c in constats if c["niveau"] != "ok"][:8]:
@@ -483,26 +484,13 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
             "Une projection n'est pas une prévision : elle décrit un éventail de possibles si les "
             "hypothèses se vérifient.", st["note"]))
 
-    # ---------------- Conseil patrimonial et gestion d'actifs ----------------
+    # ---------------- Analyses avancées ----------------
     if extensions is not None:
         ext = extensions
         story.append(PageBreak())
-        story.append(Paragraph("Conseil patrimonial", st["h1"]))
-        story.append(KeepTogether([
-            Paragraph(f"Fiscalité d'une vente totale aujourd'hui (ancienneté {nombre(ext['anciennete'], 1)} ans, "
-                      + ("taux personnalisés" if ext.get("taux_personnalises") else "taux 2026") + ")", st["h2"]),
-            _tableau(["Enveloppe", "Impôt sur le revenu", "Prélèvements sociaux", "Gain net", "Performance nette"],
-                     [[l["enveloppe"], euros(l["impot_revenu"]), euros(l["prelevements_sociaux"]),
-                       euros(l["gain_net"], signe=True), pct(l["performance_nette"])] for l in ext["fiscalite"]]),
-            Spacer(1, 3),
-            Paragraph(escape(f"Part du portefeuille éligible au PEA : {pct(ext['part_pea'], signe=False, decimales=0)}. "
-                             + fiscalite.resume_taux(ext.get("taux_fiscaux")) + ". "
-                             + ("Taux personnalisés par l'utilisateur (simulation), différents des taux légaux. "
-                                if ext.get("taux_personnalises") else "")
-                             + f"Taux en vigueur au {pd.Timestamp(fiscalite.DATE_TAUX):%d/%m/%Y} "
-                             f"(source : {fiscalite.SOURCE_TAUX})."), st["note"]),
-        ]))
-
+        story.append(Paragraph("Analyses avancées", st["h1"]))
+        story.append(Paragraph(f"Part du portefeuille éligible au PEA : {pct(ext['part_pea'], signe=False, decimales=0)}.", st["texte"]))
+        story.append(Spacer(1, 6))
         lignes_stress = []
         if "stress" in ext:
             lignes_stress += [[l["scenario"], f"{l['debut']:%m/%Y} - {l['fin']:%m/%Y}", pct(l["variation"], decimales=1),
@@ -510,13 +498,12 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
         lignes_stress += [[l["scenario"], "hypothétique", pct(l["variation"], decimales=1),
                            euros(l["perte_euros"], signe=True)] for _, l in ext["stress_hypothetiques"].iterrows()]
         story.append(KeepTogether([
-            Paragraph("Stress tests", st["h2"]),
+            Paragraph("Crises rejouées et chocs hypothétiques", st["h2"]),
             _tableau(["Scénario", "Période", "Variation", "Gain / perte"], lignes_stress,
                      largeurs=[7.5 * cm, 3.4 * cm, 2.6 * cm, LARGEUR_UTILE - 13.5 * cm]),
         ]))
 
         story.append(PageBreak())
-        story.append(Paragraph("Gestion d'actifs", st["h1"]))
         if "attribution" in ext:
             a = ext["attribution"]
             p_ = a["par_region"]
@@ -559,6 +546,8 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
     story.append(Paragraph("Méthodologie", st["h1"]))
     points = [
         "<b>PRU</b> : moyenne pondérée des prix d'achat, frais d'achat inclus.",
+        "<b>Gain réel</b> : valeur aujourd'hui + argent déjà récupéré (ventes, dividendes) - argent investi ; le pourcentage "
+        "rapporte ce gain à l'argent investi, c'est-à-dire au plus haut des versements nets.",
         "<b>Valorisation</b> : dernier cours de clôture non ajusté ; titres étrangers convertis "
         "en euros au taux de change du jour (transactions converties au taux du jour de l'opération).",
         "<b>Rendement quotidien</b> : r(t) = (valeur(t) - flux(t)) / valeur(t-1) - 1, les flux "
@@ -573,7 +562,6 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
         "<b>VaR / CVaR</b> : méthode historique (percentile), paramétrique (loi normale) et Cornish-Fisher (loi normale corrigée de l'asymétrie et de la kurtosis), horizon 1 jour. Normalité testée par Jarque-Bera.",
         "<b>Markowitz</b> : optimisation sous contraintes (SLSQP), sans vente à découvert, poids plafonnés.",
         "<b>Monte-Carlo</b> : trajectoires mensuelles simulées ; percentiles de la valeur finale.",
-        "<b>Fiscalité</b> : taux en vigueur au 1er janvier 2026 (flat tax 31,4 %, PEA après 5 ans, assurance-vie après 8 ans), sauf taux personnalisés par l'utilisateur.",
         "<b>Stress tests</b> : crises passées rejouées (indice régional si le titre n'était pas coté) et chocs hypothétiques.",
         "<b>Attribution</b> : Brinson-Fachler mensuel par région, lissage de Cariño, référence MSCI ACWI IMI.",
         "<b>Budget de risque</b> : contributions d'Euler au risque ; parité des risques (méthode de Spinu).",
@@ -584,7 +572,7 @@ def generer_rapport(res, destination, nom_indice, taux_sans_risque, niveau_var,
     story.append(Spacer(1, 10))
     story.append(Paragraph(
         "Limites : les rendements passés ne préjugent pas des rendements futurs ; taux sans risque "
-        "constant sur la période ; dividendes bruts (avant fiscalité) ; les estimations reposent sur "
+        "constant sur la période ; dividendes avant impôt ; les estimations reposent sur "
         "un historique court. Données de marché : Yahoo Finance. Taux sans risque : BCE.", st["note"]))
 
     doc = SimpleDocTemplate(

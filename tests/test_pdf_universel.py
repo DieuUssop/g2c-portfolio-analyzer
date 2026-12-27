@@ -13,13 +13,14 @@ import pandas as pd
 import pytest
 
 from src import import_fichier as imp
+from src import lecteur_avis
 from src import lecture_pdf as lp
 from src import ocr
 from tests import avis_fictifs as af
 
 AVEC_IMAGE = {"scan", "scan_deux_colonnes", "texte_code", "scan_abime"}
-# Lus par d'autres moyens que le seul contenu : intitulés au-dessus des valeurs, relevé de positions
-HORS_CONTENU_SEUL = {"colonnes_sans_traits", "releve_de_positions"}
+# Lu par un autre moyen que la lecture universelle : le relevé de positions
+HORS_CONTENU_SEUL = {"releve_de_positions"}
 
 
 def _verifier(lignes, attendus, nom):
@@ -94,11 +95,11 @@ def test_dates_ecrites_de_toutes_les_facons():
 
 def test_milliers_separes_par_des_espaces():
     """« 2 720,00 1 440,00 » : 2 titres à 720,00 = 1 440,00 (et non 2 720,00)."""
-    t = lp.trio("18/01/2024 ACHAT FR0000121014 LVMH 2 720,00 1 440,00")
-    assert (t["quantite"]["valeur"], t["cours"]["valeur"], t["brut"]["valeur"]) == (2, 720, 1440)
+    t = lecteur_avis.trios(lp.nombres("18/01/2024 ACHAT FR0000121014 LVMH 2 720,00 1 440,00"))[0]
+    assert (t["q"].valeur, t["p"].valeur, t["b"].valeur) == (2, 720, 1440)
     # les numéros de compte, de téléphone et les heures ne sont pas des montants
-    valeurs = {c["valeur"] for c in lp.nombres("Compte n° 508 123 456 78\nTél. 01 23 45 67 89\nà 10:12:31")}
-    assert not valeurs, valeurs
+    texte = "Compte n° 508 123 456 78\nTél. 01 23 45 67 89\nà 10:12:31"
+    assert not lecteur_avis.trios(lp.nombres(texte)) and not lecteur_avis.lire(texte)
 
 
 def test_vrais_isin_riches_en_lettres_et_faux_isin():
@@ -178,9 +179,9 @@ def test_modele_appris_apres_le_formulaire():
 # Position des mots, OCR, contrôles
 # ----------------------------------------------------------------------
 def test_intitules_au_dessus_des_valeurs():
-    page = imp._pages_pdf(af.construire("colonnes_sans_traits"))[0]
-    assert "Frais : 2,12" in page["paires"] and "Quantité : 12" in page["paires"]
-    assert "Frais : 2,12" not in page["texte"]                   # gardées à part : pas comptées deux fois
+    """Une ligne d'intitulés, les valeurs dessous : chaque nombre prend le rôle de sa colonne."""
+    o = lecteur_avis.lire(imp._pages_pdf(af.construire("colonnes_sans_traits"))[0]["texte"])[0]
+    assert (o["quantite"], o["cours"], o["montant"], o["frais"]) == (12, 88.4, 1060.8, 2.12)
 
 
 def test_chiffres_mal_lus_par_l_ocr():

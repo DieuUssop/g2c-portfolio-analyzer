@@ -1,7 +1,7 @@
 # All the formulas
 <!-- chapitre: formules | ordre: 9 -->
 
-This chapter gives, indicator by indicator, the exact formula used by the software, as written in its code, with a small worked example, its interpretation and its limitations. Each fiche can be read on its own. The common conventions (252 trading days, 365-day basis, amounts in euros) are recalled in the first fiche.
+This chapter gives, indicator by indicator, the exact formula used by the software, as written in its code, with a small worked example, its interpretation and its limitations. Each entry can be read on its own. The common conventions (252 trading days, 365-day basis, amounts in euros) are recalled in the first entry.
 
 ## The calculation conventions common to all indicators
 <!-- fiche: formule-conventions | questions: why 252 days ; what is the 365 basis ; are purchases counted at the start or end of the day ; are all calculations in euros ; what conventions does the software use ; why annualise with the square root of 252 ; when is a purchase made on a saturday counted ; calculation assumptions of the software | mots: conventions, 252 days, 365 days, annualisation, end of day, euros, closing price, assumptions -->
@@ -28,7 +28,7 @@ All indicators rely on the same conventions, written into the code.
 A transaction entered on a day when the market is closed (a Saturday) is attached to the next trading day. On a holiday that affects only one exchange, the security's last known price is carried forward.
 
 ## How is each day's return calculated, without the effect of contributions?
-<!-- fiche: formule-rendement-quotidien | questions: how is the daily return calculated ; why does my purchase not count as a gain ; daily return neutral to contributions ; formula for a one-day return ; a contribution raises the value but not the performance ; the first day the return is negative why ; how are flows removed from performance | mots: daily return, daily performance, flows, contributions, withdrawals, neutralisation, first day, purchase fees | aller: Analyse du portefeuille/Performance -->
+<!-- fiche: formule-rendement-quotidien | questions: how is the daily return calculated ; why does my purchase not count as a gain ; daily return neutral to contributions ; formula for a one-day return ; a contribution raises the value but not the performance ; the first day the return is negative why ; how are flows removed from performance | mots: daily return, daily performance, flows, contributions, withdrawals, neutralisation, first day, purchase fees | aller: Performance -->
 
 A purchase of €1,000 raises the portfolio value by €1,000, with no gain at all. The software therefore removes the effect of flows.
 
@@ -58,7 +58,7 @@ The transaction is assumed to be made at the closing price: the return on the pu
 These returns are used for the TWR, volatility, Sharpe, VaR and the projection.
 
 ## The TWR: time-weighted return
-<!-- fiche: formule-twr | questions: what is the twr ; how is the total twr calculated ; time weighted return formula ; performance weighted by time ; why is my twr different from my percentage gain ; twr or simple return ; the performance of fund managers | mots: TWR, time-weighted return, performance, GIPS, compounding, base 100 | aller: Analyse du portefeuille/Performance | chiffres: twr_total, twr_annualise -->
+<!-- fiche: formule-twr | questions: what is the twr ; how is the total twr calculated ; time weighted return formula ; performance weighted by time ; why is my twr different from my percentage gain ; twr or simple return ; the performance of fund managers | mots: TWR, time-weighted return, performance, GIPS, compounding, base 100 | aller: Performance | chiffres: twr_total, twr_annualise -->
 
 The TWR (*time-weighted return*) measures the quality of investment choices, independently of the timing and size of contributions. It is the measure used by fund managers (GIPS standard): a manager does not choose when clients pay in money.
 
@@ -68,7 +68,7 @@ The TWR (*time-weighted return*) measures the quality of investment choices, ind
 TWR = (1 + r1) × (1 + r2) × … × (1 + rn) − 1
 ```
 
-where the `r` are the daily returns neutralised for contributions (see the previous fiche). The "base 100" curve in the Performance tab is the same product, accumulated day after day: `index(t) = 100 × Π (1 + r)`.
+where the `r` are the daily returns neutralised for contributions (see the previous entry). The "base 100" curve on the Performance page is the same product, accumulated day after day: `index(t) = 100 × Π (1 + r)`.
 
 ### Example
 
@@ -80,12 +80,12 @@ Two investors who hold the same securities in the same proportions have the same
 
 ### Limitation
 
-It ignores the effect of the timing of your contributions: to measure what your money has actually earned, see the IRR. The "by calendar year" TWR applies the same formula to the days of each year.
+It ignores the effect of the timing of your contributions: to measure what your money has actually earned, see the real gain and the IRR.
 
 ## The annualised TWR
-<!-- fiche: formule-twr-annualise | questions: how is annualised performance calculated ; annualised twr formula ; why a 365-day basis ; return per year ; annualised perf huge over 3 months ; convert a total performance into an annual one ; 21% in two years how much is that per year | mots: annualisation, annualised TWR, annualised performance, annual return, 365 basis, compounding | aller: Analyse du portefeuille/Performance | chiffres: twr_annualise, twr_total -->
+<!-- fiche: formule-twr-annualise | questions: how is annualised performance calculated ; annualised twr formula ; why a 365-day basis ; return per year ; annualised perf huge over 3 months ; convert a total performance into an annual one ; 21% in two years how much is that per year | mots: annualisation, annualised TWR, annualised performance, annual return, 365 basis, compounding | aller: Performance | chiffres: twr_annualise, twr_total -->
 
-It is no longer shown as a card: the Performance tab shows the performance of the securities year by year ("Performance of the securities by calendar year") and the curve compared with the index, which rely on the same method.
+The app shows your real gain, not the TWR: the latter is only used for the fund manager measures, folded at the bottom of the Performance page, which compare your securities with the index.
 
 ### The formula
 
@@ -109,7 +109,7 @@ It is the constant return that, each year, would have led to the same result. It
 - It is meaningless if the first and last days are the same (the software then displays "n/a").
 
 ## The IRR: return on the money invested
-<!-- fiche: formule-tri | questions: what is the irr ; internal rate of return formula ; money weighted return ; difference between irr and twr ; why is my irr negative while the twr is positive ; how is the annual irr calculated ; irr n/a why ; return on my money | mots: IRR, internal rate of return, TRI, money-weighted return, discounting, bisection, flows | aller: Analyse du portefeuille/Performance | chiffres: tri_annuel, twr_annualise -->
+<!-- fiche: formule-tri | questions: what is the irr ; internal rate of return formula ; money weighted return ; difference between irr and twr ; why is my irr negative while the twr is positive ; how is the annual irr calculated ; irr n/a why ; return on my money | mots: IRR, internal rate of return, TRI, money-weighted return, discounting, bisection, flows | aller: Performance | chiffres: tri_annuel, twr_annualise -->
 
 The IRR is the annual return as seen by the investor: it takes into account the amount and date of each contribution.
 
@@ -140,7 +140,7 @@ There is no direct formula: the software searches for `i` by bisection (200 iter
 An IRR above the TWR means your contributions were well timed; below it, that they arrived before a fall.
 
 ## Annualised volatility
-<!-- fiche: formule-volatilite | questions: how is volatility calculated ; why square root of 252 ; volatility formula standard deviation ; my volatility is 15% what does it mean ; annualised portfolio volatility ; measure of portfolio risk ; what is the standard deviation of returns | mots: volatility, standard deviation, risk, annualisation, square root of 252, dispersion, sigma | aller: Analyse du portefeuille/Risque | chiffres: volatilite -->
+<!-- fiche: formule-volatilite | questions: how is volatility calculated ; why square root of 252 ; volatility formula standard deviation ; my volatility is 15% what does it mean ; annualised portfolio volatility ; measure of portfolio risk ; what is the standard deviation of returns | mots: volatility, standard deviation, risk, annualisation, square root of 252, dispersion, sigma | aller: Risque | chiffres: volatilite -->
 
 ### The formula
 
@@ -169,7 +169,7 @@ With a volatility of 15%, a year's return "typically" departs by 15 points from 
 - It does not describe extreme losses: see the VaR, the CVaR and the max drawdown.
 
 ## The max drawdown (worst fall)
-<!-- fiche: formule-max-drawdown | questions: what is the max drawdown ; how is the worst fall calculated ; drawdown formula ; maximum loss from a peak ; why does my drawdown not count my withdrawals ; date of the trough and recovery date ; peak not yet recovered what does it mean | mots: max drawdown, drawdown, maximum loss, peak, trough, recovery, base 100 | aller: Analyse du portefeuille/Performance | chiffres: max_drawdown -->
+<!-- fiche: formule-max-drawdown | questions: what is the max drawdown ; how is the worst fall calculated ; drawdown formula ; maximum loss from a peak ; why does my drawdown not count my withdrawals ; date of the trough and recovery date ; peak not yet recovered what does it mean | mots: max drawdown, drawdown, maximum loss, peak, trough, recovery, base 100 | aller: Performance | chiffres: max_drawdown -->
 
 ### The formula
 
@@ -195,7 +195,7 @@ It is the worst loss that an investor who got in at the worst moment and out at 
 It depends on the period observed: a recent portfolio may not yet have been through a crisis. Stress tests complement this measure.
 
 ## The Sharpe ratio
-<!-- fiche: formule-sharpe | questions: what is the sharpe ratio ; how is the sharpe calculated ; sharpe ratio formula ; my sharpe is negative is that bad ; what is a good sharpe ratio ; the sharpe changes when I change the risk-free rate ; return per unit of risk | mots: Sharpe ratio, Sharpe, excess return, risk-free rate, risk-adjusted return, risk premium | aller: Analyse du portefeuille/Risque | chiffres: sharpe, volatilite -->
+<!-- fiche: formule-sharpe | questions: what is the sharpe ratio ; how is the sharpe calculated ; sharpe ratio formula ; my sharpe is negative is that bad ; what is a good sharpe ratio ; the sharpe changes when I change the risk-free rate ; return per unit of risk | mots: Sharpe ratio, Sharpe, excess return, risk-free rate, risk-adjusted return, risk premium | aller: Risque | chiffres: sharpe, volatilite -->
 
 The Sharpe ratio answers the question: was the risk taken well paid?
 
@@ -207,7 +207,7 @@ excess(t) = r(t) − rf_d
 Sharpe = mean(excess) × 252 / (standard deviation(excess) × √252)
 ```
 
-The annual rate is the one set in [[Tools and settings]] (2.50% by default).
+The annual rate is the one set in the [[Settings]] menu (2.50% by default).
 
 ### Example
 
@@ -225,7 +225,7 @@ Benchmarks given by the code: negative, poor (worse than a risk-free investment)
 - Over a short period, it is very unstable.
 
 ## The Sortino ratio
-<!-- fiche: formule-sortino | questions: what is the sortino ratio ; difference between sharpe and sortino ; semi deviation formula ; why is sortino higher than sharpe ; ratio that only penalises falls ; how is the sortino calculated ; downside deviation | mots: Sortino ratio, semi-deviation, downside deviation, downside risk, Sharpe, risk-free rate | aller: Analyse du portefeuille/Risque | chiffres: sortino, sharpe -->
+<!-- fiche: formule-sortino | questions: what is the sortino ratio ; difference between sharpe and sortino ; semi deviation formula ; why is sortino higher than sharpe ; ratio that only penalises falls ; how is the sortino calculated ; downside deviation | mots: Sortino ratio, semi-deviation, downside deviation, downside risk, Sharpe, risk-free rate | aller: Risque | chiffres: sortino, sharpe -->
 
 A criticism of the Sharpe: volatility counts big rises as risk. The Sortino only penalises the days below the risk-free rate.
 
@@ -253,7 +253,7 @@ A Sortino clearly above the Sharpe indicates that the volatility comes mainly fr
 Like the Sharpe, it depends on the risk-free rate used and on the period.
 
 ## Beta
-<!-- fiche: formule-beta | questions: what is beta ; how is the portfolio beta calculated ; beta above 1 what does it mean ; beta formula covariance variance ; is my portfolio riskier than the market ; sensitivity to the index ; beta against a bond index | mots: beta, sensitivity, covariance, variance, CAPM, systematic risk, benchmark index | aller: Analyse du portefeuille/Performance | chiffres: beta -->
+<!-- fiche: formule-beta | questions: what is beta ; how is the portfolio beta calculated ; beta above 1 what does it mean ; beta formula covariance variance ; is my portfolio riskier than the market ; sensitivity to the index ; beta against a bond index | mots: beta, sensitivity, covariance, variance, CAPM, systematic risk, benchmark index | aller: Performance | chiffres: beta -->
 
 ### The formula
 
@@ -279,10 +279,10 @@ Beta is also used in the hypothetical stress tests (equities fall by X% ≈ beta
 
 ### Limitations
 
-Beta measures sensitivity to an equity market: against a bond or money-market index, it has little meaning, and the Performance tab flags this. It depends on the index chosen in [[Benchmark index]].
+Beta measures sensitivity to an equity market: against a bond or money-market index, it has little meaning, and the Performance page flags this. It depends on the index chosen in [[Benchmark index]].
 
 ## Jensen's alpha
-<!-- fiche: formule-alpha | questions: what is alpha ; how is jensen's alpha calculated ; positive alpha what does it mean ; alpha capm formula ; my alpha is negative ; performance not explained by the market ; annual alpha | mots: alpha, Jensen's alpha, CAPM, outperformance, stock picking, abnormal return | aller: Analyse du portefeuille/Performance | chiffres: alpha, beta -->
+<!-- fiche: formule-alpha | questions: what is alpha ; how is jensen's alpha calculated ; positive alpha what does it mean ; alpha capm formula ; my alpha is negative ; performance not explained by the market ; annual alpha | mots: alpha, Jensen's alpha, CAPM, outperformance, stock picking, abnormal return | aller: Performance | chiffres: alpha, beta -->
 
 ### The formula
 
@@ -309,7 +309,7 @@ Alpha is the performance that is **not** explained by exposure to the market (ma
 - Over a short period, it is mostly statistical noise.
 
 ## Tracking error
-<!-- fiche: formule-tracking-error | questions: what is tracking error ; how is tracking error calculated ; tracking error formula ; high tracking error what does it mean ; does my portfolio stick to the index ; passive or active management ; tracking difference vs error | mots: tracking error, passive management, active management, volatility of the difference | aller: Analyse du portefeuille/Performance | chiffres: tracking_error -->
+<!-- fiche: formule-tracking-error | questions: what is tracking error ; how is tracking error calculated ; tracking error formula ; high tracking error what does it mean ; does my portfolio stick to the index ; passive or active management ; tracking difference vs error | mots: tracking error, passive management, active management, volatility of the difference | aller: Performance | chiffres: tracking_error -->
 
 ### The formula
 
@@ -338,7 +338,7 @@ A high tracking error is neither good nor bad in itself: it measures how bold th
 It depends on the index chosen. A portfolio of European equities compared with the MSCI World will necessarily have a high tracking error.
 
 ## The information ratio
-<!-- fiche: formule-ratio-information | questions: what is the information ratio ; information ratio formula ; how is the information ratio calculated ; what is a good information ratio ; negative information ratio ; has the gap with the index been paid for | mots: information ratio, tracking error, outperformance, active management, average gap | aller: Analyse du portefeuille/Performance -->
+<!-- fiche: formule-ratio-information | questions: what is the information ratio ; information ratio formula ; how is the information ratio calculated ; what is a good information ratio ; negative information ratio ; has the gap with the index been paid for | mots: information ratio, tracking error, outperformance, active management, average gap | aller: Performance -->
 
 ### The formula
 
@@ -346,7 +346,7 @@ It depends on the index chosen. A portfolio of European equities compared with t
 Information ratio = mean(r_portfolio − r_index) × 252 / tracking error
 ```
 
-It is the average annualised return gap, divided by the tracking error (see the previous fiche).
+It is the average annualised return gap, divided by the tracking error (see the previous entry).
 
 ### Example
 
@@ -358,14 +358,14 @@ It is the equivalent of the Sharpe, but relative to the index: has the gap with 
 
 ### Do not confuse
 
-The "Difference vs" the index card, at the top of the Performance tab, is the gap between the **compounded TWRs** over the same period (`portfolio TWR − index TWR`), whereas the information ratio uses the **arithmetic mean** of the daily gaps. The two may differ slightly.
+The "Gap with the index" card, beside it, is the gap between the **compounded TWRs** over the same period (`portfolio TWR − index TWR`), whereas the information ratio uses the **arithmetic mean** of the daily gaps. The two may differ slightly.
 
 ### Limitation
 
 Like the tracking error, it only makes sense with an index comparable to the portfolio.
 
 ## Historical VaR
-<!-- fiche: formule-var-historique | questions: how is historical var calculated ; value at risk historical method ; what does var 95% 1 day mean ; what is var in euros ; loss on a bad day ; percentile of returns ; historical var formula | mots: VaR, value at risk, historical VaR, quantile, percentile, maximum loss, confidence level, 1 day | aller: Analyse du portefeuille/Risque | chiffres: var_historique, valeur_actuelle -->
+<!-- fiche: formule-var-historique | questions: how is historical var calculated ; value at risk historical method ; what does var 95% 1 day mean ; what is var in euros ; loss on a bad day ; percentile of returns ; historical var formula | mots: VaR, value at risk, historical VaR, quantile, percentile, maximum loss, confidence level, 1 day | aller: Risque | chiffres: var_historique, valeur_actuelle -->
 
 ### The formula
 
@@ -374,7 +374,7 @@ Historical VaR = − quantile(1 − level) of daily returns
 VaR in euros = historical VaR × current portfolio value
 ```
 
-The level is set at the top of the Risk tab, with [[VaR confidence level]]: 90, 95 (default) or 99%. The quantile is calculated by the pandas library, with linear interpolation between two observations. The result is a positive number: a loss.
+The level is set at the top of the Risk page, with [[VaR confidence level]]: 90, 95 (default) or 99%. The quantile is calculated by the pandas library, with linear interpolation between two observations. The result is a positive number: a loss.
 
 ### Example
 
@@ -382,7 +382,7 @@ Over 20 days, the five worst returns are −3.1%, −2.4%, −1.8%, −1.5% and 
 
 ### Interpretation
 
-"On 95% of days, the loss does not exceed this amount." The 95% VaR is therefore exceeded about one trading day in twenty. This is the "VaR · 1 day" card in the Risk tab.
+"On 95% of days, the loss does not exceed this amount." The 95% VaR is therefore exceeded about one trading day in twenty. This is the "A bad day" card on the Risk page.
 
 ### Limitations
 
@@ -391,7 +391,7 @@ Over 20 days, the five worst returns are −3.1%, −2.4%, −1.8%, −1.5% and 
 - Over a short history, it relies on very few days.
 
 ## VaR under the normal distribution
-<!-- fiche: formule-var-normale | questions: parametric var formula ; gaussian var ; how is normal distribution var calculated ; why 1.645 ; normal var underestimates crashes ; variance covariance var ; difference between historical var and normal var | mots: parametric VaR, Gaussian VaR, normal distribution, 1.645, quantile, standard deviation, mean, fat tails | aller: Analyse du portefeuille/Risque | chiffres: var_parametrique, var_historique -->
+<!-- fiche: formule-var-normale | questions: parametric var formula ; gaussian var ; how is normal distribution var calculated ; why 1.645 ; normal var underestimates crashes ; variance covariance var ; difference between historical var and normal var | mots: parametric VaR, Gaussian VaR, normal distribution, 1.645, quantile, standard deviation, mean, fat tails | aller: Risque | chiffres: var_parametrique, var_historique -->
 
 ### The formula
 
@@ -408,14 +408,14 @@ Daily mean 0.05%, standard deviation 1.2%, level 95%: `−(0.05% − 1.645 × 1.
 
 ### Interpretation
 
-It is the loss on a bad day if returns followed a normal distribution with the same mean and the same volatility. The table in the Risk tab displays it next to the historical VaR, the Cornish-Fisher VaR and the CVaR, as a percentage and in euros.
+It is the loss on a bad day if returns followed a normal distribution with the same mean and the same volatility. The table on the Risk page displays it next to the historical VaR, the Cornish-Fisher VaR and the CVaR, as a percentage and in euros.
 
 ### Limitations
 
 Real returns have "fat tails": large falls are more frequent than the normal distribution predicts. It therefore often **underestimates** crashes, especially at 99%. The Jarque-Bera test indicates whether the normal distribution is rejected for your portfolio; in that case, the automatic reading advises taking this VaR with caution.
 
 ## Cornish-Fisher VaR and its domain of validity
-<!-- fiche: formule-var-cornish-fisher | questions: what is cornish fisher var ; cornish fisher formula ; why does cornish fisher show n/a ; var corrected for skewness and kurtosis ; why is cornish fisher var smaller than normal var ; cornish fisher validity domain ; priips var | mots: Cornish-Fisher, modified VaR, skewness, kurtosis, adjusted quantile, PRIIPs, n/a, validity | aller: Analyse du portefeuille/Risque | chiffres: var_cornish_fisher, asymetrie, kurtosis -->
+<!-- fiche: formule-var-cornish-fisher | questions: what is cornish fisher var ; cornish fisher formula ; why does cornish fisher show n/a ; var corrected for skewness and kurtosis ; why is cornish fisher var smaller than normal var ; cornish fisher validity domain ; priips var | mots: Cornish-Fisher, modified VaR, skewness, kurtosis, adjusted quantile, PRIIPs, n/a, validity | aller: Risque | chiffres: var_cornish_fisher, asymetrie, kurtosis -->
 
 The normal-distribution formula is kept, but the quantile `z` is corrected using the skewness `S` and the excess kurtosis `K` (Cornish-Fisher expansion).
 
@@ -442,7 +442,7 @@ Negative skewness always makes the VaR more cautious. The effect of fat tails de
 The correction only makes sense if it preserves the order of the quantiles. The software checks that the derivative `1 + z·S/3 + (3z² − 3)·K/24 − (6z² − 5)·S²/36` stays positive for `z` from −4 to +4 (in steps of 0.1). Otherwise, or with fewer than 4 days, the VaR is displayed as "n/a", with the note "Cornish-Fisher n/a: skewness or kurtosis too large, the adjustment is no longer reliable." Example: with no skewness, `K` must stay between about −0.5 and 8.
 
 ## The CVaR (Expected Shortfall)
-<!-- fiche: formule-cvar | questions: what is cvar ; expected shortfall formula ; difference between var and cvar ; average loss beyond the var ; how is cvar calculated ; why is cvar bigger than var ; basel 3 measure | mots: CVaR, Expected Shortfall, ES, average loss, tail of the distribution, conditional VaR, Basel III | aller: Analyse du portefeuille/Risque | chiffres: cvar, var_historique -->
+<!-- fiche: formule-cvar | questions: what is cvar ; expected shortfall formula ; difference between var and cvar ; average loss beyond the var ; how is cvar calculated ; why is cvar bigger than var ; basel 3 measure | mots: CVaR, Expected Shortfall, ES, average loss, tail of the distribution, conditional VaR, Basel III | aller: Risque | chiffres: cvar, var_historique -->
 
 ### The formula
 
@@ -453,18 +453,18 @@ CVaR in euros = CVaR × current value
 
 ### Example
 
-With the 20 days from the "Historical VaR" fiche (95% VaR of 2.44%), only one day is worse than −2.44%: −3.1%. CVaR = 3.1%. Over 1,000 days, it would be the average of roughly the 50 worst days.
+With the 20 days from the "Historical VaR" entry (95% VaR of 2.44%), only one day is worse than −2.44%: −3.1%. CVaR = 3.1%. Over 1,000 days, it would be the average of roughly the 50 worst days.
 
 ### Interpretation
 
-The VaR answers "how far does a bad day go?", the CVaR answers "and when things go badly, how badly do they go?". It is always at least equal to the historical VaR. It is the measure preferred by banking regulators (Basel III). "CVaR · Expected Shortfall" card in the Risk tab.
+The VaR answers "how far does a bad day go?", the CVaR answers "and when things go badly, how badly do they go?". It is always at least equal to the historical VaR. It is the measure preferred by banking regulators (Basel III). This is the "A very bad day" card on the Risk page.
 
 ### Limitations
 
 It relies on few days (5% of the history at 95%, 1% at 99%): over a short history, it is unstable. Like the historical VaR, it ignores crises absent from the period observed.
 
 ## Skewness
-<!-- fiche: formule-asymetrie | questions: what is skewness ; skewness formula ; negative skewness what does it mean ; skewness coefficient of returns ; asymmetric distribution ; how is skewness calculated | mots: skewness, asymmetry, third moment, distribution, left tail, big falls | aller: Analyse du portefeuille/Risque | chiffres: asymetrie -->
+<!-- fiche: formule-asymetrie | questions: what is skewness ; skewness formula ; negative skewness what does it mean ; skewness coefficient of returns ; asymmetric distribution ; how is skewness calculated | mots: skewness, asymmetry, third moment, distribution, left tail, big falls | aller: Risque | chiffres: asymetrie -->
 
 ### The formula
 
@@ -481,7 +481,7 @@ S = [m3 / m2^(3/2)] × √(n(n − 1)) / (n − 2)
 - negative: big falls are more frequent or more violent than big rises (the usual case for equities);
 - positive: big rises dominate.
 
-The automatic reading in the Risk tab considers the distribution "roughly symmetrical" when `|S|` is below 0.3.
+The automatic reading on the Risk page considers the distribution "roughly symmetrical" when `|S|` is below 0.3.
 
 ### Example
 
@@ -494,7 +494,7 @@ A single extreme day can change the skewness considerably: it is unstable over a
 Skewness is used for the Jarque-Bera test and for the Cornish-Fisher VaR.
 
 ## Excess kurtosis (fat tails)
-<!-- fiche: formule-kurtosis | questions: what is kurtosis ; excess kurtosis formula ; what do fat tails mean ; positive kurtosis ; flatness ; leptokurtic ; days beyond 3 standard deviations | mots: kurtosis, excess kurtosis, flatness, fat tails, leptokurtic, fourth moment, extreme days | aller: Analyse du portefeuille/Risque | chiffres: kurtosis -->
+<!-- fiche: formule-kurtosis | questions: what is kurtosis ; excess kurtosis formula ; what do fat tails mean ; positive kurtosis ; flatness ; leptokurtic ; days beyond 3 standard deviations | mots: kurtosis, excess kurtosis, flatness, fat tails, leptokurtic, fourth moment, extreme days | aller: Risque | chiffres: kurtosis -->
 
 ### The formula
 
@@ -514,14 +514,14 @@ with `d = r − mean(r)`.
 
 ### Extreme days
 
-The Risk tab also counts the share of days more than 3 standard deviations from the mean, against 0.27% under the normal distribution (`2 × (1 − Φ(3))`). Example: 1.2% of extreme days observed is about 4.4 times more than the normal distribution.
+The Risk page also counts the share of days more than 3 standard deviations from the mean, against 0.27% under the normal distribution (`2 × (1 − Φ(3))`). Example: 1.2% of extreme days observed is about 4.4 times more than the normal distribution.
 
 ### Limitations
 
 Like skewness, it is very sensitive to a few days and unstable over a short history (minimum 4 days, otherwise 0). It is used for the Jarque-Bera test and for the Cornish-Fisher VaR.
 
 ## The Jarque-Bera test
-<!-- fiche: formule-jarque-bera | questions: what is the jarque bera test ; normality rejected what does it mean ; jarque bera p value ; do my returns follow a normal distribution ; jarque bera formula ; why p below 0.001 ; normality test of returns | mots: Jarque-Bera, normality test, p-value, chi-squared, normal distribution, skewness, kurtosis, hypothesis | aller: Analyse du portefeuille/Risque | chiffres: asymetrie, kurtosis -->
+<!-- fiche: formule-jarque-bera | questions: what is the jarque bera test ; normality rejected what does it mean ; jarque bera p value ; do my returns follow a normal distribution ; jarque bera formula ; why p below 0.001 ; normality test of returns | mots: Jarque-Bera, normality test, p-value, chi-squared, normal distribution, skewness, kurtosis, hypothesis | aller: Risque | chiffres: asymetrie, kurtosis -->
 
 ### The formula
 
@@ -538,7 +538,7 @@ p-value = exp(−JB / 2)
 
 ### Interpretation
 
-- p-value below 5%: "Normality rejected" badge. VaRs calculated with the normal distribution should then be taken with caution.
+- p-value below 5%: "Normality rejected". VaRs calculated with the normal distribution should then be taken with caution.
 - Otherwise: "Normality not rejected". This is not proof of normality, only the absence of proof to the contrary.
 
 Over several years of daily equity returns, normality is almost always rejected.
@@ -548,7 +548,7 @@ Over several years of daily equity returns, normality is almost always rejected.
 The test is asymptotic (reliable for a large number of days). Over a very long history, the slightest deviation is enough to reject normality, even if it has no practical consequence.
 
 ## Correlation between securities
-<!-- fiche: formule-correlation | questions: how is correlation calculated ; correlation between two securities formula ; weighted average correlation ; blocks of correlated securities 0.7 threshold ; why does correlation rise in a crisis ; correlation matrix ; is a correlation of 0.8 a lot | mots: correlation, Pearson coefficient, correlation matrix, covariance, diversification, blocks, crisis correlation | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: formule-correlation | questions: how is correlation calculated ; correlation between two securities formula ; weighted average correlation ; blocks of correlated securities 0.7 threshold ; why does correlation rise in a crisis ; correlation matrix ; is a correlation of 0.8 a lot | mots: correlation, Pearson coefficient, correlation matrix, covariance, diversification, blocks, crisis correlation | aller: Diversification -->
 
 ### The formula
 
@@ -558,7 +558,7 @@ Pearson coefficient of the daily returns `r = price(t) / price(t−1) − 1` of 
 ρ(A, B) = covariance(r_A, r_B) / (standard deviation(r_A) × standard deviation(r_B))
 ```
 
-### The derived measures (Exposures tab)
+### The derived measures (Diversification page)
 
 - **Weighted average correlation**: `Σ wᵢwⱼρᵢⱼ / Σ wᵢwⱼ`, over the pairs `i ≠ j`, with `w` the weight of each holding.
 - **Independent blocks**: hierarchical clustering (distance `1 − ρ`, average linkage); securities correlated above 0.7 form a single block, and therefore a single "bet".
@@ -574,7 +574,7 @@ Annual covariance 0.018, volatilities 20% and 30%: `ρ = 0.018 / (0.20 × 0.30) 
 Correlation only measures a linear link and varies over time: it often rises during crises, when diversification would be most useful. Past correlations are not guaranteed in the future.
 
 ## The diversification ratio
-<!-- fiche: formule-ratio-diversification | questions: what is the diversification ratio ; how is the diversification ratio calculated ; my diversification ratio is 1 ; is my portfolio really diversified ; effective number of bets ; real diversification formula | mots: diversification ratio, diversification, weighted volatility, effective number of bets, correlation, Choueifaty | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: formule-ratio-diversification | questions: what is the diversification ratio ; how is the diversification ratio calculated ; my diversification ratio is 1 ; is my portfolio really diversified ; effective number of bets ; real diversification formula | mots: diversification ratio, diversification, weighted volatility, effective number of bets, correlation, Choueifaty | aller: Diversification -->
 
 ### The formula
 
@@ -596,7 +596,7 @@ Two holdings at 50%, with volatilities of 20% and 30%, correlated at 0.3: `σ_p 
 
 The ratio is the same whether daily or annualised covariances are used.
 
-### The effective number of bets (Risk budget)
+### The effective number of bets (Sources of risk)
 
 ```
 Effective number of bets = 1 / Σ (risk share of each holding)²
@@ -609,7 +609,7 @@ In the example, the risk shares are 34.9% and 65.1%: `1 / (0.349² + 0.651²) �
 It relies on past volatilities and correlations, which change, especially in a crisis.
 
 ## Holding weight and effective number of holdings
-<!-- fiche: formule-poids | questions: how is the weight of a holding calculated ; weight as a percentage of the portfolio ; effective number of holdings ; herfindahl index ; 5 10 40 rule ; portfolio concentration formula ; equivalent to how many holdings of equal weight | mots: weight, weighting, allocation, concentration, Herfindahl, effective number, 5/10/40, UCITS | aller: Analyse du portefeuille/Positions | chiffres: nb_titres, valeur_actuelle -->
+<!-- fiche: formule-poids | questions: how is the weight of a holding calculated ; weight as a percentage of the portfolio ; effective number of holdings ; herfindahl index ; 5 10 40 rule ; portfolio concentration formula ; equivalent to how many holdings of equal weight | mots: weight, weighting, allocation, concentration, Herfindahl, effective number, 5/10/40, UCITS | aller: Positions | chiffres: nb_titres, valeur_actuelle -->
 
 ### The formulas
 
@@ -625,21 +625,21 @@ The effective number is the inverse of the Herfindahl index.
 
 Four holdings weighing 40%, 30%, 20% and 10%: `1 / (0.16 + 0.09 + 0.04 + 0.01) ≈ 3.3`. The portfolio is equivalent to about 3 holdings of equal weight.
 
-### Other concentration measures (Exposures tab)
+### Other concentration measures (Diversification page)
 
 - weight of the top 5 and top 10 holdings;
 - the **5/10/40 rule** for UCITS funds: a holding at most 10%, and holdings above 5% at most 40% in total. It applies to directly held stocks: a diversified ETF is not a concentration.
 
 ### Interpretation
 
-The alert thresholds on the largest stock depend on the profile chosen in [[Thresholds for profile]]: 5 and 10% for Cautious, 7 and 10% for Balanced, 10 and 15% for Dynamic (first threshold: caution, second: alert).
+The comfort zone of the largest stock depends on the profile chosen on the [[Diversification]] page: up to 5% (Cautious), 10% (Balanced) or 12% (Dynamic); "well beyond" from 10, 15 or 20%.
 
 ### Limitation
 
 Weight says nothing about risk: a very volatile 10% holding can contribute 30% of the risk (see risk contributions).
 
 ## The PRU (unit cost basis)
-<!-- fiche: formule-pru | questions: how is the pru calculated ; unit cost basis formula ; are fees included in the pru ; my pru does not change after a sale ; weighted average pru ; why is my pru different from my bank's ; pru after selling everything | mots: PRU, unit cost basis, average price, weighted average cost, purchase fees, amount invested | aller: Analyse du portefeuille/Positions | chiffres: montant_investi -->
+<!-- fiche: formule-pru | questions: how is the pru calculated ; unit cost basis formula ; are fees included in the pru ; my pru does not change after a sale ; weighted average pru ; why is my pru different from my bank's ; pru after selling everything | mots: PRU, unit cost basis, average price, weighted average cost, purchase fees, amount invested | aller: Positions | chiffres: montant_investi -->
 
 The software replays all the transactions in date order, using the PRU method (weighted average cost basis) used in France.
 
@@ -666,8 +666,8 @@ Purchase fees are included in the PRU: they increase the cost basis. Prices are 
 - a foreign security is converted at the Yahoo Finance exchange rate, not at your bank's;
 - a missing transaction (an old purchase, a stock split) changes the PRU.
 
-## Unrealised gains, realised gains and total gain
-<!-- fiche: formule-plus-values | questions: how is the capital gain calculated ; unrealised gain formula ; realised gain with fees ; what is the total gain ; gain on invested capital as a percentage ; are dividends in the gain ; difference between unrealised and realised | mots: unrealised gain, realised gain, loss, total gain, dividends, fees, performance in euros | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: gain_total, dividendes, frais_totaux, montant_investi -->
+## Capital gains and real gain: the formulas
+<!-- fiche: formule-plus-values | questions: how is the capital gain calculated ; unrealised gain formula ; realised gain with fees ; what is the total gain ; gain on invested capital as a percentage ; are dividends in the gain ; difference between unrealised and realised | mots: unrealised gain, realised gain, loss, total gain, dividends, fees, performance in euros | aller: Vue d'ensemble | chiffres: gain_total, argent_investi, argent_recupere, rendement_reel, montant_investi, dividendes -->
 
 ### The formulas
 
@@ -676,28 +676,38 @@ Unrealised gain = quantity × (price − PRU) = value − amount invested
 Unrealised gain in % = unrealised gain / amount invested
 Realised gain (on each sale) = q × (selling price − PRU) − selling fees
 Dividends = Σ (amount received − fees)
-Total gain = unrealised gains + realised gains + dividends
+Gain = unrealised gains + realised gains + dividends − account fees
 ```
 
 Fees are already deducted: in the PRU for purchases, in the realised gain for sales. "Unrealised" means not cashed in: what a full sale would earn today, before selling fees and taxes.
 
-### Example (continuing from the PRU fiche)
+### Example (continuing from the PRU entry)
 
 - sale of 5 securities at €130 with €4 of fees: `5 × (130 − 110.50) − 4 = €93.50` realised;
 - 15 securities remaining, price €125: `15 × (125 − 110.50) = €217.50` unrealised;
 - a dividend of €30 net of fees;
 - total gain: `217.50 + 93.50 + 30 = €341`.
 
-### The percentage "on invested capital"
+### The percentage of the real gain
 
-The "Total gain" card displays `total gain / amount invested`, where the amount invested is the cost of **only the holdings still held** (here 341 / 1,657.50 ≈ 20.6%). It is neither a TWR nor an IRR.
+```
+invested(t)       = Σ purchases + fees − net sales − net dividends, up to day t
+money invested    = highest value reached by invested(t)
+already taken out = money invested − invested(today)
+gain              = value + already taken out − money invested
+gain in %         = gain / money invested
+```
+
+In the example: two purchases of €1,005 and €1,205, i.e. €2,210 invested; €646 of sales and €30 of dividends taken out; value €1,875. Gain: `1,875 + 676 − 2,210 = €341`, i.e. `341 / 2,210 = +15.4%`.
+
+Over a period: `gain = change in value − money added`, and `in % = gain / (value at the start + money added)`.
 
 ### Cross-check
 
 The day-by-day history also calculates `gain = value − net contributions`; on the last day, it must land exactly on the total gain, which the project's tests verify.
 
 ## The Markowitz efficient frontier
-<!-- fiche: formule-frontiere-efficiente | questions: how is the efficient frontier calculated ; minimum variance portfolio ; maximum sharpe portfolio formula ; markowitz optimisation how does it work ; expected return and covariance matrix ; why a 30% maximum weight per security ; why is the frontier approximate | mots: Markowitz, efficient frontier, minimum variance, maximum Sharpe, tangency portfolio, covariance matrix, SLSQP, optimisation | aller: Analyse du portefeuille/Optimisation | chiffres: sharpe, volatilite -->
+<!-- fiche: formule-frontiere-efficiente | questions: how is the efficient frontier calculated ; minimum variance portfolio ; maximum sharpe portfolio formula ; markowitz optimisation how does it work ; expected return and covariance matrix ; why a 30% maximum weight per security ; why is the frontier approximate | mots: Markowitz, efficient frontier, minimum variance, maximum Sharpe, tangency portfolio, covariance matrix, SLSQP, optimisation | aller: Optimisation | chiffres: sharpe, volatilite -->
 
 ### The parameters
 
@@ -735,7 +745,7 @@ Security A (μ 6%, σ 20%), security B (μ 9%, σ 30%), correlation 0.3, no weig
 Expected returns are past averages: the optimiser over-exploits the securities that have done best.
 
 ## The Monte Carlo projection
-<!-- fiche: formule-monte-carlo | questions: how does the monte carlo simulation work ; geometric brownian motion formula ; why minus sigma squared over 2 ; historical bootstrap method ; how is the probability of loss calculated ; why is the mean higher than the median ; log normal final value | mots: Monte Carlo, simulation, geometric Brownian motion, bootstrap, log-normal, percentiles, median, probability of loss | aller: Analyse du portefeuille/Projection | chiffres: valeur_actuelle, volatilite -->
+<!-- fiche: formule-monte-carlo | questions: how does the monte carlo simulation work ; geometric brownian motion formula ; why minus sigma squared over 2 ; historical bootstrap method ; how is the probability of loss calculated ; why is the mean higher than the median ; log normal final value | mots: Monte Carlo, simulation, geometric Brownian motion, bootstrap, log-normal, percentiles, median, probability of loss | aller: Projection | chiffres: valeur_actuelle, volatilite -->
 
 ### The parameters
 
@@ -769,7 +779,7 @@ Each month adds up 21 daily log-returns drawn at random, with replacement, from 
 The final value follows a log-normal distribution: the mean exceeds the median, which is the most representative marker. A projection is not a forecast.
 
 ## Risk contributions (Euler)
-<!-- fiche: formule-contributions-risque | questions: how is the risk contribution calculated ; marginal risk contribution formula ; where does my portfolio's risk come from ; risk share higher than value share ; euler decomposition ; biggest risk contributor | mots: risk contribution, marginal contribution, Euler, risk budget, risk decomposition, risk share, volatility | aller: Gestion d'actifs/Budget de risque | chiffres: volatilite -->
+<!-- fiche: formule-contributions-risque | questions: how is the risk contribution calculated ; marginal risk contribution formula ; where does my portfolio's risk come from ; risk share higher than value share ; euler decomposition ; biggest risk contributor | mots: risk contribution, marginal contribution, Euler, risk budget, risk decomposition, risk share, volatility | aller: Analyses avancées/Origine du risque | chiffres: volatilite -->
 
 A holding's weight does not say how much of the **risk** it contributes.
 
@@ -790,14 +800,14 @@ Two holdings at 50% (volatilities 20% and 30%, correlation 0.3): `σ_p ≈ 20.37
 
 ### Interpretation
 
-A holding whose risk share exceeds its value share is more volatile or more correlated with the rest. The [[Risk budget]] tab shows the 20 largest contributors; the Exposures tab breaks these shares down by region.
+A holding whose risk share exceeds its value share is more volatile or more correlated with the rest. The [[Sources of risk]] view of the advanced analysis shows it holding by holding; the Diversification page breaks these shares down by region.
 
 ### Risk parity
 
 The "Risk parity" allocation looks for the weights for which each holding contributes the same share of the risk: it minimises `½ wᵀΣw − (1/n) × Σ ln(wᵢ)`, then scales the sum of weights to 100% (Spinu method). In the example, these are 60% and 40%: each holding then contributes 50% of the risk. It does not use expected returns.
 
 ## Brinson-Fachler performance attribution
-<!-- fiche: formule-brinson-fachler | questions: how is performance attribution calculated ; allocation effect formula ; selection effect ; interaction effect ; brinson fachler model ; carino smoothing ; why does the sum of effects equal the gap ; which index for attribution | mots: performance attribution, Brinson-Fachler, allocation effect, selection effect, interaction effect, Cariño, MSCI ACWI IMI, regions | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: formule-brinson-fachler | questions: how is performance attribution calculated ; allocation effect formula ; selection effect ; interaction effect ; brinson fachler model ; carino smoothing ; why does the sum of effects equal the gap ; which index for attribution | mots: performance attribution, Brinson-Fachler, allocation effect, selection effect, interaction effect, Cariño, MSCI ACWI IMI, regions | aller: Analyses avancées/Origine de la performance -->
 
 The model explains, region by region, the gap between the equity portion and a global equity index.
 
@@ -825,7 +835,7 @@ Allocation: +0.2 + 0.3 = +0.5 point; selection: +1.2 − 0.8 = +0.4; interaction
 - Bonds and gold excluded; a region absent from the index takes `rb = Rb`.
 
 ## Converting currencies into euros
-<!-- fiche: formule-devises | questions: formula for converting into euros ; how are dollar prices converted ; eurusd rate number of dollars for one euro ; pence factor 0.01 ; rate on the purchase day or the current day ; are fees converted ; currency effect in performance | mots: conversion, currencies, exchange rate, EURUSD, pence, GBp, currency risk, euro | aller: Analyse du portefeuille/Positions -->
+<!-- fiche: formule-devises | questions: formula for converting into euros ; how are dollar prices converted ; eurusd rate number of dollars for one euro ; pence factor 0.01 ; rate on the purchase day or the current day ; are fees converted ; currency effect in performance | mots: conversion, currencies, exchange rate, EURUSD, pence, GBp, currency risk, euro | aller: Positions -->
 
 ### The formula
 
@@ -857,7 +867,7 @@ A day without a rate takes the last known rate.
 The performance of a foreign security combines its price and its currency: a US stock that gains 10% in dollars earns almost nothing in euros if the dollar loses about 10%. The rate is Yahoo Finance's, not your bank's. The day's rate appears at the bottom of the sidebar ("€1 in USD", for example).
 
 ## Duration and interest-rate shock
-<!-- fiche: formule-duration | questions: how is the loss calculated if rates rise ; average duration formula ; interest rate sensitivity of bonds ; rate shock of 1 point ; why do my bonds fall when rates rise ; where is the duration of my bond fund | mots: duration, sensitivity, interest rate, rate shock, bonds, rate rise, approximation | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: formule-duration | questions: how is the loss calculated if rates rise ; average duration formula ; interest rate sensitivity of bonds ; rate shock of 1 point ; why do my bonds fall when rates rise ; where is the duration of my bond fund | mots: duration, sensitivity, interest rate, rate shock, bonds, rate rise, approximation | aller: Diversification -->
 
 ### The formulas
 
@@ -886,7 +896,7 @@ The longer the duration, the more the price falls when rates rise, and rises whe
 Linear approximation, valid for small shocks (convexity is ignored). After the fall, bonds offer a higher yield again.
 
 ## Stress tests: scenario formulas
-<!-- fiche: formule-stress-tests | questions: how are the stress tests calculated ; equity shock formula beta times shock ; scenario dollar falls 10% ; how is the 2008 crisis replayed ; why does an index replace my security ; share estimated by an index ; loss in a crash | mots: stress test, scenario, crisis, shock, beta, proxy, duration, dollar, 2008, Covid | aller: Conseil patrimonial/Stress tests -->
+<!-- fiche: formule-stress-tests | questions: how are the stress tests calculated ; equity shock formula beta times shock ; scenario dollar falls 10% ; how is the 2008 crisis replayed ; why does an index replace my security ; share estimated by an index ; loss in a crash | mots: stress test, scenario, crisis, shock, beta, proxy, duration, dollar, 2008, Covid | aller: Analyses avancées/Crises et chocs -->
 
 ### Historical scenarios
 
@@ -913,29 +923,3 @@ Beta of 0.90 and equities falling by 20%: `0.90 × (−20%) = −18%`, i.e. −�
 
 The current portfolio is assumed unchanged throughout the crisis; the currency effect is ignored in the historical scenarios; the "dollar" shock only looks at the quote currency, not the content of ETFs.
 
-## Taxation on exit: CTO, PEA, life insurance
-<!-- fiche: formule-fiscalite | questions: how is the tax calculated if I sell everything ; flat tax 31.4% ; pfu 2026 ; pea taxation after 5 years ; life insurance allowance 4600 ; tax formula capital gain securities account ; why are my dividends taxed despite a loss | mots: taxation, PFU, flat tax, social charges, PEA, life insurance, CTO, allowance, tax | aller: Conseil patrimonial/Fiscalité | chiffres: gain_total, dividendes -->
-
-The software calculates the tax due if the whole portfolio were sold, under the 2026 rules (individual resident in France). Terms: CTO = compte-titres ordinaire (ordinary securities account); PEA = plan d'épargne en actions (French equity savings plan); assurance-vie = life insurance wrapper; PFU = prélèvement forfaitaire unique (flat tax).
-
-### The formulas
-
-| Wrapper | Base | Income tax | Social charges |
-|---|---|---|---|
-| CTO | `max(capital gains, 0) + max(dividends, 0)` | 12.8% | 18.6% |
-| PEA, under 5 years | `max(gain, 0)` | 12.8% | 18.6% |
-| PEA, 5 years and over | `max(gain, 0)` | 0 | 18.6% |
-| Life insurance, under 8 years | `max(gain, 0)` | 12.8% | 17.2% |
-| Life insurance, 8 years and over | `max(gain, 0)` | 7.5% × `max(gain − €4,600, 0)` (€9,200 for a couple) | 17.2% |
-
-In a CTO, a loss is set against capital gains, not against dividends. Age is counted from the first transaction: `days / 365.25`.
-
-### Example, gain of €10,000
-
-- CTO: `31.4% × 10,000 = €3,140`;
-- 6-year-old PEA: `18.6% × 10,000 = €1,860`;
-- 9-year-old life insurance, single person: `7.5% × 5,400 + 17.2% × 10,000 = 405 + 1,720 = €2,125`.
-
-### Simplifications
-
-Option for the progressive income tax scale ignored, life insurance premiums assumed below €150,000, contract management fees ignored, dividends assumed to be kept within the wrapper. This is not an official tax calculation.

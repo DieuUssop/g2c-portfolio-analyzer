@@ -1,0 +1,198 @@
+<style>
+.bloc { background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: 14px; box-shadow: var(--ombre-carte); }
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 20px 12px; }
+.outils h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin-right: auto; }
+.filtres { display: flex; flex-wrap: wrap; gap: 4px; }
+.filtres button { height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; color: var(--texte-2); }
+.filtres button:hover { background: var(--fond-survol); color: var(--texte); }
+.filtres button[aria-pressed="true"] { background: var(--fond-actif); color: var(--texte); }
+.filtres small { font-size: 12px; color: var(--texte-3); margin-left: 4px; }
+.cherche { position: relative; }
+.cherche svg { position: absolute; left: 10px; top: 9px; width: 14px; height: 14px; fill: none; stroke: var(--texte-3); stroke-width: 1.75; stroke-linecap: round; }
+.cherche input { width: 200px; height: 32px; padding: 0 10px 0 32px; border: 1px solid var(--bordure-forte); border-radius: 8px; background: var(--fond-page);
+                 color: var(--texte); font: inherit; font-size: 13px; }
+.cherche input::placeholder { color: var(--texte-3); }
+.entetes, .rangee { display: grid; grid-template-columns: minmax(0, 2.4fr) 104px minmax(84px, 0.9fr) minmax(96px, 1fr) minmax(104px, 1fr) 92px 16px; gap: 16px; align-items: center; padding: 0 20px; }
+.entetes { border-top: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); height: 36px; }
+.entetes button { font-size: 12px; color: var(--texte-3); white-space: nowrap; }
+.entetes button:hover, .entetes button[data-tri] { color: var(--texte); }
+.entetes button[data-tri="desc"]::after { content: " ↓"; } .entetes button[data-tri="asc"]::after { content: " ↑"; }
+.droit { text-align: right; justify-self: end; }
+.rangee { min-height: 60px; cursor: pointer; }
+.ligne + .ligne { border-top: 1px solid var(--bordure); }
+.rangee:hover, .ouverte > .rangee { background: var(--fond-survol); }
+.nom { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sigle { width: 40px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--fond-doux); border: 1px solid var(--bordure);
+         font-size: 12px; font-weight: 600; color: var(--texte-2); }
+.nom button { min-width: 0; }
+.nom button, .nom span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 100%; }
+.nom > div { min-width: 0; }
+small { font-size: 12px; color: var(--texte-3); display: block; }
+.sparkline { width: 104px; height: 34px; overflow: visible; display: block; }
+.sparkline path { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.monte { stroke: var(--positif); } .baisse { stroke: var(--negatif); }
+.num { text-align: right; white-space: nowrap; }
+.num b { font-weight: 500; display: block; }
+.gagne small, .perd small { display: inline-block; padding: 0 6px; border-radius: 5px; margin-right: -6px; }
+.gagne small { color: var(--positif); background: var(--positif-fond); } .perd small { color: var(--negatif); background: var(--negatif-fond); }
+.gagne b { color: var(--positif); } .perd b { color: var(--negatif); }
+.barre { height: 4px; border-radius: 2px; background: var(--fond-doux); margin-top: 6px; overflow: hidden; }
+.barre i { display: block; height: 100%; border-radius: 2px; background: var(--primaire); }
+.fleche { width: 16px; height: 16px; fill: none; stroke: var(--texte-3); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 150ms var(--courbe); }
+.rangee:hover .fleche { stroke: var(--texte); } .ouverte .fleche { transform: rotate(90deg); }
+.detail { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 8px 20px 20px 72px; background: var(--fond-survol); animation: ouvre 150ms var(--courbe) both; }
+@keyframes ouvre { from { opacity: 0; } }
+.zoom { position: relative; height: 168px; cursor: crosshair; touch-action: pan-y; }
+.zoom svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.zoom text { font-size: 12px; fill: var(--texte-3); }
+.zoom .courbe { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.zoom .pru { stroke: var(--texte-3); stroke-dasharray: 5 4; }
+.zoom .viseur { opacity: 0; } .zoom.vise .viseur { opacity: 1; }
+.zoom .viseur line { stroke: var(--bordure-forte); } .zoom .viseur circle { stroke: var(--fond-carte); stroke-width: 2; }
+.lu { font-size: 13px; color: var(--texte-2); min-height: 20px; margin-bottom: 8px; }
+.lu b { color: var(--texte); font-weight: 500; }
+.fiche { display: grid; align-content: start; font-size: 13px; }
+.fiche div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; color: var(--texte-2); }
+.fiche div + div { border-top: 1px solid var(--bordure); }
+.fiche b { color: var(--texte); font-weight: 500; text-align: right; }
+.fiche .telephone { display: none; }
+.pied { padding: 12px 20px; border-top: 1px solid var(--bordure); display: flex; justify-content: center; }
+.pied button, .vide button { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--primaire); }
+.pied button:hover, .vide button:hover { background: var(--fond-survol); }
+.vide { padding: 32px 20px; text-align: center; color: var(--texte-2); }
+.compact .outils { padding: 16px 20px; } .compact .outils small { font-size: 13px; }
+.compact .entetes { display: none; } .compact .corps { border-top: 1px solid var(--bordure); }
+.compact .rangee { grid-template-columns: minmax(0, 1fr) 84px auto; min-height: 58px; } .compact :is(.c-cours, .c-valeur, .c-poids, .fleche) { display: none; }
+.compact .sparkline { width: 84px; } .compact .detail { grid-template-columns: minmax(0, 1fr); padding: 4px 20px 16px; } .compact .fiche .telephone { display: flex; }
+@media (max-width: 860px) {
+    .entetes, .rangee { grid-template-columns: minmax(0, 2fr) 84px minmax(90px, 1fr) minmax(98px, 1fr) 16px; }
+    .c-cours, .c-poids { display: none; } .sparkline { width: 84px; } .detail { padding-left: 20px; }
+}
+@media (max-width: 620px) {
+    .bloc:not(.compact) .c-courbe { display: none; } .compact .rangee { grid-template-columns: minmax(0, 1fr) 72px 88px; gap: 12px; padding: 0 20px; } .compact .sparkline { width: 72px; }
+    .outils { padding: 16px 16px 12px; } .cherche, .cherche input { width: 100%; } .cherche input { height: 44px; } .cherche svg { top: 15px; } .filtres button { height: 36px; }
+    .entetes { display: none; } .rangee { grid-template-columns: minmax(0, 1fr) auto; padding: 0 16px; min-height: 64px; }
+    .c-valeur, .fleche { display: none; } .fiche .telephone { display: flex; } .fiche .telephone + div { border-top: 1px solid var(--bordure); } .detail { grid-template-columns: minmax(0, 1fr); padding: 4px 16px 16px; }
+    .pied button { height: 44px; }
+}
+@media (max-width: 400px) { .compact .rangee { grid-template-columns: minmax(0, 1fr) auto; padding: 0 16px; } .compact .c-courbe { display: none; } }
+</style>
+<section class="bloc">
+  <div class="outils"><h2></h2><div class="filtres" role="group"></div>
+    <label class="cherche"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="search"></label></div>
+  <div class="entetes"></div>
+  <div class="corps"></div>
+  <div class="pied" hidden><button type="button"></button></div>
+</section>
+<script>
+/* Une ligne par titre détenu. Un clic déplie la courbe d'un an et la fiche ; les en-têtes trient. */
+const T = D.textes, PREMIERES = D.premieres, corps = $(".corps");
+const COLONNES = [["nom", T.ligne, ""], ["an", T.un_an, "c-courbe"], ["cours", T.cours, "c-cours droit"], ["valeur", T.valeur, "c-valeur droit"], ["pv", T.pv, "droit"], ["poids", T.poids, "c-poids droit"]];
+const etat = { tri: "valeur", sens: "desc", classe: "", texte: "", tout: false, ouverte: null };
+const depart = new Date(D.depart + "T12:00:00");
+const jour = n => new Date(depart.getTime() + D.jours[n] * 864e5).toLocaleDateString(FR ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+const prix = x => euros(x, false, Math.abs(x) >= 1000 ? 0 : 2);
+
+function points(s, L, H, marge = 3, autres = []) {           // série -> coordonnées ; les jours sans cours sont sautés
+    const v = s.filter(x => x !== null).concat(autres), bas = Math.min(...v), haut = Math.max(...v);
+    const y = x => marge + (haut - x) / (haut - bas || 1) * (H - 2 * marge), x = i => i * L / (s.length - 1);
+    return { x, y, trace: "M" + s.map((v, i) => v === null ? null : x(i).toFixed(1) + " " + y(v).toFixed(1)).filter(Boolean).join("L") };
+}
+function miniature(l) {
+    const g = svg("svg", { class: "sparkline", viewBox: "0 0 104 34", preserveAspectRatio: "none", "aria-hidden": "true" });
+    if (l.serie.filter(x => x !== null).length > 1) g.append(svg("path", { d: points(l.serie, 104, 34).trace, class: l.an >= 0 ? "monte" : "baisse", "vector-effect": "non-scaling-stroke" }));
+    return g;
+}
+function cellule(classe, haut, bas) { const e = el("div", "num " + classe); e.append(el("b", "", haut), el("small", "", bas)); return e; }
+function rangee(l) {
+    const bloc = el("div", "ligne"), r = el("div", "rangee"), nom = el("div", "nom"), textes = el("div"), bouton = el("button", "", l.nom);
+    bouton.type = "button"; bouton.title = l.nom; bouton.setAttribute("aria-expanded", etat.ouverte === l.ticker);
+    textes.append(bouton, el("small", "", [l.ticker, l.lieu].filter(Boolean).join(", ")));
+    nom.append(el("div", "sigle", l.sigle), textes);
+    const courbe = el("div", "c-courbe"); courbe.append(miniature(l)); if (l.an !== null) courbe.dataset.aide = T.sur_un_an.replace("{pct}", pct(l.an));
+    const poids = cellule("c-poids", pct(l.poids, 1, false), ""), barre = el("div", "barre"), plein = el("i"); plein.style.width = Math.max(l.poids / D.poids_max * 100, 2) + "%";
+    barre.append(plein); poids.lastChild.replaceWith(barre);
+    const fleche = svg("svg", { class: "fleche", viewBox: "0 0 16 16", "aria-hidden": "true" }); fleche.append(svg("path", { d: "m6 4 4 4-4 4" }));
+    r.append(nom, courbe, cellule("c-cours", prix(l.cours), T.pru.replace("{pru}", prix(l.pru))), cellule("c-valeur", euros(l.valeur), l.quantite),
+             cellule(l.pv >= 0 ? "gagne" : "perd", euros(l.pv, true), pct(l.pv_pct)), poids, fleche);
+    const ouvrir = oui => {
+        bloc.classList.toggle("ouverte", oui); bouton.setAttribute("aria-expanded", oui);
+        oui ? bloc.append(detail(l)) : bloc.querySelector(".detail")?.remove();
+    };
+    bloc.fermer = () => ouvrir(false);
+    r.onclick = () => {                                      // une seule fiche ouverte à la fois
+        const deja = etat.ouverte === l.ticker;
+        corps.querySelector(".ouverte")?.fermer();
+        etat.ouverte = deja ? null : l.ticker;
+        if (!deja) ouvrir(true);
+    };
+    bloc.append(r);
+    if (etat.ouverte === l.ticker) ouvrir(true);
+    return bloc;
+}
+function detail(l) {
+    const d = el("div", "detail"), gauche = el("div"), lu = el("div", "lu"), zoom = el("div", "zoom"), dessin = svg("svg"), fiche = el("div", "fiche");
+    const deplacees = [[T.valeur, euros(l.valeur) + ", " + l.quantite], [T.cours, prix(l.cours)], ["PRU", prix(l.pru)], [T.poids, pct(l.poids, 1, false)]];
+    for (const [nom, valeur, classe] of deplacees.map(x => [...x, "telephone"]).concat(l.fiche)) { const e = el("div", classe); e.append(el("span", "", nom), el("b", "", valeur)); fiche.append(e); }
+    zoom.append(dessin); gauche.append(lu, zoom); d.append(gauche, fiche);
+    const repos = () => { lu.replaceChildren(T.repos, " ", el("b", "", l.an === null ? "" : pct(l.an))); };
+    repos();
+    if (l.serie.filter(x => x !== null).length < 2) { lu.textContent = T.sans_courbe; zoom.remove(); return d; }
+    requestAnimationFrame(() => {
+        const v = l.serie.filter(x => x !== null), [bas, haut] = [Math.min(...v), Math.max(...v)];
+        const pru = l.pru > 0 && Math.max(haut, l.pru) - Math.min(bas, l.pru) <= 2.5 * (haut - bas);       // tracé s'il n'écrase pas la courbe
+        const L = zoom.clientWidth - 64, H = 146, p = points(l.serie, L, H, 8, pru ? [l.pru] : []), couleur = l.an >= 0 ? "var(--positif)" : "var(--negatif)";
+        if (pru) {
+            const e = svg("text", { x: L + 64, y: p.y(l.pru) + 4, "text-anchor": "end" }); e.textContent = "PRU";
+            dessin.append(svg("line", { class: "pru", x1: 0, x2: L + 28, y1: p.y(l.pru), y2: p.y(l.pru) }), e);
+        }
+        dessin.append(svg("path", { class: "courbe", d: p.trace, stroke: couleur }));
+        for (const [n, ancre] of [[0, "start"], [l.serie.length - 1, "end"]]) { const e = svg("text", { x: p.x(n), y: 164, "text-anchor": ancre }); e.textContent = jour(n); dessin.append(e); }
+        const g = svg("g", { class: "viseur" }); g.append(svg("line", { y1: 0, y2: H }), svg("circle", { r: 5, fill: couleur })); dessin.append(g);
+        zoom.onpointermove = e => {
+            let n = Math.round((e.clientX - zoom.getBoundingClientRect().left) / L * (l.serie.length - 1)); n = Math.max(0, Math.min(l.serie.length - 1, n));
+            while (n > 0 && l.serie[n] === null) n--;
+            const v = l.serie[n]; if (v === null) return;
+            g.firstChild.setAttribute("x1", p.x(n)); g.firstChild.setAttribute("x2", p.x(n)); g.lastChild.setAttribute("cx", p.x(n)); g.lastChild.setAttribute("cy", p.y(v));
+            zoom.classList.add("vise"); lu.replaceChildren(jour(n) + " : ", el("b", "", prix(v)));
+            if (l.pru > 0) lu.append(" ", el("span", sens(v - l.pru), T.contre_pru.replace("{pct}", pct(v / l.pru - 1))));
+        };
+        zoom.onpointerleave = () => { zoom.classList.remove("vise"); repos(); };
+    });
+    return d;
+}
+function dessiner() {
+    const mot = etat.texte.trim().toLowerCase(), signe = etat.sens === "asc" ? 1 : -1;
+    const retenues = D.lignes.filter(l => (!etat.classe || l.classe === etat.classe) && (!mot || (l.nom + " " + l.ticker + " " + l.lieu).toLowerCase().includes(mot)))
+        .sort((a, b) => signe * (etat.tri === "nom" ? a.nom.localeCompare(b.nom) : (a[etat.tri] ?? -Infinity) - (b[etat.tri] ?? -Infinity)));
+    const limite = etat.tout || mot || etat.classe ? retenues.length : PREMIERES;
+    corps.replaceChildren(...retenues.slice(0, limite).map(rangee));
+    if (!retenues.length) {
+        const v = el("div", "vide", T.aucune.replace("{texte}", etat.texte)), b = el("button", "", T.effacer);
+        b.onclick = () => { etat.texte = $("input").value = ""; dessiner(); }; v.append(el("br"), b); corps.append(v);
+    }
+    $(".pied").hidden = retenues.length <= limite && !(etat.tout && retenues.length > PREMIERES && !mot && !etat.classe);
+    $(".pied button").textContent = etat.tout ? T.moins : T.plus.replace("{n}", retenues.length - PREMIERES);
+    for (const b of $(".entetes").querySelectorAll("button")) { b.dataset.cle === etat.tri ? b.dataset.tri = etat.sens : delete b.dataset.tri; b.parentElement.setAttribute("aria-sort", b.dataset.cle === etat.tri ? (etat.sens === "asc" ? "ascending" : "descending") : "none"); }
+    for (const b of $(".filtres").children) b.setAttribute("aria-pressed", b.dataset.classe === etat.classe);
+}
+$("h2").textContent = T.titre.replace("{n}", D.lignes.length);
+if (D.compact) { $(".bloc").classList.add("compact"); $(".outils").append(el("small", "", D.compact)); }
+for (const [cle, nom, classe] of COLONNES) {
+    const c = el("div", classe), b = el("button", "", nom); b.type = "button"; b.dataset.cle = cle;
+    b.onclick = () => { etat.sens = etat.tri === cle ? (etat.sens === "desc" ? "asc" : "desc") : cle === "nom" ? "asc" : "desc"; etat.tri = cle; memoire.ecrire("tri", cle + " " + etat.sens); dessiner(); };
+    c.append(b); $(".entetes").append(c);
+}
+const classes = [...new Set(D.lignes.map(l => l.classe))];
+if (classes.length > 1 && !D.compact) for (const c of ["", ...classes]) {
+    const b = el("button", "", c || T.toutes); b.type = "button"; b.dataset.classe = c; b.append(el("small", "", c ? D.lignes.filter(l => l.classe === c).length : D.lignes.length));
+    b.lastChild.style.display = "inline"; b.onclick = () => { etat.classe = c; dessiner(); }; $(".filtres").append(b);
+}
+$("input").placeholder = T.chercher; $("input").setAttribute("aria-label", T.chercher);
+$("input").oninput = e => { etat.texte = e.target.value; dessiner(); };
+if (D.lignes.length <= 8) $(".cherche").remove();
+$(".pied button").onclick = () => { etat.tout = !etat.tout; dessiner(); };
+const garde = D.compact ? [] : (memoire.lire("tri") || "").split(" ");
+if (COLONNES.some(c => c[0] === garde[0])) [etat.tri, etat.sens] = garde;
+dessiner();
+</script>

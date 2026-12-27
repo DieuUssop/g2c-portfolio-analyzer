@@ -29,16 +29,17 @@ def classeur(res, t=lambda x, **v: x.format(**v) if v else x, constats=None, td=
     ind = res["indicateurs"]
     lignes_resume = [
         (t("Valeur actuelle"), resume["valeur_actuelle"]),
-        (t("Coût d'achat des titres"), resume["montant_investi"]),
         (t("Gain total"), resume["gain_total"]),
+        (t("Argent investi"), resume.get("argent_investi")),
+        (t("Déjà récupéré (ventes et dividendes)"), resume.get("argent_recupere")),
+        (t("Gain ÷ argent investi"), resume.get("rendement_reel")),
+        (t("Coût d'achat des titres détenus"), resume["montant_investi"]),
         (t("Plus-values latentes"), resume["pv_latentes"]),
         (t("Plus-values réalisées"), resume["pv_realisees"]),
         (t("Dividendes et coupons"), resume["dividendes"]),
         (t("Frais de courtage"), resume["frais_totaux"]),
         (t("Solde espèces"), resume.get("solde_especes")),
-        (t("Rendement (gain ÷ coût d'achat des titres)"), resume["gain_total"] / resume["montant_investi"]
-         if resume.get("montant_investi") else None),
-        (t("TRI annuel"), ind.get("tri_annuel")),
+        (t("Rendement par an (TRI)"), ind.get("tri_annuel")),
         (t("Volatilité"), ind["volatilite"]),
         ("Max drawdown", ind["max_drawdown"]),
         (t("Période"), f"{res['historique'].index[0]:%d/%m/%Y} → {res['historique'].index[-1]:%d/%m/%Y}"),
@@ -56,7 +57,7 @@ def classeur(res, t=lambda x, **v: x.format(**v) if v else x, constats=None, td=
     feuilles[t("Positions")] = p.reset_index().rename(columns={"ticker": "Ticker", **colonnes})
 
     feuilles[t("Performance mensuelle")] = _mensuel(res).reset_index().rename(columns={
-        "date": t("Mois"), "index": t("Mois"), "valeur": t("Valeur"), "apports_nets": t("Argent investi (apports nets)"),
+        "date": t("Mois"), "index": t("Mois"), "valeur": t("Valeur"), "apports_nets": t("Argent encore engagé (apports nets)"),
         "rendement": t("Rendement du mois")})
 
     tr = res["transactions"].copy()

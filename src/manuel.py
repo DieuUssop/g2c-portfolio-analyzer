@@ -6,13 +6,14 @@ fichier par chapitre, découpé en « fiches » (une section ## = une fiche).
 Chaque fiche peut porter une ligne de métadonnées, en commentaire HTML :
 
     ## Supprimer ou corriger une opération
-    <!-- fiche: supprimer-operation | questions: comment j'enlève un achat mis par erreur ; effacer une ligne ; ... | mots: effacer, retirer | aller: Analyse du portefeuille/Transactions | chiffres: nb_operations -->
+    <!-- fiche: supprimer-operation | questions: comment j'enlève un achat mis par erreur ; effacer une ligne ; ... | mots: effacer, retirer | aller: Transactions | chiffres: nb_operations -->
 
     - fiche     : identifiant unique (sert aux liens « Voir aussi ») ;
     - questions : 5 à 10 vraies formulations de la question, séparées par « ; » (le plus fort
                   poids dans la recherche : c'est ce qui fait qu'une question est bien comprise) ;
     - mots      : synonymes et mots-clés, séparés par des virgules ;
-    - aller   : espace de travail (et onglet) où se trouve ce qui est décrit ;
+    - aller   : page du logiciel où se trouve ce qui est décrit (« Transactions »), et l'analyse à y choisir
+                s'il y en a plusieurs (« Analyses avancées/Origine du risque ») ;
     - chiffres: valeurs du portefeuille de l'utilisateur à afficher avec la fiche.
 
 Dans le texte, [[Nom du bouton]] désigne un élément de l'écran (affiché en gras ;
@@ -416,7 +417,7 @@ def elements_ecran(chapitres):
 
 
 def destination(fiche):
-    """('Espace de travail', 'Onglet' ou '') d'après la métadonnée « aller »."""
+    """('Page', 'analyse à y choisir' ou '') d'après la métadonnée « aller »."""
     if not fiche.aller:
         return None
     morceaux = [m.strip() for m in fiche.aller.split("/")]

@@ -1,7 +1,7 @@
 """
 theme.py — Mode nuit (par défaut) / mode clair du tableau de bord.
 
-Le choix se fait dans l'en-tête de la barre latérale (« Clair | Nuit »). Il est
+Le choix se fait avec le bouton en forme de soleil ou de lune, en bas de la barre latérale. Il est
 gardé pour la session et, pour un utilisateur connecté, dans ses préférences
 (chiffrées avec le reste de son espace).
 
@@ -47,7 +47,7 @@ NUIT = {
     "carte": "#131B29",
     "texte": "#EEF2F8",
     "texte_2": "#9AA6B8",
-    "texte_3": "#6E7A8D",
+    "texte_3": "#7F8B9E",
     "grille": "#1A2333",
     "bordure": "#33415A",
 }
@@ -63,7 +63,15 @@ REMPLACEMENTS_NUIT = {
     "#0f2a4a": "#9cc3f5",
     "#1c5cab": "#4d8fe0",
     "#3047c9": "#8EA6FF",      # bleu de la courbe et des barres (refonte du 22/12/2026)
-    "#24489b": "#8EA6FF",
+    "#d8712a": "#DD7D45",      # indice de référence, 2e série
+    "#0f9c84": "#1EAE8F",      # Livret A, 3e série
+    "#b98709": "#BE9128",      # 4e série
+    "#c4508b": "#D4659C",      # 5e série
+    "#2f86c5": "#4FA3D9",      # 6e série
+    "#13865a": "#3ED58F",      # gains
+    "#c23b2a": "#FF8170",      # pertes
+    "#e3e7ee": "#1f2a3d",      # nuage de la frontière efficiente
+    "#8d98ab": "#63728c",
     "#9aa3ad": "#788596",      # argent investi
     "#dde1dc": "#1A2333",
     "#e7e9ee": "#1A2333",
@@ -73,7 +81,6 @@ REMPLACEMENTS_NUIT = {
     "#c9cdd3": "#465266",      # part « Autres » des anneaux et des barres
     "#eceef1": "#1d2e47",      # pays sans exposition (carte du monde)
     "#f7f7f5": "#1d2e47",      # milieu de l'échelle des corrélations (corrélation nulle)
-    "#cde2fb": "#1f3a5f",      # début de l'échelle bleue (nuage de la frontière efficiente)
 }
 
 def couleur(code):
@@ -94,7 +101,7 @@ CSS_CLAIR = """
     --bordure-forte: #C9CFD8;
     --texte: #0F1A2B;
     --texte-2: #545E6E;
-    --texte-3: #7F8898;
+    --texte-3: #667080;
     --primaire: #3047C9;
     --primaire-texte: #FFFFFF;
     --accent-doux: #EEF1FC;
@@ -159,6 +166,8 @@ button[data-variant="segmented_control"][aria-checked="true"], button[data-testi
 }
 button[data-variant="segmented_control"][aria-checked="true"] p { color: var(--texte) !important; }
 button[data-testid="stBaseButton-tertiary"], button[data-testid="stBaseButton-tertiary"] p { color: var(--primaire) !important; }
+section[data-testid="stSidebar"] [class*="st-key-menu_"] button p { color: var(--texte-2) !important; }
+section[data-testid="stSidebar"] [class*="st-key-menu_"] button:hover p { color: var(--texte) !important; }
 section[data-testid="stSidebar"] [data-testid="stPopoverButton"] { background-color: transparent !important; }
 
 /* Envoi de fichier, curseurs, alertes, fenêtres */
@@ -173,10 +182,12 @@ section[data-testid="stSidebar"] [data-testid="stPopoverButton"] { background-co
 [data-testid="stVerticalBlock"], [data-testid="stVerticalBlockBorderWrapper"] { border-color: var(--bordure) !important; }
 [data-testid^="stTabsScroll"] { background-image: linear-gradient(to right, rgba(245, 246, 248, 0), var(--fond-page) 40%) !important;
                                 color: var(--texte-2) !important; }
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--texte-3) !important; }
-:is([data-testid="stSidebarCollapseButton"], [data-testid="stExpandSidebarButton"], [data-testid="stSidebarHeader"]) :is(svg, button) { color: var(--texte-3) !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--texte-3) !important; opacity: 1; }
+:is([data-testid="stSidebarCollapseButton"], [data-testid="stExpandSidebarButton"], [data-testid="stSidebarHeader"]) :is(svg, button, [data-testid="stIconMaterial"]) { color: var(--texte-2) !important; }
+[data-testid="stTooltipIcon"] :is(svg, button) { color: var(--texte-3) !important; stroke: var(--texte-3) !important; }
+.stApp :is(input, textarea)::placeholder, [data-testid="stPopoverBody"] :is(input, textarea)::placeholder { color: var(--texte-3) !important; opacity: 1 !important; }
 
 /* Tableaux de données : dessinés dans un canvas aux couleurs de nuit, on les inverse (teintes conservées) */
-[data-testid="stDataFrame"], [data-testid="stDataEditor"], [data-testid="stTable"] { filter: invert(0.94) hue-rotate(180deg); }
+[data-testid="stDataFrame"], [data-testid="stDataEditor"], [data-testid="stTable"] { filter: invert(1) hue-rotate(180deg) contrast(1.22) brightness(1.04); }
 </style>
 """

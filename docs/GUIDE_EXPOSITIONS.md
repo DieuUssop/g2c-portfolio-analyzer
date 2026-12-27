@@ -1,4 +1,4 @@
-# Guide — Expositions, diversification réelle et indices de référence
+# Guide — Diversification et indices de référence
 
 ## 1. L'analyse « en transparence »
 
@@ -10,12 +10,12 @@ de 23 pays, dont ≈ 73 % aux États-Unis. Pour mesurer les vraies expositions, 
   Europe, S&P 500, Nasdaq-100, Euro Stoxx 50, CAC 40, DAX…) et des grands indices obligataires ;
 - sources : fiches MSCI au 30/09/2026 pour les 5 premiers pays et les secteurs, ordres de
   grandeur pour le reste. C'est une **approximation** (quelques points d'écart au plus), indiquée
-  sous la carte et dans l'onglet.
+  sous le titre « Où va chaque euro ».
 
-La même analyse alimente : la **carte du monde** et les **anneaux** de la vue d'ensemble,
-l'onglet **Expositions**, et la page « Expositions et diversification » du rapport PDF.
+La même analyse alimente la répartition par région de la vue d'ensemble, toute la page
+**Diversification**, le choc du dollar des analyses avancées et le rapport PDF.
 
-## 2. L'onglet « Expositions » (Analyse du portefeuille)
+## 2. La page « Diversification »
 
 | Dimension | Ce qui est mesuré | Pourquoi c'est important |
 |---|---|---|
@@ -26,10 +26,26 @@ l'onglet **Expositions**, et la page « Expositions et diversification » du rap
 | Taux | Duration moyenne des obligations, perte si les taux montent de 1 point | Sensibilité aux taux (≈ − duration × variation des taux) |
 | Diversification réelle | Corrélations : blocs de titres corrélés, corrélation moyenne, ratio de diversification, corrélation les jours de forte baisse | Dix lignes qui bougent ensemble ne valent qu'un seul pari |
 
-**Diagnostic** : des règles simples aux seuils documentés (`SEUILS` dans `src/expositions.py`)
-classent chaque dimension en vert (bon), orange (à surveiller) ou rouge (à corriger). Les seuils
-dépendent du **profil** (prudent, équilibré, dynamique), choisi en haut de l'onglet. Chaque constat donne le chiffre observé, le
-risque associé et des pistes. Ce n'est pas un conseil en investissement.
+### Les repères et la zone de confort
+
+Chaque part (premier pays, premier secteur, plus grosse entreprise, monnaies étrangères, corrélation
+moyenne, sensibilité aux taux) est comparée à une **zone de confort** : un usage de gérant, qui dépend
+du **profil** (prudent, équilibré, dynamique ; `SEUILS` dans `src/diversification.py`), jamais une règle.
+Un pays ou un secteur peut aussi peser autant que dans le marché mondial (MSCI ACWI), plus une
+tolérance : les États-Unis y pèsent 64 %, et détenir un ETF monde n'est pas un défaut.
+
+Au-delà de la zone, l'écart est chiffré en euros. Avec `A` la valeur mesurée, `p` la part et `c` la limite :
+
+```
+argent neuf à investir ailleurs = A × (p / c − 1)        car  p × A / (A + X) = c
+ou somme à déplacer             = A × (p − c)            car  (p × A − Y) / A = c
+```
+
+Exemple : 10 000 € d'actions dont 60 % en France, profil équilibré (30 %) : 10 000 € à investir ailleurs,
+ou 3 000 € à déplacer. Le **prochain versement** est réparti entre les zones les plus en retard sur le
+marché mondial, trois au plus, sans rien vendre.
+
+Le logiciel décrit et chiffre ; il ne dit pas quel titre acheter ou vendre.
 
 ### Les corrélations, lisibles même avec 50 titres
 
@@ -39,15 +55,8 @@ risque associé et des pistes. Ce n'est pas un conseil en investissement.
 - au-delà de 20 titres, vue **par classe d'actifs / région / secteur** par défaut (corrélation
   entre les rendements des sous-portefeuilles) ;
 - **ratio de diversification** = Σ wᵢσᵢ / σₚ (1 = aucune diversification) ;
-- **blocs indépendants** : groupes de titres corrélés à plus de 0,7 ;
+- **paris différents** : groupes de titres corrélés à plus de 0,7, chacun compté pour un pari ;
 - corrélation moyenne les **10 % pires jours** : elle monte souvent en crise.
-
-### Ce qui a été réorganisé (pour éviter les doublons)
-
-- Les corrélations ont quitté l'onglet « Risque » pour « Expositions ».
-- « Gestion d'actifs › Budget de risque » se concentre désormais sur la **construction
-  d'allocations** (part du risque de chaque ligne, parité des risques, variance minimale) ; le
-  diagnostic par région / secteur / devise et le ratio de diversification sont dans « Expositions ».
 
 ## 3. Les indices de référence (`src/indices.py`)
 
@@ -60,10 +69,11 @@ risque associé et des pistes. Ce n'est pas un conseil en investissement.
 
 Chaque indice a plusieurs tickers « candidats » : le premier disponible (Yahoo ou base locale)
 est utilisé. Face à un indice obligataire ou monétaire, le bêta et l'alpha ont peu de sens : une
-note le rappelle dans l'onglet « Performance ».
+note le rappelle sur la page « Performance » (mesures de gérant).
 
 ## 4. Tests
 
 `tests/test_expositions.py` : compositions complètes (total 100 %), ETF monde éclaté et devise
 réelle, obligations / or / duration, règle 5/10/40, regroupement de deux blocs synthétiques,
 ratio de diversification (deux actifs identiques → 1), écarts à l'indice, indice composite.
+`tests/test_diversification.py` : zones de confort, sommes qui ramènent exactement dans la zone, prochain versement.

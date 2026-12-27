@@ -60,8 +60,6 @@ rsync -a "$RACINE/" "$RES/app/" \
   --exclude "rapport_portefeuille*.pdf" --exclude "*.zip" --exclude ".gitignore" --exclude "pytest.ini" \
   --exclude "data/base/progression.json" --exclude "data/base/*.tmp" --exclude "data/questions_sans_reponse.csv" --exclude "data/base/modeles_pdf.json"
 ( cd "$RES/app" && "$PY" -c "import src.analyse, src.comptes, src.expositions; print('    modules du projet OK')" )
-# Fond de carte du monde (carte hors connexion)
-( cd "$RES/app" && "$PY" -c "from src import fond_de_carte as f; print('    fond de carte :', f.chemin().exists() or f.telecharger())" ) || true
 # Fichiers .pyc précompilés : démarrage plus rapide, sans rien écrire dans l'application
 "$PY" -m compileall -q "$RES/python/lib" "$RES/app" > /dev/null || true
 echo "$VERSION" > "$RES/version.txt"

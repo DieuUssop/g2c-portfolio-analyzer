@@ -75,14 +75,15 @@ if res["taux_actuels"]:
 
 titre("RÉSUMÉ")
 print(f"Nombre de lignes détenues : {r['nb_lignes']}")
-print(f"Montant investi (au PRU)  : {r['montant_investi']:>12,.2f} €")
+print(f"Coût d'achat des titres   : {r['montant_investi']:>12,.2f} €")
 print(f"Valeur actuelle           : {r['valeur_actuelle']:>12,.2f} €")
 print(f"Plus-values latentes      : {r['pv_latentes']:>12,.2f} €")
 print(f"Plus-values réalisées     : {r['pv_realisees']:>12,.2f} €")
 print(f"Dividendes perçus         : {r['dividendes']:>12,.2f} €")
 print(f"Frais payés               : {r['frais_totaux']:>12,.2f} €")
 print("-" * 45)
-print(f"GAIN TOTAL                : {r['gain_total']:>12,.2f} €")
+print(f"GAIN TOTAL                : {r['gain_total']:>12,.2f} €"
+      + (f"   soit {r['rendement_reel']:+.1%} de l'argent investi ({r['argent_investi']:,.0f} €)" if r["rendement_reel"] is not None else ""))
 
 # ----------------------------------------------------------------------
 # 3. Historique (étape 3)
@@ -217,19 +218,15 @@ print("⚠️  Une projection n'est pas une prévision : elle suppose que le ren
 print("    le risque passés se reproduisent.")
 
 # ----------------------------------------------------------------------
-# 8. Conseil patrimonial et gestion d'actifs (étape 10)
+# 8. Analyses avancées : crises rejouées, attribution, budget de risque, stratégies
 # ----------------------------------------------------------------------
 print()
 print("Calcul des analyses complémentaires (stress tests, attribution...)")
 ext = calculer_extensions(res)
 
-titre("CONSEIL PATRIMONIAL")
+titre("ANALYSES AVANCÉES")
 print()
-print(f"Fiscalité d'une vente totale aujourd'hui (ancienneté {ext['anciennete']:.1f} ans, taux 2026) :")
-for l in ext["fiscalite"]:
-    print(f"  {l['enveloppe']:<14} impôts {l['impots']:>12,.0f} €   gain net {l['gain_net']:>12,.0f} €   "
-          f"performance nette {l['performance_nette']:+.2%}")
-print(f"  Part du portefeuille éligible au PEA : {ext['part_pea']:.0%}")
+print(f"Part du portefeuille éligible au PEA : {ext['part_pea']:.0%}")
 
 print()
 print("Stress tests : crises passées rejouées sur le portefeuille actuel")
@@ -241,7 +238,7 @@ else:
 for _, l in ext["stress_hypothetiques"].iterrows():
     print(f"  {l['scenario']:<38} {l['variation']:+.1%}  ({l['hypothese']})")
 
-titre("GESTION D'ACTIFS")
+print()
 if "attribution" in ext:
     a = ext["attribution"]
     poche = f" (poche actions : {a['part_actions']:.0%} du portefeuille)" if a["part_actions"] < 0.995 else ""

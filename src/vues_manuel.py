@@ -1,6 +1,6 @@
 """
-vues_manuel.py — Espace « Manuel et aide » : l'assistant « Poser une question »,
-le sommaire du manuel, et le téléchargement du manuel complet.
+vues_manuel.py — La page « Manuel et aide » : l'assistant « Poser une question »,
+le sommaire du manuel, et le téléchargement du manuel complet. Et la bulle d'aide, en bas à droite de toutes les pages.
 
 L'assistant cherche dans le manuel (src/manuel.py) : il fonctionne hors
 connexion, n'envoie rien, et n'affiche que des fiches écrites à l'avance.
@@ -13,9 +13,11 @@ from pathlib import Path
 import streamlit as st
 
 from . import interface as ui
-from . import langues, manuel
+from . import langues, manuel, navigation
+from .affichage import cadre, html
 from .interface import euros, nombre, pct
 from .langues import t
+from .vues_analyses import ANALYSES
 
 DOSSIER_EXPORTS = Path(__file__).resolve().parent.parent / "docs" / "manuel"
 
@@ -23,8 +25,11 @@ DOSSIER_EXPORTS = Path(__file__).resolve().parent.parent / "docs" / "manuel"
 # clé -> (intitulé, où la lire dans les résultats, mise en forme)
 CHIFFRES = {
     "valeur_actuelle": ("Valeur actuelle", ("resume", "valeur_actuelle"), "euros"),
-    "montant_investi": ("Montant investi", ("resume", "montant_investi"), "euros"),
-    "gain_total": ("Gain total", ("resume", "gain_total"), "euros_signe"),
+    "montant_investi": ("Coût d'achat des titres détenus", ("resume", "montant_investi"), "euros"),
+    "argent_investi": ("Argent investi", ("resume", "argent_investi"), "euros"),
+    "argent_recupere": ("Déjà récupéré", ("resume", "argent_recupere"), "euros"),
+    "gain_total": ("Gain réel", ("resume", "gain_total"), "euros_signe"),
+    "rendement_reel": ("Gain en % de l'argent investi", ("resume", "rendement_reel"), "pct"),
     "dividendes": ("Dividendes et coupons", ("resume", "dividendes"), "euros"),
     "dividendes_bruts": ("Dividendes bruts", ("resume", "dividendes_bruts"), "euros"),
     "retenues": ("Retenues sur dividendes", ("resume", "retenues"), "euros"),
@@ -33,9 +38,9 @@ CHIFFRES = {
     "frais_totaux": ("Frais de courtage", ("resume", "frais_totaux"), "euros"),
     "twr_total": ("TWR total", ("indicateurs", "twr_total"), "pct"),
     "twr_annualise": ("TWR annualisé", ("indicateurs", "twr_annualise"), "pct"),
-    "tri_annuel": ("TRI annuel", ("indicateurs", "tri_annuel"), "pct"),
+    "tri_annuel": ("Rendement par an (TRI)", ("indicateurs", "tri_annuel"), "pct"),
     "volatilite": ("Volatilité", ("indicateurs", "volatilite"), "pct_brut"),
-    "max_drawdown": ("Max drawdown", ("indicateurs", "max_drawdown"), "pct"),
+    "max_drawdown": ("Pire baisse", ("indicateurs", "max_drawdown"), "pct"),
     "sharpe": ("Ratio de Sharpe", ("avances", "sharpe"), "nombre"),
     "sortino": ("Ratio de Sortino", ("avances", "sortino"), "nombre"),
     "beta": ("Bêta", ("avances", "beta"), "nombre"),
@@ -71,91 +76,88 @@ def _formater(valeur, format_):
             "nombre": lambda v: nombre(v), "entier": lambda v: f"{v:.0f}"}[format_](valeur)
 
 
-ESPACES_ONGLETS = {"Analyse du portefeuille", "Conseil patrimonial", "Gestion d'actifs", "Manuel et aide"}
+EXEMPLES = ["Comment supprimer une opération ?", "Que veut dire le ratio de Sharpe ?", "D'où viennent les cours ?"]
 
 
 def afficher():
     langue = langues.langue()
     chapitres = manuel.charger(langue)
     fiches = {f.ident: f for f in manuel.toutes_les_fiches(chapitres)}
+    question = _poser_une_question(langue)
+    ouverte = st.session_state.get("fiche_ouverte")          # fiche choisie dans « Voir aussi » ou dans la bulle d'aide
+    if ouverte in fiches and not question:
+        with cadre("reponse"):
+            _fiche(fiches[ouverte], principale=True, lieu="ouverte")
+    _sommaire(chapitres, len(fiches), langue)
+    _sans_reponse()
 
-    html(ui.titre_section(t("Manuel et aide"),
-                          t("Posez une question ou parcourez le manuel. Tout fonctionne hors connexion : "
-                            "les réponses viennent du manuel, rien n'est envoyé sur Internet.")))
 
-    # ------------------------------------------------------------------ assistant
+def _poser_une_question(langue):
+    """Le champ de recherche et la réponse. Renvoie la question posée ("" sinon)."""
     if "question_a_appliquer" in st.session_state:          # exemple cliqué / « Voir aussi » (tour précédent)
         st.session_state["question_aide"] = st.session_state.pop("question_a_appliquer")
-    with st.container(border=True):
-        question = st.text_input(t("Poser une question"), key="question_aide",
-                                 placeholder=t("Par exemple : comment supprimer une opération ?"))
-        exemples = [t("Comment supprimer une opération ?"), t("Que veut dire le ratio de Sharpe ?"),
-                    t("D'où viennent les cours ?")]
-        colonnes = st.columns(len(exemples))
-        for colonne, exemple in zip(colonnes, exemples):
-            if colonne.button(exemple, type="tertiary", key=f"exemple_{exemple}"):
-                st.session_state["question_a_appliquer"] = exemple
-                st.session_state.pop("fiche_ouverte", None)
-                st.rerun()
-        if question and question.strip():
-            resultat = manuel.repondre(question, langue)
-            if resultat["reponse"] is not None:
-                _fiche(resultat["reponse"], principale=True, lieu="reponse")
-                if resultat["proches"]:
-                    _voir_aussi(resultat["proches"])
-                if st.button(t("Ce n'est pas la réponse que je cherchais"), type="tertiary", key="pas_la_reponse",
-                             help=t("Note la question (sur cet ordinateur) pour améliorer le manuel")):
-                    manuel.noter_sans_reponse(question)
-                    st.session_state["derniere_question_notee"] = question
-                    st.toast(t("Merci : la question est notée pour compléter le manuel."))
-            else:
-                st.info(t("Je n'ai pas trouvé de réponse sûre dans le manuel. Essayez d'autres mots, ou consultez "
-                          "les fiches les plus proches ci-dessous. Votre question est notée (sur cet ordinateur "
-                          "uniquement) pour compléter le manuel."))
-                if st.session_state.get("derniere_question_notee") != question:
-                    manuel.noter_sans_reponse(question)
-                    st.session_state["derniere_question_notee"] = question
-                if resultat["proches"]:
-                    _voir_aussi(resultat["proches"], titre=t("Fiches les plus proches"))
+    with cadre("question"):
+        question = (st.text_input(t("Poser une question"), key="question_aide", placeholder=t("Par exemple : comment supprimer une opération ?")) or "").strip()
+        if not question:
+            with st.container(key="exemples_questions", horizontal=True):
+                for exemple in EXEMPLES:
+                    st.button(t(exemple), type="tertiary", key=f"exemple_{exemple}", on_click=_essayer, args=(t(exemple),))
+            return ""
+        resultat = manuel.repondre(question, langue)
+        if resultat["reponse"] is not None:
+            _fiche(resultat["reponse"], principale=True, lieu="reponse")
+            if resultat["proches"]:
+                _voir_aussi(resultat["proches"])
+            if st.button(t("Ce n'est pas la réponse que je cherchais"), type="tertiary", key="pas_la_reponse",
+                         help=t("Note la question (sur cet ordinateur) pour améliorer le manuel")):
+                manuel.noter_sans_reponse(question)
+                st.session_state["derniere_question_notee"] = question
+                st.toast(t("Merci : la question est notée pour compléter le manuel."))
+        else:
+            st.info(t("Je n'ai pas trouvé de réponse sûre dans le manuel. Essayez d'autres mots, ou consultez "
+                      "les fiches les plus proches ci-dessous. Votre question est notée (sur cet ordinateur "
+                      "uniquement) pour compléter le manuel."))
+            if st.session_state.get("derniere_question_notee") != question:
+                manuel.noter_sans_reponse(question)
+                st.session_state["derniere_question_notee"] = question
+            if resultat["proches"]:
+                _voir_aussi(resultat["proches"], titre=t("Fiches les plus proches"))
+    return question
 
-    # ------------------------------------------------------------------ fiche ouverte depuis « Voir aussi »
-    ouverte = st.session_state.get("fiche_ouverte")
-    if ouverte in fiches and not (question and question.strip()):
-        with st.container(border=True):
-            _fiche(fiches[ouverte], principale=True, lieu="ouverte")
 
-    # ------------------------------------------------------------------ sommaire
-    with st.container(border=True):
-        html(ui.titre_section(t("Sommaire du manuel"),
-                              t("{c} chapitres · {f} fiches", c=len(chapitres), f=len(fiches))))
+def _essayer(exemple):
+    st.session_state["question_a_appliquer"] = exemple
+    st.session_state.pop("fiche_ouverte", None)
+
+
+def _sommaire(chapitres, nombre_de_fiches, langue):
+    with cadre("sommaire_du_manuel"):
+        titre, menu = st.columns([1, 1.2], vertical_alignment="center")
+        with titre:
+            html(ui.titre_section(t("Sommaire du manuel"), t("{c} chapitres, {f} fiches", c=len(chapitres), f=nombre_de_fiches)))
         if not chapitres:
             st.caption(t("Le manuel est introuvable (dossier docs/manuel)."))
             return
-        noms = [c.titre for c in chapitres]
-        choix = st.selectbox(t("Chapitre"), range(len(chapitres)), format_func=lambda i: f"{i + 1}. {noms[i]}",
-                             key="chapitre_manuel")
-        chapitre = chapitres[choix]
-        if chapitre.introduction:
-            st.markdown(chapitre.introduction)
-        for fiche in chapitre.fiches:
-            with st.expander(fiche.titre, expanded=(fiche.ident == ouverte)):
-                _fiche(fiche, principale=False)
+        choix = menu.selectbox(t("Chapitre"), range(len(chapitres)), format_func=lambda i: f"{i + 1}. {chapitres[i].titre}", key="chapitre_manuel", label_visibility="collapsed")
+        if chapitres[choix].introduction:
+            st.markdown(chapitres[choix].introduction)
+        with st.container(key="fiches_du_chapitre"):
+            for fiche in chapitres[choix].fiches:
+                with st.expander(fiche.titre):
+                    _fiche(fiche, principale=False)
         _telechargements(langue)
 
-    # ------------------------------------------------------------------ questions restées sans réponse
+
+def _sans_reponse():
     sans_reponse = manuel.questions_sans_reponse()
     if sans_reponse:
         with st.expander(t("Questions restées sans réponse ({n})", n=len(sans_reponse))):
             st.caption(t("Notées sur cet ordinateur uniquement. Envoyez ce fichier au créateur du logiciel pour "
                          "compléter le manuel : chaque question ajoutée améliore l'assistant."))
             for date, texte in sans_reponse[:30]:
-                st.markdown(f"- {date} · {texte}")
+                st.markdown(f"- {date} : {texte}")
             st.download_button(t("Exporter les questions (CSV)"), data=manuel.JOURNAL.read_bytes(),
                                file_name="questions_sans_reponse.csv", mime="text/csv", key="export_questions")
-
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
 
 
 def _fiche(fiche, principale=True, lieu=None):
@@ -174,24 +176,30 @@ def _chiffres(fiche):
     lignes = [(CHIFFRES[c][0], _formater(valeurs[c], CHIFFRES[c][2])) for c in fiche.chiffres
               if c in CHIFFRES and c in valeurs]
     if lignes:
-        texte = " · ".join(f"{t(nom)} : {valeur}" if not langues.anglais() else f"{t(nom)}: {valeur}"
+        texte = langues.enumere(f"{t(nom)} : {valeur}" if not langues.anglais() else f"{t(nom)}: {valeur}"
                            for nom, valeur in lignes)
         html(ui.note(t("Pour votre portefeuille : {valeurs}", valeurs=texte)))
 
 
-def _bouton_aller(fiche, lieu="haut"):
+def _aller(titre, detail=""):
+    """Ouvre la page décrite par une fiche ; detail : l'analyse à montrer dans « Analyses avancées »."""
+    navigation.aller(navigation.PAR_TITRE[titre].cle)
+    st.session_state.pop("fiche_ouverte", None)
+    analyse = next((cle for cle, (nom, _) in ANALYSES.items() if nom == detail), None)
+    if analyse:
+        st.session_state["analyse_avancee"] = analyse
+
+
+def _destination(fiche):
+    """(titre de la page, détail) si la fiche décrit une page du logiciel, autre que le manuel ; None sinon."""
     cible = manuel.destination(fiche)
-    if not cible or cible[0] not in ESPACES_ONGLETS or cible[0] == "Manuel et aide":
-        return
-    espace, onglet = cible
-    libelle = t("Aller à « {espace} »", espace=t(espace)) + (t(", onglet « {onglet} »", onglet=t(onglet))
-                                                             if onglet else "")
-    if st.button(libelle, key=f"aller_{lieu}_{fiche.ident}", type="secondary"):
-        st.session_state["espace_actif"] = espace
-        st.session_state.pop("fiche_ouverte", None)
-        if onglet:
-            st.session_state["message_compte"] = t("Ouvrez l'onglet « {onglet} ».", onglet=t(onglet))
-        st.rerun()
+    return cible if cible and cible[0] in navigation.PAR_TITRE and cible[0] != "Manuel et aide" else None
+
+
+def _bouton_aller(fiche, lieu="haut"):
+    cible = _destination(fiche)
+    if cible:
+        st.button(t("Ouvrir « {page} »", page=t(cible[1] or cible[0])), key=f"aller_{lieu}_{fiche.ident}", icon=":material/arrow_forward:", on_click=_aller, args=cible)
 
 
 def _voir_aussi(proches, titre=None):
@@ -223,19 +231,9 @@ HISTORIQUE_MAX = 5
 
 
 def _ouvrir_dans_le_manuel(ident):
-    st.session_state["espace_actif"] = "Manuel et aide"
+    navigation.aller("manuel")
     st.session_state["fiche_ouverte"] = ident
     st.session_state["question_a_appliquer"] = ""
-    st.session_state.pop("page_compte", None)
-    st.session_state.pop("ajout_operations", None)
-
-
-def _aller_ecran(espace, onglet):
-    st.session_state["espace_actif"] = espace
-    st.session_state.pop("page_compte", None)
-    st.session_state.pop("ajout_operations", None)
-    if onglet:
-        st.session_state["message_compte"] = t("Ouvrez l'onglet « {onglet} ».", onglet=t(onglet))
 
 
 def _choisir_dans_la_bulle(question=None, ident=None):
@@ -253,14 +251,14 @@ def bulle():
     pour poser une question au manuel, sans quitter la page en cours."""
     langue = langues.langue()
     with st.container(key="bulle_aide"):
-        with st.popover(t("Aide"), help=t("Poser une question sur le logiciel")):
+        with st.popover(t("Aide"), icon=":material/question_mark:", help=t("Poser une question sur le logiciel")):
             with st.container(key="bulle_contenu"):
                 _contenu_bulle(langue)
 
 
 def _contenu_bulle(langue):
     html(f'<div class="bulle-titre">{ui.escape(t("Une question ?"))}</div>'
-         f'<div class="bulle-sous-titre">{ui.escape(t("Réponses tirées du manuel · hors connexion"))}</div>')
+         f'<div class="bulle-sous-titre">{ui.escape(t("Réponses tirées du manuel, hors connexion"))}</div>')
     with st.form("bulle_formulaire", clear_on_submit=True, border=False):
         saisie = st.text_input(t("Votre question"), key="bulle_question", label_visibility="collapsed",
                                placeholder=t("Par exemple : comment supprimer une opération ?"))
@@ -308,11 +306,9 @@ def _reponse_bulle(fiche, proches, question):
     gauche, droite = st.columns(2)
     gauche.button(t("Lire la fiche complète"), key=f"bulle_lire_{fiche.ident}", type="tertiary",
                   on_click=_ouvrir_dans_le_manuel, args=(fiche.ident,))
-    cible = manuel.destination(fiche)
-    if cible and cible[0] in ESPACES_ONGLETS and cible[0] != "Manuel et aide":
-        droite.button(t("Aller à l'écran"), key=f"bulle_aller_{fiche.ident}", type="tertiary",
-                      help=t(cible[0]) + (" · " + t(cible[1]) if cible[1] else ""),
-                      on_click=_aller_ecran, args=cible)
+    cible = _destination(fiche)
+    if cible:
+        droite.button(t("Aller à l'écran"), key=f"bulle_aller_{fiche.ident}", type="tertiary", help=t(cible[1] or cible[0]), on_click=_aller, args=cible)
     _proches_bulle(proches, t("Voir aussi"))
     if question and st.session_state.get("bulle_notee") != question:
         st.button(t("Ce n'est pas la réponse que je cherchais"), key="bulle_pas_la_reponse", type="tertiary",

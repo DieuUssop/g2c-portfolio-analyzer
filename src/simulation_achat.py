@@ -12,8 +12,8 @@ trois dernières années (poids d'aujourd'hui × covariance des titres), et les 
 import numpy as np
 import pandas as pd
 
+from . import diversification, mouvements
 from . import expositions as ex
-from . import mouvements
 
 JOURS_RISQUE = 756            # environ 3 ans de bourse
 
@@ -59,7 +59,7 @@ def resume_exposition(res, profil="Équilibré"):
     transp = ex.transparence(positions)
     pays = ex.repartition(transp, "pays", "Actions", normaliser=True).drop(ex.NON_CLASSE, errors="ignore")
     secteurs = ex.repartition(transp, "secteur", "Actions", normaliser=True).drop(ex.NON_CLASSE, errors="ignore")
-    constats = ex.diagnostic(positions, transp, None, profil=profil)
+    constats = diversification.diagnostic(positions, transp, None, profil=profil)
     plus_grosse = positions["valeur"].idxmax()
     return {
         "valeur": float(positions["valeur"].sum()),

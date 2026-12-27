@@ -1,47 +1,31 @@
-# Étape 10 — Conseil patrimonial et gestion d'actifs
+# Étape 10 — Les analyses avancées
 
 ## Ce que contient cette étape
 
-Six outils d'aide à la décision, répartis dans deux nouveaux **espaces** du tableau de bord. On passe de l'un à l'autre avec le sélecteur « Espace de travail », en haut de la barre latérale.
+Des outils d'aide à la décision, réunis sur la page **Analyses avancées** du tableau de bord.
 
-| Espace | Onglet | Question à laquelle il répond |
-|---|---|---|
-| **Conseil patrimonial** | Fiscalité | Combien reste-t-il après impôts, selon l'enveloppe ? |
-| | Stress tests | Que perdrait-on si une crise passée se reproduisait ? |
-| **Gestion d'actifs** | Attribution de performance | Pourquoi a-t-on battu (ou non) l'indice ? |
-| | Budget de risque | D'où vient le risque du portefeuille ? |
-| | Backtest de stratégies | Quelle stratégie de gestion aurait le mieux marché ? |
+| Vue | Question à laquelle elle répond |
+|---|---|
+| Crises et chocs | Que perdrait-on si une crise passée se reproduisait ? |
+| Classes et secteurs | Quelle partie du portefeuille a fait gagner de l'argent ? |
+| Origine de la performance | Pourquoi a-t-on battu (ou non) l'indice ? |
+| Origine du risque | Quelles lignes font varier le portefeuille ? |
+| Comparer des stratégies | Quelle stratégie de gestion aurait le mieux marché ? |
+| Éligibilité au PEA | Quels titres peuvent être logés dans un PEA ? |
 
-Les résultats apparaissent aussi dans `python main.py` et sur deux nouvelles pages du rapport PDF.
+Les résultats apparaissent aussi dans `python main.py` et dans le rapport PDF.
 
-## A. Installer
+## A. Avant de commencer
 
-1. Dézippe `mise_a_jour_etape10.zip` et copie son contenu dans `portfolio_tracker` (**Remplacer**).
-2. Aucune bibliothèque nouvelle à installer.
-2. Lance les tests : `python -m pytest`. Résultat attendu : **213 passed**.
-3. Relance le tableau de bord : `python -m streamlit run app.py`.
-
-Au premier affichage des stress tests, l'outil télécharge l'historique depuis 2008 (30 secondes à 1 minute pour le portefeuille mondial). Ensuite, le cache prend le relais.
+Au premier affichage des crises, l'outil télécharge l'historique depuis 2008 (30 secondes à 1 minute pour le portefeuille mondial). Ensuite, le cache prend le relais.
 
 ---
 
-## B. Conseil patrimonial
+## B. Crises, chocs et PEA
 
-### 1. La fiscalité des enveloppes (taux 2026)
+### 1. L'éligibilité au PEA
 
-| Enveloppe | Avant le délai | Après le délai |
-|---|---|---|
-| **Compte-titres** | Flat tax **31,4 %** (12,8 % d'impôt + 18,6 % de prélèvements sociaux) | — |
-| **PEA** (délai : 5 ans) | 31,4 % | **18,6 %** (prélèvements sociaux seulement) |
-| **Assurance-vie** (délai : 8 ans) | 30 % (12,8 % + 17,2 %) | **7,5 %** au-delà d'un abattement de 4 600 € (9 200 € pour un couple) + **17,2 %** |
-
-**Nouveauté 2026** : la loi de financement de la Sécurité sociale a porté la CSG sur les revenus du capital à un niveau tel que les prélèvements sociaux passent de 17,2 % à **18,6 %** (flat tax : 30 % → **31,4 %**). L'assurance-vie reste à 17,2 %. C'est un point d'actualité à citer à l'oral.
-
-Le graphique « Gain net selon l'année de sortie » montre les **sauts** à 5 ans (PEA) et à 8 ans (assurance-vie). Il permet de montrer concrètement pourquoi un conseiller recommande d'ouvrir ces enveloppes tôt, pour « prendre date ».
-
-**Éligibilité au PEA** : seules les actions de sociétés européennes (UE/EEE) et certains fonds sont éligibles. Pour le portefeuille mondial, la part éligible est faible, ce qui en fait un bon sujet de discussion.
-
-**Simplifications** : option pour le barème progressif, plafonds de 150 000 € et frais des contrats ne sont pas modélisés.
+Seules les actions de sociétés européennes (UE/EEE) et certains fonds sont éligibles. Pour le portefeuille mondial, la part éligible est faible, ce qui en fait un bon sujet de discussion.
 
 ### 2. Les stress tests
 
@@ -55,15 +39,15 @@ On rejoue **5 crises réelles** sur le portefeuille **actuel**, du plus haut au 
 | Inflation et hausse des taux | 03/01/2022 → 12/10/2022 |
 | Mini-krach d'août 2024 | 16/07/2024 → 05/08/2024 |
 
-Si un titre n'était pas coté à l'époque, on utilise l'**indice de sa région** (S&P 500, Euro Stoxx 50, FTSE 100, etc.). La colonne « Part estimée par un indice » l'indique.
+Si un titre n'était pas coté à l'époque, on utilise l'**indice de sa région** (S&P 500, Euro Stoxx 50, FTSE 100, etc.). La part concernée est indiquée sous le détail ligne par ligne.
 
-**Chocs hypothétiques** : baisse des actions de 10, 20 et 35 %, traduite par le **bêta** du portefeuille (perte ≈ β × choc), et baisse du dollar de 10 % sur la part investie en dollars.
+**Chocs hypothétiques** : baisse des actions de 10, 20 et 35 %, traduite par le **bêta** du portefeuille (perte ≈ β × choc), et baisse du dollar de 10 % sur la part investie en dollars (chaque ETF réparti selon son indice).
 
 **Intérêt pour l'oral** : « au pire moment de 2008, ce portefeuille aurait perdu X % soit Y € » parle bien plus à un client qu'une volatilité.
 
 ---
 
-## C. Gestion d'actifs
+## C. Performance, risque et stratégies
 
 ### 3. L'attribution de performance (Brinson-Fachler, 1985)
 
@@ -97,28 +81,22 @@ Une ligne dont la part du risque dépasse sa part de la valeur est plus volatile
 
 Avec les **mêmes titres et les mêmes poids de départ** que le portefeuille actuel :
 
-- **Rééquilibrer ou non ?** Achat-conservation, ou retour aux poids cibles chaque mois, trimestre ou année, avec 0,1 % de frais. Le rééquilibrage maintient le risque voulu, mais coûte des frais (voir la colonne « Rotation / an ») et freine la performance quand une tendance dure.
+- **Rééquilibrer ou non ?** Achat-conservation, ou retour aux poids cibles chaque mois, trimestre ou année, avec 0,1 % de frais. Le rééquilibrage maintient le risque voulu, mais coûte des frais (voir la colonne « Rotation par an ») et freine la performance quand une tendance dure.
 - **Investir en une fois ou progressivement (DCA) ?** Sur un marché haussier, investir en une fois rapporte en général plus (l'argent travaille plus tôt). L'investissement progressif réduit le risque d'investir juste avant une baisse. C'est une question que posent très souvent les clients.
 
 **Limite** : cours hors dividendes, et un seul historique (depuis 2024). Un résultat de backtest ne garantit rien pour l'avenir.
 
 ---
 
-## D. Réglages (src/config.py)
+## D. Exercices
 
-```python
-SITUATION_FAMILIALE = "célibataire"  # ou "couple"
-```
-
-## E. Exercices
-
-1. Dans l'onglet Fiscalité, à partir de combien d'années le PEA devient-il plus intéressant que le compte-titres ? Et l'assurance-vie ?
+1. Quelle part du portefeuille mondial peut être logée dans un PEA ? Pourquoi si peu ?
 2. Quelle crise aurait coûté le plus cher au portefeuille actuel ? Pourquoi (régions, secteurs) ?
 3. Dans l'attribution, l'écart avec l'indice vient-il surtout de l'allocation ou de la sélection ? Relie ta réponse à l'équipondération des titres du fonds mondial (les grandes capitalisations, très lourdes dans l'indice, sont sous-pondérées).
 4. Compare « Portefeuille actuel » et « Parité des risques » : laquelle des deux allocations a le meilleur Sharpe ? Le plus grand nombre effectif de paris ?
 5. Le rééquilibrage a-t-il amélioré la performance sur la période ? Explique pourquoi avec le comportement des marchés depuis 2024.
 
-## F. Si ça ne marche pas
+## E. Si ça ne marche pas
 
 | Problème | Solution |
 |---|---|

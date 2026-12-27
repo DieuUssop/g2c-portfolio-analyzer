@@ -23,7 +23,7 @@ The "Manual and help" area remains accessible even without a portfolio.
 ## "Unable to analyse the portfolio: …"
 <!-- fiche: erreur-impossible-analyser | questions: unable to analyse the portfolio ; red message unable to analyse ; my portfolio does not show ; error during analysis what do I do ; the calculation of the indicators crashes ; analysis impossible after import ; what does the text after unable to analyse mean | mots: analysis error, failure, crash, red message, diagnosis, import assistant, missing price, impossible sale -->
 
-This general message always comes before a more precise explanation: the portfolio could not be read, valued or calculated. The software prefers to stop rather than display a wrong result. The analysis tabs are then not displayed.
+This general message always comes before a more precise explanation: the portfolio could not be read, valued or calculated. The software prefers to stop rather than display a wrong result. The analysis pages are then not displayed.
 
 ### Read the rest of the message
 
@@ -40,11 +40,11 @@ This general message always comes before a more precise explanation: the portfol
 
 - For an uploaded file, the [[Open the import assistant]] button appears under the message: it lets you read the file again in another way (columns, tickers, currencies).
 - To add a missing transaction, the [[Add transactions]] button remains available in the sidebar.
-- To correct an existing transaction, since the Transactions tab is not displayed, correct your file, or download the portfolio from [[My account]], correct it in a spreadsheet and add it again.
-- For a price problem, connect to the Internet and click [[Refresh]].
+- To correct an existing transaction, since the Transactions page is not displayed, correct your file, or download the portfolio from [[My account]], correct it in a spreadsheet and add it again.
+- For a price problem, connect to the Internet and click the round arrow at the top right.
 
 ## "Vente impossible le … : on vend … mais on n'en détient que …" (sale not possible)
-<!-- fiche: erreur-vente-impossible | questions: sale not possible only holding ; I am selling more than I have ; message sale of but only held on that date ; short selling refused ; a purchase is missing from my file ; sale quantity error ; my statement does not start at the beginning | mots: sale not possible, short selling, quantity held, missing purchase, incomplete history, blocking check | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: erreur-vente-impossible | questions: sale not possible only holding ; I am selling more than I have ; message sale of but only held on that date ; short selling refused ; a purchase is missing from my file ; sale quantity error ; my statement does not start at the beginning | mots: sale not possible, short selling, quantity held, missing purchase, incomplete history, blocking check | aller: Transactions -->
 
 Two wordings exist:
 
@@ -65,7 +65,7 @@ The software replays the transactions in date order. On the date shown, the sale
 
 1. Add the missing purchase with [[Add transactions]] (sidebar button, available even when the analysis fails).
 2. To correct an existing quantity or date, correct the original file (or the portfolio downloaded from [[My account]]), then import it again.
-3. If you have just deleted a purchase in the Transactions tab, also delete the sales that depend on it: the software reminds you of this under the message.
+3. If you have just deleted a purchase on the Transactions page, also delete the sales that depend on it: the software reminds you of this under the message.
 4. The software does not accept short selling: there is no such thing as a negative position.
 
 ## "Cours manquant pour : …" or "Historique de cours manquant pour : …" (missing price or price history)
@@ -87,7 +87,7 @@ The software replays the transactions in date order. On the date shown, the sale
 ### Solution
 
 1. Check the ticker on the Yahoo Finance website, then correct it: import the file again with [[Open the import assistant]] and the [[Yahoo Finance ticker]] column, or correct your file.
-2. Connect to the Internet and click [[Refresh]]: the security will then be kept in the local database.
+2. Connect to the Internet and click the round arrow at the top right: the security will then be kept in the local database.
 3. A security with no prices at all on Yahoo Finance cannot be tracked by the software.
 
 ## "Impossible de récupérer les cours : pas de connexion à Yahoo Finance et aucun cache disponible." (unable to retrieve prices)
@@ -104,14 +104,14 @@ Yahoo Finance did not respond (no Internet, filtered network, service outage), a
 ### Solution
 
 1. Check your connection. On a school or company network, a firewall may block Yahoo Finance: try another network (phone tethering, for example).
-2. Click [[Refresh]].
+2. Click the round arrow at the top right.
 3. If Yahoo Finance is down, try again later.
 
 Once analysed with Internet, securities remain available offline.
 
 ### Not to be confused with
 
-When Yahoo Finance does not respond but the cache is sufficient, there is **no** error: the banner simply displays "Cached prices (offline)".
+When Yahoo Finance does not respond but the cache is sufficient, there is **no** error: the header of the Overview simply displays "Offline: prices of …".
 
 ## "Taux de change introuvables : …" (exchange rates not found)
 <!-- fiche: erreur-taux-de-change | questions: exchange rates not found ; current exchange rates not found ; no exchange rate available for ; my us share blocks the analysis ; eurusd error ; currency not converted ; foreign security offline | mots: exchange rate, currency, EURUSD, conversion, foreign security, offline, cache, local database -->
@@ -124,7 +124,7 @@ The portfolio contains a security quoted in a currency other than the euro, and 
 
 ### Solution
 
-1. Connect to the Internet, then click [[Refresh]].
+1. Connect to the Internet, then click the round arrow at the top right.
 2. Check the security's currency: offline, it is read from the local database or, failing that, deduced from the code (no suffix = US dollar). A misspelt ticker can lead to an unexpected currency.
 3. If a currency was recorded wrongly, deleting the file `data/cache_devises.csv` forces the software to ask Yahoo Finance for it again (Internet required).
 
@@ -139,8 +139,8 @@ None of the ETFs that represent the chosen index has a history available (no Int
 
 ### Solution
 
-1. Open [[Tools and settings]], then choose another [[Benchmark index]], for example the MSCI World offered by default.
-2. Connect to the Internet and click [[Refresh]].
+1. Open the [[Settings]] menu, then choose another [[Benchmark index]], for example the MSCI World offered by default.
+2. Connect to the Internet and click the round arrow at the top right.
 
 The index is used mainly for comparisons (beta, alpha, tracking error, base 100 chart): changing it unblocks the analysis without changing anything in your positions.
 
@@ -252,15 +252,15 @@ A PDF is treated as an image when it contains fewer than 20 characters of text; 
 | "Password-protected PDF: enter the password to open it (often given in the bank's e-mail: date of birth, customer ID…). It is not stored." | The bank has encrypted the PDF: it does not open without a password | Type the password in [[PDF password]], then click [[Open the PDF]] ([[Protected PDF]] box) |
 | "Incorrect password." | The password entered does not open the document | Check it in your bank's e-mail or terms (often a date of birth or a customer ID) and try again |
 
-The password is kept nowhere; the decrypted copy of the PDF stays in memory for the session. In "My account", "Add a portfolio" section, no password is requested: upload the PDF from the sidebar (see the chapter on import, fiche "My PDF is password-protected").
+The password is kept nowhere; the decrypted copy of the PDF stays in memory for the session. In "My account", "Add a portfolio" section, no password is requested: upload the PDF from the sidebar (see the chapter on import, entry "My PDF is password-protected").
 
 ### The points to check in the summary
 
-After reading a PDF, the sidebar summary may contain messages that block nothing but call for a check: "…: the amount written (…) does not match quantity × price ± fees (…): check the quantity and the price.", "…: transaction dated on a Saturday (…), a non-trading day: check the execution date.", "…: fees of … for an amount of … (more than 3%): check the fees.", "…: the same transaction appears twice (…): confirmation sent twice?". It may also say that a price read was replaced by the reading that matches the day's closing price. See the chapter on import, fiches "Checks after reading a PDF" and "Checking the price read against the market price".
+After reading a PDF, the sidebar summary may contain messages that block nothing but call for a check: "…: the amount written (…) does not match quantity × price ± fees (…): check the quantity and the price.", "…: transaction dated on a Saturday (…), a non-trading day: check the execution date.", "…: fees of … for an amount of … (more than 3%): check the fees.", "…: the same transaction appears twice (…): confirmation sent twice?". It may also say that a price read was replaced by the reading that matches the day's closing price. See the chapter on import, entries "Checks after reading a PDF" and "Checking the price read against the market price".
 
 ### What is displayed
 
-These messages no longer block the import of a PDF: they appear at the top of the [[Complete the transaction]] form, which suggests the date, the ISIN code and the numbers found in the document. Check them, correct them if needed, then click [[Add this transaction]] (see the chapter on import, fiche "Completing a transaction when the PDF is not recognised").
+These messages no longer block the import of a PDF: they appear at the top of the [[Complete the transaction]] form, which suggests the date, the ISIN code and the numbers found in the document. Check them, correct them if needed, then click [[Add this transaction]] (see the chapter on import, entry "Completing a transaction when the PDF is not recognised").
 
 ### Solution, from the most reliable to the least reliable
 
@@ -316,9 +316,9 @@ With Internet, each buy and sell price is compared with the closing price of the
 The second message only means that the check could not take place: check foreign securities yourself.
 
 ## "Transaction dated in the future" and other blocking checks
-<!-- fiche: erreur-controles-bloquants | questions: transaction dated in the future ; zero quantity or price for ; the portfolio cannot be empty ; these holdings are no longer held ; the save button is greyed out ; I cannot save my changes ; blocking check | mots: check, blocking, future date, zero quantity, zero price, empty portfolio, cannot save | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: erreur-controles-bloquants | questions: transaction dated in the future ; zero quantity or price for ; the portfolio cannot be empty ; these holdings are no longer held ; the save button is greyed out ; I cannot save my changes ; blocking check | mots: check, blocking, future date, zero quantity, zero price, empty portfolio, cannot save | aller: Transactions -->
 
-These messages appear on the [[Add transactions]] page or in the Transactions tab, during an edit.
+These messages appear on the [[Add transactions]] page or on the Transactions page, during an edit.
 
 | Message | Cause | Solution |
 |---|---|---|
@@ -327,7 +327,7 @@ These messages appear on the [[Add transactions]] page or in the Transactions ta
 | "Sale of … on …, but only … held on that date." | sale greater than the quantity held | see the entry "Sale not possible" |
 | "The portfolio cannot be empty: keep at least one transaction." | all transactions are ticked "Delete" | untick at least one row |
 
-As long as one of these messages is displayed, the [[Save transactions]] button (add page) or [[Save changes]] (Transactions tab) remains greyed out; in the Transactions tab, the [[I confirm these changes]] box is also inactive.
+As long as one of these messages is displayed, the [[Save transactions]] button (add page) or [[Save changes]] (Transactions page) remains greyed out; on the Transactions page, the [[I confirm these changes]] box is also inactive.
 
 ### A simple warning
 
@@ -347,7 +347,7 @@ These two pages use only **automatic** reading. They do not open the import assi
 
 ### Solution
 
-1. Upload the file from the sidebar, with [[Upload a file (CSV, Excel, PDF or image)]]: the import assistant will guide you.
+1. Upload the file from the sidebar, with [[Import a statement]]: the import assistant will guide you.
 2. Once the file has been read, save it with the "Save to my space" button that appears under the upload.
 3. For just a few transactions, use [[Manual entry]].
 
@@ -388,11 +388,11 @@ There is no way to recover it: portfolios are encrypted with it. Create a new ac
 - "Portfolio not found." or "Nothing to undo.": the portfolio has been deleted, or there is no previous version. Reload the page.
 
 ## "Optimisation compares allocations across holdings…" and "Optimisation failed: …"
-<!-- fiche: erreur-optimisation | questions: optimisation failed ; the optimisation did not converge ; at least 2 holdings are needed in the portfolio ; why is the optimisation tab empty ; efficient frontier missing ; maximum weight impossible ; the optimisation does not work with my portfolio | mots: optimisation, Markowitz, convergence, efficient frontier, maximum weight, number of holdings | aller: Analyse du portefeuille/Optimisation -->
+<!-- fiche: erreur-optimisation | questions: optimisation failed ; the optimisation did not converge ; at least 2 holdings are needed in the portfolio ; why is the optimisation tab empty ; efficient frontier missing ; maximum weight impossible ; the optimisation does not work with my portfolio | mots: optimisation, Markowitz, convergence, efficient frontier, maximum weight, number of holdings | aller: Optimisation -->
 
 ### "Optimisation compares allocations across holdings: the portfolio needs at least 2 holdings."
 
-With a single line, there is nothing to allocate. Add securities to use the tab.
+With a single line, there is nothing to allocate. Add securities to use the page.
 
 ### "Optimisation failed: …"
 
@@ -410,11 +410,11 @@ If the optimiser finds no exact point on the frontier, the software replaces it 
 ## "Stress tests unavailable: …", "Attribution unavailable: …"
 <!-- fiche: erreur-espaces-indisponibles | questions: stress tests unavailable ; attribution unavailable ; risk budget unavailable ; backtest unavailable ; history too short at least two month ends are needed ; no equities in the portfolio ; the wealth advisory tab shows an error | mots: stress tests, attribution, risk budget, backtest, unavailable, history too short, Internet, regional indices -->
 
-These yellow warnings concern the "Wealth advisory" and "Asset management" areas. The rest of the software works normally.
+These yellow warnings concern the [[Advanced analysis]] page. The rest of the software works normally.
 
 | Message | Frequent causes | Solution |
 |---|---|---|
-| "Stress tests unavailable: …" | history since 2008 cannot be obtained (no Internet, no cache) | connect, then [[Refresh]] |
+| "Stress tests unavailable: …" | history since 2008 cannot be obtained (no Internet, no cache) | connect, then the round arrow at the top right |
 | "Attribution unavailable: …" | "Historique trop court : il faut au moins deux fins de mois." (history too short: at least two month ends are needed); "aucune action dans le portefeuille…" (no equities in the portfolio…); regional indices not downloaded | wait for a full month of history; attribution covers only the equity sleeve |
 | "Risk budget unavailable: …" | calculation impossible; the rest of the message gives the reason | check the history of recent securities |
 | "Backtest unavailable: …" | not enough days on which all securities have a price | same |
@@ -422,7 +422,7 @@ These yellow warnings concern the "Wealth advisory" and "Asset management" areas
 The PDF report calculates these analyses separately: if one fails, the others still appear in it.
 
 ## "n.d." in place of a figure
-<!-- fiche: erreur-nd | questions: why n.d. ; cornish fisher n.d. ; irr n.d. ; an indicator shows n.d. ; figure not available ; missing value in the table ; nan in the indicators | mots: n.d., not available, n/a, NaN, Cornish-Fisher, IRR, missing indicator | aller: Analyse du portefeuille/Risque -->
+<!-- fiche: erreur-nd | questions: why n.d. ; cornish fisher n.d. ; irr n.d. ; an indicator shows n.d. ; figure not available ; missing value in the table ; nan in the indicators | mots: n.d., not available, n/a, NaN, Cornish-Fisher, IRR, missing indicator | aller: Risque -->
 
 "n.d." (French for "non disponible") means "not available": the calculation makes no sense or did not succeed. It is not a crash. In the English interface, the same condition is written "n/a".
 
@@ -532,13 +532,12 @@ Download only from `https://github.com/DieuUssop/Python/releases/latest` or the 
 
 ### Check the source first
 
-- Banner: "Live prices (Yahoo Finance)" (green dot) or "Cached prices (offline)" (orange dot).
-- "Data as of": the date of the last price in the history.
-- Sidebar, "Prices" line: "Yahoo Finance (en direct)" (live), or "cache local du" (local cache of) followed by a date. These two sidebar texts are displayed in French.
+- At the top of the [[Overview]]: "Live prices (Yahoo Finance)" (green dot) or "Offline: prices of …" (orange dot).
+- At the bottom of the [[Settings]] menu, the "Prices" line: the source and the date of the latest prices.
 
 ### The causes
 
-1. **The one-hour memory**: as long as the portfolio and the settings do not change, results are kept for an hour and prices are not requested again. Click [[Refresh]].
+1. **The one-hour memory**: as long as the portfolio and the settings do not change, results are kept for an hour and prices are not requested again. Click the round arrow at the top right.
 2. **No Internet, or Yahoo Finance unreachable**: the software uses its cache and its local database. Reconnect, then refresh.
 3. **Market closed**: at weekends or on a public holiday, the latest price is that of the last session. This is normal.
 4. **Suspended or delisted security**: it keeps its last known price, with no alert.
@@ -554,13 +553,11 @@ The closing price (or a value from the current session if the exchange is open),
 
 | What you see | Cause |
 |---|---|
-| Empty world map | map background never saved and no Internet |
 | World map missing | no share with a known country (100% bond, gold or money-market portfolio) |
-| Donut by region or by sector missing | only one group: the donut is drawn only from two groups |
 | "At least two positions are needed." | correlations with a single line |
 | "No equity allocation to analyse." | regions and sectors with no equities |
 | "The portfolio holds no bonds." | rate sensitivity without any bonds |
-| Optimisation tab without a chart | fewer than 2 securities, or optimisation impossible |
+| Optimisation page without a chart | fewer than 2 securities, or optimisation impossible |
 
 ### Other causes
 
@@ -578,7 +575,7 @@ The software knows only the securities that have a **Yahoo Finance ticker** with
 1. **No Internet**: only the 31 ETFs of the built-in table, the memory of recognised securities and the local database are consulted.
 2. **Abbreviated name**: "AM.C.C.40 UC.ETF C" gives nothing; it is the ISIN that allows recognition.
 3. **Ticker without a venue** (`MC`, `AIR`): the software looks for the listing whose price matches your prices (median gap below 15%); failing that, it queries the search engine, which may find nothing.
-4. **Unlisted product**: euro funds of life insurance (assurance-vie), some UCITS funds (OPCVM), structured products, bonds with no listing on Yahoo Finance. They cannot be tracked.
+4. **Unlisted product**: euro funds of life insurance (assurance-vie), some UCITS funds (OPCVM), structured products, bonds with no listing on Yahoo Finance. Give them a name ending in `.NC`: they are then tracked at their purchase price, which you can update.
 5. **Delisted or merged security**: Yahoo Finance sometimes no longer has its history.
 
 ### Finding the right ticker
@@ -599,13 +596,13 @@ Prices are downloaded from Yahoo Finance ("Fetching prices and computing indicat
 
 ### The longest calculations
 
-- **stress tests**: download of the history since 2008, then kept in cache;
-- **performance attribution**: download of the regional indices;
+- **crises and shocks**: download of the history since 2008, then kept in cache;
+- **sources of return**: download of the regional indices;
 - **reading an uploaded file**: checking prices, searching for unknown securities;
 - **image PDF**: character recognition, several seconds;
 - **PDF report**: all the analyses recalculated.
 
 ### Tips
 
-- Avoid [[Refresh]] without a reason: it clears all the memory.
+- Avoid the round arrow at the top right without a reason: it clears all the memory.
 - The online version may be slower, especially if the site was asleep.

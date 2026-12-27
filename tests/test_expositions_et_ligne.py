@@ -5,6 +5,7 @@ ETF Asie-Pacifique PEA, Euro Stoxx 50 sur deux places, NVIDIA), une seule ligne 
 import pandas as pd
 import pytest
 
+from src import diversification as dv
 from src import expositions as ex
 from src import import_fichier as imp
 from src.portfolio import suivi_ligne
@@ -28,22 +29,18 @@ def _portefeuille():
 def _constats(profil):
     p = _portefeuille()
     tr = ex.transparence(p)
-    return ex.diagnostic(p, tr, None, profil=profil, doublons=ex.doublons_probables(p, tr))
+    return dv.diagnostic(p, tr, None, profil=profil, doublons=ex.doublons_probables(p, tr))
 
 
-def test_profil_dynamique_plus_tolerant_sur_les_secteurs():
-    def secteur(profil):
-        return {c["valeurs"]["secteur"]: c["niveau"] for c in _constats(profil)
-                if c["dimension"] == "secteurs" and "secteur {secteur}" in c["titre"]}
-    cible = "Consommation discrétionnaire"
-    assert secteur("Prudent")[cible] == "alerte"
-    assert secteur("Dynamique").get(cible) in ("attention", None)       # plus « à corriger » en dynamique
+def test_profil_dynamique_plus_tolerant():
+    rang = lambda profil, dimension: max(dv.NIVEAUX.index(c["niveau"]) for c in _constats(profil) if c["dimension"] == dimension)
+    for dimension in ("geographie", "secteurs", "devises", "concentration"):
+        assert rang("Dynamique", dimension) <= rang("Équilibré", dimension) <= rang("Prudent", dimension), dimension
 
 
-def test_france_signalee_une_seule_fois():
-    france = [c for c in _constats("Dynamique") if c["dimension"] == "geographie"
-              and ("France" in str(c["valeurs"].get("pays", "")) or "Biais" in c["titre"])]
-    assert len(france) <= 1
+def test_un_seul_constat_par_pays_et_par_secteur():
+    titres = [c["titre"] for c in _constats("Prudent") if c["dimension"] == "geographie" and "{sujet}" in c["titre"]]
+    assert len(titres) <= 1                                              # France et zone euro ne sont pas signalées deux fois
 
 
 def test_doublon_nvidia_trop_petit_pour_etre_signale():

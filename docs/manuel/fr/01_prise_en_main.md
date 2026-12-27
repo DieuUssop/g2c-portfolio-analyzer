@@ -4,17 +4,17 @@
 Ce chapitre explique ce qu'est Portfolio Tracker, comment l'installer sous Windows ou sur Mac, comment le lancer et le fermer, ce qui fonctionne sans Internet, comment le mettre à jour ou le désinstaller, et comment l'utiliser en ligne ou depuis son code source. Commencez par ici si vous découvrez le logiciel.
 
 ## Qu'est-ce que Portfolio Tracker et à qui sert-il ?
-<!-- fiche: demarrage-presentation | questions: c'est quoi ce logiciel ; a quoi sert portfolio tracker ; qu'est-ce que je peux faire avec ce programme ; est-ce que c'est un conseil en investissement ; pour qui est fait cet outil ; est-ce que le logiciel se connecte à ma banque ; que fait l'application exactement ; presentation du logiciel ; à qui s'adresse ce logiciel ; c'est fait pour quel master ; c'est le projet de l'iae de caen ; que veut dire g2c ; qui a fait ce logiciel ; qui a créé portfolio tracker ; combien d'étudiants ont fait le projet ; est-ce pour tous les étudiants de l'iae ; je ne suis pas en g2c est-ce que je peux l'utiliser | mots: présentation, objectif, fonctionnalités, Master G2C, gestion d'actifs, contrôle des risques, conformité, IAE Caen, Université de Caen Normandie, outil pédagogique, suivi de portefeuille, tableau de bord | aller: Analyse du portefeuille -->
+<!-- fiche: demarrage-presentation | questions: c'est quoi ce logiciel ; a quoi sert portfolio tracker ; qu'est-ce que je peux faire avec ce programme ; est-ce que c'est un conseil en investissement ; pour qui est fait cet outil ; est-ce que le logiciel se connecte à ma banque ; que fait l'application exactement ; presentation du logiciel ; à qui s'adresse ce logiciel ; c'est fait pour quel master ; c'est le projet de l'iae de caen ; que veut dire g2c ; qui a fait ce logiciel ; qui a créé portfolio tracker ; combien d'étudiants ont fait le projet ; est-ce pour tous les étudiants de l'iae ; je ne suis pas en g2c est-ce que je peux l'utiliser | mots: présentation, objectif, fonctionnalités, Master G2C, gestion d'actifs, contrôle des risques, conformité, IAE Caen, Université de Caen Normandie, outil pédagogique, suivi de portefeuille, tableau de bord | aller: Vue d'ensemble -->
 
 Portfolio Tracker est un outil de suivi et d'analyse de portefeuille boursier, réalisé par un groupe de 4 étudiants du Master G2C (Gestion d'actifs, Contrôle des risques et Conformité) de l'IAE Caen (Université de Caen Normandie), dans le cadre de leur formation. Il lit l'historique des opérations d'un portefeuille (achats, ventes, dividendes), le valorise aux cours de marché et calcule les indicateurs utilisés par les professionnels de la gestion.
 
 ### Ce qu'il fait
 
 - **Suivi** : prix de revient unitaire (PRU), plus-values latentes et réalisées, dividendes, frais, valeur jour par jour, titres en devises convertis en euros.
-- **Performance et risque** : TWR, TRI, comparaison avec un indice de référence, volatilité, drawdown, ratios de Sharpe et de Sortino, bêta, alpha, VaR et CVaR.
-- **Analyses avancées** : expositions en transparence, optimisation de Markowitz, projection de Monte-Carlo.
-- **Conseil patrimonial** : fiscalité comparée CTO, PEA et assurance-vie, stress tests.
-- **Gestion d'actifs** : attribution de performance, budget de risque, backtest de stratégies.
+- **Performance et risque** : gain réel en euros et en pourcentage, rendement par an (TRI), comparaison avec un indice de référence, volatilité, drawdown, ratios de Sharpe et de Sortino, bêta, alpha, VaR et CVaR.
+- **Diversification** : où va chaque euro, ETF compris, et comment répartir le prochain versement.
+- **Pour décider** : allocation cible, optimisation de Markowitz, projection de Monte-Carlo.
+- **Analyses avancées** : crises de 2008 et 2020 rejouées sur votre portefeuille, origine de la performance et du risque, stratégies comparées.
 - **Restitution** : tableau de bord interactif en français ou en anglais, et rapport PDF de synthèse.
 
 ### À qui il s'adresse
@@ -202,7 +202,7 @@ Le logiciel est une application web qui tourne sur votre propre ordinateur. Son 
 
 ### Ce que vous voyez en premier
 
-Le tableau de bord s'ouvre sur l'espace « Analyse du portefeuille », avec le premier portefeuille de la liste. Vous pouvez immédiatement en choisir un autre, envoyer votre propre fichier ou vous connecter à votre espace personnel (voir le chapitre « L'écran et la navigation »).
+Le logiciel s'ouvre sur la Vue d'ensemble, avec le premier portefeuille de la liste. Vous pouvez immédiatement en choisir un autre, envoyer votre propre fichier ou vous connecter à votre espace personnel (voir le chapitre « L'écran et la navigation »).
 
 ### Si vous cliquez une deuxième fois sur l'icône
 
@@ -289,20 +289,18 @@ Le logiciel est conçu pour fonctionner sans Internet. Il est livré avec une **
 - ouvrir le tableau de bord, se connecter à son compte, ouvrir ses portefeuilles ;
 - analyser un portefeuille dont les titres sont dans la base ou dans le cache ;
 - importer un fichier CSV ou Excel, reconnaître les codes ISIN ou les noms déjà connus de la base ou de la mémoire des titres ;
-- convertir les devises, comparer à un indice de référence, et utiliser les autres espaces ;
-- la carte du monde, si son fond de carte a déjà été enregistré ;
+- convertir les devises, comparer à un indice de référence, et ouvrir toutes les autres pages ;
 - l'assistant et le manuel.
 
 ### Comment savoir que les cours ne sont pas du jour
 
-- Dans le bandeau en haut de page, la pastille indique « Cours en cache (hors ligne) » avec un point orange, au lieu de « Cours en direct (Yahoo Finance) ».
-- En bas de la barre latérale, la ligne « Cours » indique « cache local du » suivi de la date des derniers cours connus, et la mention « Yahoo Finance injoignable ».
+En haut à droite de la page, un point orange et « Cours hors ligne » remplacent le point vert « Cours en direct ». Laissez la souris dessus pour lire la date des derniers cours connus.
 
 Hors connexion, les cours s'arrêtent donc à la dernière date connue de la base ou du cache. Les calculs restent justes, mais à cette date.
 
 ### Quand Internet revient
 
-Les cours se complètent automatiquement à la prochaine analyse. Les résultats étant gardés en mémoire une heure, utilisez le bouton [[Actualiser]] pour forcer le téléchargement immédiat.
+Les cours se complètent automatiquement à la prochaine analyse. Les résultats étant gardés en mémoire une heure, utilisez la flèche ronde (actualiser les cours) pour forcer le téléchargement immédiat.
 
 ### Limite
 
@@ -319,7 +317,7 @@ La plupart des fonctions marchent hors connexion. Internet reste nécessaire dan
 | Obtenir les cours du jour | Ils viennent de Yahoo Finance |
 | Analyser un titre absent de la base locale | Son historique doit être téléchargé une première fois (il est ensuite ajouté à la base) |
 | Reconnaître, à l'import, un code ISIN ou un nom de société inconnus | La recherche se fait auprès de Yahoo Finance (le résultat est ensuite mémorisé) |
-| Bouton [[Actualiser]] | Il télécharge à nouveau les cours |
+| Flèche ronde, en haut à droite | Il télécharge à nouveau les cours |
 | Afficher la carte du monde si son fond de carte n'a jamais été enregistré | Les contours des pays sont téléchargés une fois, puis gardés sur l'ordinateur |
 | Lancer le logiciel depuis le code source pour la première fois | Les bibliothèques Python doivent être installées |
 
@@ -329,7 +327,7 @@ Chaque fois que le logiciel télécharge des cours ou reconnaît un titre, il le
 
 ### Si Yahoo Finance ne répond pas
 
-Le logiciel ne plante pas : il utilise les derniers cours enregistrés et l'indique dans le bandeau (« Cours en cache (hors ligne) ») et en bas de la barre latérale. S'il n'a aucun cours pour un titre, un message clair le signale.
+Le logiciel ne plante pas : il utilise les derniers cours enregistrés et l'indique en haut de la Vue d'ensemble (« Hors ligne : cours du … »). S'il n'a aucun cours pour un titre, un message clair le signale.
 
 ### Ce qui ne demande jamais Internet
 

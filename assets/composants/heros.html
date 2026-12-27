@@ -1,0 +1,109 @@
+<style>
+.bloc { display: grid; grid-template-columns: minmax(0, 1fr) 288px; background: var(--fond-carte); border: 1px solid var(--bordure);
+        border-radius: 16px; box-shadow: var(--ombre-carte); }
+.gauche { padding: 24px 24px 12px; min-width: 0; }
+.tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.libelle { font-size: 13px; color: var(--texte-2); min-height: 20px; }
+.grand { font-size: 52px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; margin: 4px 0 8px; white-space: nowrap; font-feature-settings: normal; }
+.grand span { color: var(--texte-3); font-weight: 400; }
+.gain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--texte-2); min-height: 28px; }
+.puce { padding: 2px 10px; border-radius: 999px; font-weight: 600; background: var(--neutre-fond); }
+.puce.positive { background: var(--positif-fond); }
+.puce.negative { background: var(--negatif-fond); }
+.trace { margin-top: 12px; }
+
+.droite { padding: 24px; border-left: 1px solid var(--bordure); display: flex; flex-direction: column; gap: 16px; }
+.titre { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texte-2); }
+.total { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px; font-feature-settings: normal; }
+.sous { font-size: 13px; color: var(--texte-2); }
+.compte { display: grid; gap: 6px; font-size: 13px; color: var(--texte-2); }
+.compte div { display: flex; justify-content: space-between; gap: 12px; }
+.compte b { font-weight: 500; color: var(--texte); white-space: nowrap; }
+.compte .somme { border-top: 1px solid var(--bordure-forte); padding-top: 6px; }
+.compte .somme b { font-weight: 600; }
+.parts { display: flex; gap: 2px; height: 8px; margin: 2px 0 8px; }
+.parts i { border-radius: 3px; min-width: 3px; transition: opacity 150ms var(--courbe); }
+.origine { display: grid; gap: 2px; font-size: 13px; color: var(--texte-2); }
+.origine > div { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 6px; margin: 0 -6px; border-radius: 6px; }
+.origine > div:hover { background: var(--fond-survol); }
+.origine i { width: 8px; height: 8px; border-radius: 2px; }
+.origine b { font-weight: 500; white-space: nowrap; }
+.estompe .parts i:not(.actif) { opacity: 0.25; }
+@media (max-width: 860px) {
+    .bloc { grid-template-columns: minmax(0, 1fr); }
+    .droite { border-left: 0; border-top: 1px solid var(--bordure); }
+}
+@media (max-width: 620px) {
+    .gauche { padding: 16px 16px 8px; } .droite { padding: 16px; }
+    .gauche { display: flex; flex-direction: column; } .tete { display: contents; } .periodes { order: 2; margin-top: 12px; } .trace { order: 3; }
+    .grand { font-size: 40px; } .trace { height: 200px; }
+}
+</style>
+<section class="bloc">
+  <div class="gauche">
+    <div class="tete">
+      <div><div class="libelle" id="quand"></div><div class="grand" id="valeur"></div></div>
+      <div class="periodes"></div>
+    </div>
+    <div class="gain"><span class="puce" id="puce"></span><span id="phrase"></span></div>
+    <div class="trace"></div>
+  </div>
+  <aside class="droite"></aside>
+</section>
+<script>
+/* Le montant et le pourcentage suivent le point survolé : le gain se lit d'un bout à l'autre de la période (même calcul que src/gain.py). */
+const T = D.textes, V = D.valeur, A = D.apports, trace = $(".trace"), longue = i => dateDe(D.depart, D.jours[i], LONGUE);
+let P = null;                                                // période choisie, avec le gain et sa part, jour par jour
+trace.setAttribute("aria-label", T.description);
+const courbe = graphe(trace, { depart: D.depart, jours: D.jours, quand: chiffres, series: [
+    { valeurs: V, couleur: "var(--primaire)", aire: true, vers: 1 }, { valeurs: A, couleur: "var(--texte-3)", trait: "pointille", facultative: true, etiquette: T.engage }] });
+periodes($(".periodes"), D.periodes, T.periode, (p, anime) => {
+    const tout = p.debut < 0, d = Math.max(p.debut, 0), v0 = tout ? 0 : V[d], a0 = tout ? 0 : A[d], gain = [], part = [];
+    for (let i = d, plus = 0; i < V.length; i++) {
+        plus = Math.max(plus, A[i] - a0);
+        gain.push(V[i] - v0 - (A[i] - a0));
+        part.push(v0 + plus > 0.005 ? gain.at(-1) / (v0 + plus) : null);
+    }
+    P = { ...p, d, tout, gain, part };
+    courbe.choisir(d, anime);
+});
+function chiffres(i) {                                       // i : point survolé (null : aujourd'hui)
+    if (!P) return;
+    const k = i === null ? V.length - 1 : i, g = P.gain[k - P.d], part = P.part[k - P.d], v = $("#valeur"), puce = $("#puce");
+    $("#quand").textContent = i === null ? T.valeur : T.valeur_le.replace("{date}", longue(k));
+    v.replaceChildren(euros(V[k]).replace("\u00a0€", "").replace("€", ""));
+    FR ? v.append(el("span", "", "\u202f€")) : v.prepend(el("span", "", "€"));
+    puce.className = "puce " + sens(Math.round(g)); puce.textContent = euros(g, true);
+    const debut = P.tout ? T.phrase_tout : i === null ? T.phrase_periode : T.phrase_depuis;
+    $("#phrase").textContent = part === null ? "" : debut.replace("{pct}", pct(part)).replace("{duree}", P.duree).replace("{date}", longue(P.d));
+}
+
+/* À droite : le gain depuis le début, posé comme une soustraction, et ce qui l'a produit */
+const droite = $(".droite");
+function titre(texte, aide) { const e = el("div", "titre", texte); if (aide) { const a = el("span", "aide", "?"); a.dataset.aide = aide; a.tabIndex = 0; e.append(a); } return e; }
+const B = D.bilan, haut = el("div");
+haut.append(titre(T.gain_total, T.aide_gain), el("div", "total " + sens(B.gain), euros(B.gain, true)));
+if (B.part !== null) haut.append(el("div", "sous", T.part_gain.replace("{pct}", pct(B.part))));
+const compte = el("div", "compte");
+for (const [nom, montant, classe] of B.lignes) {
+    const l = el("div", classe), b = el("b", classe ? sens(montant) : "", euros(montant, !!classe)); l.append(el("span", "", nom), b); compte.append(l);
+}
+droite.append(haut, compte);
+if (B.tri !== null) {
+    const e = el("div"); e.append(titre(T.tri, T.aide_tri), el("div", "sous")); e.lastChild.append(el("b", sens(B.tri), pct(B.tri)), " " + T.par_an);
+    e.lastChild.firstChild.style.fontWeight = 600; e.lastChild.firstChild.style.fontSize = "16px"; droite.append(e);
+}
+if (D.origine.length) {
+    const e = el("div", "source"), barre = el("div", "parts"), liste = el("div", "origine"), total = D.origine.reduce((s, o) => s + Math.abs(o.montant), 0) || 1;
+    for (const o of D.origine) {
+        const i = el("i"), l = el("div"), c = el("i"); i.style.cssText = `flex:${Math.abs(o.montant) / total};background:${o.couleur}`; c.style.background = o.couleur;
+        l.append(c, el("span", "", o.nom), el("b", sens(o.montant), euros(o.montant, true)));
+        l.dataset.aide = T.part_origine.replace("{pct}", pct(Math.abs(o.montant) / total, 0, false)); barre.append(i); liste.append(l);
+        for (const cible of [i, l]) {
+            cible.onmouseenter = () => { e.classList.add("estompe"); i.classList.add("actif"); };
+            cible.onmouseleave = () => { e.classList.remove("estompe"); i.classList.remove("actif"); };
+        }
+    }
+    e.append(titre(T.origine), barre, liste); droite.append(e);
+}
+</script>

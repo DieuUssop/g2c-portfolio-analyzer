@@ -327,27 +327,27 @@ def lire_memoire():
     return pd.read_csv(chemin, dtype=str, keep_default_na=False)
 
 
-# Corrections faites par l'utilisateur (crayon « Titres à vérifier » de l'onglet Positions) : nom et
+# Corrections faites par l'utilisateur (crayon « Titres à vérifier » de la page Positions) : nom et
 # indice suivi d'un titre mal reconnu. Elles l'emportent sur toute autre source, sur cet ordinateur.
-COLONNES_CORRECTIONS = ["ticker", "nom", "indice_suivi", "date"]
+COLONNES_CORRECTIONS = ["ticker", "nom", "indice_suivi", "date", "pays", "secteur"]
 
 
 def lire_corrections():
-    """Tableau indexé par ticker : nom, indice_suivi (vides si non précisés)."""
+    """Tableau indexé par ticker : nom, indice_suivi, pays, secteur (vides si non précisés)."""
     chemin = _dossier() / "corrections.csv"
     if not chemin.exists():
         return pd.DataFrame(columns=COLONNES_CORRECTIONS).set_index("ticker")
-    return pd.read_csv(chemin, dtype=str, keep_default_na=False).drop_duplicates("ticker", keep="last") \
-        .set_index("ticker")
+    corrections = pd.read_csv(chemin, dtype=str, keep_default_na=False).drop_duplicates("ticker", keep="last")
+    return corrections.reindex(columns=COLONNES_CORRECTIONS, fill_value="").set_index("ticker")
 
 
-def corriger(ticker, nom="", indice_suivi=""):
-    """Retient la correction d'un titre (nom et / ou indice suivi d'un ETF)."""
+def corriger(ticker, nom="", indice_suivi="", pays="", secteur=""):
+    """Retient la correction d'un titre (nom, indice suivi d'un ETF, pays et secteur d'une société)."""
     if not ticker:
         return
     corrections = lire_corrections().reset_index()
     corrections = corrections[corrections["ticker"] != ticker]
-    corrections.loc[len(corrections)] = [ticker, nom or "", indice_suivi or "", pd.Timestamp.now().strftime("%Y-%m-%d")]
+    corrections.loc[len(corrections)] = [ticker, nom or "", indice_suivi or "", pd.Timestamp.now().strftime("%Y-%m-%d"), pays or "", secteur or ""]
     try:
         _ecrire_atomique(_dossier() / "corrections.csv",
                          lambda chemin: corrections.to_csv(chemin, index=False, encoding="utf-8"))
@@ -385,7 +385,25 @@ def chercher_localement(identifiant):
                 if ticker not in {t["symbol"] for t in trouves}:
                     trouves.append({"symbol": ticker, "longname": nom_titre, "quoteType": genre, "local": True,
                                     "table": True})
-    return trouves
+    if trouves:
+        return trouves
+    from . import annuaire                       # 67 000 actions et ETF du monde entier (ISIN ou nom exact)
+    return annuaire.chercher(identifiant)
+
+
+def suggerer(texte, combien=6):
+    """Titres proposés pendant la saisie d'un nom, d'un ticker ou d'un ISIN : ceux du projet et de la base locale, puis
+    l'annuaire mondial. Une société n'est proposée qu'une fois, sur la place de son pays quand elle est connue."""
+    from . import annuaire
+    connus = chercher_localement(texte)
+    principaux = [r for r in connus if r.get("table") or annuaire.fiche(r["symbol"])]
+    retenus, vus = [], set()
+    for r in principaux + annuaire.suggerer(texte, combien) + connus:
+        nom = annuaire._cle_nom(r.get("longname") or r.get("shortname") or r["symbol"])
+        if r["symbol"] not in vus and not any(nom == v or nom.startswith(v + " ") or v.startswith(nom + " ") for v in vus if len(nom) > 3):
+            vus |= {r["symbol"], nom}
+            retenus.append(r)
+    return retenus[:combien]
 
 
 def _chercher_dans_la_base(identifiant):

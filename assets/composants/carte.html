@@ -1,0 +1,130 @@
+<style>
+.bloc { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 24px; align-items: center; }
+.monde { position: relative; min-width: 0; }
+.monde > svg { display: block; width: 100%; aspect-ratio: var(--forme); overflow: hidden; border-radius: 10px; touch-action: pan-y; }
+.monde path, .monde circle { stroke: var(--fond-carte); stroke-width: 0.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: opacity 150ms var(--courbe); }
+.vide { fill: var(--texte-3); fill-opacity: 0.16; }
+.tenu { fill: var(--primaire); cursor: pointer; }
+.monde .vu { stroke: var(--texte); stroke-width: 1.5; } .vide.vu { fill-opacity: 0.3; }
+.estompe .tenu:not(.vu) { opacity: 0.35; }
+.bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 12px; }
+.zones { display: flex; padding: 2px; border: 1px solid var(--bordure); border-radius: 10px; }
+.zones button { height: 30px; padding: 0 12px; text-align: center; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--texte-2); }
+.zones button:hover { color: var(--texte); background: var(--fond-survol); }
+.zones button[aria-pressed="true"] { color: var(--texte); background: var(--fond-actif); }
+.echelle { position: relative; width: 168px; font-size: 12px; color: var(--texte-3); }
+.degrade { height: 6px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--primaire) 22%, transparent), var(--primaire)); margin-bottom: 4px; }
+.reperes { display: flex; justify-content: space-between; }
+.curseur { position: absolute; top: -3px; left: 0; width: 168px; height: 12px; opacity: 0; pointer-events: none; transition: opacity 150ms var(--courbe), transform 200ms var(--courbe); }
+.curseur::before { content: ""; position: absolute; left: -1px; width: 3px; height: 12px; border-radius: 2px; background: var(--texte); }
+.estompe .curseur { opacity: 1; }
+#fiche { position: absolute; z-index: 5; min-width: 176px; max-width: 250px; padding: 10px 12px; border-radius: 10px; background: var(--fond-doux); border: 1px solid var(--bordure-forte);
+         box-shadow: var(--ombre-menu); font-size: 13px; line-height: 1.45; color: var(--texte-2); pointer-events: none; opacity: 0; transition: opacity 100ms var(--courbe); left: 0; top: 0; }
+#fiche.visible { opacity: 1; }
+#fiche b { display: block; font-size: 14px; font-weight: 600; color: var(--texte); }
+#fiche strong { font-weight: 500; color: var(--texte); }
+.liste h3 { font-size: 13px; font-weight: 500; color: var(--texte-2); margin-bottom: 8px; }
+.liste button, .reste { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 7px 8px; border-radius: 8px; font-size: 14px; color: var(--texte-2); }
+.liste button:hover, .liste button.vu { background: var(--fond-survol); color: var(--texte); }
+.liste b { font-weight: 500; color: var(--texte); }
+.nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jauge { position: relative; grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--fond-doux); }
+.jauge i { display: block; height: 100%; border-radius: 3px; background: var(--primaire); }
+.jauge u { position: absolute; top: -3px; width: 2px; height: 11px; margin-left: -1px; border-radius: 1px; background: var(--texte-3); }
+.legende { display: flex; align-items: center; gap: 8px; padding: 8px 8px 0; font-size: 12px; color: var(--texte-3); }
+.legende i { width: 2px; height: 11px; border-radius: 1px; background: var(--texte-3); }
+@media (max-width: 720px) { .bloc { grid-template-columns: minmax(0, 1fr); } .zones { width: 100%; } .zones button { flex: 1; height: 40px; padding: 0 4px; } .echelle { width: 100%; } .curseur { width: 100%; } .liste button { padding: 10px 8px; } }
+</style>
+<section class="bloc">
+  <div class="monde"><svg role="img"></svg><div id="fiche"></div>
+    <div class="bas"><div class="zones" role="group"></div>
+      <div class="echelle"><div class="degrade"></div><div class="reperes"></div><div class="curseur"></div></div></div></div>
+  <div class="liste"><h3></h3></div>
+</section>
+<script>
+/* Carte du monde : la teinte d'un pays suit la racine carrée de sa part (les petites parts restent visibles). */
+const T = D.textes, monde = $(".monde"), carte = $(".monde > svg"), fiche = $("#fiche"), maxi = D.pays[0].part;
+const rang = part => Math.sqrt(part / maxi), teinte = part => 0.22 + 0.78 * rang(part);
+const formes = new Map(), boutons = new Map();
+monde.style.setProperty("--forme", D.cadre[0] + " / " + D.cadre[1]);
+carte.setAttribute("aria-label", T.description);
+carte.append(svg("path", { class: "vide", d: D.fond }));
+for (const p of [...D.absents, ...D.pays]) {
+    const f = p.d ? svg("path", { d: p.d }) : svg("circle", { cx: p.x, cy: p.y });
+    f.setAttribute("class", p.part ? "tenu" : "vide");
+    if (p.part) f.setAttribute("fill-opacity", teinte(p.part).toFixed(3));
+    f.addEventListener("pointermove", e => { const c = monde.getBoundingClientRect(); montrer(p, e.clientX - c.left, e.clientY - c.top); });
+    f.addEventListener("pointerleave", cacher);
+    carte.append(f); formes.set(p, f);
+}
+function placer(x, y) {
+    const l = fiche.offsetWidth, h = fiche.offsetHeight, haut = carte.clientHeight;
+    fiche.style.transform = `translate(${Math.max(0, Math.min(x + 14 + l > monde.clientWidth ? x - l - 14 : x + 14, monde.clientWidth - l))}px, ${Math.max(0, Math.min(y + 14, haut - h))}px)`;
+}
+function montrer(p, x, y) {
+    const lignes = [el("b", "", p.nom)];
+    if (p.part) {
+        const l = el("div"); l.append(el("strong", "", pct(p.part, 1, false)), " " + T.actions, ", ", el("strong", "", euros(p.valeur))); lignes.push(l);
+    } else lignes.push(el("div", "", T.rien));
+    if (p.monde) lignes.push(el("div", "", T.monde.replace("{pct}", pct(p.monde, 1, false))));
+    if (p.titres) lignes.push(el("div", "", p.titres));
+    fiche.replaceChildren(...lignes); fiche.classList.add("visible");
+    placer(x, y);
+    for (const [q, f] of formes) f.classList.toggle("vu", q === p);
+    for (const [q, b] of boutons) b.classList.toggle("vu", q === p);
+    monde.classList.toggle("estompe", !!p.part);
+    if (p.part) $(".curseur").style.transform = `translateX(${rang(p.part) * 100}%)`;
+}
+function cacher() {
+    fiche.classList.remove("visible"); monde.classList.remove("estompe");
+    for (const f of formes.values()) f.classList.remove("vu");
+    for (const b of boutons.values()) b.classList.remove("vu");
+}
+
+/* Les premiers pays, avec leur poids dans le marché mondial */
+const liste = $(".liste"), borne = Math.max(...D.pays.slice(0, D.combien).map(p => Math.max(p.part, p.monde)));
+$("h3", liste).textContent = T.premiers;
+for (const p of D.pays.slice(0, D.combien)) {
+    const b = el("button"), jauge = el("span", "jauge"), plein = el("i"), repere = el("u");
+    b.type = "button"; plein.style.width = Math.max(p.part / borne * 100, 1) + "%"; repere.style.left = p.monde / borne * 100 + "%";
+    jauge.append(plein); if (p.monde) jauge.append(repere);
+    b.append(el("span", "nom", p.nom), el("b", "", pct(p.part, 1, false)), jauge);
+    const viser = () => {                                    // la bulle se pose sur le pays, dans le cadrage du moment
+        const [x, y, l] = cadre, k = carte.clientWidth / l;
+        montrer(p, Math.max(0, Math.min((p.x - x) * k, carte.clientWidth)), Math.max(0, Math.min((p.y - y) * k, carte.clientHeight)));
+    };
+    b.addEventListener("pointerenter", viser); b.addEventListener("focus", viser); b.addEventListener("click", viser);
+    b.addEventListener("pointerleave", cacher); b.addEventListener("blur", cacher);
+    boutons.set(p, b); liste.append(b);
+}
+if (T.autres) { const r = el("div", "reste"); r.append(el("span", "nom", T.autres), el("b", "", pct(D.pays.slice(D.combien).reduce((s, p) => s + p.part, 0), 1, false))); liste.append(r); }
+const legende = el("div", "legende"); legende.append(el("i"), T.repere); liste.append(legende);
+$(".reperes").append(...[0, maxi / 4, maxi].map(x => el("span", "", pct(x, x && x < 0.1 ? 1 : 0, false))));
+
+/* Rapprocher : le cadre glisse vers la zone choisie */
+let cadre = null, image = 0;
+function cadrer(c) {
+    cadre = c; carte.setAttribute("viewBox", c.map(n => n.toFixed(1)).join(" "));
+    for (const [p, f] of formes) if (!p.d) f.setAttribute("r", 4 * c[2] / (carte.clientWidth || 700));
+}
+function ajuster([x, y, l, h]) {                             // même forme que la carte, centré sur la zone
+    const forme = D.cadre[0] / D.cadre[1], L = Math.max(l, h * forme), H = L / forme;
+    return [x + (l - L) / 2, y + (h - H) / 2, L, H];
+}
+function zone(nom, anime = true) {
+    for (const b of $(".zones").children) b.setAttribute("aria-pressed", b.dataset.zone === nom);
+    const avant = cadre, but = ajuster(D.zones[nom]);
+    cancelAnimationFrame(image);
+    if (!anime || calme || !avant) return cadrer(but);
+    const t0 = performance.now();
+    (function pas(t) {
+        const u = Math.max(0, Math.min((t - t0) / 300, 1)), k = 1 - (1 - u) ** 3;
+        cadrer(but.map((v, n) => avant[n] + (v - avant[n]) * k));
+        if (u < 1) image = requestAnimationFrame(pas);
+    })(t0);
+}
+$(".zones").setAttribute("aria-label", T.zone);
+for (const [nom, texte] of T.zones) { const b = el("button", "", texte); b.type = "button"; b.dataset.zone = nom; b.onclick = () => zone(nom); $(".zones").append(b); }
+zone("monde", false);
+new ResizeObserver(() => cadrer(cadre)).observe(carte);
+</script>

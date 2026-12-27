@@ -94,14 +94,6 @@ def devise(ticker):
     return PLACES_SECONDAIRES.get(s, "EUR")
 
 
-def pays_region(ticker):
-    """(pays, région) de la place de cotation ; ("", "") si inconnue ou secondaire."""
-    s = suffixe(ticker)
-    if s in PLACES_COTATION:
-        return PLACES_COTATION[s][1], PLACES_COTATION[s][2]
-    return "", ""
-
-
 def suffixes_par_pays_isin():
     """{« KR » : [« .KS »], « FR » : [« .PA »]…} : places à essayer pour un ISIN de ce pays."""
     table = {}

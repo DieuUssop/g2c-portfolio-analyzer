@@ -110,8 +110,6 @@ def _parmi(repartition, pays):
 
 _ASIE_EMERGENTE = ("Chine", "Taïwan", "Corée du Sud", "Inde", "Indonésie", "Malaisie", "Thaïlande", "Philippines")
 _AMERIQUE_LATINE = ("Brésil", "Mexique", "Chili", "Pérou", "Colombie")
-_ZONE_EURO = ("France", "Allemagne", "Pays-Bas", "Espagne", "Italie", "Belgique", "Finlande", "Irlande", "Autriche",
-              "Portugal", "Luxembourg", "Grèce", "Slovaquie", "Slovénie")
 # Ordres de grandeur 2025-2026 (fiches des indices et des émetteurs d'ETF) : à revoir une fois par an
 # MSCI AC Asia Pacific ex Japan : répartition de l'indice d'après la fiche mensuelle Amundi de l'ETF PAEJ
 # (FR0011869312) au 31/10/2026 (« Autres pays » 1 % réparti entre Indonésie, Philippines, Nouvelle-Zélande)
@@ -374,7 +372,7 @@ MOTIFS_NOM = [
     # --- obligations (le nom contient un mot obligataire) ---
     (rf"(?=.*{_OBLIG})(?=.*(emerging|emergent|\bem\b)).*(local)", "Obligations émergentes en devises locales"),
     (rf"(?=.*{_OBLIG}).*(emerging|emergent|\bem\b|jp ?morgan embi)", "Obligations émergentes en dollars"),
-    (rf"(?=.*(inflation|linker|indexed|\binfl\b|indexées|indexe)).*(euro|€|\beur\b|eurozone|\bemu\b|oat)",
+    (r"(?=.*(inflation|linker|indexed|\binfl\b|indexées|indexe)).*(euro|€|\beur\b|eurozone|\bemu\b|oat)",
      "Obligations indexées sur l'inflation euro"),
     (r"\btips\b|(us|u\.s\.|usd|\$|treasury).*inflation|inflation.*(us|u\.s\.|usd|\$|treasury)",
      "Emprunts d'État américains"),

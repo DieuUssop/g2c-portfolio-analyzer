@@ -1,0 +1,23 @@
+/* commun.css — base des blocs interactifs (src/composants.py) : police, réinitialisation, bulle d'aide.
+   Les couleurs (--texte, --primaire…) viennent de src/theme.py, comme dans le reste de l'application. */
+@font-face { font-family: "DM Sans"; src: url("app/static/polices/DMSans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; }
+body { font: 400 14px/1.5 "DM Sans", "Segoe UI", Roboto, Arial, sans-serif; color: var(--texte); font-feature-settings: "tnum" 1;
+       -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--primaire); outline-offset: 2px; border-radius: 6px; }
+.positive { color: var(--positif); }
+.negative { color: var(--negatif); }
+[hidden] { display: none !important; }
+
+/* Point d'interrogation : au survol ou au clavier, une phrase d'explication */
+.aide { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: none; border-radius: 50%;
+        border: 1px solid var(--bordure-forte); color: var(--texte-3); font-size: 12px; line-height: 1; cursor: help; }
+.aide:hover, .aide:focus-visible { color: var(--primaire); border-color: var(--primaire); }
+#bulle { position: absolute; z-index: 9; max-width: 280px; padding: 8px 12px; border-radius: 8px; background: var(--fond-doux);
+         border: 1px solid var(--bordure-forte); box-shadow: var(--ombre-menu); color: var(--texte); font-size: 13px; line-height: 1.45;
+         pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 150ms var(--courbe), transform 150ms var(--courbe); }
+#bulle.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

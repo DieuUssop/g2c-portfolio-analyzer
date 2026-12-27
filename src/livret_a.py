@@ -22,7 +22,7 @@ TAUX_LIVRET_A = {
     "2022-02-01": 1.00, "2022-08-01": 2.00, "2023-02-01": 3.00, "2025-02-01": 2.40,
     "2025-08-01": 1.70, "2026-02-01": 1.50, "2026-08-01": 1.70,
 }
-SOURCE = "Banque de France · info.gouv.fr (taux au 1er août 2026)"
+SOURCE = "Banque de France, info.gouv.fr"
 
 
 def taux_au(dates):

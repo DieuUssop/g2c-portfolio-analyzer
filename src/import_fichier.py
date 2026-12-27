@@ -40,6 +40,7 @@ import unicodedata
 import pandas as pd
 
 from . import places
+from .devises import SUFFIXE_NON_COTE
 
 COLONNES = ["date", "type", "ticker", "nom", "quantite", "prix", "frais"]
 
@@ -116,7 +117,7 @@ _MOTIFS_TYPES = {type_: re.compile("|".join(rf"\b{mot}" for mot in mots)) for ty
 IGNORER = "IGNORER"
 TYPES_ESPECES = ["VERSEMENT", "RETRAIT", "FRAIS", "SOLDE"]       # SOLDE : solde saisi à la main
 TICKER_ESPECES = "ESPECES"
-TYPES_POSSIBLES = ["ACHAT", "VENTE", "DIVIDENDE"] + TYPES_ESPECES + [IGNORER]
+TYPES_POSSIBLES = ["ACHAT", "VENTE", "DIVIDENDE"] + TYPES_ESPECES + ["COURS", IGNORER]
 
 MOTIF_ISIN = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 MOTIF_TICKER = re.compile(r"^[A-Z0-9^][A-Z0-9\-=&]{0,11}(\.[A-Z]{1,3})?$")
@@ -487,40 +488,10 @@ MESSAGE_TEXTE_CODE = ("Le texte de ce PDF est « codé » (il s'affiche correcte
                       "aucun moteur de reconnaissance de caractères n'est installé. Complétez l'opération dans le "
                       "formulaire, ou installez la reconnaissance de caractères (requirements-ocr.txt).")
 COLONNES_AVIS = ["Date", "Sens", "ISIN", "Libellé", "Quantité", "Cours", "Devise", "Frais", "Montant"]
-_NOMBRE = r"([+\-]?\d[\d \u00a0\u202f.,']*\d|[+\-]?\d)"
-_DEVISE = (r"(EUR|USD|GBP|GBX|CHF|JPY|CAD|AUD|HKD|DKK|SEK|NOK|KRW|TWD|INR|CNY|SGD|NZD|ZAR|BRL|MXN|PLN|CZK|ILS|HUF"
-           r"|€|\$|£|₩)")
-MOTIFS_AVIS = {
-    "date": re.compile(r"(?:date\s*(?:d['’]\s*ex[ée]cution|d['’]\s*op[ée]ration|de\s*n[ée]gociation|"
-                       r"d['’]\s*ex[ée]c\.?|de\s*l['’]\s*op[ée]ration)|ex[ée]cut[ée]e?\s*le|trade\s*date|"
-                       r"execution\s*date)[ \t]*:?[ \t]*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2})",
-                       re.IGNORECASE),
-    "date_simple": re.compile(r"date[ \t]*:?[ \t]*(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2})",
-                              re.IGNORECASE),
-    "quantite": re.compile(r"(?:quantit[ée]\s*(?:ex[ée]cut[ée]e)?|qt[ée]|nombre\s*de\s*titres|nombre|quantity|"
-                           r"nominal)[ \t]*:?[ \t]*" + _NOMBRE, re.IGNORECASE),
-    "cours": re.compile(r"(?:cours\s*(?:d['’]\s*ex[ée]cution|ex[ée]cut[ée]|net|brut|unitaire)?|prix\s*(?:unitaire|"
-                        r"d['’]\s*ex[ée]cution|d['’]\s*achat|de\s*vente)?|price|execution\s*price)[ \t]*:?[ \t]*"
-                        + _DEVISE + r"?[ \t]*" + _NOMBRE + r"[ \t]*" + _DEVISE + "?", re.IGNORECASE),
-    "frais": re.compile(r"(?:courtage|commission|frais(?:\s*de\s*(?:bourse|courtage|transaction))?|"
-                        r"taxe\s*sur\s*les\s*transactions\s*financi[èe]res|ttf|fees|brokerage)[ \t]*:?[ \t]*"
-                        + _DEVISE + r"?[ \t]*" + _NOMBRE, re.IGNORECASE),
-    "montant": re.compile(r"(?:montant\s*net|net\s*[àa]\s*(?:d[ée]biter|cr[ée]diter|payer|recevoir)|"
-                          r"total\s*net|net\s*amount)[ \t]*:?[ \t]*" + _DEVISE + r"?[ \t]*" + _NOMBRE, re.IGNORECASE),
-    "montant_simple": re.compile(r"(?:montant\s*total|montant\s*brut|montant|brut)[ \t]*:?[ \t]*" + _DEVISE + r"?[ \t]*"
-                                 + _NOMBRE, re.IGNORECASE),
-    "libelle": re.compile(r"(?:valeur|libell[ée]|titre|d[ée]signation|instrument|security|produit)[ \t]*:[ \t]*([^\n]+)",
-                          re.IGNORECASE),
-}
 # Pas de limite de mot à droite : la reconnaissance de caractères colle parfois les mots
 # (« VENTECOMPTANT », « FR0013380607AM.C.C.40 ») ; la clé de contrôle trie les vrais ISIN.
 # un ISIN est un mot à lui seul : « DE3050110801955678932 » (un IBAN) n'en contient pas
 MOTIF_ISIN_TEXTE = re.compile(r"(?<![A-Z0-9])(?=([A-Z]{2}[A-Z0-9]{9}[0-9])(?![A-Z0-9]))")
-MOTIF_SENS = re.compile(r"(?<![a-zà-ÿ])(rachat|achat|vente|souscription|buy|sell|bought|sold|dividende|dividend|"
-                        r"coupon)", re.IGNORECASE)
-SYMBOLES = {"€": "EUR", "$": "USD", "£": "GBP"}
-
-
 def _pages_pdf(brut):
     """Texte et tableaux de chaque page d'un PDF (bibliothèque pdfplumber)."""
     try:
@@ -544,56 +515,10 @@ def _pages_pdf(brut):
                 bruts = [t for t in page.extract_tables() if t]
             except Exception:
                 bruts = []
-            texte = page.extract_text() or ""
-            try:                                  # intitulés au-dessus des valeurs (colonnes sans traits)
-                from .lecture_pdf import texte_par_colonnes
-                paires = texte_par_colonnes(page.extract_words(keep_blank_chars=False))
-            except Exception:
-                paires = ""
-            # « paires » : intitulé : valeur reconstitués d'après la position des mots ; utilisés par la
-            # lecture par intitulés (pas par la lecture par le contenu, pour ne pas compter deux fois)
-            pages.append({"texte": texte, "paires": paires, "tableaux": tableaux, "tableaux_bruts": bruts})
+            pages.append({"texte": page.extract_text() or "", "tableaux": tableaux, "tableaux_bruts": bruts})
     return pages
 
 
-# Date proche d'un mot « exécution / négociation / opération » (ex. « Date/heure d'exécution :
-# 05/02/2025 09:01 », « Exécuté le 05/02/2025 ») ; les dates d'édition ou de règlement sont écartées.
-_UNE_DATE = r"(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2})"
-MOTIF_DATE_EXECUTION = re.compile(r"(?:ex[ée]cut\w*|n[ée]goci\w*|op[ée]ration|trade|transaction)[^\n\d]{0,40}?"
-                                  + _UNE_DATE, re.IGNORECASE)
-# Ligne d'opération « 28/09/2026  VENTE COMPTANT  FR0013380607 … » (relevé en tableau)
-MOTIF_DATE_OPERATION = re.compile(_UNE_DATE + r"\s*(?:achat|vente|souscription|rachat|buy|sell|dividende|coupon)",
-                                  re.IGNORECASE)
-MOTIF_DATE_ECARTEE = re.compile(r"(?:[ée]dit\w*|[ée]mi[st]\w*|r[èe]glement|valeur|livraison|imprim\w*)[^\n\d]{0,25}$",
-                                re.IGNORECASE)
-
-
-def _champs_des_tableaux(tableaux):
-    """Avis d'opéré présentés en tableau : « intitulé | valeur » sur une ligne, ou
-    intitulés sur une ligne et valeurs sur la ligne du dessous. Renvoie {intitulé normalisé: valeur}."""
-    champs = {}
-    for t in tableaux or []:
-        lignes = [["" if c is None else " ".join(str(c).split()) for c in l] for l in t]
-        for i, ligne in enumerate(lignes):
-            remplies = [c for c in ligne if c]
-            if len(remplies) == 2 and not any(ch.isdigit() for ch in remplies[0]):
-                champs.setdefault(normaliser(remplies[0]).rstrip(" :"), remplies[1])
-            if i + 1 < len(lignes):
-                dessous = lignes[i + 1]
-                for etiquette, valeur in zip(ligne, dessous):
-                    if etiquette and valeur and not any(ch.isdigit() for ch in etiquette):
-                        champs.setdefault(normaliser(etiquette).rstrip(" :"), valeur)
-    return champs
-
-
-def _champ(champs, *mots, sauf=()):
-    for etiquette, valeur in champs.items():
-        if any(m in etiquette for m in mots) and not any(x in etiquette for x in sauf):
-            return valeur
-    return None
-
-
-# Préfixes possibles d'un ISIN : codes pays ISO 3166 (et XS, XC, XD, EU des émetteurs internationaux)
 PAYS_ISIN = set((
     "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY "
     "BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK "
@@ -602,7 +527,7 @@ PAYS_ISIN = set((
     "ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM "
     "PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF "
     "TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW "
-    "XS XC XD EU ANN").split())
+    "XS XC XD EU ANN AN XF").split())                         # AN : anciennes Antilles néerlandaises (Schlumberger) ; XF : crypto-actifs
 
 
 def isin_plausible(code):
@@ -614,117 +539,8 @@ def isin_plausible(code):
     return isin_valide(code) and code[:2] in PAYS_ISIN and sum(ch.isdigit() for ch in code) >= 4
 
 
-def _nom_apres_isin(texte, isin):
-    """Le nom du titre écrit juste après l'ISIN, sur la même ligne, sans le montant final
-    ni les rubriques qui suivent (« QUANTITE : … »)."""
-    m = re.search(re.escape(isin) + r"[ \t]+([^\n]+)", texte or "")
-    if not m:
-        return ""
-    nom = re.split(r"\s+(?:QUANTIT|QTE|COURS|BRUT|COURTAGE|MONTANT)\w*\s*:", m.group(1), flags=re.IGNORECASE)[0]
-    nom = re.sub(r"\s+[+\-]?\d[\d ,.]*$", "", re.sub(r"\s{2,}", " ", nom)).strip()
-    return nom
-
-
-def lire_avis_opere(texte, tableaux=()):
-    """Lit un avis d'opéré (confirmation d'un ordre exécuté) : texte « intitulé : valeur »,
-    ou intitulés et valeurs rangés dans un tableau. Renvoie une ligne (liste de textes,
-    dans l'ordre de COLONNES_AVIS) ou None."""
-    champs = _champs_des_tableaux(tableaux)
-    isin = next((c for c in MOTIF_ISIN_TEXTE.findall(texte) if isin_plausible(c)), None)
-    # Quantité
-    m = MOTIFS_AVIS["quantite"].search(texte)
-    quantite = m.group(1).strip() if m else _champ(champs, "quantite", "qte", "nombre de titres", "nominal")
-    # Date d'exécution (pas la date d'édition)
-    date = None
-    m = MOTIFS_AVIS["date"].search(texte) or MOTIF_DATE_EXECUTION.search(texte) or MOTIF_DATE_OPERATION.search(texte)
-    if m:
-        date = m.group(1)
-    else:
-        valeur = _champ(champs, "execution", "negociation", "operation", "date", sauf=("edition", "reglement",
-                                                                                        "valeur", "livraison"))
-        trouve = re.search(_UNE_DATE, valeur or "")
-        if trouve:
-            date = trouve.group(1)
-        else:
-            for t in re.finditer(_UNE_DATE, texte):               # première date qui n'est pas une date d'édition
-                if not MOTIF_DATE_ECARTEE.search(texte[max(0, t.start() - 40):t.start()]):
-                    date = t.group(1)
-                    break
-    if not (isin and quantite and date):
-        return None
-    sens = MOTIF_SENS.search(texte)
-    sens = sens.group(1) if sens else (_champ(champs, "sens", "operation", "nature") or "ACHAT")
-    m = MOTIFS_AVIS["cours"].search(texte)
-    cours, devise = (m.group(2).strip(), m.group(1) or m.group(3) or "") if m else \
-        (_champ(champs, "cours", "prix", sauf=("devise",)) or "", _champ(champs, "devise") or "")
-    devise = SYMBOLES.get(devise, devise.upper())
-    m = MOTIFS_AVIS["montant"].search(texte) or MOTIFS_AVIS["montant_simple"].search(texte)
-    montant = m.group(2).strip() if m else (_champ(champs, "montant net", "net a", "montant") or "")
-    # Libellé : 1) intitulé explicite « Libellé : … » ; 2) le nom qui suit l'ISIN sur la même ligne
-    # (« … FR0013380607 AM.C.C.40 UC.ETF C 2 473,90 ») ; 3) une case de tableau « Désignation ».
-    m = MOTIFS_AVIS["libelle"].search(texte)
-    libelle = m.group(1).strip() if m else _nom_apres_isin(texte, isin)
-    if not libelle:
-        case = _champ(champs, "libelle", "valeur", "titre", "designation", "instrument", sauf=("date", "code")) or ""
-        libelle = _nom_apres_isin(case, isin) or case.split("\n")[0].strip()
-    textes_frais = [x.group(2) for x in MOTIFS_AVIS["frais"].finditer(texte)]
-    if not textes_frais:
-        textes_frais = [v for k, v in champs.items() if any(x in k for x in ("courtage", "commission", "frais",
-                                                                            "ttf", "taxe"))]
-    frais = sum(v for v in convertir_nombres(pd.Series(textes_frais, dtype=object)) if v == v)
-    if classer_type(sens) == "DIVIDENDE":
-        montant, frais = _dividende_brut_et_retenues(texte, montant, frais)
-    return [date, sens, isin, libelle[:60], quantite, cours, devise, f"{frais:.2f}" if frais else "", montant]
-
-
-# Dividende : brut − retenues (retenue à la source, prélèvements) − frais = net
-MOTIF_RETENUE = re.compile(
-    r"(?:retenue\s*(?:[àa]\s*la\s*source)?|pr[ée]l[èe]vements?\s*(?:sociaux|forfaitaires?|[àa]\s*la\s*source|"
-    r"obligatoires?|non\s*lib[ée]ratoires?)?|imp[ôo]ts?\s*(?:[ée]tranger|retenus?)?|withholding\s*tax|"
-    r"tax\s*withheld|quellensteuer|kapitalertrags?steuer|solidarit[äa]tszuschlag|kirchensteuer|"
-    r"csg|crds|\bps\b|pfu)\s*(?:\([^)]*\)\s*)?(?:\d+(?:[.,]\d+)?\s*%\s*)?[:=]?\s*-?\s*"
-    r"(\d[\d\s .,]*\d|\d)", re.IGNORECASE)
-MOTIF_DIV_BRUT = re.compile(r"(?:montant\s*brut|dividende\s*brut|brut|gross\s*amount|gross|bruttobetrag)"
-                            r"\s*[:=]?\s*(\d[\d\s .,]*\d|\d)", re.IGNORECASE)
-MOTIF_DIV_NET = re.compile(r"(?:net\s*(?:cr[ée]dit[ée]|[àa]\s*cr[ée]diter|per[çc]u|vers[ée]|pay[ée])|montant\s*net|"
-                           r"net\s*amount|net\s*credited|nettobetrag|ausmachender\s*betrag)"
-                           r"\s*[:=]?\s*(\d[\d\s .,]*\d|\d)", re.IGNORECASE)
-
-
-def _premier_nombre(motif, texte):
-    m = motif.search(texte)
-    if not m:
-        return None
-    valeur = convertir_nombres(pd.Series([m.group(1).strip()])).iloc[0]
-    return None if valeur != valeur else abs(float(valeur))
-
-
-def _dividende_brut_et_retenues(texte, montant, frais):
-    """Avis de dividende : (montant BRUT, retenues + frais). Les retenues sont lues à leurs
-    intitulés (retenue à la source, prélèvements sociaux, Quellensteuer…) ; sinon, si le brut et le
-    net sont écrits, la différence. Contrôle : brut − retenues − frais = net, au centime près ;
-    si le contrôle échoue, la retenue « déduite » n'est pas inventée."""
-    brut = _premier_nombre(MOTIF_DIV_BRUT, texte)
-    net = _premier_nombre(MOTIF_DIV_NET, texte)
-    retenues = 0.0
-    for m in MOTIF_RETENUE.finditer(texte):
-        valeur = convertir_nombres(pd.Series([m.group(1).strip()])).iloc[0]
-        if valeur == valeur and 0 < valeur < (brut or float("inf")):
-            retenues += float(valeur)
-    if brut is None and net is not None and retenues:
-        brut = net + retenues + (frais or 0)
-    if brut is not None and net is not None:
-        ecart = round(brut - net - (frais or 0), 2)
-        if not retenues and 0 < ecart < 0.6 * brut:
-            retenues = ecart                          # retenue non détaillée : brut − net
-        elif retenues and abs(brut - retenues - (frais or 0) - net) > 0.02:
-            retenues = ecart if 0 <= ecart < 0.6 * brut else retenues
-    if brut is None:
-        return montant, frais
-    return f"{brut:.2f}", round((frais or 0) + retenues, 2)
-
-
 _GRILLES_PDF = {}
+_RELEVES = {}                                               # relevés de compte lus : courtier et lignes ignorées, à montrer à l'utilisateur
 
 
 def grille_pdf(brut):
@@ -733,13 +549,15 @@ def grille_pdf(brut):
     Lève PdfIllisible si rien n'est lisible. Résultat gardé en mémoire (la lecture
     d'un PDF image prend plusieurs secondes)."""
     import hashlib
-    from . import images
+    from . import images, releves_courtiers
     cle = hashlib.md5(brut).hexdigest()
     if cle not in _GRILLES_PDF:
         try:
             # photo ou capture d'écran : préparée (sens, perspective, éclairage, taille) puis mise
             # dans un PDF d'une page, lu comme un scan (src/images.py)
             _GRILLES_PDF[cle] = _grille_pdf(images.image_en_pdf(brut)[0] if images.est_image(brut) else brut)
+            if _GRILLES_PDF[cle][1] == "pdf_releve":
+                _RELEVES[cle] = dict(releves_courtiers.RELEVE)
         except Exception as erreur:
             _GRILLES_PDF[cle] = erreur
     resultat = _GRILLES_PDF[cle]
@@ -772,16 +590,18 @@ def _grille_pdf(brut):
         # (le coup d'œil en basse résolution sert seulement à choisir les pages, leur sens et la bande
         #  utile : ses chiffres ne sont jamais retenus, car une date mal lue, « 28/09/2028 » au lieu de
         #  « 28/09/2026 », n'est pas contrôlée par quantité × cours = montant)
+        codes = set()
         for reglage in ({}, {"echelle": 4, "pretraitement": True}):
             textes = ocr.texte_pdf(brut, pages=a_lire, **reglage)
             if a_lire:
                 textes = [t if i in a_lire else pages[i]["texte"] for i, t in enumerate(textes)]
-            texte_ocr = "\n".join(textes)
             lignes = _par_lignes(textes)            # relevé « une ligne par opération » (plusieurs opérations)
             if not lignes:
-                lignes = [l for l in (lire_avis_opere(t) for t in textes) if l and _ligne_complete(l, texte_ocr)]
-            if not lignes:
                 lignes = _par_le_contenu(textes) or _par_un_modele(textes)
+            # la reconnaissance saute parfois une ligne : un code ISIN vu à la première lecture ne doit pas manquer à la seconde
+            codes |= {code for t in textes for code, _ in lecture_pdf.isins(t)}
+            if lignes and all(MOTIF_ISIN.match(l[2] or "") for l in lignes) and codes - {l[2] for l in lignes}:
+                lignes = []
             if lignes:
                 break
         especes = lecture_pdf.lire_mouvements_especes([{"texte": t} for t in textes]) if "textes" in dir() else []
@@ -797,7 +617,7 @@ def grille_depuis_textes(textes):
     """Même lecture qu'un PDF texte, à partir du texte déjà extrait de chaque page (sert au banc
     d'essai des textes de vrais documents, tests/donnees/portfolio_performance)."""
     from . import lecture_pdf
-    pages = [{"texte": t, "paires": "", "tableaux": [], "tableaux_bruts": []} for t in textes]
+    pages = [{"texte": t, "tableaux": [], "tableaux_bruts": []} for t in textes]
     for p in pages:
         lecture_pdf.lire_par_le_contenu(p["texte"])
     return _lire_pages_texte(pages, "".join(textes))
@@ -821,6 +641,12 @@ def _lire_pages_texte(pages, texte_total):
     d'espèces (versements, retraits, frais : lecture_pdf.lire_mouvements_especes), ajoutés aux lignes lues
     ou lus seuls quand le document ne contient aucune opération sur titres."""
     from . import lecture_pdf as _lp
+    from . import releves_courtiers
+    if releves_courtiers.lire("\n".join(p["texte"] for p in pages)) is not None:     # relevé de compte connu : tout y est, espèces comprises
+        lignes = _par_le_contenu([p["texte"] for p in pages])
+        if lignes:
+            return [COLONNES_AVIS] + lignes, "pdf_releve"
+        raise PdfNonReconnu(MESSAGE_RELEVE_A_RELIRE)
     especes = _lp.lire_mouvements_especes(pages)
     try:
         grille, source = _lire_pages_titres(pages, texte_total)
@@ -835,6 +661,7 @@ def _lire_pages_texte(pages, texte_total):
         if re.search(r"debit|credit|montant", entete) and not re.search(r"quantit|isin|cours|nombre", entete):
             return [COLONNES_AVIS] + _lp.especes_en_lignes_avis(especes), "pdf_especes"
     if especes and grille and grille[0] == COLONNES_AVIS:
+        especes = _lp.ajouter_les_ttf(grille[1:], especes)
         deja = {(l[0], l[1], l[8]) for l in grille[1:]}
         grille = grille + [l for l in _lp.especes_en_lignes_avis(especes) if (l[0], l[1], l[8]) not in deja]
     return grille, source
@@ -853,18 +680,11 @@ def _lire_pages_titres(pages, texte_total):
     tableaux = [t for p in pages for t in p["tableaux"]
                 if sum(any(MOTIF_DATE.match(str(c or "").strip()) for c in ligne) for ligne in t) >= 2
                 and _tableau_fidele(t, p["texte"])]
-    # plusieurs titres sur une même page (relevé d'opérations Bourse Direct…) : la lecture par
-    # intitulés n'en verrait qu'un ; la lecture par le contenu les sépare
-    nb_titres = len({code for code, _ in _lp.isins(texte_total)})
-    if nb_titres == 1:
-        # un seul titre mais exécuté en plusieurs fois (« Exécution fractionnée ») : autant d'opérations
-        nb_titres = max(1, sum(1 for o in _lp.lire_par_le_contenu(texte_total) if o["sur"]))
-    est_un_avis = re.search(r"avis\s*d['’]\s*op[ée]r|confirmation\s*d['’]\s*(?:ex[ée]cution|ordre)|"
-                            r"avis\s*d['’]\s*ex[ée]cution|trade\s*confirmation", texte_total, re.IGNORECASE)
-    if est_un_avis:
-        lignes = [l for l in (lire_avis_opere(_avec_paires(p), p["tableaux_bruts"]) for p in pages) if l]
-        if lignes and all(_ligne_complete(l, texte_total) for l in lignes) and len(lignes) >= nb_titres:
-            return [COLONNES_AVIS] + lignes, "pdf_avis"
+    # 2. Lecture universelle (src/lecteur_avis.py) : le vocabulaire donne le rôle de chaque nombre, et
+    #    quantité × cours = montant le prouve. Un relevé en tableau garde la lecture par colonnes si elle voit plus d'opérations.
+    lignes = _par_le_contenu([p["texte"] for p in pages])
+    if lignes and (not tableaux or len(lignes) >= sum(any(MOTIF_DATE.match(str(c or "").strip()) for c in l) for t in tableaux for l in t)):
+        return [COLONNES_AVIS] + lignes, "pdf_contenu"
     if tableaux:
         largeur = max((len(t[0]) for t in tableaux), key=lambda l: sum(len(t) for t in tableaux if len(t[0]) == l))
         grille = []
@@ -880,15 +700,6 @@ def _lire_pages_titres(pages, texte_total):
         grille = _avec_instruments_ibkr(grille, texte_total)
         if len(grille) >= 2:
             return grille, "pdf_tableau"
-    # 2. Avis d'opéré lu par ses intitulés : une opération par page (ou par fichier), à condition
-    #    d'être complet (sens écrit, cours ou montant d'un dividende) ; sinon on passe à la suite
-    lignes = [l for l in (lire_avis_opere(_avec_paires(p), p["tableaux_bruts"]) for p in pages) if l]
-    if not lignes:
-        ligne = lire_avis_opere("\n".join(_avec_paires(p) for p in pages),
-                                [t for p in pages for t in p["tableaux_bruts"]])
-        lignes = [ligne] if ligne else []
-    if lignes and all(_ligne_complete(l, texte_total) for l in lignes) and len(lignes) >= nb_titres:
-        return [COLONNES_AVIS] + lignes, "pdf_avis"
     # 2 bis. Cas particuliers : souscription lors d'une opération sur titres, assurance-vie
     #        (valeur liquidative × nombre d'unités de compte = montant)
     operations = _lp.lire_cas_particuliers("\n".join(p["texte"] for p in pages))
@@ -898,11 +709,6 @@ def _lire_pages_titres(pages, texte_total):
     lignes = _par_lignes([p["texte"] for p in pages])
     if lignes:
         return [COLONNES_AVIS] + lignes, "pdf_lignes"
-    # 4. Avis d'opéré lu par son contenu, quel que soit le courtier : ISIN, date, et
-    #    quantité × cours = montant (src/lecture_pdf.py)
-    lignes = _par_le_contenu([p["texte"] for p in pages])
-    if lignes:
-        return [COLONNES_AVIS] + lignes, "pdf_contenu"
     # 5. Modèle appris : ce type de document a déjà été complété dans le formulaire
     lignes = _par_un_modele([p["texte"] for p in pages])
     if lignes:
@@ -1004,40 +810,19 @@ def _par_un_modele(textes):
     return [lecture_pdf.en_ligne_avis(operation)] if operation and operation["sur"] else []
 
 
-def _avec_paires(page):
-    return page["texte"] + ("\n" + page["paires"] if page.get("paires") else "")
-
-
-def _ligne_complete(ligne, texte):
-    """Une opération lue par ses intitulés est retenue si son sens est écrit dans le document et
-    si elle a un cours (ou, pour un dividende, un montant)."""
-    date, sens, isin, libelle, quantite, cours, devise, frais, montant = ligne
-    if not MOTIF_SENS.search(texte):
-        return False
-    from .lecture_pdf import date_plausible
-    if not date_plausible(date) or pd.isna(pd.to_datetime(str(date).replace(".", "/").replace("-", "/"),
-                                                          dayfirst=True, errors="coerce")):
-        return False                              # date illisible ou dans le futur : mal lue
-    # quantité × cours très loin du montant (obligation : nominal × cours en % ; lecture de travers) :
-    # la lecture par le contenu, qui vérifie l'équation, prend le relais
-    q, c, m = convertir_nombres(pd.Series([quantite, cours, montant]))
-    if q == q and c == c and m == m and q and c and m and abs(abs(q) * abs(c) / abs(m) - 1) > 0.1:
-        return False
-    return bool(str(cours).strip()) or (classer_type(sens) == "DIVIDENDE" and bool(str(montant).strip()))
-
-
 def _par_le_contenu(textes):
-    """Opérations sûres lues par le contenu, page par page puis sur tout le document."""
+    """Lignes d'avis si TOUTES les opérations du document sont certaines ; sinon [] : l'utilisateur relit (src/vues_pdf.py)."""
     from . import lecture_pdf
-    for morceaux in ([t for t in textes if t.strip()], ["\n".join(textes)]):
-        operations = [o for t in morceaux for o in lecture_pdf.lire_par_le_contenu(t)]
-        if operations and all(o["sur"] for o in operations):
-            return [lecture_pdf.en_ligne_avis(o) for o in operations]
-    return []
+    operations = lecture_pdf.lire_document(textes)
+    return [lecture_pdf.en_ligne_avis(o) for o in operations] if all(o["sur"] for o in operations) else []
 
 
 MESSAGE_NON_RECONNU = ("Opération non reconnue automatiquement dans ce PDF : complétez-la dans le formulaire "
                        "« Compléter l'opération » (les valeurs trouvées sont proposées).")
+
+
+MESSAGE_RELEVE_A_RELIRE = ("Relevé de compte reconnu, mais certaines lignes restent à vérifier (quantité absente du relevé, "
+                           "total qui ne correspond pas…).")
 
 
 def nature_fichier(brut):
@@ -1050,7 +835,7 @@ def nature_fichier(brut):
 
 def _grille(brut, feuille=None):
     """Toutes les cellules du fichier, sous forme de liste de lignes (textes)."""
-    from . import images
+    from . import images, releves_courtiers
     if brut[:5] == b"%PDF-" or images.est_image(brut):
         return grille_pdf(brut)
     if brut[:2] == b"PK":                                # .xlsx = archive ZIP
@@ -1060,13 +845,15 @@ def _grille(brut, feuille=None):
         except ImportError:
             raise ValueError("Pour lire un fichier Excel (.xlsx), installer openpyxl : "
                              "python -m pip install openpyxl. Ou l'enregistrer au format CSV.")
-        grille = [["" if pd.isna(v) else str(v) for v in ligne] for ligne in tableau.itertuples(index=False)]
-        return grille, "excel"
-    texte = _texte(brut)
-    from . import releves_courtiers
-    if releves_courtiers.est_releve_ibkr(texte):          # relevé d'activité Interactive Brokers (CSV)
-        return releves_courtiers.grille_ibkr(texte)
-    return _lignes_csv(texte)
+        grille, source = [["" if pd.isna(v) else str(v) for v in ligne] for ligne in tableau.itertuples(index=False)], "excel"
+    else:
+        texte = _texte(brut)
+        if releves_courtiers.est_releve_ibkr(texte):      # relevé d'activité Interactive Brokers (CSV)
+            return releves_courtiers.grille_ibkr(texte)
+        grille, source = _lignes_csv(texte)
+    if releves_courtiers.est_compte_degiro(grille) is not None:                # relevé de compte DEGIRO (dividendes, versements…)
+        return releves_courtiers.grille_degiro(grille)
+    return grille, source
 
 
 def detecter_ligne_entete(grille, limite=30):
@@ -1326,8 +1113,8 @@ def confiance(tableau, correspondance):
 
 @functools.lru_cache(maxsize=4096)
 def _classer_texte(texte_brut):
-    if texte_brut.strip().upper() == "SOLDE":        # code exact du format du projet (pas « Ancien solde »)
-        return "SOLDE"
+    if texte_brut.strip().upper() in ("SOLDE", "COURS"):        # codes exacts du format du projet (pas « Ancien solde »)
+        return texte_brut.strip().upper()
     texte = normaliser(texte_brut)
     for type_, motif in _MOTIFS_TYPES.items():
         if motif.search(texte):
@@ -1486,7 +1273,7 @@ def appliquer_correspondance(tableau, correspondance, types=None, identifiants=N
     controles = [
         (lambda d: d["date"].isna(), "date illisible"),
         (lambda d: d["prix"].isna(), "prix ou montant manquant"),
-        (lambda d: (d["quantite"] <= 0) & ~d["type"].isin(["DIVIDENDE"] + TYPES_ESPECES), "quantité nulle"),
+        (lambda d: (d["quantite"] <= 0) & ~d["type"].isin(["DIVIDENDE", "COURS"] + TYPES_ESPECES), "quantité nulle"),
         (lambda d: d["ticker"].isin(["", "NAN", "NONE"]), "titre manquant"),
     ]
     for controle, message in controles:
@@ -1495,7 +1282,7 @@ def appliquer_correspondance(tableau, correspondance, types=None, identifiants=N
             lignes = ", ".join(str(i + 1) for i in df.index[masque][:5]) + ("…" if masque.sum() > 5 else "")
             rapport["erreurs"].append({"n": int(masque.sum()), "motif": message, "lignes": lignes})
             df = df[~masque]
-    df["quantite"] = df["quantite"].round(6)
+    df["quantite"] = df["quantite"].round(8)              # huit décimales : la plus petite part d'un bitcoin
     colonnes = COLONNES + (["devise_fichier"] if "devise_fichier" in df.columns else [])
     resultat = df[colonnes].sort_values("date", kind="stable").reset_index(drop=True)
     return resultat, rapport
@@ -1510,7 +1297,7 @@ def en_csv(transactions):
     """Tableau standard -> fichier CSV au format du projet (octets)."""
     sortie = transactions[COLONNES].copy()
     sortie["date"] = sortie["date"].dt.strftime("%Y-%m-%d")
-    return sortie.to_csv(index=False, float_format="%.6g").encode("utf-8")
+    return sortie.to_csv(index=False, float_format="%.10g").encode("utf-8")              # 12 345,67 € garde ses centimes
 
 
 # ======================================================================
@@ -1526,7 +1313,7 @@ def nature_identifiant(valeur, tickers_connus=()):
     texte = str(valeur).strip().upper()
     if MOTIF_ISIN.match(texte):
         return "isin"
-    if texte in tickers_connus:
+    if texte in tickers_connus or texte.endswith(SUFFIXE_NON_COTE):       # « MA-SOCIETE.NC » : titre non coté, suivi à la main
         return "ticker"
     if "." in texte and MOTIF_TICKER.match(texte) and texte[texte.rfind("."):] in SUFFIXES_YAHOO:
         return "ticker"
@@ -1662,8 +1449,12 @@ def resoudre_identifiants(valeurs, noms=None, tickers_connus=(), chercher=None, 
             # 1 bis. Trouvé localement, mais sur une autre place que celle du pays de l'ISIN (ETF français
             #        connu seulement par la liste de Xetra : ESEE.DE au lieu de ESE.PA) : on demande aussi à
             #        Yahoo (avec Internet) la cotation de Paris ; hors connexion, la fiche locale est gardée
-            if resultat and nature == "isin" and not resultat.get("table") and not _place_preferee(
-                    resultat["symbol"], valeur.upper()):
+            if resultat and nature == "isin" and not resultat.get("table") and not _place_preferee(resultat["symbol"], valeur.upper()):
+                from . import annuaire
+                mondial = _meilleur_resultat(annuaire.chercher(valeur), valeur.upper()) if memoire else None
+                if mondial and _place_preferee(mondial["symbol"], valeur.upper()):
+                    resultat = mondial                       # place du pays de la société, trouvée dans l'annuaire
+            if resultat and nature == "isin" and not resultat.get("table") and not _place_preferee(resultat["symbol"], valeur.upper()):
                 try:
                     en_ligne = _meilleur_resultat(chercher(valeur), valeur.upper())
                 except Exception:
@@ -1678,6 +1469,9 @@ def resoudre_identifiants(valeurs, noms=None, tickers_connus=(), chercher=None, 
                     resultat = None
                 if resultat:
                     break
+            if resultat is None and nature == "isin" and chercher is _chercher_yahoo:      # 3. OpenFIGI (gratuit, sans clé)
+                from . import sources_secours
+                resultat = _meilleur_resultat(sources_secours.identifier(valeur), valeur.upper())
             if resultat:
                 ticker = resultat["symbol"]
                 nom = nom or resultat.get("longname") or resultat.get("shortname") or ""
@@ -1843,7 +1637,7 @@ def lire_directement(brut):
     if rapport["erreurs"] or rapport["ignorees"]:
         raise ValueError("Certaines lignes n'ont pas pu être lues : "
                          + " ; ".join(message_erreur(e) for e in rapport["erreurs"])
-                         + (f" ; {rapport['ignorees']} ligne(s) d'un type non reconnu" if rapport["ignorees"] else ""))
+                         + (f" ; {rapport['ignorees']} d'un type non reconnu" if rapport["ignorees"] else ""))
     return transactions
 
 
@@ -1869,19 +1663,56 @@ def _valeur_au(serie, date):
     return float(serie.asof(date))
 
 
+def _taux_du_jour(historique, devise, date):
+    """1 € = x unités de la devise à cette date (NaN si le taux n'est pas connu)."""
+    if devise == "EUR":
+        return 1.0
+    colonne = f"EUR{devise}=X"
+    return _valeur_au(historique[colonne], date) if historique is not None and colonne in historique.columns else float("nan")
+
+
+def convertir_ligne_a_ligne(transactions, info_devises, historique):
+    """Avis d'opéré : la devise de chaque montant est écrite, la conversion est donc exacte. Le prix (et la retenue d'un
+    dividende) passe dans l'unité de cotation du titre, les frais d'un achat ou d'une vente en euros, au taux du jour de
+    l'opération. Une ligne en euros d'un titre américain retrouve donc, une fois analysée, exactement le montant débité.
+    Renvoie (transactions, lignes converties) ou None si un taux de change nécessaire manque."""
+    t, conversions = transactions.copy(), {}
+    for i, l in t.iterrows():
+        devise, facteur = info_devises.get(l["ticker"], ("EUR", 1.0))
+        ecrite = str(l.get("devise_fichier") or "").strip().upper()
+        ecrite = ecrite if re.fullmatch(r"[A-Z]{3}", ecrite) and ecrite != "NAN" else devise
+        if ecrite == devise and facteur == 1.0 and devise == "EUR":
+            continue
+        depuis, vers = _taux_du_jour(historique, ecrite, l["date"]), _taux_du_jour(historique, devise, l["date"])
+        if not depuis > 0 or not vers > 0:
+            return None
+        rapport = vers / depuis / facteur
+        t.at[i, "prix"] = l["prix"] * rapport
+        t.at[i, "frais"] = l["frais"] * (rapport if l["type"] == "DIVIDENDE" else 1 / depuis)
+        if ecrite != devise and l["ticker"] != TICKER_ESPECES:
+            conversions[l["ticker"]] = {"ticker": l["ticker"], "lecture": "euros" if ecrite == "EUR" else "devise", "devise": devise}
+    return t, list(conversions.values())
+
+
 def harmoniser_devises(transactions, info_devises, historique, mode="auto"):
     """Ramène les prix dans l'unité de cotation de chaque titre.
 
     info_devises : {ticker: (devise, facteur)} (src/devises.py)
     historique   : cours de clôture (tickers) et taux de change (EURxxx=X), par date
-    mode         : "auto" (d'après les cours), "cotation" (rien à convertir) ou "euros"
-                   (tous les montants du fichier sont en euros)
+    mode         : "auto" (d'après les cours), "cotation" (rien à convertir), "euros"
+                   (tous les montants du fichier sont en euros) ou "ecrite" (avis d'opéré : la devise
+                   de chaque ligne est lue dans le document, voir convertir_ligne_a_ligne)
 
     Renvoie (transactions corrigées, rapport) ; rapport = {"conversions": [{ticker, lecture}],
     "alertes": [{ticker, lignes, ecart}], "verifie": bool}.
     """
     t = transactions.copy()
     rapport = {"conversions": [], "alertes": [], "verifie": historique is not None}
+    exacte = convertir_ligne_a_ligne(t, info_devises, historique) if mode == "ecrite" and "devise_fichier" in t.columns else None
+    if exacte is not None:
+        t, rapport["conversions"] = exacte
+        t = t.drop(columns="devise_fichier")
+    mode = "cotation" if exacte is not None else "auto" if mode == "ecrite" else mode
     colonne_devise = "devise_fichier" in t.columns
     for ticker, lignes in t.groupby("ticker"):
         devise, facteur = info_devises.get(ticker, ("EUR", 1.0))
@@ -2024,7 +1855,8 @@ def donnees_de_marche(transactions, chemin_cache=None):
     from .market_data import obtenir_historique
     tickers = sorted(tk for tk in transactions["ticker"].unique() if tk != TICKER_ESPECES)
     info = detecter_devises(tickers)
-    changes = [ticker_change(d) for d in devises_etrangeres(info)]
+    ecrites = {str(d).strip().upper() for d in transactions.get("devise_fichier", pd.Series(dtype=str)).dropna()}
+    changes = [ticker_change(d) for d in sorted(set(devises_etrangeres(info)) | {d for d in ecrites if d in DEVISES and d != "EUR"})]
     debut = (transactions["date"].min() - pd.Timedelta(days=10)).strftime("%Y-%m-%d")
     cache = chemin_cache or Path(__file__).resolve().parent.parent / "data" / "cache_import.csv"
     historique, _ = obtenir_historique(tickers + changes, debut, chemin_cache=cache)
@@ -2034,6 +1866,43 @@ def donnees_de_marche(transactions, chemin_cache=None):
 # ======================================================================
 # Tout en une fois
 # ======================================================================
+TITRES_INTROUVABLES = "Titre(s) introuvable(s) : "
+LUS_AVEC_DEVISE = ("pdf_contenu", "pdf_ocr", "pdf_modele", "pdf_releve", "releve_compte")        # la devise est écrite sur chaque ligne
+
+
+def operations_relues(lignes, chercher=None, marche=donnees_de_marche):
+    """Opérations vérifiées à la main par l'utilisateur (dict : date, type, titre, nom, quantite, prix, frais, devise) -> même
+    résultat qu'un import automatique : titres reconnus, montants dans l'unité de cotation. Un code ISIN exact sans
+    cotation connue est gardé (le titre est suivi au prix de l'avis). Renvoie (transactions ou None, titres introuvables)."""
+    from .analyse import charger_referentiel
+    codes = {str(l["titre"]).strip(): l.get("nom") or "" for l in lignes if l["type"] not in TYPES_ESPECES}
+    resolution = resoudre_identifiants(list(codes), {c: n for c, n in codes.items() if n}, set(charger_referentiel().index), chercher=chercher) if codes else pd.DataFrame()
+    trouves, inconnus = {}, []
+    for _, r in resolution.iterrows():
+        code = r["identifiant"]
+        if r["statut"] != "introuvable" and r["ticker"]:
+            trouves[code] = (r["ticker"], r["nom"] or codes[code] or r["ticker"])
+        elif isin_valide(code.upper()):
+            trouves[code] = (code.upper(), codes[code] or code.upper())
+        else:
+            inconnus.append(code)
+    if inconnus:
+        return None, inconnus
+
+    def titre(l):
+        return (TICKER_ESPECES, l.get("nom") or l["type"].capitalize()) if l["type"] in TYPES_ESPECES else trouves[str(l["titre"]).strip()]
+    sans_quantite = ["DIVIDENDE"] + TYPES_ESPECES
+    t = pd.DataFrame([{"date": pd.Timestamp(l["date"]), "type": l["type"], "ticker": titre(l)[0], "nom": titre(l)[1],
+                       "quantite": 0.0 if l["type"] in sans_quantite else float(l["quantite"]), "prix": float(l["prix"]),
+                       "frais": 0.0 if l["type"] in TYPES_ESPECES else float(l.get("frais") or 0.0), "devise_fichier": l.get("devise") or ""} for l in lignes])
+    try:
+        info, historique = marche(t)
+    except Exception:
+        info, historique = {}, None
+    t, _ = corriger_places_jumelles(t, historique)
+    return harmoniser_devises(t, info, historique, mode="ecrite")[0], []
+
+
 def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
     """Enchaîne toutes les étapes sans intervention.
 
@@ -2053,13 +1922,18 @@ def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
     resume["sans_entete"] = ligne < 0
     if nature_fichier(brut) == "pdf":
         resume["source_pdf"] = grille_pdf(brut)[1]          # déjà lu : résultat gardé en mémoire
+        if resume["source_pdf"] == "pdf_releve":
+            import hashlib
+            resume["releve"] = _RELEVES.get(hashlib.md5(brut).hexdigest(), {})
     else:
         from . import releves_courtiers
-        if releves_courtiers.est_releve_ibkr(_texte(brut)) if nature_fichier(brut) == "csv" else False:
+        if nature_fichier(brut) == "csv" and releves_courtiers.est_releve_ibkr(_texte(brut)):
             resume["releve_ibkr"] = dict(releves_courtiers.IGNOREES)
+        elif _grille(brut)[1] == "releve_compte":
+            resume["source_pdf"], resume["releve"] = "releve_compte", dict(releves_courtiers.RELEVE)
     if not confiance(tableau, correspondance):
         manquants = correspondance_complete(correspondance)
-        raison = ("Colonne(s) non reconnue(s) : " + ", ".join(CHAMPS[m] for m in manquants)) if manquants \
+        raison = (("Colonnes non reconnues : " if len(manquants) > 1 else "Colonne non reconnue : ") + ", ".join(CHAMPS[m] for m in manquants)) if manquants \
             else "Colonnes reconnues, mais sans certitude sur les quantités, prix et montants."
         return {"sur": False, "transactions": None, "resume": resume, "raison": raison}
     ordre, ambigu = ordre_des_dates(tableau[correspondance["date"]])
@@ -2111,9 +1985,13 @@ def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
     if a_chercher:
         resolution = resoudre_identifiants(a_chercher, noms, connus, chercher=chercher)
         resume["titres_convertis"] = int(resolution["statut"].isin(["trouvé", "converti"]).sum())
-        if (resolution["statut"] == "introuvable").any():
-            return {"sur": False, "transactions": None, "resume": resume,
-                    "raison": "Titre(s) introuvable(s) : " + ", ".join(resolution.loc[resolution["statut"] == "introuvable", "identifiant"])}
+        introuvables = resolution[resolution["statut"] == "introuvable"]
+        inconnus = [v for v in introuvables["identifiant"] if not isin_valide(str(v).upper())]
+        if inconnus:
+            return {"sur": False, "transactions": None, "resume": resume, "raison": TITRES_INTROUVABLES + ", ".join(inconnus)}
+        # code ISIN exact, mais aucune cotation connue : le titre est suivi au prix de l'avis, sous son code ISIN
+        resume["sans_cotation"] = [noms.get(v) or v for v in introuvables["identifiant"]]
+        resolution = resolution.assign(ticker=[tk or str(v).upper() for tk, v in zip(resolution["ticker"], resolution["identifiant"])])
         correspondances_titres.update(dict(zip(resolution["identifiant"], resolution["ticker"])))
         noms_trouves = {tk: n for tk, n in zip(resolution["ticker"], resolution["nom"]) if n}
 
@@ -2125,7 +2003,7 @@ def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
     # (et dans tous les cas, un « nom » qui n'est que le code ISIN ou le ticker)
     if noms_trouves:
         tout_remplacer = not correspondance.get("nom") or resume.get("source_pdf") in (
-            "pdf_avis", "pdf_ocr", "pdf_contenu", "pdf_modele", "pdf_lignes")
+            "pdf_avis", "pdf_ocr", "pdf_contenu", "pdf_modele", "pdf_lignes", "pdf_releve", "releve_compte")
         transactions["nom"] = [noms_trouves.get(tk, n) if tout_remplacer or _est_un_code(n, tk) else n
                                for tk, n in zip(transactions["ticker"], transactions["nom"])]
     # « SAMSUNG ELECTRONICS CO LTD (005930 KRX) » -> nom « SAMSUNG ELECTRONICS CO LTD » (le code est devenu le ticker)
@@ -2151,12 +2029,25 @@ def importer_automatiquement(brut, chercher=None, marche=donnees_de_marche):
         isin_par_ticker = {ticker: code for code, ticker in correspondances_titres.items() if isin_valide(code)}
         transactions, resume["arbitrages"] = lecture_pdf.arbitrer_par_le_marche(transactions, historique,
                                                                                 isin_par_ticker)
-    transactions, rapport_devises = harmoniser_devises(transactions, info, historique)
+    if "devise_fichier" in transactions.columns:           # espèces en francs suisses, en dollars… : sans taux de change, rien n'est deviné
+        etrangeres = sorted({d for d in transactions.loc[transactions["ticker"] == TICKER_ESPECES, "devise_fichier"].dropna() if d in DEVISES and d != "EUR"})
+        sans_taux = [d for d in etrangeres if historique is None or f"EUR{d}=X" not in historique.columns]
+        if sans_taux:
+            return {"sur": False, "transactions": None, "resume": resume,
+                    "raison": f"Taux de change indisponible ({', '.join(sans_taux)}) : vérifiez la connexion Internet, puis relisez ce fichier."}
+    transactions, rapport_devises = harmoniser_devises(transactions, info, historique,
+                                                       mode="ecrite" if resume.get("source_pdf") in LUS_AVEC_DEVISE else "auto")
     if str(resume.get("source_pdf", "")).startswith("pdf"):
         from . import lecture_pdf
         resume["controles_pdf"] = lecture_pdf.controles(tableau if resume.get("source_pdf") != "pdf_tableau" else None,
                                                         transactions)
+    if resume.get("source_pdf") in LUS_AVEC_DEVISE:                       # ce qui a été lu, et la preuve : montré à l'utilisateur
+        from . import lecture_pdf
+        resume["lus"] = [lecture_pdf.PREUVES[(isin, date)] | {"date": date, "nom": noms_trouves.get(correspondances_titres.get(isin)) or nom}
+                         for isin, date, nom in zip(tableau["ISIN"], tableau["Date"], tableau["Libellé"]) if (isin, date) in lecture_pdf.PREUVES]
+        especes = transactions[transactions["ticker"] == TICKER_ESPECES]
+        resume["especes_lues"] = {type_: (len(l), float(l["prix"].sum())) for type_, l in especes.groupby("type")}
     resume["devises"] = rapport_devises
     resume["operations"] = len(transactions)
-    resume["titres"] = int(transactions["ticker"].nunique())
+    resume["titres"] = int(transactions.loc[transactions["ticker"] != TICKER_ESPECES, "ticker"].nunique())
     return {"sur": True, "transactions": transactions, "resume": resume, "raison": ""}

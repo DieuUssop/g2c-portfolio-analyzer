@@ -14,13 +14,13 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **Jensen's alpha** (*alpha de Jensen*): annual performance that is not explained by exposure to the market, according to the CAPM. When positive, stock selection created value relative to the index.
 
-**Life insurance** (*assurance-vie*): tax wrapper compared in the Taxation tab: social contributions of 17.2%, tax of 12.8% before 8 years, then 7.5% after an annual allowance of €4,600 (€9,200 for a couple).
+**Life insurance** (*assurance-vie*): French savings wrapper; it is one of the account types you can give a portfolio.
 
 **Look-through analysis** (*analyse en transparence*): method that splits each ETF according to the composition of the index it tracks (countries, sectors, currencies). A €10,000 MSCI World ETF thus counts for about €7,300 of American shares.
 
 **Net contributions** (*apports nets*): the sum of all the money put in through purchases, minus the money taken back through sales and dividends. It is the money "from your own pocket" that is still invested.
 
-**Refresh prices** (*actualiser les cours*): button at the top of the page, under the banner, that clears the results kept in memory (for one hour) and downloads the prices again. An Internet connection is required.
+**Refresh prices** (*actualiser les cours*): round arrow at the top right of the page that clears the results kept in memory (for one hour) and downloads the prices again. An Internet connection is required.
 
 **Skewness** (*asymétrie*): measure of the asymmetry of daily returns. Zero for a normal distribution; when negative, large falls are more frequent or more violent than large rises.
 
@@ -29,7 +29,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 ## Glossary: B
 <!-- fiche: glossaire-b | questions: what does base 100 mean ; what is the local securities database ; what is a backtest ; beta definition ; what is a benchmark ; bootstrap definition ; what is brinson fachler ; correlated blocks what does it mean | mots: backtest, base 100, local database, securities database, benchmark, beta, correlated blocks, bootstrap, Brinson-Fachler -->
 
-**Backtest**: test of a strategy on real history. The [[Strategy backtest]] tab compares, with the same securities and the same starting weights, buy and hold against regular rebalancing, then investing all at once against investing gradually.
+**Backtest**: test of a strategy on real history. The [[Compare strategies]] view of the advanced analysis compares, with the same securities and the same starting weights, buy and hold against regular rebalancing, then investing all at once against investing gradually.
 
 **Base 100**: series that starts at 100 and tracks performance (100 × product of 1 + r). It makes it possible to compare the portfolio and the index on one chart.
 
@@ -70,7 +70,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **Risk contribution** (*contribution au risque*): share of the portfolio's volatility contributed by a holding (Euler decomposition). The sum of the contributions equals the total volatility.
 
-**Securities account (CTO)** (*compte-titres ordinaire*): a tax wrapper with no tax advantage: dividends and capital gains are taxed at the single flat-rate levy (PFU) of 31.4% (2026 rules).
+**Securities account (CTO)** (*compte-titres ordinaire*): an account that accepts every security, with no tax advantage.
 
 ## Glossary: D to E
 <!-- fiche: glossaire-d-e | questions: what does dca mean ; what is the trading currency ; dividend definition ; what does drawdown mean ; what is duration ; etf definition ; accumulating or distributing etf ; standard deviation definition ; allocation effect and selection effect | mots: allocation effect, selection effect, interaction effect, DCA, gradual investing, trading currency, diversification, dividend, drawdown, duration, standard deviation, ETF, accumulating, distributing, exposures -->
@@ -89,7 +89,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **ETF** (*Exchange Traded Fund*), or listed index fund: fund that replicates an index and is bought on the stock market like a share. **Accumulating** (*capitalisant*): it reinvests dividends in its price; **distributing** (*distribuant*): it pays them out.
 
-**Exposures** (*expositions*): what the portfolio is really exposed to (countries, sectors, currencies, rates), ETFs included on a look-through basis. It is also the name of the tab that presents them with a diagnosis.
+**Exposures** (*expositions*): what the portfolio is really exposed to (countries, sectors, currencies, rates), ETFs included on a look-through basis. The [[Diversification]] page presents them.
 
 **Standard deviation** (*écart-type*): measure of the dispersion of returns around their mean. Annualised, it gives the volatility.
 
@@ -98,7 +98,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 ## Glossary: F to I
 <!-- fiche: glossaire-f-i | questions: what does flat tax mean ; what is a cash flow ; efficient frontier definition ; what is fernet ; total gain definition ; what does gbp pence mean ; herfindahl definition ; what is an isin ; benchmark index definition ; composite index | mots: flat tax, PFU, cash flows, fees, Fernet, efficient frontier, total gain, GBp, pence, Herfindahl, ISIN, benchmark index, composite index, blended index -->
 
-**Benchmark index** (*indice de référence*): index to which the portfolio is compared (beta, alpha, tracking error, base-100 chart). It is chosen in [[Tools and settings]]; by default, the MSCI World represented by the CW8 ETF.
+**Benchmark index** (*indice de référence*): index to which the portfolio is compared (beta, alpha, tracking error, base-100 chart). It is chosen in the [[Settings]] menu; by default, the MSCI World represented by the CW8 ETF.
 
 **Cash flows** (*flux*): money put in (purchase, counted positively) or taken back (sale, dividend, counted negatively) on a given day. Cash flows are removed from the calculation of daily performance.
 
@@ -110,15 +110,13 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **Fernet**: encryption method (Python `cryptography` library) that protects saved portfolios, with a key derived from your password.
 
-**Flat tax**: see "Single flat-rate levy (PFU)".
-
 **GBp** (pence): quotation unit for London shares. 1,250 GBp is worth £12.50; the software applies a factor of 0.01.
 
 **Herfindahl index** (*indice de Herfindahl*): sum of the squares of the weights. Its inverse gives the **effective number of holdings**: 1 / Σ weight².
 
 **ISIN**: 12-character international code that identifies a security (for example FR0013380607). Two country letters, nine characters and a check digit.
 
-**Total gain** (*gain total*): what the portfolio has earned in euros since the start: unrealised gains + realised gains + dividends, net of fees.
+**Real gain** (*gain réel*): what you have really earned since the start: value today + money already taken out − money invested, fees included. Its percentage is relative to the money invested.
 
 ## Glossary: J to M
 <!-- fiche: glossaire-j-m | questions: what does jarque bera mean ; kurtosis definition ; what is localhost ; normal distribution definition ; what does log normal mean ; who is markowitz ; capm definition ; monte carlo definition ; securities memory ; what is money market | mots: Jarque-Bera, kurtosis, fat tails, localhost, normal distribution, log-normal, Markowitz, max drawdown, CAPM, MEDAF, securities memory, capital loss, money market, Monte Carlo -->
@@ -135,7 +133,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **Log-normal distribution** (*loi log-normale*): distribution of a quantity whose logarithm follows a normal distribution. The final value of a projection follows one: its mean exceeds its median.
 
-**Markowitz optimisation** (*optimisation de Markowitz*): method (1952) that looks for the allocations offering the best return-risk pairing, using the correlations between securities. Optimisation tab.
+**Markowitz optimisation** (*optimisation de Markowitz*): method (1952) that looks for the allocations offering the best return-risk pairing, using the correlations between securities. Optimisation page.
 
 **Max drawdown**: worst fall suffered, from the peak to the following trough, measured on the base-100 performance curve.
 
@@ -173,7 +171,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **PBKDF2**: method that turns the password into a fingerprint and an encryption key, recomputing it 600,000 times to slow down hacking attempts.
 
-**PEA** (*plan d'épargne en actions*, French equity savings plan): wrapper reserved for European equities and eligible funds. After 5 years, gains bear only social contributions (18.6% in 2026).
+**PEA** (*plan d'épargne en actions*, French equity savings plan): wrapper reserved for European equities and eligible funds. After 5 years, gains are exempt from income tax, but not from social contributions.
 
 **Percentile**: value below which a given percentage of the observations lies. The 5th percentile of the scenarios is the unfavourable scenario of the projection.
 
@@ -184,10 +182,6 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 **Realised gain** (*plus-value réalisée*): gain cashed in on a sale: quantity × (sale price − PRU) − fees.
 
 **Risk parity** (*parité des risques*): allocation in which each holding contributes the same share of risk. It uses only volatilities and correlations, not expected returns.
-
-**Single flat-rate levy (PFU, flat tax)** (*prélèvement forfaitaire unique*): taxation of investment income: 12.8% income tax and 18.6% social contributions, i.e. 31.4% in 2026.
-
-**Social contributions** (*prélèvements sociaux*): the social part of taxation on investment income: 18.6% in 2026 (CTO, PEA), 17.2% for life insurance.
 
 **Tangency portfolio** (*portefeuille tangent*): maximum-Sharpe portfolio; combined with the risk-free investment, it offers the best return-risk line.
 
@@ -242,7 +236,7 @@ This glossary defines, in one to three sentences, the finance, statistics and co
 
 **IRR** (*TRI*, internal rate of return): annual return on the money actually invested, which takes into account the amount and date of each contribution. It depends on the timing of your payments.
 
-**Risk-free rate** (*taux sans risque*): return on a risk-free investment in euros, used for the Sharpe, the Sortino and alpha. 2.50% by default (ECB deposit facility rate), constant over the period, editable in [[Tools and settings]].
+**Risk-free rate** (*taux sans risque*): return on a risk-free investment in euros, used for the Sharpe, the Sortino and alpha. 2.50% by default (ECB deposit facility rate), constant over the period, editable in the [[Settings]] menu.
 
 **Ticker**: short code for a security at Yahoo Finance, with its trading venue: `MC.PA` for LVMH in Paris, `AAPL` for Apple.
 

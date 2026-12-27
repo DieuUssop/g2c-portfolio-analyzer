@@ -2,7 +2,7 @@
 surveillance.py — Liste de surveillance et alertes de cours (revue du 26/11/2026).
 
 La liste = les lignes détenues (ajoutées automatiquement, qu'on peut masquer) + des sociétés « suivies »
-qu'on ne possède pas. Elle sert à l'onglet « Actualités » (src/vues_actualites.py).
+qu'on ne possède pas. Elle sert à la page « Actualités » (src/vues_actualites.py).
 
 Les alertes portent sur une société de la liste :
     « au_dessus »  : le cours dépasse un seuil (dans la devise de cotation) ;

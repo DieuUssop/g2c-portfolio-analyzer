@@ -1,36 +1,26 @@
 """
-lecture_pdf.py — Lecture d'un avis d'opéré PDF par son CONTENU, quel que soit le courtier.
+lecture_pdf.py — Autour de la lecture d'un avis d'opéré : relevés, formulaire, modèles, anonymisation.
 
-Les intitulés changent d'un courtier à l'autre (« Quantité : », « Nombre de titres »,
-« Qté », « Buy 15 … at 85.12 »…), mais tout avis d'opéré contient les mêmes choses :
-
-    - un code ISIN (reconnu à coup sûr grâce à sa clé de contrôle) ;
-    - une date d'exécution ;
-    - trois nombres liés par  quantité × cours = montant brut  (au centime près),
-      et souvent  montant brut ± frais = montant net ;
-    - un mot qui donne le sens (achat, vente, buy, sell, dividende…).
-
-Ce module repère ces éléments sans se fier à la mise en page. Il sert :
-    1. de seconde lecture quand la lecture par intitulés (import_fichier.lire_avis_opere)
-       ne trouve rien ;
-    2. à proposer, si rien n'est sûr, un formulaire pré-rempli (src/vues_pdf.py) avec les
-       dates, codes et nombres trouvés : l'utilisateur choisit, rien n'est inventé.
+La lecture elle-même (dates, nombres, sens, quantité × cours = montant) est dans src/lecteur_avis.py. Ce module s'en
+sert pour les documents qui ne sont pas un simple avis (relevé de positions, opération sur titres, relevé ligne par
+ligne, relevé d'espèces, Interactive Brokers), pour préremplir le formulaire quand un doute subsiste, pour retenir les
+modèles appris, pour contrôler ce qui a été lu et pour anonymiser un document avant un signalement.
 """
 
-import bisect
-import itertools
 import re
 import unicodedata
 
 import pandas as pd
 
 from . import import_fichier as imp
+from . import lecteur_avis, releves_courtiers
 
 # ----------------------------------------------------------------------
 # 1. Texte « codé » : il s'affiche bien, mais l'extraction donne du charabia
 # ----------------------------------------------------------------------
 MOTS_COURANTS = re.compile(r"\b(?:le|la|les|de|des|du|et|en|au|date|cours|quantit|montant|frais|total|achat|vente|"
-                           r"valeur|the|of|and|to|in|price|buy|sell|value|eur|usd)\w*", re.IGNORECASE)
+                           r"valeur|the|of|and|to|in|price|buy|sell|value|eur|usd|der|die|und|von|zu|kurs|betrag|datum|"
+                           r"il|di|per|prezzo|importo|van|het|een|koers|el|los|fecha|precio|data|kwota|og|och|dato|antal)\w*", re.IGNORECASE)
 
 
 def date_plausible(date):
@@ -62,108 +52,27 @@ def texte_illisible(texte):
 
 
 # ----------------------------------------------------------------------
-# 2. Dates (chiffres ou mois en lettres, français ou anglais)
+# 2. Dates, nombres, titres et opérations : une seule définition, dans src/lecteur_avis.py
 # ----------------------------------------------------------------------
-MOIS = {
-    "janvier": 1, "janv": 1, "jan": 1, "january": 1, "fevrier": 2, "fevr": 2, "fev": 2, "feb": 2, "february": 2,
-    "mars": 3, "mar": 3, "march": 3, "avril": 4, "avr": 4, "apr": 4, "april": 4, "mai": 5, "may": 5,
-    "juin": 6, "jun": 6, "june": 6, "juillet": 7, "juil": 7, "jul": 7, "july": 7, "aout": 8, "aug": 8,
-    "august": 8, "septembre": 9, "sept": 9, "sep": 9, "september": 9, "octobre": 10, "oct": 10, "october": 10,
-    "novembre": 11, "nov": 11, "november": 11, "decembre": 12, "dec": 12, "december": 12,
-}
-_MOIS = "|".join(sorted(MOIS, key=len, reverse=True))
-MOTIF_DATES = re.compile(
-    r"(?<![\d.])(?:(?P<j>\d{1,2})[/.\-](?P<m>\d{1,2})[/.\-](?P<a>\d{4})(?!\d)"
-    r"|(?P<j5>\d{2})(?P<sep>[/.\-])(?P<m5>\d{2})(?P=sep)(?P<a5>\d{2})(?![\d.,])"
-    r"|(?P<a2>\d{4})-(?P<m2>\d{2})-(?P<j2>\d{2})(?!\d)"
-    rf"|(?P<j3>\d{{1,2}})(?:er)?[\s\-]+(?P<m3>{_MOIS})\.?[\s\-]+(?P<a3>\d{{4}})"
-    rf"|(?P<m4>{_MOIS})\.?\s+(?P<j4>\d{{1,2}}),?\s+(?P<a4>\d{{4}}))",
-    re.IGNORECASE)
-MOTS_EXECUTION = re.compile(r"(?:ex[ée]cut\w*|n[ée]goci\w*|trade\s*date|transaction\s*date|date\s*d['’]\s*op[ée]r\w*|"
-                            r"date\s*de\s*l['’]\s*op[ée]r\w*|date\s*de\s*paiement|pay(?:ment|able)\s*date|"
-                            r"achat\s*le|vente\s*le|kauf\s*am|verkauf\s*am|ausf[üu]hrung\w*|ausgef[üu]hrt|"
-                            r"handelstag|schlusstag|handelsdatum|handelszeit|trade[\s\-]*datum|trade\s*time|uitvoering|transactiedatum|trade\s*on|executed\s*on|"
-                            r"data\s*(?:di\s*)?(?:esecuzione|operazione)|fecha\s*(?:de\s*)?(?:ejecuci[óo]n|operaci[óo]n))"
-                            r"[^\n\d]{0,30}$", re.IGNORECASE)
-MOTS_DATE_ECARTEE = re.compile(r"(?:[ée]dit\w*|[ée]mi[st]\w*|imprim\w*|r[èe]glement|settlement|livraison|"
-                               r"value\s*date|date\s*de\s*valeur|valeur\s*:?|arr[êe]t[ée]\s*au|valuta\w*|zahltag|"
-                               r"generiert\s*um|berichtszeitraum|generated\s*at|reporting\s*period|"
-                               r"boekingsdatum|gedownload\s*op|beschikbaar\s*sinds|transmission|^\s*au|"
-                               r",\s*le|^\s*le)[^\n\d]{0,25}$", re.IGNORECASE)
-
-
-def _sans_accents(texte):
-    return "".join(c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c)).lower()
-
-
-def _plat(texte):
-    """Même texte, même longueur, sans accents (« décembre » -> « decembre ») : les positions
-    trouvées dans la copie valent pour l'original."""
-    return "".join((unicodedata.normalize("NFKD", c)[:1] or c) if len(unicodedata.normalize("NFKD", c)[:1]) == 1
-                   else c for c in texte)
-
-
-def dates(texte):
-    """[(date « JJ/MM/AAAA », début, fin, contexte avant)] dans l'ordre du texte."""
-    trouvees = []
-    for m in MOTIF_DATES.finditer(_plat(texte)):
-        g = m.groupdict()
-        try:
-            if g["j"]:
-                j, mo, a = int(g["j"]), int(g["m"]), int(g["a"])
-            elif g["j5"]:
-                j, mo, a = int(g["j5"]), int(g["m5"]), int(g["a5"])
-            elif g["a2"]:
-                j, mo, a = int(g["j2"]), int(g["m2"]), int(g["a2"])
-            elif g["j3"]:
-                j, mo, a = int(g["j3"]), MOIS[_sans_accents(g["m3"]).rstrip(".")], int(g["a3"])
-            else:
-                j, mo, a = int(g["j4"]), MOIS[_sans_accents(g["m4"]).rstrip(".")], int(g["a4"])
-        except (KeyError, ValueError):
-            continue
-        a = a + 2000 if a < 100 else a
-        if not (1 <= j <= 31 and 1 <= mo <= 12 and 1990 <= a <= 2100):
-            continue
-        debut_ligne = texte.rfind("\n", 0, m.start()) + 1
-        trouvees.append((f"{j:02d}/{mo:02d}/{a}", m.start(), m.end(), texte[debut_ligne:m.start()]))
-    return trouvees
-
-
-def date_execution(texte, ligne_operation=None):
-    """La date d'exécution : celle qui suit un mot « exécution / négociation / trade date »,
-    sinon celle de la ligne de l'opération, sinon la première qui n'est pas une date d'édition,
-    de règlement ou de valeur."""
-    toutes = dates(texte)
-    for d, debut, fin, avant in toutes:
-        execution = MOTS_EXECUTION.search(avant)
-        ecartee = MOTS_DATE_ECARTEE.search(avant)
-        # « Confirmation d'exécution d'ordre — Édité le 13/03 » : le mot le plus proche l'emporte
-        if execution and not (ecartee and ecartee.start() > execution.start()):
-            return d
-    if ligne_operation:
-        sur_la_ligne = dates(ligne_operation)
-        if sur_la_ligne:
-            return sur_la_ligne[0][0]
-    for d, debut, fin, avant in toutes:
-        if not MOTS_DATE_ECARTEE.search(avant):
-            return d
-    return toutes[0][0] if toutes else None
-
-
-# ----------------------------------------------------------------------
-# 3. Nombres (formats français et anglais, milliers séparés par des espaces)
-# ----------------------------------------------------------------------
-_ESPACES = "    "
-# un pourcentage (« TVA 20,00 % ») n'est ni une quantité, ni un cours, ni un montant — sauf le cours
-# d'une obligation (« 98,05 % » du nominal) : MOTIF_MORCEAU_POURCENT le garde. (?!\d|[.,']\d) empêche de
-# couper « 98,05 % » en « 98 ».
+dates, nombres, isins = lecteur_avis.dates, lecteur_avis.nombres, lecteur_avis.isins
 MOTIF_MORCEAU = re.compile(r"(?<![\w.,/:])([+\-]?)(\d+(?:[.,']\d+)*)(?!\d|[.,']\d)(?![\w/:])(?!\s*%)")
-MOTIF_MORCEAU_POURCENT = re.compile(r"(?<![\w.,/:])([+\-]?)(\d+(?:[.,']\d+)*)(?!\d|[.,']\d)(?![\w/:])")
 LIGNES_SANS_MONTANT = re.compile(r"compte|account|client|n°|num[ée]ro|r[ée]f[ée]rence|reference|order\s*id|"
                                  r"ordre\s*n|iban|bic|siren|siret|t[ée]l[ée]phone|phone|\bt[ée]l\b|\bfax\b|code\s*postal|"
                                  r"\brcs\b|capital\s*(?:social\s*)?de|§|\bnr\b\.?|\bhrb\b|trade\s*id|order-id|trade-id|"
                                  r"ust-?id|vat-?id|\bdepot\b|\bseite\b|\bpage\b|\bauftrag\b",
                                  re.IGNORECASE)
+# des sociétés cotées portent ces mots dans leur nom : Kaufman & Broad, Best Buy, Vente-unique.com
+MOTIF_SENS = re.compile(r"(?:(?<=order)|(?<![a-zà-ÿ]))(rachat|achat|vente(?!-unique)|souscription|(?<!best )buy|sell|bought|sold|kauf(?!man)|verkauf|"
+                        r"zeichnung|compra|venta|acquisto|vendita|aankoop|verkoop|sparplan|savings\s*plan|round\s*up|saveback|"
+                        r"reprise\s+(?:sicav|f\.?\s?c\.?\s?p\b\.?|opc\w*)|"
+                        r"investissement\s*programm[ée]|piano\s*d['’i]\s*investimento|plan\s*de\s*inversi[óo]n|"
+                        r"dividende|dividend|dividendo|aussch[üu]ttung|coupon|distribution)", re.IGNORECASE)
+MOTIF_DEVISE = re.compile(r"(?<![A-Z])(EUR|USD|GBP|GBX|CHF|JPY|CAD|AUD|HKD|DKK|SEK|NOK)(?![A-Z])|(€|\$|£)")
+SYMBOLES = {"€": "EUR", "$": "USD", "£": "GBP"}
+
+
+def _sans_accents(texte):
+    return "".join(c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c)).lower()
 
 
 def _valeurs(texte_nombre):
@@ -180,556 +89,54 @@ def _valeurs(texte_nombre):
     return lectures
 
 
-def nombres(texte):
-    """Tous les nombres candidats du texte : [dict(valeur, debut, fin, ecrit, signe, ligne)].
-    Les dates, heures, codes ISIN et numéros de compte sont écartés. Un nombre écrit avec des
-    espaces (« 1 440,00 ») donne plusieurs candidats : « 1 440,00 » et « 1 » + « 440,00 » —
-    la cohérence quantité × cours = montant tranchera."""
-    obligation = bool(MOTS_OBLIGATION.search(texte))
-    masque = list(texte)
-    for d in dates(texte):
-        masque[d[1]:d[2]] = " " * (d[2] - d[1])
-    for m in re.finditer(r"[A-Z]{2}[A-Z0-9]{9}\d", texte):
-        masque[m.start():m.end()] = " " * 12
-    for m in re.finditer(r"\d{1,2}:\d{2}(?::\d{2})?", texte):
-        masque[m.start():m.end()] = " " * (m.end() - m.start())
-    # numéros (compte, référence, téléphone, RCS…) : seul le numéro qui suit le mot est écarté,
-    # pas toute la ligne (« 29/09/2023 42 AM.PEA … Référence : 493029272303 » garde la quantité 42)
-    for m in LIGNES_SANS_MONTANT.finditer(texte):
-        suite = re.match(r"[ \t:°#.\-]{0,6}(\d[\d \t\-/.,]*)", texte[m.end():m.end() + 60])
-        if suite:
-            debut, fin = m.end() + suite.start(1), m.end() + suite.end(1)
-            masque[debut:fin] = " " * (fin - debut)
-    propre = "".join(masque)
-    candidats = []
-    debut_ligne = 0
-    for ligne in propre.split("\n"):
-        if True:
-            morceaux = [m for m in (MOTIF_MORCEAU_POURCENT if obligation else MOTIF_MORCEAU).finditer(ligne)]
-            for i, m in enumerate(morceaux):
-                # le morceau seul, puis regroupé avec les suivants séparés par une espace (milliers)
-                groupe, fin = m.group(2), m.end()
-                suites = [(groupe, fin)]
-                if re.fullmatch(r"\d{1,3}", groupe):
-                    for suivant in morceaux[i + 1:]:
-                        entre = ligne[fin:suivant.start()]
-                        if suivant.group(1) or not entre or entre.strip(_ESPACES) or len(entre) > 2 or \
-                                not re.fullmatch(r"\d{3}(?:[.,]\d+)?", suivant.group(2)):
-                            break
-                        groupe, fin = groupe + suivant.group(2), suivant.end()
-                        suites.append((groupe, fin))
-                        if not re.fullmatch(r"\d+", groupe):
-                            break
-                for ecrit, fin_ecrit in suites:
-                    if len(re.sub(r"\D", "", ecrit)) >= 9 and not re.search(r"[.,]", ecrit):
-                        continue                                 # identifiant, pas un montant
-                    for valeur in _valeurs(m.group(1) + ecrit):
-                        if valeur > 0:
-                            candidats.append({"valeur": valeur, "debut": debut_ligne + m.start(),
-                                              "fin": debut_ligne + fin_ecrit, "ecrit": m.group(1) + ecrit,
-                                              "signe": m.group(1), "ligne": ligne.strip()})
-        debut_ligne += len(ligne) + 1
-    return candidats
+def date_execution(texte):
+    """La date d'exécution écrite dans un document (jamais celle d'édition ou de règlement si une meilleure existe)."""
+    return lecteur_avis.date_operation(texte, "ACHAT")[0]
 
 
-# ----------------------------------------------------------------------
-# 4. Le trio quantité × cours = montant
-# ----------------------------------------------------------------------
-MOTS_QUANTITE = re.compile(r"quantit|qt[ée]|nombre|titres?\b|parts?\b|actions?\b|shares?\b|units?\b|nominal|"
-                           r"buy|sell|bought|sold|achat|vente|stk\b|st[üu]ck|anzahl|cantidad|quantit[àa]|"
-                           r"t[íi]tulos|aandelen|menge\b|nominale", re.IGNORECASE)
-MOTS_COURS = re.compile(r"cours|prix|price|\bat\b|@|unitaire|dividende\s*unitaire|par\s*action|kurs|preis|"
-                        r"valeur\s*liquidative|\bvl\b|\bnav\b|"
-                        r"precio|prezzo|koers", re.IGNORECASE)
-MOTS_BRUT = re.compile(r"brut|gross|value|valeur|montant|amount|total|consideration|kurswert|betrag|importe|"
-                       r"controvalore|bedrag|wert\b", re.IGNORECASE)
-MOTS_FRAIS = re.compile(r"courtage|commission|frais|fees?|costs?|brokerage|ttf|taxe\s*sur\s*les\s*transactions|"
-                        r"transactions\s*financi[eè]res|stamp\s*duty|provision|geb[üu]hr|entgelt|"
-                        r"fremdkosten|kosten|comisi[óo]n|commissioni|spese|transactiekosten|beurstaks|makelaarsloon|"
-                        r"droits?\s*(?:d['’]\s*)?entr[ée]e", re.IGNORECASE)
-MOTS_NET = re.compile(r"\bnet|total|d[ée]bit|cr[ée]dit|à\s*payer|to\s*pay|settlement\s*amount|gesamt|"
-                      r"ausmachender\s*betrag|zu\s*lasten|zu\s*gunsten|endbetrag|importe\s*neto|netto", re.IGNORECASE)
-
-
-def _contexte(texte, candidat, avant=28):
-    """Les derniers caractères avant le nombre, sur la même ligne."""
-    debut = max(0, candidat["debut"] - avant, texte.rfind("\n", 0, candidat["debut"]) + 1)
-    return texte[debut:candidat["debut"]]
-
-
-def _ligne_au_dessus(texte, candidat):
-    debut = texte.rfind("\n", 0, candidat["debut"])
-    return texte[texte.rfind("\n", 0, max(0, debut)) + 1:max(0, debut)] if debut > 0 else ""
-
-
-def _se_chevauchent(*candidats):
-    zones = sorted((c["debut"], c["fin"]) for c in candidats)
-    return any(a[1] > b[0] for a, b in zip(zones, zones[1:]))
-
-
-def trio(texte, candidats=None):
-    """Meilleur trio (quantité, cours, montant brut, frais, montant net) ou None (voir trios)."""
-    liste = trios(texte, candidats)
-    return liste[0] if liste else None
-
-
-MOTS_OBLIGATION = re.compile(r"obligation|\bbond\b|anleihe|nominal|nominale|\bo\.?a\.?t\b|emprunt|treasury|"
-                             r"bund\b|bono\b|obbligazion|% du pair|clean price|dirty price", re.IGNORECASE)
-MOTS_COUPON_COURU = re.compile(r"coupons?\s*cour(?:u|us)|int[ée]r[êe]ts?\s*cour(?:u|us)|st[üu]ckzins\w*|"
-                               r"accrued\s*interest|bond\s*accrued|rateo|cup[óo]n\s*corrido|opgelopen\s*rente",
-                               re.IGNORECASE)
-
-
-def _cours_en_pourcentage(texte, q, p, obligation):
-    """Le cours est-il un pourcentage du nominal (obligation) ? Oui s'il est suivi de « % », ou si
-    le document parle d'obligation et que le nominal (quantité) est rond et le cours proche du pair."""
-    if re.match(r"\s*%", texte[p["fin"]:p["fin"] + 3]):
-        return True
-    return obligation and q["valeur"] >= 100 and float(q["valeur"]).is_integer() and 1 <= p["valeur"] <= 250
-
-
-def _tolerance(q, p, produit):
-    """Écart admis entre quantité × cours et le montant : un centime ; pour une quantité
-    fractionnée (« 5,0721 × 108,7 = 551,35 ») ou un cours à 3 décimales et plus, le cours affiché
-    est arrondi et l'écart peut atteindre quantité × un demi-dernier chiffre du cours (au plus
-    0,2 % du montant)."""
-    tolerance = 0.0101
-    decimales_q = len(re.split(r"[.,]", q["ecrit"])[-1]) if re.search(r"[.,]\d+$", q["ecrit"]) else 0
-    ecrit = p["ecrit"].replace(" ", "")
-    decimales = len(re.split(r"[.,]", ecrit)[-1]) if re.search(r"[.,]\d+$", ecrit) else 0
-    # quantité fractionnée, ou cours à 3 décimales ou plus (« 700 × 32,795 ») : le cours affiché
-    # peut lui-même être arrondi (cours moyen de plusieurs exécutions)
-    if (not float(q["valeur"]).is_integer() and decimales_q >= 3) or \
-            (float(q["valeur"]).is_integer() and decimales >= 3 and q["valeur"] >= 10):
-        arrondi = q["valeur"] * 0.5 * 10 ** (-decimales) + 0.0051
-        if decimales_q >= 3 and not float(q["valeur"]).is_integer():
-            arrondi += p["valeur"] * 0.5 * 10 ** (-decimales_q)   # parts de fonds arrondies (« 19,989 »)
-        tolerance = max(tolerance, min(arrondi, 0.002 * produit))
-    return tolerance
-
-
-def trios(texte, candidats=None, nombre=6):
-    """Trios (quantité, cours, montant brut, frais, montant net) cohérents, du plus probable au
-    moins probable (au plus `nombre`, valeurs distinctes).
-
-    quantité × cours doit retomber sur un autre nombre du texte au centime près (montant brut),
-    ou, à défaut, sur montant net ∓ frais. Le score favorise une quantité entière, un cours et
-    une quantité placés près de leurs intitulés, et un montant net cohérent avec les frais.
-    Les suivants servent à départager avec les cours du marché (arbitrer_par_le_marche)."""
-    candidats = candidats if candidats is not None else nombres(texte)
-    uniques = {}
-    for c in candidats:
-        uniques.setdefault((c["valeur"], c["debut"], c["fin"]), c)
-    candidats = list(uniques.values())
-    par_valeur = {}
-    for c in candidats:
-        par_valeur.setdefault(round(c["valeur"], 2), []).append(c)
-    cles = sorted(par_valeur)
-    trouves = []
-    petits = [c for c in candidats if c["valeur"] < 1e7]
-    obligation = bool(MOTS_OBLIGATION.search(texte))
-    for q, p in itertools.permutations(petits, 2):
-        if _se_chevauchent(q, p) or q["valeur"] > 1e6:
-            continue
-        produit = q["valeur"] * p["valeur"]
-        # obligation : nominal × cours en % du pair / 100 = montant brut (hors coupon couru) ;
-        # la quantité retenue est le nominal / 100 (une « part » de 100 de nominal), pour que
-        # quantité × cours = montant reste vrai dans le portefeuille
-        variantes = [(1.0, produit)]
-        if _cours_en_pourcentage(texte, q, p, obligation):
-            variantes.append((0.01, produit / 100))
-        for facteur, attendu in variantes:
-            if attendu < 0.001:
-                continue
-            if facteur == 1:
-                tolerance = _tolerance(q, p, attendu)
-            else:                                 # obligation : seul l'arrondi d'un cours à 3 décimales et plus
-                decimales_p = len(re.split(r"[.,]", p["ecrit"])[-1]) if re.search(r"[.,]\d+$", p["ecrit"]) else 0
-                tolerance = 0.0101 + (q["valeur"] * facteur * 0.5 * 10 ** -decimales_p if decimales_p >= 3 else 0)
-            debut = bisect.bisect_left(cles, attendu - tolerance - 0.005)
-            fin = bisect.bisect_right(cles, attendu + tolerance + 0.005)
-            cibles = [b for cle in cles[debut:fin] for b in par_valeur[cle]]
-            for b in cibles:
-                if b is q or b is p or _se_chevauchent(q, p, b) or abs(b["valeur"] - attendu) > tolerance:
-                    continue
-                if q["valeur"] == 1 and p["valeur"] == b["valeur"] and not MOTS_QUANTITE.search(_contexte(texte, q)) \
-                        and not UNITES_QUANTITE.match(texte[q["fin"]:q["fin"] + 12]) \
-                        and not re.search(r"quantit|anzahl|quantity|cantidad", _ligne_au_dessus(texte, q), re.IGNORECASE):
-                    continue                      # 1 × x = x : coïncidence, sauf « Quantité : 1 », « 1 Stk. »
-                if p["valeur"] == 1 and q["valeur"] == b["valeur"] and not MOTS_COURS.search(_etiquette(texte, p)):
-                    continue                      # x × 1 = x : idem
-                score = _score_trio(texte, q, p, b)
-                if facteur != 1:
-                    score += 3 if re.match(r"\s*%", texte[p["fin"]:p["fin"] + 3]) else 1
-                frais, net, coupon = _frais_et_net(texte, candidats, b, (q, p), avec_coupon=True)
-                score += 3 if net is not None else 0
-                trouves.append((score, {"quantite": q, "cours": p, "brut": b, "frais": frais, "net": net,
-                                        "facteur": facteur, "coupon": coupon}))
-    if not trouves:
-        # Pas de montant brut écrit : quantité × cours ± frais = montant net
-        frais_etiquetes = [c for c in candidats if MOTS_FRAIS.search(_contexte(texte, c))]
-        for q, p in itertools.permutations(petits, 2):
-            if _se_chevauchent(q, p):
-                continue
-            if q["valeur"] == 1 and not MOTS_QUANTITE.search(_contexte(texte, q)) \
-                    and not UNITES_QUANTITE.match(texte[q["fin"]:q["fin"] + 12]):
-                continue
-            if p["valeur"] == 1 and not MOTS_COURS.search(_etiquette(texte, p)):
-                continue
-            produit = q["valeur"] * p["valeur"]
-            for f in frais_etiquetes:
-                if f is q or f is p:
-                    continue
-                for total in (produit + f["valeur"], produit - f["valeur"]):
-                    for n in par_valeur.get(round(total, 2), []):
-                        if n in (q, p, f) or _se_chevauchent(q, p, n) or abs(n["valeur"] - total) > 0.0101:
-                            continue
-                        trouves.append((_score_trio(texte, q, p, n), {"quantite": q, "cours": p, "brut": None,
-                                                                      "frais": f["valeur"], "net": n["valeur"],
-                                                                      "facteur": 1.0, "coupon": None}))
-    trouves.sort(key=lambda x: -x[0])
-    resultat, vus = [], set()
-    for score, t in trouves:
-        cle = (round(t["quantite"]["valeur"] * t.get("facteur", 1), 6), round(t["cours"]["valeur"], 6))
-        if cle in vus:
-            continue
-        vus.add(cle)
-        resultat.append(dict(t, score=score))
-        if len(resultat) >= nombre:
-            break
-    return resultat
-
-
-MOTS_CHANGE = re.compile(r"change|taux|rate|fx\b|devise|wechselkurs|devisenkurs|umrechnungs\w*|kurs\s*eur", re.IGNORECASE)
-
-
-UNITES_QUANTITE = re.compile(r"\s*(?:stk\b|st[üu]ck|titres?\b|titre\(s\)|parts?\b|actions?\b|shares?\b|units?\b|"
-                             r"pcs\b|pi[èe]ces?\b|pz\b|t[íi]t\b|uds?\b|droits?\b|bons?\b|x\s)", re.IGNORECASE)
-APRES_DEVISE = re.compile(r"\s*(?:EUR|USD|GBP|GBX|CHF|JPY|CAD|AUD|HKD|DKK|SEK|NOK|€|\$|£|%)", re.IGNORECASE)
-
-
-def _etiquette(texte, candidat, avant=28):
-    """Le texte entre le nombre précédent de la ligne et ce nombre : son intitulé propre."""
-    return re.split(r"\d", _contexte(texte, candidat, avant))[-1]
-
-
-def _score_trio(texte, q, p, b):
-    score = 0.0
-    q_unite = bool(UNITES_QUANTITE.match(texte[q["fin"]:q["fin"] + 12]))
-    if float(q["valeur"]).is_integer():
-        score += 2
-    # un taux de change n'est ni une quantité ni un cours ; un trio de tout petits nombres est du bruit
-    if MOTS_CHANGE.search(_contexte(texte, q, 40) + " " + _ligne_au_dessus(texte, q)) and not \
-            float(q["valeur"]).is_integer() and not q_unite:
-        score -= 6
-    if len(re.sub(r"\D", "", q["ecrit"].split(",")[-1].split(".")[-1])) >= 5 and not float(q["valeur"]).is_integer() \
-            and not q_unite:
-        score -= 2
-    if b["valeur"] < 20:
-        score -= 3
-    if re.search(r"[.,]\d{4,}$", b["ecrit"]):
-        score -= 4                                # « 25,007144 » : une quantité, pas un montant
-    if all(float(c["valeur"]).is_integer() and not re.search(r"[.,]\d", c["ecrit"]) for c in (q, p, b)) \
-            and (b["valeur"] < 100 or not any(APRES_DEVISE.match(texte[c["fin"]:c["fin"] + 5]) for c in (p, b))):
-        score -= 3                                # « § 4 Nr. 8 » … 32 : des entiers isolés, pas une opération
-    if p["valeur"] == 1 and not re.search(r"[.,]\d", p["ecrit"]):
-        score -= 10                               # « 10119 × 1 = 10119 » : un cours de 1 sans décimales
-    elif p["valeur"] == 1 and not MOTS_COURS.search(_etiquette(texte, p)):
-        score -= 3                                # un cours de 1 : c'est la quantité qui est 1
-    # « 0,4534 Stk. », « 3 titre(s) » : l'unité suit la quantité ; « 55,13 EUR » : la devise suit le cours
-    if q_unite:
-        score += 4
-    elif MOTS_QUANTITE.search(_etiquette(texte, q)):
-        score += 2
-    if APRES_DEVISE.match(texte[q["fin"]:q["fin"] + 5]) and not q_unite:
-        score -= 2
-    if UNITES_QUANTITE.match(texte[p["fin"]:p["fin"] + 12]):
-        score -= 4
-    if MOTS_COURS.search(_etiquette(texte, p)):
-        score += 2
-    if MOTS_BRUT.search(_etiquette(texte, b)):
-        score += 1
-    if MOTS_FRAIS.search(_etiquette(texte, q) + " " + _etiquette(texte, p)):
-        score -= 4
-    if q["ligne"] == p["ligne"] == b["ligne"]:
-        score += 1
-    # quantité avant le cours avant le montant : l'ordre habituel d'une ligne d'opération
-    if q["debut"] < p["debut"] < b["debut"]:
-        score += 0.5
-    return score
-
-
-def _frais_etiquete(texte, c, brut):
-    """Nombre annoncé par un mot de frais (« courtage : 1,95 ») : le mot est entre le nombre
-    précédent de la ligne et celui-ci, et le montant reste petit devant le brut."""
-    contexte = _contexte(texte, c, 45)
-    if re.search(r"\b(?:tva|vat|mwst|iva)\b[ \t:]*\d+(?:[.,]\d+)?[ \t]*%[^\d]*$", contexte, re.IGNORECASE) \
-            and re.search(r"[.,]\d", c["ecrit"]) and 0 < abs(c["valeur"]) < 0.1 * abs(brut["valeur"]):
-        return True                               # « TVA 20,00% EUR 0,17 » : la TVA sur les frais
-    contexte = re.sub(r"\d+(?:[.,]\d+)?\s*%", " ", contexte)      # « Beurstaks - 0,12% - 4,28 »
-    contexte = re.split(r"\d", contexte)[-1]
-    return bool(MOTS_FRAIS.search(contexte)) and 0 < abs(c["valeur"]) < 0.1 * abs(brut["valeur"])
-
-
-def _coupon_couru(texte, candidats, brut, exclus=()):
-    """Coupon couru d'une obligation (« Stückzinsen -75,25 », « Bond Accrued Interest … -30,82 ») :
-    nombre annoncé par son intitulé, sur sa ligne ou sur la ligne au-dessus. None s'il n'y en a pas."""
-    for c in candidats:
-        if c is brut or c in exclus or _se_chevauchent(c, brut) or not re.search(r"[.,]\d", c["ecrit"]):
-            continue
-        if MOTS_COUPON_COURU.search(_etiquette(texte, c, 45)) or \
-                (MOTS_COUPON_COURU.search(_ligne_au_dessus(texte, c)) and not re.search(r"\d[.,]\d", _ligne_au_dessus(texte, c))):
-            if 0 < abs(c["valeur"]) < 0.2 * abs(brut["valeur"]):
-                return abs(c["valeur"])
-    return None
-
-
-def _frais_et_net(texte, candidats, brut, exclus=(), avec_coupon=False, ecart=True):
-    """Frais : nombres précédés de « courtage, commission, frais, costs… » ; montant net : un
-    nombre égal à brut ± frais. Si aucun frais n'est écrit, un écart brut/net plausible (< 5 %)
-    entre deux nombres sert de frais.
-    avec_coupon : obligation ; le coupon couru (payé au vendeur, rendu au prochain coupon) n'est
-    pas un frais, mais il entre dans le montant net : net = brut ± frais ± coupon couru. Renvoie
-    alors (frais, net, coupon couru)."""
-    if avec_coupon:
-        coupon = _coupon_couru(texte, candidats, brut, exclus)
-        if coupon:
-            exclus = tuple(exclus) + tuple(c for c in candidats if abs(abs(c["valeur"]) - coupon) < 0.001)
-        frais, net = _frais_et_net(texte, candidats, brut, exclus, ecart=not coupon)
-        if coupon and net is None:
-            for c in candidats:
-                if c is brut or c in exclus or _se_chevauchent(c, brut):
-                    continue
-                f = frais or 0.0
-                for total in (brut["valeur"] + f + coupon, brut["valeur"] - f + coupon, brut["valeur"] - f - coupon):
-                    if abs(abs(c["valeur"]) - total) < 0.011:
-                        return frais, abs(c["valeur"]), coupon
-        return frais, net, coupon
-    etiquetes = [c for c in candidats if c is not brut and c not in exclus and _frais_etiquete(texte, c, brut)
-                 and not _se_chevauchent(c, brut)]
-    if not etiquetes:
-        # « Commission Frais divers Montant total des frais » puis, dessous, « 6,95 EUR 0,00 EUR 6,95 EUR » :
-        # le total des frais est le dernier nombre de la ligne de valeurs
-        for c in candidats:
-            dessus = _ligne_au_dessus(texte, c)
-            fin_ligne = texte.find("\n", c["fin"])
-            reste = texte[c["fin"]:fin_ligne if fin_ligne >= 0 else len(texte)]
-            if re.search(r"total\s*(?:des\s*)?(?:frais|fees|costs|kosten)\s*$", dessus.strip(), re.IGNORECASE) \
-                    and not re.search(r"\d", reste) and c is not brut and c not in exclus \
-                    and 0 < c["valeur"] < 0.1 * abs(brut["valeur"]):
-                etiquetes = [c]
-                break
-    vus, frais = set(), 0.0
-    for c in etiquetes:
-        if c["debut"] in vus:
-            continue
-        vus.add(c["debut"])
-        frais += c["valeur"]
-    for c in candidats:
-        if c is brut or _se_chevauchent(c, brut) or c in exclus:
-            continue
-        for total in (brut["valeur"] + frais, brut["valeur"] - frais) if frais else ():
-            if abs(c["valeur"] - total) < 0.011:
-                return round(frais, 2), c["valeur"]
-    if not frais and ecart:
-        valeurs = {round(c["valeur"], 2) for c in candidats}
-        for c in candidats:
-            ecart = abs(c["valeur"] - brut["valeur"])
-            if c is brut or c in exclus or _se_chevauchent(c, brut) or not 0 < ecart < 0.05 * brut["valeur"]:
-                continue
-            # montant net reconnu à son intitulé (sur sa ligne ou sur la ligne de titres au-dessus),
-            # ou parce que l'écart brut / net est lui-même écrit (les frais)
-            devise_b = MOTIF_DEVISE.match(texte[brut["fin"]:brut["fin"] + 5].strip() or "-")
-            devise_c = MOTIF_DEVISE.match(texte[c["fin"]:c["fin"] + 5].strip() or "-")
-            if devise_b and devise_c and devise_b.group(0) != devise_c.group(0):
-                continue                          # 200,40 USD et 195,13 EUR : l'écart n'est pas un frais
-            if MOTS_NET.search(_contexte(texte, c, 30)) or MOTS_NET.search(_ligne_au_dessus(texte, c)) \
-                    or round(ecart, 2) in valeurs:
-                return round(ecart, 2), c["valeur"]
-    return (round(frais, 2) if frais else None), None
-
-
-# ----------------------------------------------------------------------
-# 5. Une opération par code ISIN
-# ----------------------------------------------------------------------
-MOTIF_SENS = re.compile(r"(?:(?<=order)|(?<![a-zà-ÿ]))(rachat|achat|vente|souscription|buy|sell|bought|sold|kauf|verkauf|"
-                        r"zeichnung|compra|venta|acquisto|vendita|aankoop|verkoop|sparplan|savings\s*plan|round\s*up|saveback|"
-                        r"reprise\s+(?:sicav|f\.?\s?c\.?\s?p\b\.?|opc\w*)|"
-                        r"investissement\s*programm[ée]|piano\s*d['’i]\s*investimento|plan\s*de\s*inversi[óo]n|"
-                        r"dividende|dividend|dividendo|aussch[üu]ttung|coupon|distribution)", re.IGNORECASE)
-MOTIF_DEVISE = re.compile(r"(?<![A-Z])(EUR|USD|GBP|GBX|CHF|JPY|CAD|AUD|HKD|DKK|SEK|NOK)(?![A-Z])|(€|\$|£)")
-SYMBOLES = {"€": "EUR", "$": "USD", "£": "GBP"}
-
-
-def isins(texte):
-    """Codes ISIN valides et réalistes, dans l'ordre : [(isin, position)]."""
-    vus, liste = set(), []
-    for m in imp.MOTIF_ISIN_TEXTE.finditer(texte):
-        code = m.group(1)
-        if imp.isin_plausible(code):
-            liste.append((code, m.start()))
-            vus.add(code)
-    return liste
-
-
-def _segments(texte):
-    """Découpe le texte en une zone par opération. Un seul ISIN (même répété) : tout le texte.
-    Plusieurs ISIN différents : chaque zone va du début de la ligne de son ISIN au début de la
-    ligne de l'ISIN suivant."""
-    trouves = isins(texte)
-    distincts = list(dict.fromkeys(code for code, _ in trouves))
-    if len(distincts) <= 1:
-        return [(distincts[0] if distincts else None, texte, texte)]
-    debuts = []
-    fin_precedent = 0
-    for code, position in trouves:
-        if debuts and debuts[-1][0] == code:
-            fin_precedent = position
-            continue
-        debut = texte.rfind("\n", 0, position) + 1
-        # l'opération commence souvent avant la ligne de l'ISIN : « 22.03.2024 ACHAT COMPTANT »
-        # puis « DE 3 ACTIONS ENGIE (FR0010208488) » ; on remonte à la dernière ligne qui commence
-        # par une date, si elle suit le titre précédent
-        for m in re.finditer(r"(?m)^[ \t]*\d{2}[./-]\d{2}[./-]\d{4}\b", texte[fin_precedent:debut]):
-            debut_date = fin_precedent + m.start()
-            if debuts and debut_date <= debuts[-1][1]:
-                continue
-            if trios(texte[debut_date:debut]):
-                continue                          # ce bloc daté est complet : il appartient au titre précédent
-            debut = min(debut, debut_date)
-        if debuts and debut <= debuts[-1][1]:
-            debut = texte.rfind("\n", 0, position) + 1
-        debuts.append((code, debut))
-        fin_precedent = position
-    segments = []
-    for i, (code, debut) in enumerate(debuts):
-        fin = debuts[i + 1][1] if i + 1 < len(debuts) else len(texte)
-        segments.append((code, texte[debut:fin], texte))
-    return segments
-
-
-def _sens(segment, isin):
-    trouves = list(MOTIF_SENS.finditer(segment))
-    if not trouves:
-        return None
-    position = segment.find(isin) if isin else 0
-    # « Market-Order Kauf am 24.06.2026 » l'emporte sur « Dividend » écrit dans le nom du titre
-    forts = [m for m in trouves if re.search(r"order[\s\-]*$", segment[max(0, m.start() - 8):m.start()], re.IGNORECASE)
-             or re.match(r"\s+(?:am|le|on|el|il|du|of|vom)\s+\d", segment[m.end():m.end() + 9], re.IGNORECASE)]
-    return min(forts or trouves, key=lambda m: abs(m.start() - position)).group(1)
-
-
-def _devise(segment, cours):
-    """Devise écrite juste après (ou juste avant) le cours, sinon la plus fréquente du texte."""
-    apres = segment[cours["fin"]:cours["fin"] + 6] if cours else ""
-    avant = segment[max(0, cours["debut"] - 5):cours["debut"]] if cours else ""
-    for zone in (apres, avant):
-        m = MOTIF_DEVISE.search(zone)
-        if m:
-            return m.group(1) or SYMBOLES[m.group(2)]
-    # « COURS EN USD : 79,2 », « TX USD/EUR » : la devise de cotation d'origine, pas celle du cours lu
-    ecartees = re.sub(r"(?:cours|price|kurs|prix)\s*(?:en|in)\s*[A-Z]{3}|[A-Z]{3}\s*/\s*[A-Z]{3}", " ", segment,
-                      flags=re.IGNORECASE)
-    toutes = [m.group(1) or SYMBOLES[m.group(2)] for m in MOTIF_DEVISE.finditer(ecartees)]
+def _devise(texte):
+    """La devise la plus écrite du document (sans les paires « USD/EUR » ni « COURS EN USD »)."""
+    texte = re.sub(r"(?:cours|price|kurs|prix)\s*(?:en|in)\s*[A-Z]{3}|[A-Z]{3}\s*/\s*[A-Z]{3}", " ", texte, flags=re.IGNORECASE)
+    toutes = [m.group(1) or SYMBOLES[m.group(2)] for m in MOTIF_DEVISE.finditer(texte)]
     return max(set(toutes), key=toutes.count) if toutes else ""
 
 
-def _libelle(segment, isin):
-    return re.sub(r"^(?:actions?|droits?|parts?|titres?|bons?)\s+", "", _libelle_brut(segment, isin), flags=re.IGNORECASE)
-
-
-def _libelle_brut(segment, isin):
-    nom = imp._nom_apres_isin(segment, isin) if isin else ""
-    if nom and re.search(r"[A-Za-z]{2}", nom) and not re.match(r"^(?:at|@|\))", nom) and not dates(nom) \
-            and not re.search(r":\s*[+\-]?\d", nom):
-        return nom.strip(" ()")
-    if isin:
-        ligne = next((l for l in segment.splitlines() if isin in l), "")
-        avant = ligne.split(isin)[0]
-        avant = MOTIF_SENS.sub(" ", avant)
-        avant = re.sub(r"\b(?:isin|code|valeur|titre|instrument)\b\s*:?|[():]|[+\-]?\d[\d\s.,]*", " ", avant,
-                       flags=re.IGNORECASE)
-        avant = re.sub(r"(?<!\w)[%/.,]+(?!\w)", " ", avant)          # « OAT 1,5 % 25/05/2031 » → « OAT »
-        avant = re.sub(r"\s{2,}", " ", avant).strip(" -·")
-        avant = re.sub(r"^(?:(?:de|du|des|d'|of|au|le|la|les|l')\s*)+", "", avant, flags=re.IGNORECASE).strip()
-        if re.search(r"[A-Za-z]{2}", avant):
-            return avant
-    m = imp.MOTIFS_AVIS["libelle"].search(segment)
-    return m.group(1).strip() if m else ""
-
-
-def _executions(segment):
-    """Un même titre exécuté en plusieurs fois (« Exécution fractionnée ») : chaque bloc qui
-    commence par une date en début de ligne et contient son propre quantité × cours = montant
-    devient une opération ; l'en-tête (nom, ISIN) est repris dans chaque bloc."""
-    lignes = segment.split("\n")
-    debuts = [i for i, l in enumerate(lignes) if re.match(r"\s*\d{2}[-/.]\d{2}[-/.]\d{4}\b", l)]
-    if len(debuts) < 2:
-        return [segment]
-    tete = lignes[:debuts[0]]
-    blocs = [lignes[a:b] for a, b in zip(debuts, debuts[1:] + [len(lignes)])]
-    if not all(trios("\n".join(b)) for b in blocs):
-        return [segment]
-    return ["\n".join(tete + b) for b in blocs]
-
-
 def lire_par_le_contenu(texte):
-    """Opérations lues sans se fier aux intitulés : liste de dict(date, sens, isin, libelle,
-    quantite, cours, devise, frais, montant, sur). « sur » est vrai si les quatre éléments
-    essentiels sont trouvés (ISIN, date, trio cohérent, mot donnant le sens)."""
-    operations = []
-    for isin, segment, tout in [(i, b, t) for i, seg, t in _segments(texte) for b in _executions(seg)]:
-        if not isin:
-            continue
-        ligne = next((l for l in segment.splitlines() if isin in l), "")
-        date = date_execution(segment, ligne) or date_execution(tout, ligne)
-        tous = trios(segment)
-        t = tous[0] if tous else None
-        deja = next((o for o in operations if o["isin"] == isin and o["sur"]), None)
-        if not t and deja:
-            # ligne à part pour le même titre (« TAXE TRANSACT FINANCIERES FR0000120271 TTF 1,45 ») :
-            # une taxe de plus pour l'opération déjà lue, pas une nouvelle opération
-            if re.search(r"tax|ttf|imp[oô]t|stamp|frais|fee", segment, re.IGNORECASE):
-                montants = [c["valeur"] for c in nombres(segment) if re.search(r"[.,]\d", c["ecrit"])]
-                if montants and deja["montant"] and montants[-1] < 0.05 * deja["montant"]:
-                    deja["frais"] = round((deja["frais"] or 0) + montants[-1], 2)
-            continue
-        sens = _sens(segment, isin) or (_sens(tout, isin) if len(_segments(texte)) == 1 else None)
-        if sens is None and t and t["quantite"]["signe"]:
-            sens = "VENTE" if t["quantite"]["signe"] == "-" else "ACHAT"
-        operations.append({
-            "date": date, "sens": sens, "isin": isin, "libelle": _libelle(segment, isin)[:60],
-            "quantite": float(t["quantite"]["valeur"]) * t.get("facteur", 1) if t else None,
-            "cours": float(t["cours"]["valeur"]) if t else None,
-            "devise": _devise(segment, t["cours"] if t else None),
-            "frais": t["frais"] if t else None,
-            "montant": (float(t["brut"]["valeur"]) if t and t["brut"] else (t["net"] if t else None)),
-            "sur": bool(date and t and sens and date_plausible(date)),
-            "net": t["net"] if t else None,
-            "coupon_couru": t.get("coupon") if t else None,     # obligation : coupon couru payé (hors frais)
-            "obligation": bool(t and t.get("facteur", 1) != 1),
-            # autres lectures cohérentes, pour départager avec les cours du marché
-            "alternatives": [{"quantite": float(a["quantite"]["valeur"]) * a.get("facteur", 1), "cours": float(a["cours"]["valeur"]),
-                              "frais": a["frais"], "montant": float(a["brut"]["valeur"]) if a["brut"] else a["net"]}
-                             for a in tous[1:]],
-        })
-        derniere = operations[-1]
-        if sens and imp.classer_type(sens) == "DIVIDENDE":
-            # dividende : montant brut et retenues (retenue à la source, prélèvements…), contrôlés
-            # par brut − retenues − frais = net
-            brut, retenues = imp._dividende_brut_et_retenues(segment, derniere["montant"], derniere["frais"])
-            if brut is not None and brut != derniere["montant"]:
-                derniere["montant"] = float(imp.convertir_nombres(pd.Series([brut])).iloc[0])
-            derniere["frais"] = retenues or None
-        if date and tous:
-            # toutes les lectures cohérentes (la meilleure comprise), quelle que soit la lecture retenue
-            ALTERNATIVES[(isin, date)] = [{"quantite": float(a["quantite"]["valeur"]) * a.get("facteur", 1), "cours": float(a["cours"]["valeur"]),
-                                           "frais": a["frais"]} for a in tous]
+    """Opérations du document lues par le vocabulaire et l'arithmétique (src/lecteur_avis.py), quels que soient la banque
+    et le pays : liste de dict(date, sens, isin, libelle, quantite, cours, devise, frais, montant, sur, preuves…)."""
+    operations = lecteur_avis.lire(texte)
+    for o in operations:
+        o["isin"] = o["isin"] or lecteur_avis.identifiant_sans_isin(o)
+        o["sur"] = o["sur"] and bool(o["isin"]) and date_plausible(o["date"])
+        PREUVES[(o["isin"], o["date"])] = {c: o[c] for c in ("sens", "libelle", "quantite", "cours", "devise", "frais", "montant", "net", "preuves", "doutes", "fiabilite")}
+        if o["date"] and o["cours"] and o["quantite"]:
+            # toutes les lectures cohérentes (la retenue comprise) : le cours du marché ce jour-là peut départager
+            ALTERNATIVES[(o["isin"], o["date"])] = [{"quantite": o["quantite"], "cours": o["cours"], "frais": o["frais"]}] + o["alternatives"]
     return operations
+
+
+def lire_document(textes):
+    """Toutes les opérations d'un document, certaines ou à relire. Un relevé de compte connu (DEGIRO, Trade Republic,
+    coupons) a sa propre lecture ; sinon, un avis par page ou un relevé sur plusieurs pages : la lecture qui prouve le
+    plus d'opérations l'emporte."""
+    pages = list(dict.fromkeys(t for t in textes if t.strip()))              # une page imprimée deux fois (« Duplicata ») compte une fois
+    releve = releves_courtiers.lire("\n".join(pages))
+    if releve is not None:
+        for o in releve:
+            o["sur"] = o["sur"] and date_plausible(o["date"])
+            if o["isin"] and o["sens"]:
+                PREUVES[(o["isin"], o["date"])] = {c: o[c] for c in ("sens", "libelle", "quantite", "cours", "devise", "frais", "montant", "net", "preuves", "doutes", "fiabilite")}
+        return releve
+    lectures = [[o for t in pages for o in lire_par_le_contenu(t)]]
+    if len(pages) > 1:
+        lectures.append(lire_par_le_contenu("\n".join(pages)))
+    return max(lectures, key=lambda ops: (bool(ops) and all(o["sur"] for o in ops), sum(o["sur"] for o in ops), -len(ops)), default=[])
 
 
 # Lectures alternatives des dernières opérations lues : (isin, date) -> [alternatives, quantité, cours]
 ALTERNATIVES = {}
+# Ce qui a prouvé chaque opération lue, montré à l'utilisateur : (isin, date) -> preuves, doutes…
+PREUVES = {}
 
 
 def arbitrer_par_le_marche(transactions, historique, isin_par_ticker, tolerance=0.15, proche=0.05):
@@ -768,7 +175,7 @@ def arbitrer_par_le_marche(transactions, historique, isin_par_ticker, tolerance=
 def en_ligne_avis(operation):
     """dict -> ligne au format import_fichier.COLONNES_AVIS (textes)."""
     def nombre(x):
-        return "" if x is None else f"{x:.6f}".rstrip("0").rstrip(".")
+        return "" if x is None else f"{x:.8f}".rstrip("0").rstrip(".")
     sens = operation["sens"] or "ACHAT"
     quantite = operation["quantite"]
     return [operation["date"] or "", sens, operation["isin"], operation["libelle"] or operation["isin"],
@@ -780,30 +187,29 @@ def en_ligne_avis(operation):
 # 6. Pour le formulaire de secours : tout ce qui a été trouvé
 # ----------------------------------------------------------------------
 def candidats(textes):
-    """Ce que contient le document, pour pré-remplir le formulaire (src/vues_pdf.py) :
-    dates, codes ISIN (avec un libellé), nombres (avec leur contexte), sens, devise,
-    meilleure proposition, et le texte lu."""
-    texte = "\n".join(textes)
-    proposition = next(iter(lire_par_le_contenu(texte)), None)
+    """Ce que contient le document, pour préremplir le formulaire (src/vues_pdf.py) : dates, codes ISIN (avec un nom),
+    nombres dans leur contexte, sens, devise, la meilleure lecture et ce qu'elle a de douteux."""
+    texte, operations = lecteur_avis.preparer("\n".join(textes)), lire_document(textes)
+    proposition = max(operations, key=lambda o: (o["sur"], o["fiabilite"]), default=None)
     vus, liste_nombres = set(), []
     # « 5 650,20 » peut être 5 650,20 ou « 5 » puis « 650,20 » : toutes les lectures sont proposées
     for c in nombres(texte):
-        cle = (c["ecrit"], c["debut"])
-        if cle in vus or c["valeur"] == 0:
-            continue
-        vus.add(cle)
-        contexte = re.sub(r"\s+", " ", (texte[max(0, c["debut"] - 30):c["debut"]] + "[" + c["ecrit"] + "]"
-                                        + texte[c["fin"]:c["fin"] + 12]).replace("\n", " ")).strip()
-        liste_nombres.append({"valeur": c["valeur"], "ecrit": c["ecrit"], "contexte": contexte})
-    sens_trouve = MOTIF_SENS.search(texte)
+        if (c.ecrit, c.debut) not in vus:
+            vus.add((c.ecrit, c.debut))
+            debut = max(texte.rfind("\n", 0, c.debut) + 1, c.debut - 30)               # l'intitulé de sa ligne, sinon la ligne du dessus
+            debut = debut if re.search(r"[^\W\d_]{2}", texte[debut:c.debut]) else max(0, c.debut - 30)
+            coupe = debut > 0 and not texte[debut - 1].isspace() and not texte[debut].isspace()
+            contexte = re.sub(r"^\S+\s" if coupe else "^", "", texte[debut:c.debut]) + "[" + c.ecrit + "]" + texte[c.fin:c.fin + 12].split("\n")[0]
+            liste_nombres.append({"valeur": c.valeur, "ecrit": c.ecrit, "contexte": " ".join(contexte.split())})
     return {
         "dates": list(dict.fromkeys(d[0] for d in dates(texte))),
-        "date_proposee": date_execution(texte),
-        "isins": [(code, _libelle(texte, code)) for code in dict.fromkeys(c for c, _ in isins(texte))],
+        "date_proposee": (proposition or {}).get("date") or date_execution(texte),
+        "isins": [(code, lecteur_avis.nom_du_titre(texte, code)) for code in dict.fromkeys(c for c, _ in isins(texte))],
         "nombres": liste_nombres,
-        "sens": imp.classer_type(sens_trouve.group(1)) if sens_trouve else None,
-        "devise": _devise(texte, None) or "EUR",
+        "sens": lecteur_avis.sens_operation(texte)[0],
+        "devise": (proposition or {}).get("devise") or _devise(texte) or "EUR",
         "proposition": proposition,
+        "operations": operations,
         "texte": texte,
     }
 
@@ -829,7 +235,7 @@ def _empreinte(texte):
     """Vocabulaire du document (mots de 3 lettres ou plus, sans chiffres), haché."""
     import hashlib
     mots = set(re.findall(r"[a-z]{3,}", _sans_accents(texte or "")))
-    mots -= set(MOIS)
+    mots -= set(lecteur_avis.MOIS)
     return {hashlib.sha1(m.encode()).hexdigest()[:10] for m in mots}
 
 
@@ -867,12 +273,11 @@ def _etiquette_de(texte, valeur):
     elle). Les écritures « entières » (« 3 251,00 ») sont préférées à leurs morceaux."""
     if valeur is None:
         return None
-    possibles = [c for c in nombres(texte) if abs(c["valeur"] - abs(valeur)) <= max(0.0051, 1e-6 * abs(valeur))]
+    possibles = [c for c in nombres(texte) if abs(c.valeur - abs(valeur)) <= max(0.0051, 1e-6 * abs(valeur))]
     if not possibles:
         return None
-    c = max(possibles, key=lambda x: x["fin"] - x["debut"])
-    debut_ligne = texte.rfind("\n", 0, c["debut"]) + 1
-    avant = texte[debut_ligne:c["debut"]]
+    c = max(possibles, key=lambda x: x.fin - x.debut)
+    avant = texte[texte.rfind("\n", 0, c.debut) + 1:c.debut]
     # découper ce qui précède en « morceaux de mots » séparés par des nombres :
     # l'intitulé est le dernier morceau qui contient des mots ; le rang compte les nombres après lui
     morceaux = re.split(r"[+\-]?\d[\d\s.,']*", avant)
@@ -920,15 +325,15 @@ def _valeur_apres(texte, etiquette, rang):
                 apres = nombres(ligne[fin:])
                 # écritures entières, dans l'ordre
                 entieres = []
-                for c in sorted(apres, key=lambda c: (c["debut"], -(c["fin"] - c["debut"]))):
-                    if not entieres or c["debut"] >= entieres[-1]["fin"]:
+                for c in sorted(apres, key=lambda c: (c.debut, c.debut - c.fin)):
+                    if not entieres or c.debut >= entieres[-1].fin:
                         entieres.append(c)
                 if len(entieres) > rang:
-                    return entieres[rang]["valeur"]
+                    return entieres[rang].valeur
                 if not entieres and i + 1 < len(lignes):
                     suivante = nombres(lignes[i + 1])
                     if suivante:
-                        return suivante[0]["valeur"]
+                        return suivante[0].valeur
     return None
 
 
@@ -960,62 +365,15 @@ def lire_avec_modele(texte, modeles=None):
                 break
     date = date or date_execution(texte)
     isin = trouves[0][0]
-    sens = _sens(texte, isin)
+    sens = lecteur_avis.sens_operation(texte)[0]
     if not sens:
         code = MOTIF_CODE_SENS.search(texte)
         sens = meilleur.get("sens", {}).get(code.group(2).lower()) if code else meilleur.get("type")
         if not sens:
             return None                          # code de sens jamais vu : on redemande
-    return {"date": date, "sens": sens, "isin": isin, "libelle": _libelle(texte, isin)[:60], "quantite": q,
-            "cours": p, "devise": _devise(texte, None), "frais": valeurs.get("frais"),
+    return {"date": date, "sens": sens, "isin": isin, "libelle": lecteur_avis.nom_du_titre(texte, isin)[:60], "quantite": q,
+            "cours": p, "devise": _devise(texte), "frais": valeurs.get("frais"),
             "montant": montant or round(q * p, 2), "sur": bool(date), "net": None, "alternatives": []}
-
-
-# ----------------------------------------------------------------------
-# 8. Position des mots : intitulés au-dessus des valeurs (colonnes sans traits de tableau)
-# ----------------------------------------------------------------------
-def _cellules(mots, ecart=7.0):
-    """Mots d'une ligne -> cellules (mots proches regroupés) : [(x0, x1, texte)]."""
-    cellules = []
-    for m in sorted(mots, key=lambda m: m["x0"]):
-        if cellules and m["x0"] - cellules[-1][1] <= ecart:
-            x0, _, texte = cellules[-1]
-            cellules[-1] = (x0, m["x1"], texte + " " + m["text"])
-        else:
-            cellules.append((m["x0"], m["x1"], m["text"]))
-    return cellules
-
-
-def texte_par_colonnes(mots):
-    """À partir des mots d'une page et de leur position (pdfplumber.extract_words), écrit
-    « intitulé : valeur » pour chaque valeur placée sous un intitulé : une ligne d'intitulés
-    sans chiffres, suivie d'une ligne de valeurs alignées dessous. Ces lignes s'ajoutent au
-    texte de la page pour la lecture par intitulés et par le contenu."""
-    lignes = []
-    for m in sorted(mots or [], key=lambda m: (round(m["top"]), m["x0"])):
-        if lignes and abs(lignes[-1][0] - m["top"]) <= 3:
-            lignes[-1][1].append(m)
-        else:
-            lignes.append([m["top"], [m]])
-    paires = []
-    for (_, haut), (_, bas) in zip(lignes, lignes[1:]):
-        intitules, valeurs = _cellules(haut), _cellules(bas)
-        if len(intitules) < 2 or len(valeurs) < 2 or any(re.search(r"\d", c[2]) for c in intitules):
-            continue
-        if not any(re.search(r"\d", c[2]) for c in valeurs):
-            continue
-        for x0, x1, valeur in valeurs:
-            centre = (x0 + x1) / 2
-            # l'intitulé qui recouvre le plus la valeur, sinon le plus proche à gauche
-            recouvrement = [(min(x1, b) - max(x0, a), texte) for a, b, texte in intitules]
-            meilleur = max(recouvrement)
-            if meilleur[0] <= 0:
-                gauche = [(centre - a, texte) for a, b, texte in intitules if a <= centre]
-                if not gauche:
-                    continue
-                meilleur = (0, min(gauche)[1])
-            paires.append(f"{meilleur[1]} : {valeur}")
-    return "\n".join(paires)
 
 
 # ----------------------------------------------------------------------
@@ -1178,37 +536,31 @@ def lire_releve_positions(texte):
     pas sûre."""
     if not est_un_releve_de_positions(texte):
         return []
+    texte = lecteur_avis.preparer(texte)
     toutes = dates(texte)
     date = next((d[0] for d in toutes if MOTS_DATE_RELEVE.search(d[3])), toutes[0][0] if toutes else None)
-    positions = []
-    for isin, segment, _ in _segments(texte):
-        if not isin:
+    lignes, liste, positions = texte.split("\n"), nombres(texte), []
+    ou = list(dict.fromkeys((code, texte.count("\n", 0, position)) for code, position in isins(texte)))
+    for k, (isin, i) in enumerate(ou):
+        if isin in (p["isin"] for p in positions):
             continue
-        ligne = next((l for l in segment.splitlines() if isin in l), segment)
-        meilleurs = trios(ligne) or trios(segment)
-        if not meilleurs:
-            return []
-        t = meilleurs[0]
-        q, cours = t["quantite"], t["cours"]
-        utilises = [q, cours, t["brut"]] if t["brut"] else [q, cours]
-        restants = [c for c in nombres(ligne) if not any(_se_chevauchent(c, u) for u in utilises if u)]
-        pru = None
-        etiquete = [c for c in restants if MOTS_PRU.search(_contexte(ligne, c, 30))]
-        if etiquete:
-            pru = etiquete[0]["valeur"]
+        suivant = next((j for _, j in ou[k + 1:] if j > i), len(lignes))
+        for fin in (i + 1, suivant):                         # les chiffres sur la ligne du code, sinon sur les suivantes
+            ici = [n for n in liste if i <= n.ligne < fin]
+            trouves = lecteur_avis.trios(ici, "\n".join(lignes[i:fin]))
+            if trouves:
+                break
         else:
-            proches = [c for c in restants if cours["valeur"] / 3 <= c["valeur"] <= cours["valeur"] * 3]
-            # confirmation : la plus-value latente écrite = quantité × (cours − PRU)
-            for c in proches:
-                plus_value = abs(q["valeur"] * (cours["valeur"] - c["valeur"]))
-                if any(abs(r["valeur"] - plus_value) < 0.02 for r in restants if r is not c):
-                    pru = c["valeur"]
-                    break
-            if pru is None and proches:
-                pru = min(proches, key=lambda c: abs(c["valeur"] - cours["valeur"]))["valeur"]
-        positions.append({"date": date, "isin": isin, "libelle": _libelle(ligne, isin)[:60],
-                          "quantite": float(q["valeur"]), "cours": float(cours["valeur"]),
-                          "pru": float(pru) if pru else None, "devise": _devise(ligne, cours)})
+            return []
+        q, cours, valeur = (trouves[0][c] for c in "qpb")
+        restants = [n for n in ici if n not in (q, cours, valeur) and n.debut not in (q.debut, cours.debut, valeur.debut) and n.malus < 1]
+        pru = next((n.valeur for n in restants if MOTS_PRU.search(texte[max(0, n.debut - 30):n.debut])), None)
+        proches = [n.valeur for n in restants if cours.valeur / 3 <= n.valeur <= cours.valeur * 3]
+        if pru is None and proches:                          # confirmation : plus-value écrite = quantité × (cours − PRU)
+            pru = next((p for p in proches if any(abs(n.valeur - abs(q.valeur * (cours.valeur - p))) < 0.02 for n in restants if n.valeur != p)),
+                       min(proches, key=lambda p: abs(p - cours.valeur)))
+        positions.append({"date": date, "isin": isin, "libelle": lecteur_avis.nom_du_titre(lignes[i], isin)[:60], "quantite": q.valeur,
+                          "cours": cours.valeur, "pru": pru, "devise": cours.devise or valeur.devise or _devise(texte)})
     return positions
 
 
@@ -1268,7 +620,7 @@ def lire_ost(texte):
     ligne = next((l for l in texte.splitlines() if isin in l), "")
     avant = MOTS_REGROUPEMENT.sub(" ", MOTS_DIVISION.sub(" ", ligne.split(isin)[0]))
     avant = re.sub(r"\b(?:d['’]\s*actions?|isin|code|valeur|titre)\b\s*:?", " ", avant, flags=re.IGNORECASE)
-    libelle = " ".join(avant.split()[-4:]).strip(" :-(") or _libelle(texte, isin)
+    libelle = " ".join(avant.split()[-4:]).strip(" :-(") or lecteur_avis.nom_du_titre(texte, isin)
     return {"nature": "division" if facteur > 1 else "regroupement", "isin": isin,
             "libelle": libelle[:60], "date": date, "facteur": facteur}
 
@@ -1416,7 +768,8 @@ def lire_lignes_operations(texte, minimum=2):
     symboles = {o["isin"] for o in operations}
     for o in operations:
         o["isin"] = o["libelle"] = _symbole_ramene(o["isin"], symboles)
-    operations = retirer_executions_detaillees(operations)
+    if re.search(r"interactive\s*brokers|\bibkr|confirmations?\s+de\s+transaction|trade\s+confirmation", texte or "", re.IGNORECASE):
+        operations = retirer_executions_detaillees(operations)        # ailleurs (DEGIRO), deux lignes identiques sont deux ordres
     return operations if len(operations) >= minimum else []
 
 
@@ -1613,9 +966,15 @@ MOTS_CREDIT = re.compile(r"cr[ée]dit|credit|entr[ée]e|haben", re.IGNORECASE)
 MOTS_LIGNE_A_IGNORER = re.compile(r"\b(?:solde|total|report|ancien\s+solde|nouveau\s+solde)\b", re.IGNORECASE)
 
 
+# « TAXE TRANSACT FINANCIERES FR0000120271 TTF 1,45 » : écrite à part de l'achat, elle s'ajoute à ses frais
+MOTS_TTF = re.compile(r"\bTTF\b|taxe\s+(?:sur\s+(?:les\s+)?)?transact\w*\s+financ", re.IGNORECASE)
+
+
 def nature_mouvement_especes(designation, sens):
     """VERSEMENT, RETRAIT ou FRAIS d'après la désignation et le sens (« debit » / « credit »), ou None."""
     texte = " ".join(str(designation or "").split())
+    if sens == "debit" and MOTS_TTF.search(texte):
+        return "FRAIS"
     if not texte or MOTS_OPERATION_TITRE.search(texte):
         return None
     if sens == "credit":
@@ -1708,10 +1067,13 @@ def lire_mouvements_especes(pages):
     for p in pages:
         for ligne in (p.get("texte") or "").split("\n"):
             m = MOTIF_LIGNE_ESPECES.match(ligne)
-            if not m or MOTS_LIGNE_A_IGNORER.search(m.group(2)) or MOTS_OPERATION_TITRE.search(m.group(2)):
+            ttf = bool(m and MOTS_TTF.search(m.group(2)))
+            if not m or MOTS_LIGNE_A_IGNORER.search(m.group(2)) or MOTS_OPERATION_TITRE.search(m.group(2)) and not ttf:
                 continue
             libelle = " ".join(m.group(2).split())
-            if MOTS_VERSEMENT_ESPECES.search(libelle):
+            if ttf:
+                nature = "FRAIS"
+            elif MOTS_VERSEMENT_ESPECES.search(libelle):
                 nature = "VERSEMENT"
             elif MOTS_FRAIS_ESPECES.search(libelle):
                 nature = "FRAIS"
@@ -1729,6 +1091,23 @@ def lire_mouvements_especes(pages):
 def _libelle_sans_numero(libelle):
     """« VRT DE 12345678 » -> « VRT DE » : les numéros de compte ou de virement ne sont pas gardés."""
     return " ".join(re.sub(r"\b[A-Z]{0,4}\d{6,}[A-Z0-9]*\b", " ", libelle).split()) or libelle
+
+
+def ajouter_les_ttf(lignes, especes):
+    """Taxe sur les transactions financières écrite sur sa propre ligne : ajoutée aux frais de l'achat du même titre s'il est
+    dans le document (lignes au format COLONNES_AVIS, modifiées sur place). Renvoie les mouvements d'espèces restants."""
+    restent = []
+    for e in especes:
+        codes = [c for c, _ in isins(e["libelle"])] if MOTS_TTF.search(e["libelle"]) else []
+        achat = next((l for l in lignes if codes and l[1] == "ACHAT" and l[2] == codes[0]), None)
+        if achat is None:
+            restent.append(e)
+        else:
+            achat[7] = f"{float(achat[7] or 0) + e['montant']:.2f}"
+            preuve = PREUVES.get((achat[2], achat[0]))
+            if preuve:
+                preuve["frais"] = float(achat[7])
+    return restent
 
 
 def especes_en_lignes_avis(operations):

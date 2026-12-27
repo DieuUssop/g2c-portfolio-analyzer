@@ -1,69 +1,38 @@
-# Asset management
+# Advanced analysis: where the performance and the risk come from
 <!-- chapitre: gestion | ordre: 8 -->
 
-This chapter presents the "Asset management" space, which brings together the tools of a portfolio manager. The **Performance attribution** tab explains the gap with a world index using the Brinson-Fachler model. The **Risk budget** tab measures where the risk comes from and compares your allocation with risk parity. The **Strategy backtest** tab tests rebalancing and gradual investing on real historical data. Each entry gives the exact formula, a worked example and the limitations.
+This chapter describes four views of the [[Advanced analysis]] page: [[Classes and sectors]] (what earned money), [[Sources of return]] (the gap with the index, using the Brinson-Fachler method), [[Sources of risk]] (which holdings make the portfolio move) and [[Compare strategies]] (rebalance or not, invest all at once or gradually).
 
-## What does the Asset management space contain?
-<!-- fiche: gestion-presentation | questions: what is the asset management space for ; where do I find the backtest ; where is the risk budget ; where is the performance attribution ; what can I do in asset management ; difference between asset management and portfolio analysis | mots: asset management, attribution, risk budget, backtest, risk parity, rebalancing, DCA, portfolio manager | aller: Gestion d'actifs -->
+## Which asset class and which sector earned me money?
+<!-- fiche: gestion-classe-secteur | questions: performance by asset class ; which sector brought the most ; contribution of each sector ; return of the bonds in my portfolio ; performance of my equities and bonds separately ; what is the contribution ; modified dietz method ; table by asset class and by sector | mots: performance by asset class, performance by sector, contribution, return, modified Dietz, average capital invested, gain, asset class, sector | aller: Analyses avancées/Classes et secteurs -->
 
-The **Asset management** space is chosen in the "Workspace" menu of the sidebar. It analyses the same portfolio, with the same settings, as the "Portfolio analysis" space. It has four tabs.
+[[Advanced analysis]] page, [[Classes and sectors]] view: what each asset class (stocks, bonds, gold, money market) and each sector has earned you since the start, **securities sold included**.
 
-| Tab | Question it answers |
-|---|---|
-| Performance by asset class and sector | Which asset class (equities, bonds, gold…) and which sector brought the most, or cost the most? |
-| Performance attribution | Why did the portfolio do better (or worse) than a world index? Choice of regions or choice of securities? |
-| Risk budget | Which holdings bring the most risk? What would an allocation in which every holding brings the same amount of risk look like? |
-| Strategy backtest | Would it have been better to rebalance regularly? To invest all at once or gradually? |
+### Reading the page
+
+- Three cards: the class and the sector that earned the most, and the sector that lost the most (or earned the least).
+- One bar per group, in euros: to the right of the line, it gained; to the left, it lost. On hover, this gain as a percentage of the money invested in the group.
+- [[Show the table]], folded, gives for each group the value, the money invested, the gain and the percentage.
+
+### The calculation
+
+```
+gain of the group = unrealised gains + realised gains + net dividends, fees deducted
+as a percentage   = gain of the group / money invested in the group
+```
+
+The gains in euros **add up**: their total is your gain, the one on the Overview. A group can show a fine percentage and few euros if it weighs little.
+
+> Example: €8,000 invested in stocks, +€1,600; €2,000 in gold, +€100. Stocks +20%, gold +5%, total +€1,700 on €10,000, i.e. +17%.
 
 ### Good to know
 
-- The attribution downloads regional indices: Internet is needed the first time it is displayed, after which a cache takes over.
-- The risk budget and the backtest use the prices already loaded for the analysis.
-- The diversification diagnosis (regions, sectors, currencies, correlations) is in the Exposures tab of the "Portfolio analysis" space: the Risk budget tab recalls this with a note.
-- The main results also appear in the PDF report (backtest with 0.1% fees and comparison on €10,000 over 12 months).
-
-In case of an error, each tab displays a "… unavailable" message followed by the cause, without blocking the others.
-
-## Performance by asset class and by sector
-<!-- fiche: gestion-classe-secteur | questions: performance by asset class ; which sector brought the most ; contribution of each sector ; return of the bonds in my portfolio ; performance of my equities and bonds separately ; what is the contribution ; modified dietz method ; table by asset class and by sector | mots: performance by asset class, performance by sector, contribution, return, modified Dietz, average capital invested, gain, asset class, sector | aller: Gestion d'actifs -->
-
-The first tab of the [[Asset management]] space, **Performance by asset class and sector**, shows what each asset class (equities, bonds, gold, money market) and each business sector has brought since the portfolio was opened, **sold securities included**.
-
-### The columns
-
-| Column | Meaning |
-|---|---|
-| Rows | Number of securities in the group (held or sold) |
-| Current weight | Share of the portfolio's current value |
-| Value | Current value of the group |
-| Gain | Unrealised and realised gains + net dividends, fees deducted |
-| Return | Gain ÷ average capital invested in the group |
-| Contribution | Share of the portfolio's performance brought by the group |
-
-Rows are pastel green when the group gained, pastel red when it lost. Four cards sum up: the portfolio return, the best asset class, the best sector and the most penalising sector.
-
-### The calculation (modified Dietz method)
-
-For a group, each flow F (purchase and fees +, sale and net dividend −) is weighted by the share of the period remaining after it:
-
-```
-gain         = current value − Σ F
-D (group)    = Σ F × (days remaining after the flow / days in the period)
-return       = gain / D (group)
-contribution = gain / D (portfolio)        D (portfolio) = sum of the groups' D
-```
-
-Contributions **add up**: their sum is the (Dietz) return of the whole portfolio. A group can have a good return but a small contribution if it weighs little.
-
-### Good to know
-
-- ETFs are classified by the index they track: an ETF on a broad index is in the « Diversified ETF » sector (its sector breakdown is in the Exposures tab, look-through).
-- This money-weighted return is not the TWR of the Performance tab, which neutralises contributions.
+An ETF is filed according to the index it tracks: an ETF on a broad index is under "Diversified ETF". Its detail by sector is on the [[Diversification]] page.
 
 ## Brinson-Fachler performance attribution
-<!-- fiche: gestion-brinson-fachler | questions: why did my portfolio do worse than the index ; what is the allocation effect ; what is the selection effect ; interaction effect explanation ; how do I read the performance attribution ; brinson fachler formula ; did I choose my securities or my regions well ; where does my outperformance come from | mots: performance attribution, Brinson-Fachler, allocation effect, selection effect, interaction effect, outperformance, underperformance, gap to the index, regions | aller: Gestion d'actifs/Attribution de performance | chiffres: twr_total -->
+<!-- fiche: gestion-brinson-fachler | questions: why did my portfolio do worse than the index ; what is the allocation effect ; what is the selection effect ; interaction effect explanation ; how do I read the performance attribution ; brinson fachler formula ; did I choose my securities or my regions well ; where does my outperformance come from | mots: performance attribution, Brinson-Fachler, allocation effect, selection effect, interaction effect, outperformance, underperformance, gap to the index, regions | aller: Analyses avancées/Origine de la performance | chiffres: twr_total -->
 
-The **Performance attribution** tab breaks down the return gap between your portfolio and a benchmark index, **region by region**, into three effects.
+[[Advanced analysis]] page, [[Sources of return]] view: the app breaks down the return gap between your portfolio and a benchmark index, **region by region**, into three effects.
 
 ### The exact formulas (for one month)
 
@@ -104,7 +73,7 @@ Sum: −0.80 + 0.80 − 0.80 = **−0.80 points**, exactly the gap. Reading: the
 
 ### What is displayed
 
-Six cards (Portfolio, Benchmark index, Difference, Allocation effect, Selection effect, Interaction effect), the "Effects by region" chart, the "Cumulative effects over time" chart and the "Detail by region" table. In this table, the portfolio weights are **monthly averages** and the regions' returns are **compounded** over the period.
+Four cards: the gap with the index, then what comes from the **choice of regions** (allocation), from the **choice of securities** (selection) and from both at once (interaction). Below, the [[Effects by region]] and [[Cumulative effects over time]] charts, and the [[Detail by region]] table. In this table, the portfolio weights are **monthly averages** and the regions' returns are **compounded** over the period.
 
 ### Special rules
 
@@ -112,7 +81,7 @@ Six cards (Portfolio, Benchmark index, Difference, Allocation effect, Selection 
 - a region absent from the portfolio takes `rp = rb`: only the allocation effect applies.
 
 ## Why a "Cariño smoothing"? The month-by-month calculation
-<!-- fiche: gestion-carino | questions: what is cariño smoothing ; why don't the monthly effects add up to the gap ; how are the months added together in the attribution ; what does the cumulative effects chart show ; why calculate the attribution every month ; multi-period attribution ; linking of effects | mots: Cariño, smoothing, linking, multi-period, compounding, cumulative effects, month by month, logarithmic coefficient | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: gestion-carino | questions: what is cariño smoothing ; why don't the monthly effects add up to the gap ; how are the months added together in the attribution ; what does the cumulative effects chart show ; why calculate the attribution every month ; multi-period attribution ; linking of effects | mots: Cariño, smoothing, linking, multi-period, compounding, cumulative effects, month by month, logarithmic coefficient | aller: Analyses avancées/Origine de la performance -->
 
 The attribution is calculated **month by month**, with the weights at the start of each month, then the months are linked.
 
@@ -151,12 +120,12 @@ It plots the cumulative sum of the linked allocation, selection and interaction 
 
 ### Limitation
 
-Weights are frozen at the start of each month: a purchase or sale during the month is only taken into account the following month. The "Portfolio" return is therefore that of the holdings, and may differ slightly from the TWR in the Performance tab.
+Weights are frozen at the start of each month: a purchase or sale during the month is only taken into account the following month. The return compared with the index is therefore that of the holdings: it removes the effect of the dates of your deposits and differs from your real gain.
 
 ## Which benchmark index for the attribution? Regions and weights
-<!-- fiche: gestion-indice-reference-attribution | questions: which index is my portfolio compared with in the attribution ; why is it not the index chosen in the settings ; weights of the regions of the msci acwi index ; which indices are used for each region ; does the attribution index include dividends ; why does the united states weigh 63% | mots: MSCI ACWI IMI, benchmark index, benchmark, regional weights, S&P 500, Euro Stoxx 50, Nikkei, regional indices, conversion into euros | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: gestion-indice-reference-attribution | questions: which index is my portfolio compared with in the attribution ; why is it not the index chosen in the settings ; weights of the regions of the msci acwi index ; which indices are used for each region ; does the attribution index include dividends ; why does the united states weigh 63% | mots: MSCI ACWI IMI, benchmark index, benchmark, regional weights, S&P 500, Euro Stoxx 50, Nikkei, regional indices, conversion into euros | aller: Analyses avancées/Origine de la performance -->
 
-The attribution compares your portfolio with a **reconstituted world equity index**, and **not** with the index chosen with the [[Benchmark index]] menu in Settings. The "Benchmark index" card says so: "MSCI ACWI (regional weights)".
+The attribution compares your portfolio with a **reconstituted world equity index**, and **not** with the index chosen in the settings ([[Benchmark index]]). The first card says so: "for the MSCI ACWI".
 
 ### The index weights
 
@@ -193,13 +162,13 @@ Each security is placed in a region according to the software's securities refer
 - The index weights are fixed over the whole period.
 
 ## Attribution of a diversified portfolio or a world ETF
-<!-- fiche: gestion-attribution-poche-actions | questions: why aren't my bonds in the attribution ; what is the equity sleeve ; my world etf is unclassified in the attribution ; message is not classified in an index region ; attribution unavailable no equities ; does the attribution make sense for a single etf ; why is everything in the interaction effect | mots: equity sleeve, diversified portfolio, bonds excluded, world ETF, unclassified, interaction, attribution unavailable, direct holdings | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: gestion-attribution-poche-actions | questions: why aren't my bonds in the attribution ; what is the equity sleeve ; my world etf is unclassified in the attribution ; message is not classified in an index region ; attribution unavailable no equities ; does the attribution make sense for a single etf ; why is everything in the interaction effect | mots: equity sleeve, diversified portfolio, bonds excluded, world ETF, unclassified, interaction, attribution unavailable, direct holdings | aller: Analyses avancées/Origine de la performance -->
 
 ### Only the equity sleeve is analysed
 
 The benchmark index is an **equity** index. For a diversified portfolio (equities, bonds, gold), the software therefore compares only the **equities** with this index, as a manager does for each "sleeve". Bonds and gold are excluded. A security absent from the reference file is considered to be an equity.
 
-If equities represent less than 99.5% of the portfolio, a note says so with their current weight: "the attribution covers the equity sleeve (x% of the portfolio today)". If there are no equities at all, the tab displays "Attribution unavailable" with the note "no equities in the portfolio".
+If equities represent less than 99.5% of the portfolio, a note says so with their current weight: "the attribution covers the equity sleeve (x% of the portfolio today)". If there are no equities at all, the page displays "Attribution unavailable" with the note "no equities in the portfolio".
 
 ### The case of world ETFs
 
@@ -215,12 +184,12 @@ The whole gap on this line goes into the **interaction effect**. Example: a worl
 
 ### The warning displayed
 
-If more than 20% of the portfolio is not classified in an index region (world ETF, securities absent from the reference file), a note warns that the attribution is mainly relevant for a **portfolio of direct holdings**, such as the "global equity" sample portfolio. For a portfolio made up of one or two ETFs, the Performance tab (comparison with the index, alpha, tracking error) is more telling.
+If more than 20% of the portfolio is not classified in an index region (world ETF, securities absent from the reference file), a note warns that the attribution is mainly relevant for a **portfolio of direct holdings**, such as the "global equity" sample portfolio. For a portfolio made up of one or two ETFs, the Performance page (the same money in the index) is more telling.
 
 ## The risk budget: which holdings bring the most risk?
-<!-- fiche: gestion-contributions-risque | questions: which holding brings the most risk to my portfolio ; what is the risk contribution ; why is the share of risk different from the weight ; biggest risk contributor ; marginal contribution explanation ; how do I read the risk budget ; euler property | mots: risk budget, risk contribution, marginal contribution, Euler, share of risk, risk budgeting, volatility, risk decomposition | aller: Gestion d'actifs/Budget de risque | chiffres: volatilite, nb_titres -->
+<!-- fiche: gestion-contributions-risque | questions: which holding brings the most risk to my portfolio ; what is the risk contribution ; why is the share of risk different from the weight ; biggest risk contributor ; marginal contribution explanation ; how do I read the risk budget ; euler property | mots: risk budget, risk contribution, marginal contribution, Euler, share of risk, risk budgeting, volatility, risk decomposition | aller: Analyses avancées/Origine du risque | chiffres: volatilite, nb_titres -->
 
-A holding's weight does not tell you what share of the **risk** it brings: a very volatile share that is highly correlated with the rest of the portfolio weighs more in the risk than in the value. The **Risk budget** tab does this decomposition.
+A holding's weight does not tell you what share of the **risk** it brings: a very volatile share that is highly correlated with the rest of the portfolio weighs more in the risk than in the value. The [[Advanced analysis]] page, [[Sources of risk]] view, does this breakdown.
 
 ### The exact formulas
 
@@ -231,7 +200,7 @@ risk contribution           RCᵢ = wᵢ × MCᵢ
 share of risk                  = RCᵢ / σp          (the sum is 100%)
 ```
 
-`Σ` is the annual covariance matrix, estimated as in the Optimisation tab (daily returns × 252, over the common period of your current securities).
+`Σ` is the annual covariance matrix, estimated as on the Optimisation page (daily returns × 252, over the common period of your current securities).
 
 **Euler's property**: the sum of the contributions is exactly equal to the portfolio's volatility (Σ RCᵢ = σp). An automatic test checks it.
 
@@ -247,7 +216,7 @@ Two securities at 50 / 50: A (volatility 20%), B (volatility 10%), correlation 0
 ### What is displayed
 
 - three cards: "Current volatility", "Largest contributor" (its share of risk, its name and its share of value) and "Risk-parity volatility";
-- the "Share of value and share of risk" chart: for the 20 largest contributors, a light grey-blue bar (share of value) and a blue bar (share of risk).
+- [[Share of value and share of risk]]: for each holding, a bar (its share of the risk) and a mark (its share of the value). When the bar goes past the mark, the holding weighs more in the risk than in the value; "1.4 times its weight" gives the scale.
 
 ### Interpretation
 
@@ -258,7 +227,7 @@ A holding whose **share of risk exceeds its share of value** is more volatile, o
 Risk is measured by volatility alone, over the observed period. Correlations can change, especially in a crisis.
 
 ## Risk parity
-<!-- fiche: gestion-parite-risques | questions: what is risk parity ; risk parity explanation ; why does risk parity not use returns ; how is risk parity calculated ; all weather bridgewater ; risk-parity volatility ; should I move to risk parity ; spinu method | mots: risk parity, equal risk contribution, ERC, Spinu, All Weather, allocation without expected return, equal contributions | aller: Gestion d'actifs/Budget de risque | chiffres: volatilite -->
+<!-- fiche: gestion-parite-risques | questions: what is risk parity ; risk parity explanation ; why does risk parity not use returns ; how is risk parity calculated ; all weather bridgewater ; risk-parity volatility ; should I move to risk parity ; spinu method | mots: risk parity, equal risk contribution, ERC, Spinu, All Weather, allocation without expected return, equal contributions | aller: Analyses avancées/Origine du risque | chiffres: volatilite -->
 
 **Risk parity** is an allocation in which **each holding contributes equally** to the portfolio's risk. It was popularised by Bridgewater's "All Weather" fund.
 
@@ -298,9 +267,9 @@ Risk parity generally reduces volatility and increases risk diversification. It 
 - no cap per security is applied.
 
 ## Comparing four allocations: diversification ratio and effective number of bets
-<!-- fiche: gestion-quatre-allocations | questions: what is the effective number of bets ; diversification ratio formula ; how do I read the four ways to allocate the same securities table ; what is equal weight ; what does largest contribution mean ; my portfolio has 30 holdings but only 5 bets ; see the risk parity weights | mots: effective number of bets, diversification ratio, equal weight, minimum variance, largest contribution, risk concentration, allocation comparison | aller: Gestion d'actifs/Budget de risque | chiffres: nb_titres, sharpe -->
+<!-- fiche: gestion-quatre-allocations | questions: what is the effective number of bets ; diversification ratio formula ; how do I read the four ways to allocate the same securities table ; what is equal weight ; what does largest contribution mean ; my portfolio has 30 holdings but only 5 bets ; see the risk parity weights | mots: effective number of bets, diversification ratio, equal weight, minimum variance, largest contribution, risk concentration, allocation comparison | aller: Analyses avancées/Origine du risque | chiffres: nb_titres, sharpe -->
 
-The "Four ways to allocate the same securities" table compares, using **your current securities**:
+Still in the [[Sources of risk]] view, the [[Four ways to allocate the same securities]] table compares, using **your current securities**:
 
 | Allocation | Principle |
 |---|---|
@@ -309,7 +278,7 @@ The "Four ways to allocate the same securities" table compares, using **your cur
 | Risk parity | each holding brings the same share of the risk |
 | Minimum variance | the lowest possible volatility, **with no cap per security** |
 
-Note: this minimum variance applies no cap, unlike the one in the Optimisation tab (adjustable cap). It can therefore be more concentrated.
+Note: this minimum variance applies no cap, unlike the one on the Optimisation page (adjustable cap). It can therefore be more concentrated.
 
 ### The columns and their formulas
 
@@ -338,16 +307,16 @@ In risk parity: ratio 1.29, effective number of bets **2.0**, largest contributi
 - **Effective number of bets**: how many "independent" holdings the portfolio really represents from a risk point of view. It equals n if all holdings contribute equally, 1 if a single holding carries all the risk. A portfolio of 69 holdings may be worth only about thirty bets.
 - **Largest contribution**: dependence on a single holding.
 
-The [[Show the weights of each allocation]] panel displays the weights (in %) of each security in the four allocations.
+The [[Show the weights of each split]] panel displays the weights (in %) of each security in the four allocations.
 
 ### Limitations
 
-The expected returns are historical (the same fragility as in the Optimisation tab); the other columns depend only on past volatilities and correlations.
+The expected returns are historical (the same fragility as on the Optimisation page); the other columns depend only on past volatilities and correlations.
 
 ## The backtest: should you rebalance your portfolio?
-<!-- fiche: gestion-backtest-reequilibrage | questions: should I rebalance my portfolio ; monthly quarterly or annual rebalancing which is best ; what is buy and hold ; how do I read the backtest ; buy and hold or rebalancing ; does the backtest use my real transactions ; when does the rebalancing take place | mots: backtest, rebalancing, buy and hold, monthly, quarterly, annual, target weights, strategy, historical simulation | aller: Gestion d'actifs/Backtest de stratégies | chiffres: volatilite, max_drawdown -->
+<!-- fiche: gestion-backtest-reequilibrage | questions: should I rebalance my portfolio ; monthly quarterly or annual rebalancing which is best ; what is buy and hold ; how do I read the backtest ; buy and hold or rebalancing ; does the backtest use my real transactions ; when does the rebalancing take place | mots: backtest, rebalancing, buy and hold, monthly, quarterly, annual, target weights, strategy, historical simulation | aller: Analyses avancées/Comparer des stratégies | chiffres: volatilite, max_drawdown -->
 
-The **Strategy backtest** tab replays the real history with **the same securities and the same starting weights** as your current portfolio, according to four strategies.
+[[Advanced analysis]] page, [[Compare strategies]] view: the app replays the real history with **the same securities and the same starting weights** as your current portfolio, according to four strategies.
 
 | Strategy | Rule |
 |---|---|
@@ -372,8 +341,7 @@ new value     = value − fees, split according to the target weights
 
 ### What is displayed
 
-- the "Rebalance or not?" chart, rebased to 100;
-- the "Results" table: Annualised return, Volatility, Max drawdown, Sharpe, Turnover / year.
+The [[Rebalance or not?]] chart, then a table: return per year, volatility, worst fall, Sharpe and turnover per year.
 
 ```
 Annualised return = (final value / initial value)^(365 / number of days) − 1
@@ -389,11 +357,11 @@ Sharpe example: annualised return 8%, volatility 14%, risk-free rate 2.5%: (8 �
 Rebalancing means **selling what has risen to buy what has fallen**. It maintains the intended risk, but costs fees and holds back performance when a trend persists (winners are trimmed too early). In a trendless market, with ups and downs, rebalancing can on the contrary pay off. Buy and hold lets winners grow: its risk drifts over time.
 
 ## Backtest fees and turnover
-<!-- fiche: gestion-backtest-frais-rotation | questions: what is turnover per year ; how much do rebalancings cost ; how do I set the transaction costs of the backtest ; what does turnover 40% mean ; brokerage fees in the backtest ; why does monthly rebalancing earn less | mots: transaction costs, turnover, costs, brokerage, rebalancing fees, cost of rebalancing | aller: Gestion d'actifs/Backtest de stratégies | chiffres: frais_totaux -->
+<!-- fiche: gestion-backtest-frais-rotation | questions: what is turnover per year ; how much do rebalancings cost ; how do I set the transaction costs of the backtest ; what does turnover 40% mean ; brokerage fees in the backtest ; why does monthly rebalancing earn less | mots: transaction costs, turnover, costs, brokerage, rebalancing fees, cost of rebalancing | aller: Analyses avancées/Comparer des stratégies | chiffres: frais_totaux -->
 
 ### The setting
 
-The [[Transaction costs (%)]] slider goes from 0 to 0.5%, in steps of 0.05, with **0.10%** to start. Fees apply to the amounts bought or sold, including the initial purchase. The chart's subtitle recalls the chosen rate.
+The [[Fee per trade]] slider goes from 0 to 0.5%, in steps of 0.05, with **0.10%** to start. Fees apply to the amounts bought or sold, including the initial purchase.
 
 ### Turnover
 
@@ -416,27 +384,27 @@ With the fees on the initial purchase (0.1%), the portfolio is worth €99.90 be
 
 ### Interpretation
 
-The higher the frequency, the higher the turnover and fees. The "Turnover / year" column lets you estimate the annual cost: turnover × fee rate. For example, 40% turnover per year at 0.1% costs 0.04% per year. The performance gaps between strategies often come more from the trend effect than from fees.
+The higher the frequency, the higher the turnover and fees. The "Turnover per year" column lets you estimate the annual cost: turnover × fee rate. For example, 40% turnover per year at 0.1% costs 0.04% per year. The performance gaps between strategies often come more from the trend effect than from fees.
 
 ### Limitations
 
 Fees are proportional: no fixed fee per order, no bid-ask spread, no tax on gains realised on sales (which weighs on a securities account).
 
 ## Investing all at once or gradually (DCA)?
-<!-- fiche: gestion-dca | questions: is it better to invest all at once or little by little ; what is dca ; dollar cost averaging explanation ; gradual investing over 12 months ; what happens to the money waiting ; what is the lowest value ; why does investing all at once earn more ; smoothing your stock market purchases | mots: DCA, dollar cost averaging, gradual investing, regular contributions, lump sum, all at once, market timing, cash | aller: Gestion d'actifs/Backtest de stratégies -->
+<!-- fiche: gestion-dca | questions: is it better to invest all at once or little by little ; what is dca ; dollar cost averaging explanation ; gradual investing over 12 months ; what happens to the money waiting ; what is the lowest value ; why does investing all at once earn more ; smoothing your stock market purchases | mots: DCA, dollar cost averaging, gradual investing, regular contributions, lump sum, all at once, market timing, cash | aller: Analyses avancées/Comparer des stratégies -->
 
-The second part of the **Strategy backtest** tab compares two ways of investing the same capital in the same basket of securities (current weights, no rebalancing afterwards).
+The second part of the [[Compare strategies]] view compares two ways of investing the same capital in the same basket of securities (current weights, no rebalancing afterwards).
 
 ### The settings
 
-- [[Capital for the DCA comparison (€)]]: from €1,000 to €10,000,000, in steps of 1,000, **€10,000** to start;
-- [[Length of the gradual investment (months)]]: from 3 to 24 months, **12** to start;
-- the fees from the [[Transaction costs (%)]] slider apply to each purchase.
+- [[Amount to invest (€)]]: from €1,000 to €10,000,000, in steps of 1,000, **€10,000** to start;
+- [[Spread the investment over (months)]]: from 3 to 24 months, **12** to start;
+- the fees from the [[Fee per trade]] slider apply to each purchase.
 
 ### The two strategies
 
 - **All at once**: all the capital is invested on the first day of the period.
-- **Gradual**: the capital is divided into equal parts, invested on the first trading day of each of the first months. Money waiting is remunerated at the **risk-free rate** from Settings:
+- **Gradual**: the capital is divided into equal parts, invested on the first trading day of each of the first months. Money waiting is remunerated at the **risk-free rate** from the settings:
 
 ```
 monthly instalment = capital / number of months
@@ -450,7 +418,7 @@ value = basket units held × basket value + cash
 
 ### What is displayed
 
-The chart of the two value curves, in euros, and the "Comparison" table: Final value, Gain (final value − capital) and Lowest value reached during the period.
+The chart of the two value curves, in euros, and a table: Final value, Gain (final value − capital) and Lowest value reached during the period.
 
 ### Interpretation
 
@@ -463,7 +431,7 @@ In a rising market, investing **all at once** generally earns more: the money wo
 - prices excluding dividends.
 
 ## The limits of the backtest
-<!-- fiche: gestion-backtest-limites | questions: can I rely on the backtest ; does the backtest guarantee future results ; why is the backtest short ; backtest unavailable what do I do ; are dividends included in the backtest ; backtest bias | mots: limitations, backtest, bias, overfitting, short period, excluding dividends, past performance, robustness | aller: Gestion d'actifs/Backtest de stratégies -->
+<!-- fiche: gestion-backtest-limites | questions: can I rely on the backtest ; does the backtest guarantee future results ; why is the backtest short ; backtest unavailable what do I do ; are dividends included in the backtest ; backtest bias | mots: limitations, backtest, bias, overfitting, short period, excluding dividends, past performance, robustness | aller: Analyses avancées/Comparer des stratégies -->
 
 A backtest tells you what **would have** worked over a past period. It guarantees nothing for the future.
 
@@ -481,4 +449,4 @@ Compare strategies with one another rather than retaining an absolute figure, an
 
 ### In case of the "Backtest unavailable" message
 
-The message is followed by the cause. It appears, for example, if the common history of your securities is empty or too short. Check your prices with [[Refresh]].
+The message is followed by the cause. It appears, for example, if the common history of your securities is empty or too short. Check your prices with the round arrow at the top right.

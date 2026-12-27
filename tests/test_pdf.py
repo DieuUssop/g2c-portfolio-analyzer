@@ -16,6 +16,7 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle  # noqa: E40
 from reportlab.lib import colors  # noqa: E402
 
 from src import import_fichier as imp  # noqa: E402
+from src import lecteur_avis  # noqa: E402
 
 
 def _releve():
@@ -35,7 +36,7 @@ def _avis():
     y = 800
     for ligne in ["AVIS D'OPERE", "Date d'édition : 01/04/2025", "Opération : ACHAT AU COMPTANT",
                   "Valeur : APPLE INC", "Code ISIN : US0378331005", "Date d'exécution : 05/02/2025",
-                  "Quantité : 15", "Cours d'exécution : 182,50 USD", "Courtage : 5,00 EUR",
+                  "Quantité : 15", "Cours d'exécution : 182,50 EUR", "Courtage : 5,00 EUR",
                   "Montant net : 2 742,50 EUR"]:
         c.drawString(60, y, ligne)
         y -= 22
@@ -60,11 +61,11 @@ def test_releve_pdf_lu_comme_un_tableau():
 
 def test_avis_opere_pdf():
     grille, nature = imp.grille_pdf(_avis())
-    assert nature == "pdf_avis"
+    assert nature == "pdf_contenu"
     ligne = dict(zip(grille[0], grille[1]))
     assert ligne["Date"] == "05/02/2025"                # date d'exécution, pas d'édition
     assert ligne["ISIN"] == "US0378331005" and ligne["Quantité"] == "15"
-    assert ligne["Cours"] == "182,50" and ligne["Devise"] == "USD"
+    assert ligne["Cours"] == "182.5" and ligne["Devise"] == "EUR" and ligne["Frais"] == "5"
     assert ligne["Sens"].upper() == "ACHAT"
 
 
@@ -95,11 +96,11 @@ def _avis_en_tableau():
 
 def test_avis_opere_en_tableau():
     grille, nature = imp.grille_pdf(_avis_en_tableau())
-    assert nature == "pdf_avis"
+    assert nature == "pdf_contenu"
     ligne = dict(zip(grille[0], grille[1]))
     assert ligne["Date"] == "12/03/2025"                # exécution, pas édition
     assert ligne["ISIN"] == "FR0000120073" and ligne["Quantité"] == "3"
-    assert ligne["Sens"].lower() == "vente" and ligne["Cours"] == "185,20"
+    assert ligne["Sens"].lower() == "vente" and ligne["Cours"] == "185.2"
     assert ligne["Frais"] == "1.99"
 
 
@@ -145,10 +146,10 @@ def test_avis_opere_mots_colles():
     from src import ocr
     texte = ocr.reparer_isin("Le 28/09/2026\n28/09/2026VENTECOMPTANT FRO013380607AM.C.C.40UC.ETFC 2473,90\n"
                              "QUANTITE:-60\nCOURS:+41,295BRUT:+2477,70\nCOURTAGE:+3,80TVA:+0,00")
-    date, sens, isin, libelle, quantite, cours, _, frais, _ = imp.lire_avis_opere(texte)
-    assert (date, sens.upper(), isin, quantite, cours, frais) == (
-        "28/09/2026", "VENTE", "FR0013380607", "-60", "+41,295", "3.80")
-    assert libelle == "AM.C.C.40UC.ETFC"
+    o = lecteur_avis.lire(texte)[0]
+    assert (o["date"], o["sens"], o["isin"], o["quantite"], o["cours"], o["frais"], o["net"]) == (
+        "28/09/2026", "VENTE", "FR0013380607", 60, 41.295, 3.8, 2473.9)
+    assert o["libelle"] == "AM.C.C.40UC.ETFC" and o["sur"]
 
 
 def test_isin_mal_lu_corrige():
@@ -162,17 +163,14 @@ def test_isin_mal_lu_corrige():
 
 
 def test_avis_bourse_direct_format_pdf():
-    """Avis Bourse Direct téléchargé avec « Format PDF » : la case « Désignation » du tableau
-    contient aussi QUANTITE, COURS… ; le libellé ne doit garder que le nom du titre."""
-    texte = ("Format PDF Le 28/09/2026\nDate Désignation Débit (€) Crédit (€)\n"
-             "28/09/2026 VENTE COMPTANT FR0013380607 AM.C.C.40 UC.ETF C 2 473,90\nQUANTITE : -60\n"
-             "COURS : +41,295 BRUT : +2 477,70\nCOURTAGE : +3,80 TVA : +0,00\n"
-             "Heure Execution: 16:40:51 Lieu: EURONEXT - EURONEXT PARIS\n")
-    case = texte.split("COMPTANT ", 1)[0][-6:] + "COMPTANT FR0013380607 AM.C.C.40 UC.ETF C\nQUANTITE : -60"
-    tableau = [[["Date", "Désignation", "Débit (€)", "Crédit (€)"], ["28/09/2026", case, "", "2 473,90"]]]
-    ligne = imp.lire_avis_opere(texte, tableau)
-    assert ligne[:4] == ["28/09/2026", "VENTE", "FR0013380607", "AM.C.C.40 UC.ETF C"]
-    assert ligne[4] == "-60" and ligne[7] == "3.80"
+    """Avis Bourse Direct téléchargé avec « Format PDF » : le libellé ne garde que le nom du titre, et le montant net
+    (2 473,90) est expliqué par le courtage."""
+    o = lecteur_avis.lire("Format PDF Le 28/09/2026\nDate Désignation Débit (€) Crédit (€)\n"
+                          "28/09/2026 VENTE COMPTANT FR0013380607 AM.C.C.40 UC.ETF C 2 473,90\nQUANTITE : -60\n"
+                          "COURS : +41,295 BRUT : +2 477,70\nCOURTAGE : +3,80 TVA : +0,00\n"
+                          "Heure Execution: 16:40:51 Lieu: EURONEXT - EURONEXT PARIS\n")[0]
+    assert (o["date"], o["sens"], o["isin"], o["libelle"]) == ("28/09/2026", "VENTE", "FR0013380607", "AM.C.C.40 UC.ETF C")
+    assert (o["quantite"], o["frais"], o["net"]) == (60, 3.8, 2473.9) and o["sur"] and o["frais_surs"]
 
 
 def test_isin_etf_reconnu_sans_internet():
@@ -184,3 +182,14 @@ def test_isin_etf_reconnu_sans_internet():
     sans_internet = lambda requete: (_ for _ in ()).throw(OSError("hors connexion"))
     tableau = imp.resoudre_identifiants(["FR0013380607"], chercher=sans_internet)
     assert tableau.loc[0, "ticker"] == "CACC.PA" and tableau.loc[0, "statut"] == "trouvé"
+
+
+def test_releve_en_lignes_ordres_identiques_et_noms_trompeurs():
+    """DEGIRO, « Transactions » : deux ordres identiques à la même minute sont deux ordres ; « KAUFMAN » n'est pas « kauf »."""
+    from src import lecture_pdf
+    ops = lecture_pdf.lire_lignes_operations("""Transactions du 27-12-2025 au 07-12-2026
+24-09-2026 10:34 L'OREAL FR0000120321 EPA XPAR 2 370,0000 EUR -740,00 EUR -740,00 -4,90 -744,90
+24-09-2026 10:34 L'OREAL FR0000120321 EPA XPAR 2 370,0000 EUR -740,00 EUR -740,00 -4,90 -744,90
+04-09-2026 17:00 KAUFMAN ET BROAD FR0004007813 EPA XPAR -20 25,1500 EUR 503,00 EUR 503,00 -4,90 498,10
+01-09-2026 15:30 SLB NV AN8068571086 NSY XNYS 65 38,5000 USD -2 502,50 USD -2 123,84 -2,00 -2 125,84""")
+    assert [(o["sens"], o["quantite"]) for o in ops] == [("ACHAT", 2), ("ACHAT", 2), ("VENTE", 20), ("ACHAT", 65)]

@@ -1,6 +1,6 @@
 """
-vues_transactions.py — Onglet « Transactions » : historique des opérations, et
-modification (suppression ou correction) de n'importe quelle opération.
+vues_transactions.py — La page « Transactions » : le journal des opérations, et la modification (suppression ou correction)
+de n'importe laquelle. Aussi : les encadrés qui corrigent le fichier (divisions, titres à vérifier, titres sans cotation).
 
 Ce qui est modifié, c'est le FICHIER du portefeuille lui-même (format du projet :
 date, type, ticker, nom, quantité, prix dans la devise de cotation, frais),
@@ -18,17 +18,14 @@ Appelé par app.py : vues_transactions.afficher(res, contenu, cible, session_com
 import pandas as pd
 import streamlit as st
 
-from . import comptes, langues, mouvements
+from . import composants, comptes, langues, mouvements
 from . import interface as ui
+from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
 from .devises import devise_par_suffixe
-from .langues import t, td
+from .interface import euros, nombre
+from .langues import moment, t, td
 
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
-
-
-TYPES_AFFICHES = ["ACHAT", "VENTE", "DIVIDENDE", "VERSEMENT", "RETRAIT", "FRAIS", "SOLDE"]
+TYPES_AFFICHES = ["ACHAT", "VENTE", "DIVIDENDE", "VERSEMENT", "RETRAIT", "FRAIS", "SOLDE", "COURS"]
 
 
 def montant_total(transactions):
@@ -57,91 +54,38 @@ def avec_especes(res):
 
 def afficher(res, contenu, cible, session_compte):
     """cible : {"type": "perso", "id", "nom"} ou {"type": "session", "origine", "nom"}."""
-    transactions = avec_especes(res)
+    transactions, modifiable = avec_especes(res), cible.get("type") != "consolide"
     if st.session_state.get("message_transactions"):
         st.success(st.session_state.pop("message_transactions"))
-    with st.container(border=True):
-        tete, bouton = st.columns([4, 1], vertical_alignment="bottom")
-        with tete:
-            html(ui.titre_section(t("Historique des opérations")))
-        edition = st.session_state.get("edition_operations", False) and cible.get("type") != "consolide"
-        if cible.get("type") != "consolide" and bouton.button(t("Terminer") if edition else t("Modifier les opérations"),
-                         type="secondary", width="stretch", key="bouton_edition_operations",
-                         help=t("Supprimer ou corriger n'importe quelle opération du portefeuille")):
-            st.session_state["edition_operations"] = not edition
-            st.rerun()
-
-        gauche, droite = st.columns(2)
-        presents = [ty for ty in TYPES_AFFICHES if ty in set(transactions["type"]) or ty in ("ACHAT", "VENTE", "DIVIDENDE")]
-        choix_types = gauche.multiselect(t("Type"), presents, default=presents, format_func=td)
-        choix_titres = droite.multiselect(t("Titres"), sorted(transactions["nom"].unique()),
-                                          placeholder=t("Tous les titres"))
-        if edition:
+    edition = st.session_state.get("edition_operations", False) and modifiable
+    if edition:
+        with cadre("modifier_operations"):
+            tete, bouton = st.columns([3, 1], vertical_alignment="center")
+            with tete:
+                html(ui.titre_section(t("Modifier les opérations"), t("Supprimer ou corriger n'importe quelle opération du portefeuille")))
+            bouton.button(t("Terminer"), width="stretch", key="bouton_edition_operations", on_click=_basculer_edition)
+            types = set(transactions["type"]) | set(mouvements.lire(contenu)["type"])       # les cours saisis se corrigent aussi ici
+            gauche, droite = st.columns(2)
+            presents = [ty for ty in TYPES_AFFICHES if ty in types]
+            choix_types = gauche.multiselect(t("Type"), presents, format_func=td, placeholder=t("Tous les types")) or presents
+            choix_titres = droite.multiselect(t("Titres"), sorted(transactions["nom"].unique()), placeholder=t("Tous les titres"))
             _edition(contenu, cible, session_compte, transactions, choix_types, choix_titres)
-        else:
-            _consultation(transactions, choix_types, choix_titres)
-            if cible.get("type") != "consolide":
-                _bouton_annuler(cible, session_compte)
-            _journal(cible, session_compte)
+        return
+    composants.operations(transactions, montant_total(transactions))
+    if modifiable:
+        _bouton_annuler(cible, session_compte)
+    _journal(cible, session_compte)
 
 
-# ----------------------------------------------------------------------
-# Consultation (tableau converti en euros)
-# ----------------------------------------------------------------------
-def _consultation(transactions, choix_types, choix_titres):
-    filtre = transactions["type"].isin(choix_types)
-    if choix_titres:
-        filtre &= transactions["nom"].isin(choix_titres)
-    # Période et recherche (revue du 23/11/2026)
-    dates = pd.to_datetime(transactions["date"])
-    a, b = st.columns([2, 3])
-    periode = a.date_input(t("Période"), value=(dates.min().date(), dates.max().date()),
-                           min_value=dates.min().date(), max_value=dates.max().date(), format="DD/MM/YYYY",
-                           key="periode_transactions")
-    recherche = b.text_input(t("Rechercher"), placeholder=t("Nom, ticker ou montant…"), key="recherche_transactions")
-    if isinstance(periode, (tuple, list)) and len(periode) == 2:
-        filtre &= (dates >= pd.Timestamp(periode[0])) & (dates <= pd.Timestamp(periode[1]))
-    if recherche and recherche.strip():
-        mot = recherche.strip().lower()
-        # concaténation élément par élément (pandas 3 + pyarrow : pas de « + » entre colonnes de texte)
-        texte = pd.Series([f"{n} {tk} {p}".lower() for n, tk, p in
-                           zip(transactions["nom"], transactions["ticker"], transactions["prix"])],
-                          index=transactions.index)
-        filtre &= texte.str.contains(mot, regex=False)
-    selection = transactions[filtre].sort_values("date", ascending=False)
-    selection = selection.assign(montant_total=montant_total(selection))
-    colonnes = [c for c in ["date", "type", "ticker", "nom", "quantite", "prix", "frais", "montant_total", "devise",
-                            "prix_devise", "taux_change"] if c in selection.columns]
-    selection = selection[colonnes + [c for c in selection.columns if c not in colonnes]]
-    st.caption(t("{n} opération(s) affichée(s) sur {total}", n=len(selection), total=len(transactions)))
-    st.dataframe(
-        selection.assign(type=selection["type"].map(td)), hide_index=True, width="stretch",
-        column_config={
-            "date": st.column_config.DateColumn("Date", format="DD MMM YYYY" if langues.anglais() else "DD/MM/YYYY"),
-            "type": st.column_config.TextColumn(t("Type")),
-            "ticker": st.column_config.TextColumn("Ticker"),
-            "nom": st.column_config.TextColumn(t("Titre")),
-            "quantite": st.column_config.NumberColumn(t("Quantité"), format=langues.nombre_colonne("%g")),
-            "prix": st.column_config.NumberColumn(t("Prix unitaire (€)"), format=langues.eur_colonne("%.2f"),
-                                                  help=t("Prix d'un titre ; pour un dividende, un versement, un "
-                                                         "retrait ou des frais : le montant de l'opération")),
-            "frais": st.column_config.NumberColumn(t("Frais"), format=langues.eur_colonne("%.2f")),
-            "montant_total": st.column_config.NumberColumn(
-                t("Montant total (€)"), format=langues.eur_colonne("%+.2f"),
-                help=t('Achat : −(quantité × prix + frais) ; vente : quantité × prix − frais ; dividende : net reçu ; versement + ; retrait et frais −')),
-            "devise": st.column_config.TextColumn(t("Devise")),
-            "prix_devise": st.column_config.NumberColumn(t("Prix en devise"), format=langues.nombre_colonne("%.2f"),
-                                                         help=t("Prix saisi, avant conversion en euros")),
-            "taux_change": st.column_config.NumberColumn(t("Taux de change"), format=langues.nombre_colonne("%.4f"),
-                                                         help=t("1 € en devise, le jour de l'opération (taux "
-                                                                "utilisé pour la conversion en euros)")),
-        },
-    )
-    # Le fichier téléchargé garde le format d'origine (types ACHAT / VENTE / DIVIDENDE)
-    st.download_button(
-        t("Télécharger la sélection (CSV)"), data=selection.to_csv(index=False).encode("utf-8"),
-        file_name="transactions_selection.csv", mime="text/csv",
-    )
+def bouton_modifier():
+    """Dans l'en-tête de la page (app.py), tant qu'on ne modifie pas déjà."""
+    if not st.session_state.get("edition_operations", False):
+        st.button(t("Modifier les opérations"), key="bouton_edition_operations", icon=":material/edit:", on_click=_basculer_edition,
+                  help=t("Supprimer ou corriger n'importe quelle opération du portefeuille"))
+
+
+def _basculer_edition():
+    st.session_state["edition_operations"] = not st.session_state.get("edition_operations", False)
 
 
 # ----------------------------------------------------------------------
@@ -168,23 +112,21 @@ def _edition(contenu, cible, session_compte, transactions, choix_types, choix_ti
     tableau = vue.assign(supprimer=False, devise=["EUR" if tk == "ESPECES" else devise_par_suffixe(tk) for tk in vue["ticker"]],
                          type_affiche=vue["type"].map(td))
     tableau = tableau[["supprimer", "date", "type_affiche", "ticker", "nom", "quantite", "prix", "devise", "frais"]]
-    edite = st.data_editor(
-        tableau, key=f"editeur_operations_{cible.get('id') or cible.get('origine')}", hide_index=True,
-        width="stretch", num_rows="fixed",
+    edite = tableau_a_remplir(
+        tableau, ["quantite", "prix", "frais"], key=f"editeur_operations_{cible.get('id') or cible.get('origine')}",
         disabled=["type_affiche", "ticker", "nom", "devise"],
         column_config={
-            "supprimer": st.column_config.CheckboxColumn(t("Supprimer"), default=False, width="small"),
-            "date": st.column_config.DateColumn("Date", format="DD MMM YYYY" if langues.anglais() else "DD/MM/YYYY"),
-            "type_affiche": st.column_config.TextColumn(t("Type")),
-            "ticker": st.column_config.TextColumn("Ticker"),
-            "nom": st.column_config.TextColumn(t("Titre")),
-            "quantite": st.column_config.NumberColumn(t("Quantité"), min_value=0.0, format="%g"),
-            "prix": st.column_config.NumberColumn(t("Prix (devise de cotation)"), min_value=0.0, format="%.4g"),
-            "devise": st.column_config.TextColumn(t("Devise")),
-            "frais": st.column_config.NumberColumn(t("Frais"), min_value=0.0, format="%.2f"),
+            "supprimer": st.column_config.CheckboxColumn(t("Supprimer"), default=False, width=112),
+            "date": st.column_config.DateColumn("Date", format="DD MMM YYYY" if langues.anglais() else "DD/MM/YYYY", width=100),
+            "type_affiche": st.column_config.TextColumn(t("Type"), width=100),
+            "ticker": st.column_config.TextColumn("Ticker", width=85),
+            "nom": st.column_config.TextColumn(t("Titre"), width=140),
+            "quantite": colonne_nombre(t("Quantité"), width=95),
+            "prix": colonne_nombre(t("Prix"), width=90, help=t("Dans la devise de cotation du titre")),
+            "devise": st.column_config.TextColumn(t("Devise"), width=70),
+            "frais": colonne_nombre(t("Frais"), width=80),
         },
     )
-    edite = pd.DataFrame(edite).set_axis(tableau.index)
     nouveau, supprimees, corrections = mouvements.appliquer_modifications(source, edite)
     nb_corrigees = len({c["ligne"] for c in corrections})
     if supprimees.empty and not corrections:
@@ -193,7 +135,7 @@ def _edition(contenu, cible, session_compte, transactions, choix_types, choix_ti
         return
 
     # Récapitulatif
-    html(ui.titre_section(t("Récapitulatif"), t("{s} suppression(s) · {c} correction(s)", s=len(supprimees),
+    html(ui.titre_section(t("Récapitulatif"), t("{s} suppression(s), {c} correction(s)", s=len(supprimees),
                                                     c=nb_corrigees)))
     lignes = []
     for _, l in supprimees.iterrows():
@@ -201,7 +143,7 @@ def _edition(contenu, cible, session_compte, transactions, choix_types, choix_ti
     libelles = {"date": t("date"), "quantite": t("quantité"), "prix": t("prix"), "frais": t("frais")}
     for c in corrections:
         l = source.loc[c["ligne"]]
-        lignes.append([t("Corrigée"), _decrire(l) + " · " + t("{champ} : {avant} → {apres}", champ=libelles[c["champ"]],
+        lignes.append([t("Corrigée"), _decrire(l) + ", " + t("{champ} : {avant} → {apres}", champ=libelles[c["champ"]],
                                                              avant=_valeur(c["avant"]), apres=_valeur(c["apres"]))])
     from html import escape
     from .lecture import tableau_html
@@ -220,7 +162,7 @@ def _edition(contenu, cible, session_compte, transactions, choix_types, choix_ti
     probleme = mouvements.controler_solde(nouveau, info, taux)
     if probleme is not None and mouvements.controler_solde(source, info, taux) is None:
         st.error(message_solde_insuffisant(probleme) + " " + t("Annulez cette modification ou indiquez d'abord le "
-                                                               "solde disponible avec le crayon ✏️ « Solde espèces »."))
+                                                               "solde disponible avec le crayon de la case « Solde espèces »."))
         bloquantes = bloquantes + [{"message": "solde"}]
     disparus = mouvements.titres_disparus(source, nouveau)
     if disparus and not bloquantes:
@@ -243,14 +185,14 @@ def _edition(contenu, cible, session_compte, transactions, choix_types, choix_ti
 
 def _decrire(ligne):
     date = pd.Timestamp(ligne["date"]).strftime("%d/%m/%Y")
-    return f"{date} · {td(ligne['type'])} · {ligne['quantite']:g} {ligne['nom'] or ligne['ticker']}"
+    combien = ui.nombre_lisible(ligne["quantite"]) + " " if ligne["quantite"] else ""
+    return f"{date}, {td(ligne['type'])}, {combien}{ligne['nom'] or ligne['ticker']}"
 
 
 def _valeur(v):
     if isinstance(v, pd.Timestamp):
         return v.strftime("%d/%m/%Y")
-    texte = f"{float(v):g}"
-    return texte if langues.anglais() else texte.replace(".", ",")
+    return ui.nombre_lisible(float(v))
 
 
 def _enregistrer(nouveau, contenu_actuel, cible, session_compte, nb_supprimees, nb_corrigees):
@@ -285,10 +227,7 @@ def _journal(cible, session_compte):
     if not lignes:
         return
     with st.expander(t("Journal des modifications ({n})", n=len(lignes)), icon=":material/history:"):
-        st.dataframe(pd.DataFrame([{
-            t("Date"): j["date"], t("Modification"): t(ACTIONS_JOURNAL.get(j["action"], j["action"]), n=j["n"],
-                                                     operations=j["operations"]),
-            t("Opérations après"): j["operations"]} for j in lignes]), hide_index=True, width="stretch")
+        html(ui.tableau([t("Date"), t("Modification"), t("Opérations après")], [(moment(j["date"]), t(ACTIONS_JOURNAL.get(j["action"], j["action"]), n=j["n"], operations=j["operations"]), j["operations"]) for j in lignes], textes=2))
         st.caption(t("« Annuler la dernière modification » peut être répété : jusqu'à {n} versions précédentes "
                      "sont gardées (chiffrées).", n=comptes.VERSIONS_MAX))
 
@@ -299,7 +238,7 @@ def _bouton_annuler(cible, session_compte):
         fiche = next((p for p in session_compte.lister() if p["id"] == cible["id"]), None)
         if fiche and fiche.get("precedente"):
             if st.button(t("Annuler la dernière modification"), key="annuler_modif_transactions",
-                         help=t("Revenir à la version du {date}", date=fiche["precedente"].get("maj", ""))):
+                         help=t("Revenir à la version du {date}", date=moment(fiche["precedente"].get("maj", "")))):
                 session_compte.annuler_derniere_modification(cible["id"])
                 st.session_state["edition_operations"] = False
                 st.rerun()
@@ -321,36 +260,13 @@ def _bouton_annuler(cible, session_compte):
 # ----------------------------------------------------------------------
 def effet_change(tableau, positions):
     """Plus-value latente des titres en devise, séparée en effet marché et effet change."""
-    from .interface import euros
     lignes = tableau.join(positions[["nom"]]).reset_index()
     total_change, total_marche = lignes["effet_change"].sum(), lignes["effet_marche"].sum()
-    with st.container(border=True):
-        html(ui.titre_section(
-            t("Effet marché et effet change"),
-            t('Titres cotés hors zone euro. Effet change total {change}, effet marché {marche}',
-              change=euros(total_change, signe=True), marche=euros(total_marche, signe=True))))
-        st.dataframe(
-            lignes[["ticker", "nom", "devise", "taux_achat", "taux_actuel", "effet_marche", "effet_change",
-                    "pv_latente"]],
-            hide_index=True, width="stretch",
-            column_config={
-                "ticker": st.column_config.TextColumn("Ticker", width="small"),
-                "nom": st.column_config.TextColumn(t("Titre")),
-                "devise": st.column_config.TextColumn(t("Devise"), width="small"),
-                "taux_achat": st.column_config.NumberColumn(
-                    t("Taux à l'achat"), format=langues.nombre_colonne("%.4f"),
-                    help=t("1 € en devise : taux moyen des achats encore détenus")),
-                "taux_actuel": st.column_config.NumberColumn(t("Taux actuel"), format=langues.nombre_colonne("%.4f"),
-                                                             help=t("1 € en devise aujourd'hui")),
-                "effet_marche": st.column_config.NumberColumn(
-                    t("Effet marché"), format=langues.eur_colonne("%+.0f"),
-                    help=t("Gain du titre dans sa devise, compté au taux d'achat (frais d'achat déduits)")),
-                "effet_change": st.column_config.NumberColumn(
-                    t("Effet change"), format=langues.eur_colonne("%+.0f"),
-                    help=t("Gain ou perte dû à la variation de la devise depuis l'achat")),
-                "pv_latente": st.column_config.NumberColumn(t("+/- value"), format=langues.eur_colonne("%+.0f")),
-            },
-        )
+    with st.expander(t("Titres en devise : effet du change {change}, effet des marchés {marche}", change=euros(total_change, signe=True),
+                       marche=euros(total_marche, signe=True)), icon=":material/currency_exchange:"):
+        html(ui.tableau([t("Titre"), t("Devise"), t("Taux à l'achat"), t("Taux actuel"), t("Effet marché"), t("Effet change"), t("+/- value")],
+                        [(x["nom"], x["devise"], nombre(x["taux_achat"], 4), nombre(x["taux_actuel"], 4), euros(x["effet_marche"], signe=True), euros(x["effet_change"], signe=True), euros(x["pv_latente"], signe=True))
+                         for _, x in lignes.sort_values("pv_latente", ascending=False).iterrows()], textes=2, teintes=(4, 5, 6), haut=True))
         st.caption(t("Effet change = quantité × cours en devise × (1 / taux actuel − 1 / taux à l'achat). "
                      "Une devise qui baisse face à l'euro (taux qui monte) donne un effet change négatif."))
 
@@ -381,13 +297,13 @@ def proposer_divisions(divisions, contenu, cible, session_compte):
     for d in divisions:
         par_titre.setdefault(d["ticker"], []).append(d)
     for ticker, liste in par_titre.items():
-        with st.container(border=True):
+        with cadre("division", ticker):
             html(ui.titre_section(t("Division ou regroupement d'actions détecté"), f"{liste[0]['nom']} ({ticker})"))
             for d in liste:
                 parite = (t("1 ancienne → {n} nouvelles", n=f"{d['facteur']:g}") if d["facteur"] > 1
                           else t("{n} anciennes → 1 nouvelle", n=f"{1 / d['facteur']:g}"))
                 if d.get("deduite"):
-                    st.write(t("{nature} constaté d'après les cours (date exacte inconnue) : {parite} — {n} opération(s) "
+                    st.write(t("{nature} constaté d'après les cours (date exacte inconnue) : {parite}, {n} opération(s) "
                                "à convertir, jusqu'au {date}.",
                                nature=t("Division") if d["facteur"] > 1 else t("Regroupement"), parite=parite,
                                n=d["operations"], date=(d["date"] - pd.Timedelta(days=1)).strftime("%d/%m/%Y")))
@@ -416,16 +332,16 @@ def alertes_titres(alertes):
     lignes = []
     for a in alertes:
         if a["type"] == "pru_nul":
-            lignes.append(t("{nom} ({ticker}) : {q:g} titre(s) détenu(s) sans prix d'achat (PRU de 0) — toute sa "
-                            "valeur compte comme plus-value.", nom=a["nom"], ticker=a["ticker"], q=a["quantite"]))
+            lignes.append(t("{nom} ({ticker}) : {q} titre(s) détenu(s) sans prix d'achat (PRU de 0) : toute sa "
+                            "valeur compte comme plus-value.", nom=a["nom"], ticker=a["ticker"], q=ui.nombre_lisible(a["quantite"])))
         elif a["type"] == "vente_sans_achat":
-            lignes.append(t("{nom} ({ticker}) : vente de {q:g} titre(s) le {date} sans achat enregistré — comptés "
-                            "reçus à un prix de revient nul.", nom=a["nom"], ticker=a["ticker"], q=a["quantite"],
+            lignes.append(t("{nom} ({ticker}) : vente de {q} titre(s) le {date} sans achat enregistré, comptés "
+                            "reçus à un prix de revient nul.", nom=a["nom"], ticker=a["ticker"], q=ui.nombre_lisible(a["quantite"]),
                             date=a["date"].strftime("%d/%m/%Y")))
     html(ui.note(t("Titres reçus sans prix d'achat (scission, attribution gratuite ?)") + " : " + " ".join(lignes)
                  + " " + t("Pour un calcul juste, répartissez le prix de revient de la société d'origine entre les "
                            "deux titres selon la clé publiée par l'émetteur, avec « Modifier les opérations » dans "
-                           "l'onglet « Transactions »."), attention=True))
+                           "la page « Transactions »."), attention=True))
 
 
 def cours_corriges(notes):
@@ -453,7 +369,7 @@ def valeurs_incoherentes(lignes):
         html(ui.note(t("{nom} ({ticker}) vaut {multiple:.0f} fois son prix de revient ({valeur} € pour {investi} € "
                        "investis). C'est presque toujours un regroupement ou une division d'actions non appliqué, "
                        "pas une vraie hausse : vérifiez la quantité détenue (avis d'opération sur titres de votre "
-                       "courtier) et corrigez-la avec « Modifier les opérations » dans l'onglet « Transactions ».",
+                       "courtier) et corrigez-la avec « Modifier les opérations » dans la page « Transactions ».",
                        nom=v["nom"], ticker=v["ticker"], multiple=v["multiple"],
                        valeur=f"{v['valeur']:,.0f}".replace(",", " "),
                        investi=f"{v['investi']:,.0f}".replace(",", " ")), attention=True))
@@ -464,11 +380,11 @@ def valeurs_incoherentes(lignes):
 # Crayon du solde espèces (point de départ saisi à la main)
 # ----------------------------------------------------------------------
 def crayon_solde(res, contenu, cible, session_compte):
-    """Petit bouton ✏️ « Solde espèces » sous les chiffres clés : saisir le solde disponible à une date.
+    """Le crayon de la case « Solde espèces » : saisir le solde disponible à une date.
     Il est enregistré dans le fichier du portefeuille (ligne SOLDE) ; les opérations postérieures le font
     ensuite varier automatiquement. « Revenir au calcul automatique » retire la saisie."""
     saisi = res.get("solde_saisi")
-    with st.container(key="crayon_solde"), st.popover(t("Modifier"), icon=":material/edit:", type="tertiary",
+    with st.container(key="crayon_solde"), st.popover(t("Modifier"), icon=":material/edit:",
                                                        help=t("Indiquer vous-même le solde disponible sur le compte")):
         st.caption(t("Recopiez le solde disponible de votre relevé. Les achats, ventes, versements, retraits, "
                      "dividendes et frais POSTÉRIEURS à cette date le feront varier automatiquement."))
@@ -501,10 +417,36 @@ def message_solde_insuffisant(probleme):
 
 
 # ----------------------------------------------------------------------
+# Titres sans cotation (société non cotée, SCPI, code inconnu de Yahoo Finance)
+# ----------------------------------------------------------------------
+def titres_sans_cotation(res, contenu, cible, session_compte):
+    """Titres sans cours de bourse : le prix auquel ils comptent, depuis quand, et de quoi le mettre à jour."""
+    suivis = res.get("sans_cotation") or {}
+    if not suivis:
+        return
+    with cadre("sans_cotation"):
+        html(ui.titre_section(t("Titres sans cotation ({n})", n=len(suivis)),
+                              t("Aucun cours de bourse trouvé : ils comptent au dernier prix connu, que vous pouvez mettre à jour")))
+        for ticker, (date, cours, saisi) in suivis.items():
+            nom, devise = res["positions"].loc[ticker, "nom"], devise_par_suffixe(ticker)
+            gauche, droite = st.columns([3, 1], vertical_alignment="center")
+            gauche.markdown(t("**{nom}** compte à {cours} {devise}, {origine} du {date}", nom=nom, cours=ui.nombre_lisible(cours, 4), devise=devise,
+                              origine=t("cours saisi") if saisi else t("prix de l'opération"), date=pd.Timestamp(date).strftime("%d/%m/%Y")))
+            if cible.get("type") == "consolide":
+                continue
+            with droite.popover(t("Mettre à jour le cours"), icon=":material/edit:"), st.form(f"cours_saisi_{ticker}", border=False):
+                nouveau = st.number_input(t("Cours d'un titre ({devise})", devise=devise), min_value=0.0001, value=float(cours), format="%.4f")
+                jour = st.date_input(t("à la date du"), value=pd.Timestamp.today(), max_value=pd.Timestamp.today(), format="DD/MM/YYYY")
+                if st.form_submit_button(t("Enregistrer le cours"), type="primary"):
+                    _sauver(mouvements.avec_cours_saisi(contenu, ticker, nom, nouveau, jour), contenu, cible, session_compte,
+                            t("Cours de {titre} enregistré.", titre=nom))
+
+
+# ----------------------------------------------------------------------
 # Titres à vérifier (mal reconnus) : correction au crayon
 # ----------------------------------------------------------------------
 def titres_a_verifier(positions, contenu, cible, session_compte):
-    """Encadré « Titres à vérifier » de l'onglet Positions : chaque titre mal reconnu (code ISIN, nom
+    """Encadré « Titres à vérifier » de la page Positions : chaque titre mal reconnu (code ISIN, nom
     inconnu, région d'ETF à préciser) avec un crayon pour indiquer son nom, son ticker Yahoo et, pour un
     ETF, l'indice suivi. Le nom et le ticker sont corrigés dans le fichier du portefeuille ; l'indice et le
     nom sont retenus sur cet ordinateur pour les imports suivants (base_titres.corriger)."""
@@ -512,24 +454,29 @@ def titres_a_verifier(positions, contenu, cible, session_compte):
     lignes = classement.titres_a_verifier(positions)
     if not lignes:
         return
-    with st.container(border=True):
+    pays = [""] + sorted(composition_etf.PAYS)
+    with cadre("a_verifier"):
         html(ui.titre_section(t("Titres à vérifier ({n})", n=len(lignes)),
                               t("Mal reconnus : la région, le nom ou la diversification peuvent être faux")))
         indices = [""] + sorted(composition_etf.PAYS_PAR_INDICE)
         for ticker, nom, raison in lignes:
             gauche, droite = st.columns([4, 1], vertical_alignment="center")
-            gauche.markdown(f"**{nom}** · `{ticker}` — {t(raison)}")
+            gauche.markdown(f"**{nom}** :gray[{ticker}]  \n:small[{t(raison)}]")
             with droite.popover(t("Corriger"), icon=":material/edit:"):
                 with st.form(f"corriger_{ticker}", border=False):
                     nouveau_nom = st.text_input(t("Nom du titre"), value="" if nom == ticker else nom)
                     nouveau_ticker = st.text_input(t("Ticker Yahoo Finance (facultatif)"), value=ticker,
                                                    help=t("Ex. ESE.PA, CACC.PA, AAPL : le code du titre sur Yahoo "
                                                           "Finance (finance.yahoo.com)"))
-                    indice = st.selectbox(t("Indice suivi (ETF)"), indices, format_func=lambda i: i or t("— (action, "
-                                          "ou inconnu)"), help=t("Il donne la région et la composition de l'ETF"))
+                    a, b = st.columns(2)
+                    choix_pays = a.selectbox(t("Pays"), pays, format_func=lambda p: td(p) or t("Non précisé"), key=f"corriger_pays_{ticker}")
+                    secteur = b.selectbox(t("Secteur"), [""] + classement.SECTEURS_PROJET, format_func=lambda x: td(x) or t("Non précisé"),
+                                          key=f"corriger_secteur_{ticker}")
+                    indice = st.selectbox(t("Indice suivi, pour un ETF"), indices, format_func=lambda i: i or t("Non précisé"),
+                                          help=t("Il donne la région et la composition de l'ETF"))
                     if st.form_submit_button(t("Enregistrer"), type="primary"):
                         nouveau_ticker = (nouveau_ticker or ticker).strip().upper()
-                        base_titres.corriger(nouveau_ticker, nouveau_nom.strip(), indice)
+                        base_titres.corriger(nouveau_ticker, nouveau_nom.strip(), indice, choix_pays, secteur)
                         if nouveau_ticker != ticker:
                             base_titres.memoriser(ticker, nouveau_ticker, nouveau_nom.strip(), source="correction")
                         tableau = mouvements.lire(contenu)

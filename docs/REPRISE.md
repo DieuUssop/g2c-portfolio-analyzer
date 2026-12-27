@@ -23,7 +23,7 @@ python -m streamlit run app.py                     # ouvre l'application
 python -m pytest                                   # vérifie que tout fonctionne
 ```
 
-Si `python -m pytest` affiche « 391 passed » (ou plus), l'installation est bonne.
+Si `python -m pytest` affiche « 536 passed » (ou plus), l'installation est bonne.
 
 ## 2. Travailler avec Claude
 
@@ -46,14 +46,14 @@ Le projet a été développé avec l'aide de Claude. Pour continuer de la même 
 
 ```
 fichier de l'utilisateur (PDF, CSV, Excel, photo)
-  └─ src/import_fichier.py  (+ lecture_pdf.py, ocr.py, images.py, releves_courtiers.py)
+  └─ src/import_fichier.py  (+ lecteur_avis.py, lecture_pdf.py, ocr.py, images.py, releves_courtiers.py)
        └─ tableau de transactions : date, ticker, sens, quantité, prix, frais, devise
             └─ src/analyse.py : analyse_complete()
                  ├─ market_data.py / sources_secours.py : cours
                  ├─ portfolio.py : positions, valeur quotidienne
-                 ├─ metrics.py, optimisation.py, simulation.py, fiscalite.py…
-                 └─ classement.py / composition_etf.py : pays, secteurs, ETF
-                      └─ affichage : app.py + src/vues_*.py   |   rapport PDF : src/rapport.py
+                 ├─ gain.py, metrics.py, expositions.py, diversification.py, stress.py…
+                 └─ classement.py, composition_etf.py, annuaire.py : pays, secteurs, ETF
+                      └─ affichage : app.py + src/navigation.py + src/vues_*.py   |   rapport PDF : src/rapport.py
 ```
 
 Les guides de `docs/` (GUIDE_ETAPE_1 à 10, GUIDE_IMPORT, GUIDE_EXPOSITIONS…) expliquent la
@@ -82,8 +82,8 @@ de vue de l'utilisateur, avec les formules (chapitre 9).
 - `src/signalement.py` : `CONTACT` = adresse e-mail qui reçoit les diagnostics « Signaler un
   problème » (aujourd'hui celle de l'équipe 2026-2027).
 - Noms des auteurs : README, `src/rapport.py` (`AUTEURS`), fiche de présentation du manuel.
-- `src/fiscalite.py` : taux d'imposition à vérifier chaque 1er janvier (loi de financement de la
-  sécurité sociale, loi de finances) ; l'application avertit si la version a plus d'un an.
+- `src/livret_a.py` : taux du Livret A à compléter à chaque changement (1er février, 1er août).
+- `python construire_annuaire.py` : refait l'annuaire mondial des titres (une ou deux fois par an).
 - `src/composition_etf.py` : compositions des indices à rafraîchir de temps en temps (fiches
   gratuites MSCI, S&P, FTSE, Stoxx).
 

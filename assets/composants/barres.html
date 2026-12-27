@@ -1,0 +1,66 @@
+<style>
+.trace { height: var(--hauteur, 260px); cursor: default; }
+.barre { transition: opacity 150ms var(--courbe); }
+.estompe .barre:not(.vue) { opacity: 0.3; }
+.fond { fill: transparent; } .fond.vue { fill: var(--fond-survol); }
+.trace text.vue { fill: var(--texte); }
+@media (max-width: 620px) { .trace { height: 220px; } }
+</style>
+<section class="bloc">
+  <div class="haut"><div class="quand"></div></div>
+  <div class="legende"></div>
+  <div class="trace" tabindex="0" role="img"><svg></svg></div>
+</section>
+<script>
+/* Barres groupées : une catégorie se lit en entier en la survolant (ou avec les flèches), dans la légende. */
+const T = D.textes, boite = $(".trace"), dessin = $(".trace svg"), NC = D.categories.length;
+if (D.hauteur) boite.style.setProperty("--hauteur", D.hauteur + "px");
+boite.setAttribute("aria-label", T.description);
+const cases = D.series.map(s => caseLegende($(".legende"), s, "zone", null));
+let vise = null, formes = [];
+function lire(n) {
+    vise = n; const k = n ?? D.repos;
+    $(".quand").textContent = D.noms?.[k] || D.categories[k];
+    D.series.forEach((s, i) => {
+        const [, valeur, ecart] = cases[i].children, v = s.valeurs[k], reference = D.series[0].valeurs[k];
+        valeur.textContent = v === null ? "—" : ECRIRE[D.genre](v);
+        if (D.signe) valeur.className = v === null ? "" : sens(v);
+        if (i && s.ecart && v !== null && reference !== null) { const e = reference - v; ecart.textContent = (e >= 0 ? T.plus : T.moins).replace("{ecart}", D.genre === "eur" ? euros(Math.abs(e)) : format(Math.abs(e) * 100, 1) + "\u00a0" + T.points); ecart.className = sens(e); }
+        else ecart.textContent = s.detail || "";
+    });
+    boite.classList.toggle("estompe", n !== null);
+    formes.forEach((f, i) => f.forEach(e => e.classList.toggle("vue", i === n)));
+}
+function dessiner() {
+    const L = boite.clientWidth, H = boite.clientHeight, droite = 58, sol = H - 24, l = (L - droite) / NC;
+    let [bas, haut] = etendue(D.series.map(s => s.valeurs)); bas = Math.min(0, bas); haut = Math.max(0, haut);
+    const marge = (haut - bas || 1) * 0.06; if (bas < 0) bas -= marge; if (haut > 0) haut += marge;
+    const y = v => 8 + (haut - v) / (haut - bas || 1) * (sol - 8), p = pas(haut - bas), serre = Math.ceil(46 / l);
+    dessin.replaceChildren(); formes = D.categories.map(() => []);
+    for (let v = Math.ceil(bas / p - 1e-9) * p; v <= haut + p * 1e-6; v += p) {
+        const e = svg("text", { x: L, y: y(v) + 4, "text-anchor": "end" }); e.textContent = AXE[D.genre](Math.abs(v) < p * 1e-6 ? 0 : v);
+        dessin.append(svg("line", { class: "regle", x1: 0, x2: L - droite, y1: y(v), y2: y(v) }), e);
+    }
+    const motif = svg("pattern", { id: "hachures", width: 6, height: 6, patternTransform: "rotate(45)", patternUnits: "userSpaceOnUse" });
+    motif.append(svg("rect", { width: 6, height: 6, fill: D.series[0].couleur, "fill-opacity": 0.22 }), svg("rect", { width: 2, height: 6, fill: D.series[0].couleur, "fill-opacity": 0.75 })); dessin.append(motif);
+    D.categories.forEach((nom, k) => {
+        const fond = svg("rect", { class: "fond", x: k * l, y: 0, width: l, height: sol, rx: 6 }), nb = D.series.length, large = Math.min(26, (l - Math.min(10, l * 0.3)) / nb - 2), x0 = (k + 0.5) * l - (large * nb + 2 * (nb - 1)) / 2;
+        dessin.append(fond); formes[k].push(fond);
+        D.series.forEach((s, i) => {
+            const v = s.valeurs[k]; if (v === null) return;
+            const a = y(Math.max(v, 0)), b = y(Math.min(v, 0)), h = Math.max(b - a, 1), r = Math.min(4, large / 2, h), x = x0 + i * (large + 2);
+            const d = v >= 0 ? `M${x} ${b}V${a + r}q0 ${-r} ${r} ${-r}h${large - 2 * r}q${r} 0 ${r} ${r}V${b}Z` : `M${x} ${a}V${b - r}q0 ${r} ${r} ${r}h${large - 2 * r}q${r} 0 ${r} ${-r}V${a}Z`;       // arrondi du côté de la valeur
+            const f = svg("path", { class: "barre", d, fill: D.estimation === k ? "url(#hachures)" : s.couleur }); dessin.append(f); formes[k].push(f);
+        });
+        if (k % serre === 0 || k === NC - 1 && k % serre > serre / 2) { const e = svg("text", { x: (k + 0.5) * l, y: H - 4, "text-anchor": "middle" }); e.textContent = nom; dessin.append(e); formes[k].push(e);
+            for (let n = nom.length - 1; n > 1 && e.getComputedTextLength() > l * serre - 6; n--) e.textContent = nom.slice(0, n).trimEnd() + "…"; }
+    });
+    if (bas < 0) dessin.append(svg("line", { x1: 0, x2: L - droite, y1: y(0), y2: y(0), stroke: "var(--bordure-forte)" }));
+    lire(vise);
+}
+const sous = e => Math.max(0, Math.min(NC - 1, Math.floor((e.clientX - boite.getBoundingClientRect().left) / (boite.clientWidth - 58) * NC)));
+boite.addEventListener("pointermove", e => { const n = sous(e); if (n !== vise) lire(n); });
+boite.addEventListener("pointerleave", () => lire(null)); boite.addEventListener("blur", () => lire(null));
+boite.addEventListener("keydown", e => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) { e.preventDefault(); lire(Math.max(0, Math.min(NC - 1, (vise ?? NC - 1) + s))); } else if (e.key === "Escape") lire(null); });
+new ResizeObserver(dessiner).observe(boite); dessiner(); dessin.classList.add("entree");
+</script>

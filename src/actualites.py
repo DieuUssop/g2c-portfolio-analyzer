@@ -1,5 +1,5 @@
 """
-actualites.py — Actualités des sociétés suivies (onglet « Actualités », revue du 26/11/2026).
+actualites.py — Actualités des sociétés suivies (page « Actualités », revue du 26/11/2026).
 
 Sources gratuites, sans clé ni compte (règle 1 du projet) :
     - Yahoo Finance (yfinance) : titres d'articles, fiche de la société, prochains rendez-vous ;
@@ -46,6 +46,11 @@ def _date(valeur):
         return None
 
 
+def _adresse_web(lien):
+    """Un lien de presse est une adresse http(s) : tout autre contenu du flux est ignoré."""
+    return str(lien or "").lower().startswith(("https://", "http://"))
+
+
 def articles_yahoo(ticker, nouvelles):
     """Articles de Yahoo Finance pour un ticker. nouvelles : la liste renvoyée par yfinance.Ticker(t).news
     (deux formats selon la version de yfinance : ancien {title, publisher, link, providerPublishTime},
@@ -58,7 +63,7 @@ def articles_yahoo(ticker, nouvelles):
                 or c.get("link"))
         source = (c.get("provider") or {}).get("displayName") or c.get("publisher") or "Yahoo Finance"
         date = _date(c.get("pubDate") or c.get("displayTime") or c.get("providerPublishTime"))
-        if titre and lien:
+        if titre and _adresse_web(lien):
             sortie.append({"ticker": ticker, "titre": str(titre).strip(), "source": source, "lien": lien,
                            "date": date, "origine": "Yahoo Finance"})
     return sortie
@@ -83,7 +88,7 @@ def articles_google(ticker, texte_rss):
         if source and titre.endswith(" - " + source):
             titre = titre[: -len(source) - 3].strip()
         lien = (item.findtext("link") or "").strip()
-        if titre and lien:
+        if titre and _adresse_web(lien):
             sortie.append({"ticker": ticker, "titre": titre, "source": source or "Google Actualités", "lien": lien,
                            "date": _date(item.findtext("pubDate")), "origine": "Google Actualités"})
     return sortie
@@ -162,7 +167,7 @@ def fiche_societe(info):
         "nom": info.get("longName") or info.get("shortName") or "",
         "activite": info.get("longBusinessSummary") or "",
         "secteur": info.get("sector") or "", "industrie": info.get("industry") or "",
-        "pays": info.get("country") or "", "site": info.get("website") or "",
+        "pays": info.get("country") or "", "site": info.get("website") if _adresse_web(info.get("website")) else "",
         "capitalisation": _nombre(info.get("marketCap")), "devise": info.get("currency") or "",
         "per": _nombre(info.get("trailingPE")), "rendement": rendement,
         "variation_1an": _nombre(info.get("52WeekChange")),

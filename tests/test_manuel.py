@@ -14,17 +14,13 @@ import ast
 import csv
 from pathlib import Path
 
-from src import manuel
+from src import manuel, navigation
+from src.vues_analyses import ANALYSES
 from src.vues_manuel import CHIFFRES
 
 RACINE = Path(__file__).resolve().parent.parent
-ESPACES_ONGLETS = {
-    "Analyse du portefeuille": {"Vue d'ensemble", "Positions", "Performance", "Risque", "Expositions",
-                                "Allocation cible", "Actualités", "Optimisation", "Projection", "Transactions"},
-    "Conseil patrimonial": {"Fiscalité", "Stress tests"},
-    "Gestion d'actifs": {"Attribution de performance", "Budget de risque", "Backtest de stratégies"},
-    "Manuel et aide": set(),
-}
+PAGES = {p.titre for p in navigation.PAGES}
+VUES_DES_ANALYSES = {nom for nom, _ in ANALYSES.values()}
 
 
 def _fiches():
@@ -51,9 +47,9 @@ def test_manuel_bien_forme():
         assert len(f.questions) >= 5, f"{f.ident} : moins de 5 formulations de questions"
         assert f.texte.strip(), f"{f.ident} : fiche vide"
         if f.aller:
-            espace, onglet = manuel.destination(f)
-            assert espace in ESPACES_ONGLETS, f"{f.ident} : espace inconnu {espace}"
-            assert not onglet or onglet in ESPACES_ONGLETS[espace], f"{f.ident} : onglet inconnu {onglet}"
+            page, vue = manuel.destination(f)
+            assert page in PAGES, f"{f.ident} : page inconnue {page}"
+            assert not vue or (page == "Analyses avancées" and vue in VUES_DES_ANALYSES), f"{f.ident} : vue inconnue {vue}"
         for cle in f.chiffres:
             assert cle in CHIFFRES, f"{f.ident} : chiffre inconnu {cle}"
 

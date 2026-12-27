@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import config, indices
+from . import config, gain, indices
 from .devises import (convertir_cours, decomposer_change, convertir_prix_historiques, convertir_transactions,
                       detecter_devises, devises_etrangeres, ticker_change)
 from .market_data import obtenir_cours, obtenir_historique
@@ -117,6 +117,10 @@ def _avec_corrections(fiches):
         if c["indice_suivi"]:
             fiches.loc[ticker, "indice_suivi"] = c["indice_suivi"]
             fiches.loc[ticker, ["region", "pays"]] = float("nan")       # déduits de l'indice
+        if c["pays"]:
+            fiches.loc[ticker, "pays"], fiches.loc[ticker, "region"] = c["pays"], float("nan")      # région déduite du pays
+        if c["secteur"]:
+            fiches.loc[ticker, "secteur"] = c["secteur"]
     return fiches
 
 
@@ -183,6 +187,28 @@ def _noms_lisibles(portefeuille):
                                          zip(portefeuille.positions.index, portefeuille.positions["nom"])]
 
 
+def completer_sans_cotation(historique, transactions, cours_saisis):
+    """Ajoute à l'historique une série pour chaque titre sans aucun cours : le prix de chaque achat ou vente, puis le
+    cours saisi à la main, valable jusqu'au suivant. Renvoie (historique, {ticker: (date, cours, saisi ?)})."""
+    absents = [t for t in transactions["ticker"].unique() if t not in historique.columns or historique[t].dropna().empty]
+    suivis = {}
+    for ticker in absents:
+        echanges = transactions[(transactions["ticker"] == ticker) & transactions["type"].isin(["ACHAT", "VENTE"])]
+        saisis = cours_saisis[cours_saisis["ticker"] == ticker] if cours_saisis is not None else echanges.iloc[0:0]
+        points = pd.concat([echanges[["date", "prix"]], saisis[["date", "prix"]]]).sort_values("date", kind="stable")
+        points = points[points["prix"] > 0]
+        if points.empty:
+            continue
+        serie = points.groupby(points["date"].dt.normalize())["prix"].last()
+        calendrier = historique.index
+        if not len(calendrier) or calendrier[-1] < serie.index[-1]:
+            calendrier = calendrier.union(pd.bdate_range(serie.index[0], max(serie.index[-1], pd.Timestamp.today().normalize())))
+        historique = historique.reindex(calendrier.union(serie.index))
+        historique[ticker] = serie.reindex(historique.index).ffill()
+        suivis[ticker] = (serie.index[-1], float(serie.iloc[-1]), bool(len(saisis)))
+    return historique, suivis
+
+
 def analyse_complete(source_csv,
                      indice=config.INDICE_REFERENCE,
                      taux_sans_risque=config.TAUX_SANS_RISQUE,
@@ -195,7 +221,7 @@ def analyse_complete(source_csv,
     # Étape 1 : les transactions, telles que saisies (vérification du fichier)
     _etape(0.05, "Lecture des opérations")
     brut = Portfolio(source_csv)
-    especes = brut.especes                       # versements, retraits, frais de compte (pas des titres)
+    especes, cours_saisis = brut.especes, brut.cours_saisis      # versements, retraits, frais ; cours saisis à la main
     # Titres saisis par leur code ISIN (« FR0011550185 ») : remplacés par leur ticker Yahoo (« ESE.PA »), pour
     # que le nom, la région et l'indice suivi soient reconnus (quel que soit le chemin d'import)
     if brut.transactions["ticker"].astype(str).str.match(MOTIF_ISIN.pattern).any():
@@ -219,6 +245,8 @@ def analyse_complete(source_csv,
     # Étape 3 : historique des cours (titres + indice + taux de change, en un seul
     # téléchargement : le cache hors ligne contient ainsi tout le nécessaire)
     prix_hist_brut, source_hist = obtenir_historique(tous + tickers_change, brut.date_debut())
+    # Titres sans cotation (société non cotée, SCPI, code inconnu de Yahoo) : suivis au prix des avis ou au cours saisi
+    prix_hist_brut, sans_cours = completer_sans_cotation(prix_hist_brut, brut.transactions, cours_saisis)
     # Portefeuille très récent (achats d'hier ou du jour) : aucun cours de clôture depuis le premier
     # achat (Yahoo ne l'a pas encore publié, ou seul un cache plus ancien est disponible). On ajoute le
     # cours du moment comme dernier point de l'historique, au lieu d'arrêter l'analyse.
@@ -227,6 +255,7 @@ def analyse_complete(source_csv,
     recents = prix_hist_brut[prix_hist_brut.index >= debut]
     if recents.reindex(columns=[t for t in titres if t in recents.columns]).dropna(how="all").empty:
         cours_du_moment = obtenir_cours(tous + tickers_change)
+        cours_du_moment[0].update({t: v[1] for t, v in sans_cours.items()})
         jour = max(pd.Timestamp.today().normalize(), pd.Timestamp(debut).normalize())
         ligne = pd.DataFrame({c: [v] for c, v in cours_du_moment[0].items()}, index=[jour])
         prix_hist_brut = pd.concat([prix_hist_brut, ligne])
@@ -280,6 +309,7 @@ def analyse_complete(source_csv,
     prix, source_cours = obtenir_cours(portefeuille.tickers() + tickers_change) if cours_du_moment is None \
         else ({t: v for t, v in cours_du_moment[0].items() if t in portefeuille.tickers() + tickers_change},
               cours_du_moment[1])
+    prix.update({t: v[1] for t, v in sans_cours.items() if t in portefeuille.tickers()})
     taux_actuels = {d: prix.pop(t) for d, t in zip(etrangeres, tickers_change) if t in prix}
     if len(taux_actuels) < len(etrangeres):
         raise ValueError("Taux de change actuels introuvables.")
@@ -307,8 +337,9 @@ def analyse_complete(source_csv,
     positions["effet_marche"] = positions["pv_latente"] - positions["effet_change"]
     resume["effet_change"] = float(positions["effet_change"].sum())
 
-    # Étape 3 (suite) : historique du portefeuille, en euros
+    # Étape 3 (suite) : historique du portefeuille, en euros ; argent investi, déjà récupéré, rendement réel
     histo = portefeuille.historique(prix_hist)
+    resume.update({k: v for k, v in gain.bilan(histo, resume["valeur_actuelle"]).items() if k != "gain"})
 
     _etape(0.85, "Calcul des indicateurs de performance et de risque")
     # Étapes 4 et 5 : indicateurs
@@ -343,6 +374,7 @@ def analyse_complete(source_csv,
         "cours_corriges": cours_corriges,
         "jours_de_cotation": int(len(histo)),
         "operations_appliquees": operations_appliquees,
+        "sans_cotation": {t: v for t, v in sans_cours.items() if t in positions.index},
         "valeurs_incoherentes": valeurs_incoherentes(positions),
         "source_historique": source_hist,
     }

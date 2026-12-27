@@ -8,7 +8,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Achat-conservation** (*buy and hold*) : stratégie du backtest qui achète les titres une fois et n'y touche plus ; les poids dérivent avec les cours, les gagnants grossissent.
 
-**Actualiser les cours** : bouton en haut de la page, sous le bandeau, qui efface les résultats gardés en mémoire (une heure) et télécharge de nouveau les cours. Internet est nécessaire.
+**Actualiser les cours** : flèche ronde en haut à droite de la page, qui efface les résultats gardés en mémoire (une heure) et télécharge de nouveau les cours. Internet est nécessaire.
 
 **Alpha de Jensen** : performance annuelle qui ne s'explique pas par l'exposition au marché, selon le MEDAF. Positif, le choix des titres a créé de la valeur par rapport à l'indice.
 
@@ -20,7 +20,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Assistant d'import** : écran en quatre étapes qui permet d'indiquer comment lire un fichier : feuille et ligne des titres, colonnes, types d'opération et tickers, puis résultat.
 
-**Assurance-vie** : enveloppe fiscale comparée dans l'onglet Fiscalité : prélèvements sociaux de 17,2 %, impôt de 12,8 % avant 8 ans, puis de 7,5 % après un abattement annuel de 4 600 € (9 200 € pour un couple).
+**Assurance-vie** : enveloppe d'épargne française ; c'est l'un des types de compte que vous pouvez donner à un portefeuille.
 
 **Asymétrie** (*skewness*) : mesure de la dissymétrie des rendements quotidiens. Nulle pour une loi normale ; négative, les fortes baisses sont plus fréquentes ou plus violentes que les fortes hausses.
 
@@ -29,7 +29,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 ## Glossaire : B
 <!-- fiche: glossaire-b | questions: que veut dire base 100 ; c'est quoi la base locale de titres ; c'est quoi un backtest ; bêta définition ; c'est quoi un benchmark ; bootstrap définition ; brinson fachler c'est quoi ; blocs corrélés ça veut dire quoi | mots: backtest, base 100, base locale, benchmark, bêta, blocs corrélés, bootstrap, Brinson-Fachler -->
 
-**Backtest** : test d'une stratégie sur l'historique réel. L'onglet [[Backtest de stratégies]] compare, avec les mêmes titres et les mêmes poids de départ, l'achat-conservation et des rééquilibrages réguliers, puis l'investissement en une fois ou progressif.
+**Backtest** : test d'une stratégie sur l'historique réel. La vue [[Comparer des stratégies]] des analyses avancées compare, avec les mêmes titres et les mêmes poids de départ, l'achat-conservation et des rééquilibrages réguliers, puis l'investissement en une fois ou progressif.
 
 **Base 100** : série qui part de 100 et suit la performance (100 × produit des 1 + r). Elle permet de comparer le portefeuille et l'indice sur un même graphique.
 
@@ -56,7 +56,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Clé de contrôle** : dernier chiffre d'un code ISIN, calculé à partir des autres. Le logiciel n'accepte un ISIN que si sa clé est juste.
 
-**Compte-titres ordinaire (CTO)** : enveloppe sans avantage fiscal : dividendes et plus-values sont imposés au prélèvement forfaitaire unique de 31,4 % (règles 2026).
+**Compte-titres ordinaire (CTO)** : compte qui accepte tous les titres, sans avantage fiscal.
 
 **Contribution au risque** : part de la volatilité du portefeuille apportée par une ligne (décomposition d'Euler). La somme des contributions est égale à la volatilité totale.
 
@@ -93,14 +93,12 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **ETF** (*Exchange Traded Fund*), ou fonds indiciel coté : fonds qui reproduit un indice et s'achète en bourse comme une action. **Capitalisant** : il réinvestit les dividendes dans son cours ; **distribuant** : il les verse.
 
-**Expositions** : ce à quoi le portefeuille est réellement exposé (pays, secteurs, devises, taux), ETF compris en transparence. C'est aussi le nom de l'onglet qui les présente avec un diagnostic.
+**Expositions** : ce à quoi le portefeuille est réellement exposé (pays, secteurs, devises, taux), ETF compris en transparence. La page [[Diversification]] les présente.
 
 ## Glossaire : F à I
 <!-- fiche: glossaire-f-i | questions: que veut dire flat tax ; c'est quoi un flux ; frontière efficiente définition ; fernet c'est quoi ; gain total définition ; gbp pence ça veut dire quoi ; herfindahl définition ; c'est quoi un isin ; indice de référence définition ; indice composite | mots: flat tax, PFU, flux, frais, Fernet, frontière efficiente, gain total, GBp, pence, Herfindahl, ISIN, indice de référence, indice composite, indice mixte -->
 
 **Fernet** : méthode de chiffrement (bibliothèque Python `cryptography`) qui protège les portefeuilles enregistrés, avec une clé tirée de votre mot de passe.
-
-**Flat tax** : voir « Prélèvement forfaitaire unique ».
 
 **Flux** : argent apporté (achat, compté positivement) ou récupéré (vente, dividende, compté négativement) un jour donné. Les flux sont retirés du calcul de la performance quotidienne.
 
@@ -108,7 +106,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Frontière efficiente** : ensemble des portefeuilles qui offrent, pour chaque niveau de rendement espéré, la volatilité la plus faible possible (Markowitz). Aucun portefeuille tiré au hasard ne la dépasse.
 
-**Gain total** : ce que le portefeuille a rapporté en euros depuis le début : plus-values latentes + plus-values réalisées + dividendes, frais déduits.
+**Gain réel** : ce que vous avez vraiment gagné depuis le début : valeur aujourd'hui + argent déjà récupéré − argent investi, frais compris. Son pourcentage est rapporté à l'argent investi.
 
 **GBp** (pence) : unité de cotation des actions de Londres. 1 250 GBp valent 12,50 livres ; le logiciel applique un facteur de 0,01.
 
@@ -116,7 +114,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Indice composite** (ou mixte) : indice calculé par le logiciel, mélange d'une poche actions et d'une poche obligations (20/80, 60/40 ou 80/20), remis à ses poids cibles à chaque fin de mois.
 
-**Indice de référence** (*benchmark*) : indice auquel le portefeuille est comparé (bêta, alpha, tracking error, graphique base 100). Il se choisit dans [[Outils et paramètres]] ; par défaut, le MSCI World représenté par l'ETF CW8.
+**Indice de référence** (*benchmark*) : indice auquel le portefeuille est comparé (bêta, alpha, tracking error, graphique base 100). Il se choisit dans le menu [[Réglages]] ; par défaut, le MSCI World représenté par l'ETF CW8.
 
 **ISIN** : code international à 12 caractères qui identifie un titre (par exemple FR0013380607). Deux lettres de pays, neuf caractères et une clé de contrôle.
 
@@ -173,7 +171,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **PBKDF2** : méthode qui transforme le mot de passe en empreinte et en clé de chiffrement, en la recalculant 600 000 fois pour ralentir les tentatives de piratage.
 
-**PEA** (plan d'épargne en actions) : enveloppe réservée aux actions européennes et aux fonds éligibles. Après 5 ans, les gains ne supportent plus que les prélèvements sociaux (18,6 % en 2026).
+**PEA** (plan d'épargne en actions) : enveloppe réservée aux actions européennes et aux fonds éligibles. Après 5 ans, les gains sont exonérés d'impôt sur le revenu, mais pas de prélèvements sociaux.
 
 **Percentile** : valeur sous laquelle se trouve un pourcentage donné des observations. Le 5ᵉ percentile des scénarios est le scénario défavorable de la projection.
 
@@ -186,10 +184,6 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 **Poids** : part d'une ligne dans la valeur totale du portefeuille. Le **poids maximal par titre** limite cette part dans l'optimisation (30 % par défaut).
 
 **Portefeuille tangent** : portefeuille de Sharpe maximal ; combiné au placement sans risque, il offre la meilleure droite rendement-risque.
-
-**Prélèvement forfaitaire unique** (PFU, *flat tax*) : imposition des revenus du capital : 12,8 % d'impôt sur le revenu et 18,6 % de prélèvements sociaux, soit 31,4 % en 2026.
-
-**Prélèvements sociaux** : part sociale de l'imposition des revenus du capital : 18,6 % en 2026 (CTO, PEA), 17,2 % pour l'assurance-vie.
 
 **Proxy** : indice ou fonds utilisé à la place d'un titre sans historique, par exemple l'indice de sa région dans un stress test.
 
@@ -240,7 +234,7 @@ Ce glossaire définit, en une à trois phrases, les termes de finance, de statis
 
 **Taux de change** : prix d'une devise en euros. Le logiciel utilise les taux de Yahoo Finance, exprimés en nombre d'unités de devise pour 1 euro (`EURUSD=X` = dollars pour 1 €).
 
-**Taux sans risque** : rendement d'un placement sans risque en euros, servant au Sharpe, au Sortino et à l'alpha. 2,50 % par défaut (taux de la facilité de dépôt de la BCE), constant sur la période, modifiable dans [[Outils et paramètres]].
+**Taux sans risque** : rendement d'un placement sans risque en euros, servant au Sharpe, au Sortino et à l'alpha. 2,50 % par défaut (taux de la facilité de dépôt de la BCE), constant sur la période, modifiable dans le menu [[Réglages]].
 
 **Ticker** : code court d'un titre chez Yahoo Finance, avec sa place de cotation : `MC.PA` pour LVMH à Paris, `AAPL` pour Apple.
 

@@ -106,3 +106,46 @@ def test_plan_b_coins_indiques_a_la_main():
 def test_message_d_attente_photo():
     message, _ = imp.message_attente(af.capture_ecran(af.avis_simple()))
     assert message.startswith("Photo ou capture d'écran")
+
+
+# ----------------------------------------------------------------------
+# Moteur de reconnaissance : réglages, nettoyage de l'image, ligne sautée
+# ----------------------------------------------------------------------
+def _part_de_noir(image):
+    import numpy as np
+    return float((np.asarray(image.convert("L")) < 100).mean())
+
+
+def test_nettoyage_sans_noircir_les_mots():
+    """Le texte d'un avis couvre moins de 2 % de la page : le contraste étiré ne doit pas noircir ce qui l'entoure."""
+    from io import BytesIO
+
+    import pypdfium2
+    page = pypdfium2.PdfDocument(BytesIO(af._scan(af.construire("quantite_un"))))[0].render(scale=3).to_pil()
+    avant = _part_de_noir(page)
+    assert 0 < avant < 0.02
+    assert _part_de_noir(ocr.ameliorer(page)) < 2 * avant and _part_de_noir(images.egaliser_eclairage(page)) < 2 * avant
+
+
+def test_reglages_de_rapidocr():
+    """Pas de ligne retournée une à une (le sens est cherché pour la page), et une bande large reste une page."""
+    if ocr._rapidocr() is None:
+        return
+    moteur = ocr._rapidocr()[1]
+    assert getattr(moteur, "width_height_ratio", -1) == -1 and not getattr(moteur, "use_angle_cls", False) and not getattr(moteur, "use_cls", False)
+
+
+def test_ligne_sautee_par_la_reconnaissance(monkeypatch):
+    """Première lecture : deux codes ISIN ; seconde : une seule opération, sûre. L'autre n'est pas oubliée en silence."""
+    lectures = iter([["18/01/2026 ACHAT F Arrêté\n22/01/2026 VENTE FR0000120271 TOTALENERGIES 10 61,50 FR0000121014 LVMH 2 720,00"],
+                     ["22/01/2026 VENTE FR0000120271 TOTALENERGIES 10 61,50 615,00"]])
+    monkeypatch.setattr(ocr, "disponible", lambda: True)
+    monkeypatch.setattr(ocr, "texte_pdf", lambda brut, **options: next(lectures))
+    with pytest.raises(imp.PdfIllisible):
+        imp._grille_pdf(af._scan(af.construire("deux_operations_sans_tableau")))
+
+
+def test_signe_euro_lu_comme_un_e():
+    assert ocr.reparer_nombres("Prix unitaire : 62,10E  Montant brut 1 552,50 E") == "Prix unitaire : 62,10 EUR  Montant brut 1 552,50 EUR"
+    assert ocr.reparer_nombres("12,50 ETF 3,00 EUR") == "12,50 ETF 3,00 EUR"
+    assert ocr.reparer_isin("VenteLVMHFR0000121014").split() == ["VenteLVMH", "FR0000121014"]               # un code juste n'est pas « réparé »

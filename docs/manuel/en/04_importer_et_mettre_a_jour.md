@@ -16,20 +16,20 @@ The software reads your transactions from a file that you send to it. It does no
 | Excel | `.xlsx` | Personal spreadsheet, bank export |
 | PDF | `.pdf` | Transaction statement presented as a table, trade confirmation (a confirmation of an executed order), portfolio statement (holdings and cost prices), password-protected PDF |
 
-The upload areas accept only these three extensions. They accept several files at once (see the fiche "Uploading several files at once"). The old Excel format `.xls` is not accepted: open the file in Excel and save it as `.xlsx` or as CSV. The software recognises the real nature of a file from its content (a PDF starts with `%PDF-`, an `.xlsx` is a ZIP archive), then reads it accordingly.
+The upload areas accept only these three extensions. They accept several files at once (see the entry "Uploading several files at once"). The old Excel format `.xls` is not accepted: open the file in Excel and save it as `.xlsx` or as CSV. The software recognises the real nature of a file from its content (a PDF starts with `%PDF-`, an `.xlsx` is a ZIP archive), then reads it accordingly.
 
 ### What the file must contain
 
-It must contain a **history of dated transactions**: purchases, sales, and possibly dividends. A simple list of positions (securities and quantities held today, with no purchase dates) does not allow performance to be calculated over the whole history; the one exception is a PDF portfolio statement, which can serve as a starting portfolio, each holding becoming a purchase on the statement date (see the fiche "Importing a PDF portfolio statement"). Three pieces of information are essential for each row: the **date**, the **security** and the **quantity**, together with the **unit price or the total amount**.
+It must contain a **history of dated transactions**: purchases, sales, and possibly dividends. A simple list of positions (securities and quantities held today, with no purchase dates) does not allow performance to be calculated over the whole history; the one exception is a PDF portfolio statement, which can serve as a starting portfolio, each holding becoming a purchase on the statement date (see the entry "Importing a PDF portfolio statement"). Three pieces of information are essential for each row: the **date**, the **security** and the **quantity**, together with the **unit price or the total amount**.
 
 ### The format does not need to be perfect
 
-The file may have its own column names, in French or English, header lines above the table, ISIN codes instead of tickers, numbers in the French style or amounts in euros for foreign securities: automatic detection takes care of it (see the following fiches). If it has any doubt, the import assistant opens.
+The file may have its own column names, in French or English, header lines above the table, ISIN codes instead of tickers, numbers in the French style or amounts in euros for foreign securities: automatic detection takes care of it (see the following entries). If it has any doubt, the import assistant opens.
 
 ### What is not possible
 
 - a photo or screenshot in image format (`.png`, `.jpg`) is not accepted;
-- a scanned PDF (or one whose text is "encoded") is read automatically only if a character recognition (OCR) engine is installed, and only for trade confirmations (see the fiche on image PDFs); otherwise, a form lets you complete the transaction by hand (see the fiche "Completing a transaction when the PDF is not recognised");
+- a scanned PDF (or one whose text is "encoded") is read automatically only if a character recognition (OCR) engine is installed, and only for trade confirmations (see the entry on image PDFs); otherwise, a form lets you complete the transaction by hand (see the entry "Completing a transaction when the PDF is not recognised");
 - there is no automatic connection to a bank account.
 
 ## What happens when I upload a file?
@@ -37,7 +37,7 @@ The file may have its own column names, in French or English, header lines above
 
 ### Where to upload the file
 
-In the sidebar, under "Portfolio", use the "Import a statement" area: drag the file onto it or click to choose it. You can drop several files at once: their transactions are combined (see the fiche "Uploading several files at once"). The uploaded file takes **priority** over the portfolio selected in the list just above: as long as it is present in the upload area, it is the one being analysed.
+In the sidebar, under "Portfolio", use the "Import a statement" area: drag the file onto it or click to choose it. You can drop several files at once: their transactions are combined (see the entry "Uploading several files at once"). The uploaded file takes **priority** over the portfolio selected in the list just above: as long as it is present in the upload area, it is the one being analysed.
 
 ### What the software does
 
@@ -46,14 +46,14 @@ In the sidebar, under "Portfolio", use the "Import a statement" area: drag the f
 3. **If the result is reliable**, the portfolio is analysed immediately. A box in the sidebar summarises what was understood, for example "File recognised automatically: 12 transaction(s), 5 security(ies).".
 4. **If any doubt remains** (unrecognised column, security not found, unreadable row), the **import assistant** is displayed in place of the dashboard, already pre-filled: you just need to check and confirm.
 
-You can restart the reading manually at any time with the [[Open the import assistant]] button, visible under the upload area as long as a single file is present. A password-protected PDF first shows the [[Protected PDF]] box (see the dedicated fiche).
+You can restart the reading manually at any time with the [[Open the import assistant]] button, visible under the upload area as long as a single file is present. A password-protected PDF first shows the [[Protected PDF]] box (see the dedicated entry).
 
 ### The file is not kept automatically
 
 An uploaded file is kept only for the session. To find it again next time:
 
 - if you are signed in, the [[Save to my space]] block appears under the upload area once the file has been analysed;
-- otherwise, the software reminds you: "To keep this file, sign in ("Sign in", at the top of the sidebar).".
+- otherwise, the software reminds you: "To keep this file, sign in ("Sign in", at the bottom of the sidebar).".
 
 ### Going back to another portfolio
 
@@ -77,7 +77,7 @@ date,type,ticker,nom,quantite,prix,frais
 | Column | Content |
 |---|---|
 | `date` | Transaction date, preferably in YYYY-MM-DD format. A day with no trading is attached to the next trading day. |
-| `type` | `ACHAT` (buy), `VENTE` (sell) or `DIVIDENDE` (dividend) (see the fiche on transaction types) |
+| `type` | `ACHAT` (buy), `VENTE` (sell) or `DIVIDENDE` (dividend) (see the entry on transaction types) |
 | `ticker` | The security's code on Yahoo Finance: `MC.PA` (LVMH in Paris), `AAPL` (Apple), `ULVR.L` (Unilever in London). An ISIN code is also accepted on upload: it is converted. |
 | `nom` | Name of the security, free text (used for display) |
 | `quantite` | Number of securities bought or sold; 0 for a dividend. Fractional units are accepted. |
@@ -89,14 +89,14 @@ date,type,ticker,nom,quantite,prix,frais
 - The **price** is in the currency in which the security is quoted on Yahoo Finance. The software converts it into euros itself, at the exchange rate of the transaction day.
 - **Fees** are always in euros, whatever the security.
 
-If your statement gives prices already converted into euros, that is not a problem: on upload, the software compares each price with the actual price of the day and converts back if necessary (see the fiche on currencies).
+If your statement gives prices already converted into euros, that is not a problem: on upload, the software compares each price with the actual price of the day and converts back if necessary (see the entry on currencies).
 
 ### Useful details
 
 - The order of the rows is free: the software sorts the transactions by date.
 - Quantities and prices must be positive: it is the type that indicates the direction. In a broker export, a negative quantity is accepted and made positive.
-- Both the dot and the comma are accepted as the decimal separator, and the semicolon as the column separator (see the fiche on broker exports).
-- The [[Download template]] button in the "Tools and settings" menu of the sidebar (or on the welcome card) downloads an example ready to be completed.
+- Both the dot and the comma are accepted as the decimal separator, and the semicolon as the column separator (see the entry on broker exports).
+- The [[Download template]] button in the [[Settings]] menu (or on the welcome card) downloads an example ready to be completed.
 
 ## Buy, sell, dividend: what goes in the price and the fees?
 <!-- fiche: import-types-operations | questions: how do I enter a dividend ; what do I put in price for a dividend ; is zero quantity normal for a dividend ; buy sell dividend which types are accepted ; how do I record a bond coupon ; are fees included in the price ; how is the cost basis calculated with fees ; how do I enter a sale ; dividend in dollars | mots: ACHAT, VENTE, DIVIDENDE, coupon, distribution, cost basis, PRU, brokerage fees, total amount, transaction type -->
@@ -112,11 +112,11 @@ The project format knows three types of transactions on securities and three cas
 | `RETRAIT` | 0 | Amount withdrawn from the account (euros) | 0 |
 | `FRAIS` | 0 | Amount of account fees or levies (euros) | 0 |
 
-For `VERSEMENT` (deposit), `RETRAIT` (withdrawal) and `FRAIS` (fees), the `ticker` column is `ESPECES` (cash) and `nom` holds the label (« Droits de garde », « CSG »…). Example: `2025-04-11,VERSEMENT,ESPECES,Transfer received,0,1000.00,0`.
+For `VERSEMENT` (deposit), `RETRAIT` (withdrawal) and `FRAIS` (fees), the `ticker` column is `ESPECES` (cash) and `nom` holds the label ("Droits de garde", "CSG"…). Example: `2025-04-11,VERSEMENT,ESPECES,Transfer received,0,1000.00,0`.
 
 ### The case of the dividend
 
-For a dividend, the `prix` column does not contain the dividend per share but the **total amount** received. Example: 3 LVMH shares with a dividend of €13 per share give the row `2024-05-22,DIVIDENDE,MC.PA,LVMH,0,39.00,0.00` (3 × 13 = 39). The amount is also expressed in the trading currency: in dollars for a US share, in pence for a London share. Put the **gross** amount in `prix` and what was withheld in `frais` (foreign withholding tax, social levies, flat-rate levy, institution's fees), in the same currency as the amount. The software counts the **net** (gross − withheld) in the security's dividends, and shows the gross and the amounts withheld separately; withheld amounts are not counted as brokerage fees. Example: 50 Apple shares, gross dividend $12.00, withholding tax $1.80, levies $1.50: `2024-05-15,DIVIDENDE,AAPL,Apple,0,12.00,3.30` (net $8.70). Bond coupons and ETF distributions are entered in the same way. A dividend notice in PDF is read this way: gross, amounts withheld read from their labels (« Retenue à la source », « Prélèvements sociaux », Quellensteuer, withholding tax…) or, failing that, gross − net, with the check `gross − withheld − fees = net`.
+For a dividend, the `prix` column does not contain the dividend per share but the **total amount** received. Example: 3 LVMH shares with a dividend of €13 per share give the row `2024-05-22,DIVIDENDE,MC.PA,LVMH,0,39.00,0.00` (3 × 13 = 39). The amount is also expressed in the trading currency: in dollars for a US share, in pence for a London share. Put the **gross** amount in `prix` and what was withheld in `frais` (foreign withholding tax, social levies, flat-rate levy, institution's fees), in the same currency as the amount. The software counts the **net** (gross − withheld) in the security's dividends, and shows the gross and the amounts withheld separately; withheld amounts are not counted as brokerage fees. Example: 50 Apple shares, gross dividend $12.00, withholding tax $1.80, levies $1.50: `2024-05-15,DIVIDENDE,AAPL,Apple,0,12.00,3.30` (net $8.70). Bond coupons and ETF distributions are entered in the same way. A dividend notice in PDF is read this way: gross, amounts withheld read from their labels ("Retenue à la source", "Prélèvements sociaux", Quellensteuer, withholding tax…) or, failing that, gross − net, with the check `gross − withheld − fees = net`.
 
 ### How fees are counted
 
@@ -130,7 +130,7 @@ Selling more securities than you own at that date causes an error during analysi
 
 ### Other transactions
 
-Deposits, withdrawals and account fees (custody fees, social levies…) are cash movements: they are read in exports and PDF statements and make up the cash balance (see the fiche « Deposits, withdrawals and fees: the cash balance »). Corporate actions (merger, exchange…) that are neither purchases, nor sales, nor dividends are still ignored.
+Deposits, withdrawals and account fees (custody fees, social levies…) are cash movements: they are read in exports and PDF statements and make up the cash balance (see the entry "Deposits, withdrawals and fees: the cash balance"). Corporate actions (merger, exchange…) that are neither purchases, nor sales, nor dividends are still ignored.
 
 ## Deposits, withdrawals and fees: the cash balance
 <!-- fiche: import-especes | questions: edit the balance by hand ; cash balance pencil ; insufficient balance ; document already imported ; how do I import a deposit ; my transfers are not recognised ; the software ignores my withdrawals ; where do I see the cash balance ; how do I enter custody fees ; social levies on my pea ; bourse direct cash statement ; account cash balance ; account maintenance fees ; pea adjustment | mots: deposit, withdrawal, transfer, account fees, custody fees, social levies, CSG, cash, cash balance, VERSEMENT, RETRAIT, FRAIS -->
@@ -140,34 +140,34 @@ A securities account or a PEA holds securities **and cash**. The software reads 
 | Movement | Example labels | Effect |
 |---|---|---|
 | `VERSEMENT` (deposit) | Versement, Investissement espèces, transfer received, deposit | + cash balance |
-| `RETRAIT` (withdrawal) | Retrait, transfer sent, « VIRT » in the debit column | − cash balance |
+| `RETRAIT` (withdrawal) | Retrait, transfer sent, "VIRT" in the debit column | − cash balance |
 | `FRAIS` (fees) | Custody fees, account maintenance fees, CSG, CRDS, social levies | − cash balance, − gain |
 
 ### Where they are read
 
-- **PDF statements and transaction notices** laid out as a « Date | Description | Debit | Credit » table (Bourse Direct and most brokers): the direction comes from the column (debit or credit), the nature from the words of the description. A credit with no security is a deposit; a debit is a withdrawal if it is a transfer, otherwise fees. Account or transfer numbers are not copied.
-- **CSV or Excel exports**: a row whose type says « Versement », « Retrait », « Frais de garde », deposit, withdrawal…; a « transfer » row with no direction is a deposit if the amount is positive, a withdrawal if it is negative.
-- **Manual entry**: « Add transactions » page, types Deposit, Withdrawal, Fees (amount in « price »).
+- **PDF statements and transaction notices** laid out as a "Date | Description | Debit | Credit" table (Bourse Direct and most brokers): the direction comes from the column (debit or credit), the nature from the words of the description. A credit with no security is a deposit; a debit is a withdrawal if it is a transfer, otherwise fees. Account or transfer numbers are not copied.
+- **CSV or Excel exports**: a row whose type says "Versement", "Retrait", "Frais de garde", deposit, withdrawal…; a "transfer" row with no direction is a deposit if the amount is positive, a withdrawal if it is negative.
+- **Manual entry**: "Add transactions" page, types Deposit, Withdrawal, Fees (amount in "price").
 
-A « deposit » that concerns a security (life insurance: payment invested in unit-linked funds, with an ISIN and a number of units) remains a purchase.
+A "deposit" that concerns a security (life insurance: payment invested in unit-linked funds, with an ISIN and a number of units) remains a purchase.
 
 ### Uploading only cash statements
 
-Transaction notices that contain only deposits, withdrawals or fees (no purchase or sale) do not make up a portfolio to analyze. The software then shows these movements and offers the [[Add to « {nom} »]] button: they are added to the portfolio chosen in the sidebar list (saved in your space, or for the session for a sample portfolio), without duplicates. You can also upload them together with the file of your purchases and sales, or add them through the « Add transactions » page.
+Transaction notices that contain only deposits, withdrawals or fees (no purchase or sale) do not make up a portfolio to analyze. The software then shows these movements and offers the [[Add to "{nom}"]] button: they are added to the portfolio chosen in the sidebar list (saved in your space, or for the session for a sample portfolio), without duplicates. You can also upload them together with the file of your purchases and sales, or add them through the "Add transactions" page.
 
 ### The cash balance
 
 `Cash balance = deposits − withdrawals − purchases (fees included) + sales (fees deducted) + net dividends − account fees`
 
-It is shown in the key figures (« Cash balance » card, with the account value = securities + cash) and in the « Positions » tab. It is known only if the deposits are in the file: with no deposit or withdrawal at all, the card shows « — » (« No deposit imported »). A negative balance means a deposit is missing.
+It is shown in the key figures ("Cash balance" card, with the account value = securities + cash) and in the "Positions" page. It is known only if the deposits are in the file: with no deposit or withdrawal at all, the card shows "—" ("No deposit imported"). A negative balance means a deposit is missing.
 
-### Entering the balance by hand (pencil ✏️)
+### Entering the balance by hand
 
-Under the key figures, the [[Cash balance]] button (pencil) lets you copy the available balance from your statement, as of a date (today by default). This amount becomes the **starting point**: purchases, sales, deposits, withdrawals, dividends and fees **after** that date update it automatically; earlier transactions no longer change it (they are already in the amount entered). It is saved with the portfolio (`SOLDE` line of the file); a new entry replaces the previous one, and [[Back to automatic calculation]] removes it. The card then shows « Entered on … ».
+On the [[Overview]], in the "Cash balance" box, the pencil lets you copy the available balance from your statement, as of a date (today by default). This amount becomes the **starting point**: purchases, sales, deposits, withdrawals, dividends and fees **after** that date update it automatically; earlier transactions no longer change it (they are already in the amount entered). It is saved with the portfolio (`SOLDE` line of the file); a new entry replaces the previous one, and [[Back to automatic calculation]] removes it.
 
 ### Insufficient balance
 
-The cash balance cannot go **below €0** (exactly €0 is allowed). When an added transaction (« Add transactions » page, cash statements, change in the Transactions tab) would make it negative, a message says so, for example « Insufficient balance: the purchase of BNP Paribas Easy S&P 500 on 12/11/2026 (€305.00) would leave −€120.00 in the account. », and offers:
+The cash balance cannot go **below €0** (exactly €0 is allowed). When an added transaction ("Add transactions" page, cash statements, change on the Transactions page) would make it negative, a message says so, for example "Insufficient balance: the purchase of BNP Paribas Easy S&P 500 on 12/11/2026 (€305.00) would leave −€120.00 in the account.", and offers:
 
 - [[Cancel this transaction]]: it is removed from the list;
 - [[Enter the available balance before the transaction]]: the balance entry, on the day before, pre-filled with the minimum needed.
@@ -176,18 +176,18 @@ Saving stays blocked while the balance is negative. The check only applies when 
 
 ### Document already imported
 
-If the statements sent are all already in the portfolio, the message « This document is already in your portfolio: nothing to add » is shown with the [[Close]] button, which sets the files aside and returns to the portfolio.
+If the statements sent are all already in the portfolio, the message "This document is already in your portfolio: nothing to add" is shown with the [[Close]] button, which sets the files aside and returns to the portfolio.
 
 ### Effect on performance
 
-Deposits and withdrawals do not change the performance of the securities. **Account fees** are an expense with nothing in return: they reduce the total gain (« Account fees and levies » card of the overview) and the return.
+Deposits and withdrawals do not change the performance of the securities. **Account fees** are an expense with nothing in return: they reduce the total gain ("Account fees and levies" card of the overview) and the return.
 
 ## Downloading and filling in the file template
 <!-- fiche: import-modele | questions: where do I find a file template ; example csv file to fill in ; what is modele_transactions.csv ; how do I create my transactions file in excel ; I dont have a broker export what do I do ; transactions file template ; the template opens in a single column in excel ; download an example file | mots: file template, template, example, modele_transactions.csv, Excel, data entry, CSV -->
 
 ### Where to find it
 
-In the sidebar, open the [[Tools and settings]] menu and click [[Download template]]. The file `modele_transactions.csv` is downloaded. It contains the header of the project format and four example rows:
+In the sidebar, open the [[Settings]] menu and click [[Download template]]. The file `modele_transactions.csv` is downloaded. It contains the header of the project format and four example rows:
 
 | date | type | ticker | nom | quantite | prix | frais |
 |---|---|---|---|---|---|---|
@@ -201,7 +201,7 @@ In the sidebar, open the [[Tools and settings]] menu and click [[Download templa
 1. Open the file in Excel, LibreOffice or a text editor.
 2. Replace the example rows with your own transactions, keeping the first row (the column names).
 3. Save, as you prefer, as CSV (comma or semicolon separator) or as an Excel `.xlsx` workbook.
-4. Upload the file with the [[Upload a file (CSV, Excel, PDF or image)]] area.
+4. Upload the file with the [[Import a statement]] area.
 
 ### Data entry tips
 
@@ -212,7 +212,7 @@ In the sidebar, open the [[Tools and settings]] menu and click [[Download templa
 
 ### No file at all?
 
-You can also start from an example portfolio and enter your orders by hand with [[Add transactions]], then download the resulting file (see the fiches on manual entry and on using the software without an account).
+You can also start from an example portfolio and enter your orders by hand with [[Add transactions]], then download the resulting file (see the entries on manual entry and on using the software without an account).
 
 ## Importing my bank or broker export
 <!-- fiche: import-export-courtier | questions: how do I import my broker export ; my file has column names in English ; the columns arent named like in the template ; does an export from degiro boursorama or trade republic work ; my csv has semicolons ; there are header lines before the table ; which column names are recognised ; excel file with several sheets ; weird accents in my file | mots: broker export, statement, columns, synonyms, separator, semicolon, tab, encoding, Excel sheet, header, column names -->
@@ -221,7 +221,7 @@ A broker export does not need to be transformed before uploading. The software r
 
 ### Reading the table
 
-- **Separator**: for a CSV, the software counts, over the first 40 non-empty lines, the semicolons, commas, tabs and vertical bars `|`, and keeps the most frequent.
+- **Separator**: for a CSV, the software counts, over the first 40 non-empty lines, the semicolons, commas, pages and vertical bars `|`, and keeps the most frequent.
 - **Encoding**: the text is read as UTF-8; failing that, as Windows-1252 (the encoding of older versions of Excel), which preserves accents.
 - **Excel sheet**: if the workbook has several sheets, the one with the most filled cells is chosen (the transaction table rather than a notes sheet). The assistant lets you choose another one.
 - **Column header row**: among the first 30 rows, the software keeps the fullest one that contains at least 60% text. The rows above it ("Statement of transactions", account number, date of issue) are ignored. If this row contains a date or an ISIN code, there is no header row: the columns are then named "Column 1", "Column 2"… and recognised by their content.
@@ -252,7 +252,7 @@ Columns named commentaire, remarque, note, observation, memo or info are never i
 
 ### What if the names mean nothing?
 
-Columns are also recognised by their **content** and by the **consistency of the figures** (see the next fiche). A file with no header row, or with columns named "A, B, C", can therefore still be understood.
+Columns are also recognised by their **content** and by the **consistency of the figures** (see the next entry). A file with no header row, or with columns named "A, B, C", can therefore still be understood.
 
 ## How does the software recognise the columns in my file?
 <!-- fiche: import-detection-colonnes | questions: how does automatic detection work ; how does the software guess the columns ; my file has no header row ; it mixed up the price and the amount ; why does it say not certain about quantities prices and amounts ; when is an import considered reliable ; recognition by content ; qty x price = amount | mots: automatic detection, column mapping, content, consistency, quantity × price, amount, confidence, no header, algorithm -->
@@ -393,7 +393,7 @@ The quantity is set to 0 and the total amount is placed in the price column, as 
 
 ### If the price does not come out right
 
-Check in the assistant that the right column is matched to the amount (net or gross, debit or credit) and that the fees box matches your statement. Once the portfolio has been analysed, a price can also be corrected in the Transactions tab.
+Check in the assistant that the right column is matched to the amount (net or gross, debit or credit) and that the fees box matches your statement. Once the portfolio has been analysed, a price can also be corrected on the Transactions page.
 
 ## The import assistant step by step
 <!-- fiche: import-assistant | questions: how do I use the import assistant ; what is the import assistant for ; the assistant opened what should I do ; how do I change the recognised column ; fix the column header row ; choose the excel sheet ; analyse this portfolio doesnt work ; download the converted file ; open the assistant manually | mots: import assistant, column mapping, steps, Excel sheet, header row, interpretation, Yahoo Finance ticker, converted file, validation -->
@@ -417,7 +417,7 @@ For each piece of information, a menu shows the column of your file that contain
 
 ### 4. Result
 
-- [[Currency of the prices in the file]]: [[Automatic detection (recommended)]], [[Trading currency of each security]] or [[Everything is in euros]] (see the fiche on currencies).
+- [[Currency of the prices in the file]]: [[Automatic detection (recommended)]], [[Trading currency of each security]] or [[Everything is in euros]] (see the entry on currencies).
 - Notes flag ignored rows, currency conversions and prices far from the price of the day.
 - The table shows the transactions in the project format.
 
@@ -439,8 +439,8 @@ For each security, the software needs its **Yahoo Finance ticker**, that is, the
 | Yahoo ticker | `MC.PA`, `AAPL` | Used as is |
 | ISIN code | `FR0000121014` | Looked up (see below) |
 | Company name | `Air Liquide` | Looked up |
-| Bloomberg, Google, Reuters code | `MC FP`, `EPA:MC`, `AAPL.O` | Translated offline (see the dedicated fiche) |
-| Ticker without an exchange | `MC`, `AIR`, `TSLA` | Exchange found thanks to prices (see the dedicated fiche) |
+| Bloomberg, Google, Reuters code | `MC FP`, `EPA:MC`, `AAPL.O` | Translated offline (see the dedicated entry) |
+| Ticker without an exchange | `MC`, `AIR`, `TSLA` | Exchange found thanks to prices (see the dedicated entry) |
 
 A 12-character code starting with two letters and ending with a digit is treated as an ISIN; its check digit (Luhn algorithm) is verified during column recognition and in PDFs.
 
@@ -574,12 +574,16 @@ Without a ticker, the rows of an ISIN that is not found are ignored (reason "a m
 ### Frequent causes
 
 - **No connection**: online search is impossible; only securities from the ISIN tables (ETFs, CAC 40, large US stocks), the memory and the local database are recognised.
-- **Unlisted fund** (some UCITS funds, euro funds, structured products): with no price on Yahoo Finance, it cannot be tracked by the software.
+- **Unlisted security** (private company, SCPI property fund, some funds, structured products): see below.
 - **Name too vague or abbreviated**: a label such as "AM.C.C.40 UC.ETF C" yields nothing; it is the ISIN that allows recognition.
+
+### Tracking an unlisted security
+
+Give it a name ending in `.NC`, for example `MY-COMPANY.NC`, or click [[Track this unlisted security]] when the app offers it. It is then counted at its latest known price, your **purchase price** at first. When you receive a new value, click [[Update the price]], on the [[Holdings]] page, under "Unlisted securities".
 
 ### If the proposed ticker is wrong
 
-Replace it in the same way at step 3. The price check helps you spot an error: a security whose prices differ by more than 25% from the price of the day is flagged (see the fiche on checking the import).
+Replace it in the same way at step 3. The price check helps you spot an error: a security whose prices differ by more than 25% from the price of the day is flagged (see the entry on checking the import).
 
 ## Foreign securities: in which currency should I put the price?
 <!-- fiche: import-devises | questions: my statement gives prices in euros for american shares ; which currency should I enter the apple price in ; does the software convert dollars ; amounts in euros converted what does that mean ; currency conversion on import ; exchange rate used ; automatic currency detection ; everything is in euros option ; fees in dollars | mots: currency, trading currency, conversion, exchange rate, dollar, USD, EUR, EURUSD, automatic detection, price in euros -->
@@ -644,7 +648,7 @@ The value `GBX` is read as `GBP`. It rules out the euro reading, but leaves the 
 
 ### Symptom of an error
 
-A London row valued 100 times too high or too low betrays a confusion between pounds and pence. Correct the price in the Transactions tab ([[Price (trading currency)]] column, in pence), or re-import with automatic detection.
+A London row valued 100 times too high or too low betrays a confusion between pounds and pence. Correct the price on the Transactions page ("Price" column, in pence), or re-import with automatic detection.
 
 ## Importing a PDF statement of transactions
 <!-- fiche: import-pdf-releve | questions: how do I import a pdf from my bank ; is my pdf statement read ; does the software read tables in pdfs ; securities account statement pdf ; multi-page pdf ; no transaction found in this pdf ; pdf with a table of transactions ; in which order does the software try to read a pdf | mots: PDF, transaction statement, table, pdfplumber, extraction, multiple pages, securities account statement, order of readings -->
@@ -663,21 +667,21 @@ If the text contains "avis d'opéré", "avis d'exécution", "confirmation d'exé
 
 ### The order of the readings
 
-1. No text, or "encoded" text (it displays correctly but extracts as unintelligible characters): the PDF is treated as a scan (see the fiche on image PDFs).
-2. Portfolio statement (holdings and cost prices): each holding becomes a purchase on the statement date (see the fiche "Importing a PDF portfolio statement").
+1. No text, or "encoded" text (it displays correctly but extracts as unintelligible characters): the PDF is treated as a scan (see the entry on image PDFs).
+2. Portfolio statement (holdings and cost prices): each holding becomes a purchase on the statement date (see the entry "Importing a PDF portfolio statement").
 3. Reading of the trade confirmation by its headings, and reading of the statement's tables. A transaction read by its headings is accepted only if a direction word (achat, vente, buy, sell, dividende…) is written in the document and a price (or, for a dividend, an amount) was found; otherwise the software moves on to the next reading.
-4. Reading **by content**, whatever the broker: ISIN code, execution date and the relation `quantity × price = amount` (see the fiche "A trade confirmation from another bank or broker").
-5. Reading with a **learned model**: this type of document has already been completed once in the form (see the fiche "The software learns your trade confirmations").
+4. Reading **by content**, whatever the broker: ISIN code, execution date and the relation `quantity × price = amount` (see the entry "A trade confirmation from another bank or broker").
+5. Reading with a **learned model**: this type of document has already been completed once in the form (see the entry "The software learns your trade confirmations").
 6. If nothing is certain: "Transaction not recognised automatically in this PDF: complete it in the "Complete the transaction" form (the values found are suggested).".
 
-A password-protected PDF first asks for that password (see the fiche "My PDF is password-protected").
+A password-protected PDF first asks for that password (see the entry "My PDF is password-protected").
 
 ### If nothing is recognised
 
-Instead of a plain refusal, the [[Complete the transaction]] form opens with the dates, codes and numbers found in the document (see the fiche "Completing a transaction when the PDF is not recognised"). For a long statement in table form, it is often quicker to:
+Instead of a plain refusal, the [[Complete the transaction]] form opens with the dates, codes and numbers found in the document (see the entry "Completing a transaction when the PDF is not recognised"). For a long statement in table form, it is often quicker to:
 
 - download the Excel or CSV export of the transactions from your online banking instead;
-- or use the diagnostic tool to see what the software reads (see the fiche on `diagnostic_pdf.py`).
+- or use the diagnostic tool to see what the software reads (see the entry on `diagnostic_pdf.py`).
 
 ### Tip
 
@@ -688,7 +692,7 @@ On your bank's website, prefer the document's download button ("PDF format", "Do
 
 A **trade confirmation** (avis d'opéré) is the confirmation your broker sends after each executed order. The software extracts one transaction per page from it.
 
-The confirmation can come from **any bank or broker**: Bourse Direct is only an example. The software first reads the usual headings (table below); if that fails, it reads the confirmation by its content (see the fiche "A trade confirmation from another bank or broker").
+The confirmation can come from **any bank or broker**: Bourse Direct is only an example. The software first reads the usual headings (table below); if that fails, it reads the confirmation by its content (see the entry "A trade confirmation from another bank or broker").
 
 ### What is read
 
@@ -722,26 +726,26 @@ The software reads: date 28/09/2026, direction VENTE (sale), ISIN FR0013380607, 
 
 ### Several confirmations
 
-A multi-page PDF containing one confirmation per page gives one transaction per page. Several confirmations in separate files can be dropped together, in the sidebar upload area as well as on the [[Add transactions]] page (see the fiche "Uploading several files at once").
+A multi-page PDF containing one confirmation per page gives one transaction per page. Several confirmations in separate files can be dropped together, in the sidebar upload area as well as on the [[Add transactions]] page (see the entry "Uploading several files at once").
 
 ### After reading
 
-The sidebar summary says "PDF trade confirmation read." (or, for a reading by content, "PDF trade confirmation read from its content (quantity × price = amount): please check the transaction ("Transactions" tab)."). It also reports a price replaced thanks to the market price (see the fiche "Checking the price read against the market price") and the points to check found after reading (see the fiche "Checks after reading a PDF"). Always check the transaction: an unusual confirmation can be misinterpreted.
+The sidebar summary says "PDF trade confirmation read." (or, for a reading by content, that the confirmation was read and checked by calculation: quantity × price = amount), and a "Read in …" card shows each transaction with the calculation that proves it. It also reports a price replaced thanks to the market price (see the entry "Checking the price read against the market price") and the points to check found after reading (see the entry "Checks after reading a PDF"). Always check the transaction: an unusual confirmation can be misinterpreted.
 
 ## A trade confirmation from another bank or broker
-<!-- fiche: import-pdf-tout-courtier | questions: my trade confirmation is not from bourse direct will it work ; does the software read confirmations from degiro trade republic or interactive brokers ; trade confirmation from another bank ; my broker is not recognised ; is an english trade confirmation read ; my bank's contract note has a different layout ; how does the software read a pdf without headings ; what does read from its content mean ; does it work with every broker | mots: trade confirmation, contract note, any broker, other bank, reading by content, quantity × price, ISIN, layout, pdf_contenu | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: import-pdf-tout-courtier | questions: my trade confirmation is not from bourse direct will it work ; does the software read confirmations from degiro trade republic or interactive brokers ; trade confirmation from another bank ; my broker is not recognised ; is an english trade confirmation read ; my bank's contract note has a different layout ; how does the software read a pdf without headings ; what does read from its content mean ; does it work with every broker | mots: trade confirmation, contract note, any broker, other bank, reading by content, quantity × price, ISIN, layout, pdf_contenu | aller: Transactions -->
 
-Every broker lays out its trade confirmations in its own way ("Quantité :", "Nombre de titres", "Qty", "Buy 15 … at 85.12"…). When the usual headings are not enough, the software reads the confirmation **by its content**, without relying on the layout.
+Every broker lays out its trade confirmations in its own way ("Quantité :", "Nombre de titres", "Qty", "Buy 15 … at 85.12"…). When the usual headings are not enough, the software reads the confirmation **by its content**, with no rule specific to a bank: the words and the layout change, the arithmetic does not.
 
 ### What the software looks for
 
 Every trade confirmation contains the same elements:
 
 - an **ISIN code**, recognised by its check digit, with an existing country code and at least 4 digits;
-- an **execution date**, written in digits or with the month in letters, in French or English; issue, settlement or value dates are set aside, and when two words compete for a date, the closest one wins;
-- **three linked numbers**: `quantity × price = gross amount`, to the cent, or failing that `quantity × price ± fees = net amount`;
-- the **fees**: the numbers that follow "courtage", "commission", "frais", "costs", "TTF"…;
-- the **direction**: achat, vente, buy, sell, bought, sold, dividende…;
+- an **execution date**, written in digits or with the month in letters; issue, settlement or value dates are set aside, and when two words compete for a date, the closest one wins;
+- **three linked numbers**: `quantity × price = gross amount`, to the cent (if need be through the exchange rate, as a percentage for a bond, in pence in London), then `gross amount ± fees = net amount`;
+- the **fees**: the amounts that follow "courtage", "commission", "frais", "costs", "TTF"…; those in the footer (the bank's share capital, VAT number, customer service phone) never are;
+- the **direction**: purchase, sale, dividend, in nine languages or language families (French, English, German, Dutch, Italian, Spanish, Portuguese, Polish, Nordic languages);
 - the **currency** written next to the price.
 
 Several transactions on the same page are read separately: one per ISIN code.
@@ -762,15 +766,15 @@ There is no "Quantity" or "Price" heading. The software tries the numbers in pai
 
 ### When several readings fit
 
-Sometimes two pairs of numbers give the same amount. The software keeps the most likely reading (whole quantity, numbers placed near their headings), but also remembers the others: with Internet, the day's closing price then decides between them (see the fiche "Checking the price read against the market price").
+Sometimes two pairs of numbers give the same amount. The software keeps the most likely reading (whole quantity, numbers placed near their headings), but also remembers the others: with Internet, the day's closing price then decides between them (see the entry "Checking the price read against the market price").
 
 ### After reading
 
-The summary says "PDF trade confirmation read from its content (quantity × price = amount): please check the transaction ("Transactions" tab).". Check the date, quantity and price in the [[Transactions]] tab.
+The "Read in …" card shows the transaction in full and, below it, the document's calculation that proves it ("18 × 121.97 = 2,195.46; 2,195.46 USD ÷ 1.0734 = 2,045.33 EUR; 2,045.33 + 6.95 = 2,052.28"). An order in a foreign currency settled in euros is recorded at the euro amount written by your bank.
 
 ### Limits
 
-The transaction is kept automatically only if the ISIN, the date, a consistent trio of numbers and the direction are all found (the direction may also come from a quantity preceded by + or −). No reader can guarantee to understand 100% of existing documents: if one of these elements is missing, the software still tries a learned model (see the fiche "The software learns your trade confirmations"), then the [[Complete the transaction]] form takes over with the values found (see the next fiche).
+The transaction is kept automatically only if the ISIN, the date, the direction, a consistent trio of numbers **and the amount paid** (fees included) are all established. No reader understands 100% of existing documents: at the slightest doubt, nothing is saved without you and the value to check is named ("To check: the fees."). The software still tries a learned model (see the entry "The software learns your trade confirmations"), then the [[Complete the transaction]] form takes over with the values found (see the next entry).
 
 ## A transaction statement with one transaction per line (e.g. Interactive Brokers)
 <!-- fiche: import-releve-une-ligne-par-operation | questions: is my interactive brokers statement read ; trade confirmation report with several transactions ; my statement has no isin only symbols ; the pdf contains all my transactions of the year ; ibkr pdf import ; statement printed in dark mode ; my pdf has a black background ; several buys and sells in one pdf ; interactive brokers csv statement ; ibkr activity statement ; my ibkr export has several tables ; ibkr currency exchange trades ; ESEd symbol | mots: transaction statement, Interactive Brokers, IBKR, Trade Confirmation Report, symbol, one transaction per line, dark mode, black background, pdf_lignes -->
@@ -783,9 +787,9 @@ Some brokers produce a statement where **each line holds a complete transaction*
 - On each line, it looks for the three numbers that satisfy **quantity × price = amount** to the cent. Example: `7 × 33.4540 = 234.18`.
 - The commission is the small decimal number after the amount (less than 5% of the amount).
 - A sale is recognised by the word SELL / vente, or by the "−" sign of the quantity.
-- A symbol followed by a lowercase letter added by the broker ("LYSXd") is reduced to the symbol ("LYSX"). « ESEEd », Interactive Brokers' symbol for the BNP Paribas Easy S&P 500 listed in Paris, often read « ESEED » by character recognition, is brought back to « ESE » (ESE.PA). The security is then identified by its prices (the exchange whose prices match those of the statement), or by the search engine.
+- A symbol followed by a lowercase letter added by the broker ("LYSXd") is reduced to the symbol ("LYSX"). "ESEEd", Interactive Brokers' symbol for the BNP Paribas Easy S&P 500 listed in Paris, often read "ESEED" by character recognition, is brought back to "ESE" (ESE.PA). The security is then identified by its prices (the exchange whose prices match those of the statement), or by the search engine.
 - The statement is used only if **all** its transaction lines are consistent; otherwise the "Complete the transaction" form takes over.
-- **Interactive Brokers trade confirmation report**: each order is written on one line (Exchange column « - »), then its detailed executions per venue (EUDARK, TRWBEN…) with the same quantities. Only the order line is kept (quantities are not counted twice), and « Total » lines are ignored. The « Financial Instrument Information » table gives the listing exchange (SBF = Paris: PAEJ → PAEJ.PA) and the security description (« AM P AP M AC AP EX JAP ETF-C »), used as its name to classify the ETF.
+- **Interactive Brokers trade confirmation report**: each order is written on one line (Exchange column "-"), then its detailed executions per venue (EUDARK, TRWBEN…) with the same quantities. Only the order line is kept (quantities are not counted twice), and "Total" lines are ignored. The "Financial Instrument Information" table gives the listing exchange (SBF = Paris: PAEJ → PAEJ.PA) and the security description ("AM P AP M AC AP EX JAP ETF-C"), used as its name to classify the ETF.
 - **Very recent purchases** (the day before or the same day): if no closing price has been published since the first purchase yet, the current price is used as the last point; a note says that annualised performance, volatility and VaR will only be meaningful after a few weeks.
 
 ### Interactive Brokers CSV activity statement
@@ -804,8 +808,37 @@ A page printed from a browser in dark mode (light text on a black background, da
 
 ### Limits
 
-- A commission misread on a line may remain wrong: check the Fees column in the [[Transactions]] tab.
+- A commission misread on a line may remain wrong: check the Fees column on the [[Transactions]] page.
 - The safest option is still to download the statement as CSV or as a "text" PDF from the broker's client area rather than printing it.
+
+## DEGIRO or Trade Republic account statement, coupons, transaction tax
+<!-- fiche: import-releve-de-compte | questions: can I import my trade republic account statement ; degiro account statement pdf ; degiro account csv ; my trade republic statement does not show quantities ; is trade republic interest counted ; boursobank coupon statement ; fortuneo financial transaction tax notice ; trade republic deposit settlement ; why is there an opening balance line ; the statement total does not match ; degiro cash account ; import all my movements at once | mots: account statement, kontoauszug, rekeningoverzicht, DEGIRO, Trade Republic, balance, interest, coupons, BoursoBank, Fortuneo, FTT, financial transaction tax, deposit, missing quantity, pdf_releve, releve_compte | aller: Transactions -->
+
+An **account** statement lists every movement of money: purchases, sales and dividends, but also deposits, withdrawals and fees. These documents have their own reading, because their amounts are mixed with balances. Nothing is added until the statement adds up.
+
+| Document | What is read | What proves it |
+|---|---|---|
+| **Trade Republic**, account statement (PDF) | Purchases, sales, dividends, interest, transfers, card payments | The balance of each line = previous balance ± movement, down to the closing balance |
+| **DEGIRO**, account statement (PDF, CSV or Excel, eleven languages) | Orders, dividends and withholding, deposits, withdrawals, connection fees | Quantity × price = movement, at the exchange rate applied by DEGIRO |
+| **BoursoBank**, coupon statement | Each dividend, with the tax withheld | The sum of the lines = the total written |
+| **Fortuneo**, financial transaction tax | The tax on each security, as fees | Base × rate = tax |
+| **Trade Republic**, deposit settlement | The money paid in by card | The amount credited to the cash account |
+
+### The opening balance
+
+A statement rarely starts at zero. The software therefore records a "Solde au …" line (type `SOLDE`) the day before the first movement: the computed cash balance is then the one the statement gives at the end.
+
+### A quantity is missing
+
+Trade Republic does not write the quantity of some purchases. The [[Check the transactions read]] table opens with these lines first: type in the quantity and the unit price follows from the amount. Untick the rows you would rather leave out.
+
+### The total does not match
+
+If the amounts read do not add up to the total written, a line is missing or misread. The table opens with a warning: compare it with the statement before adding.
+
+### Ignored lines
+
+Internal transfers, currency exchanges, stock splits and changes of security record do not alter your portfolio. They are counted in the sidebar summary ("Lines ignored: …").
 
 ## Foreign brokers' notes and special cases (German, Spanish, Italian, Dutch…)
 <!-- fiche: import-pdf-courtiers-europeens | questions: is my trade republic note read ; note in german ; degiro pdf note ; degiro transactions statement ; trade republic savings plan ; sparplan ; fractional shares ; split execution fortuneo ; several securities in one bourse direct statement ; saxo bank note ; swissquote ; keytrade ; which brokers are recognised ; credit agricole pea note ; is the software tested on real notes | mots: Trade Republic, DEGIRO, Saxo Bank, Swissquote, Keytrade, Fortuneo, BoursoBank, Bourse Direct, Kauf, Verkauf, Sparplan, compra, acquisto, aankoop, Stk., split execution, fractional quantity, test bench, Portfolio Performance, Crédit Agricole, VAT on fees -->
@@ -814,25 +847,27 @@ Content reading does not depend on the document's language: it always looks for 
 
 ### What is recognised
 
-- **The direction**: achat / vente, buy / sell, Kauf / Verkauf, compra / venta, acquisto / vendita, aankoop / verkoop, as well as savings plans (« investissement programmé », Sparplan, piano d'investimento, plan de inversión, Round up, Saveback) and fund redemptions (« REPRISE SICAV », « REPRISE F.C.P. ») read as sales.
-- **The execution date**: « Kauf am », « Handelszeit », « Trade time », « Datum en tijdstip van uitvoering »… The value date (Valuta, Value Date, Valutadatum), the booking date and the document's print date are set aside.
-- **The quantity**: a number followed by « Stk. », « titre(s) », « Pz. », « tít. », « shares »… is the quantity; a number followed by a currency (« 55.13 EUR ») is a price or an amount.
-- **Fees**: brokerage, commission, Fremdkostenzuschlag, Provision, Makelaarsloon, Beurstaks, entry charges… including when written under their label (« Montant total des frais » with the value on the next line).
-- **Fractional shares** (« 0.4534 Stk. at 55.13 = 25.00 »): since the displayed price is rounded, a small gap between quantity × price and the amount is accepted.
-- **Several transactions in one document**: a Bourse Direct statement with several securities, a Fortuneo order filled in several parts (« Exécution fractionnée »), a DEGIRO transactions statement (one line per transaction, a sale being recognised by the « − » sign of the quantity). A tax written on a separate line (« TAXE TRANSACT FINANCIERES … TTF 1,45 ») is added to the fees of the transaction on the same security.
-- **Crédit Agricole notes** (several transactions per page, letter layout): the date and direction (« 22.03.2024 ACHAT COMPTANT ») are written above the security line (« DE 3 ACTIONS ENGIE (FR0010208488) »); each transaction is attached to its own block. Fees include the VAT on fees (« FRAIS DE NEGOCIATION SOUMIS A TVA 0,85 » + « TVA 20,00 % 0,17 » = 1.02). The page's decorative frames are not taken for a table (they used to cut words into pieces).
-- **Prices with 3 decimals or more** (« 3 × 15.392 = 46.18 »): rounding of the amount to the cent is accepted.
-- Account numbers (IBAN), postcodes, page numbers and legal mentions (« § 4 Nr. 8 ») are not taken for amounts.
+- **The direction**: achat / vente, buy / sell, Kauf / Verkauf, compra / venta, acquisto / vendita, aankoop / verkoop, as well as savings plans ("investissement programmé", Sparplan, piano d'investimento, plan de inversión, Round up, Saveback) and fund redemptions ("REPRISE SICAV", "REPRISE F.C.P.") read as sales.
+- **The execution date**: "Kauf am", "Handelszeit", "Trade time", "Datum en tijdstip van uitvoering"… The value date (Valuta, Value Date, Valutadatum), the booking date and the document's print date are set aside.
+- **The quantity**: a number followed by "Stk.", "titre(s)", "Pz.", "tít.", "shares"… is the quantity; a number followed by a currency ("55.13 EUR") is a price or an amount.
+- **Fees**: brokerage, commission, Fremdkostenzuschlag, Provision, Makelaarsloon, Beurstaks, entry charges… including when written under their label ("Montant total des frais" with the value on the next line).
+- **Fractional shares** ("0.4534 Stk. at 55.13 = 25.00"): since the displayed price is rounded, a small gap between quantity × price and the amount is accepted.
+- **Several transactions in one document**: a Bourse Direct statement with several securities, a Fortuneo order filled in several parts ("Exécution fractionnée"), a DEGIRO transactions statement (one line per transaction, a sale being recognised by the "−" sign of the quantity). A tax written on a separate line ("TAXE TRANSACT FINANCIERES … TTF 1,45") is added to the fees of the transaction on the same security.
+- **Crédit Agricole notes** (several transactions per page, letter layout): the date and direction ("22.03.2024 ACHAT COMPTANT") are written above the security line ("DE 3 ACTIONS ENGIE (FR0010208488)"); each transaction is attached to its own block. Fees include the VAT on fees ("FRAIS DE NEGOCIATION SOUMIS A TVA 0,85" + "TVA 20,00 % 0,17" = 1.02). The page's decorative frames are not taken for a table (they used to cut words into pieces).
+- **Prices with 3 decimals or more** ("3 × 15.392 = 46.18"): rounding of the amount to the cent is accepted.
+- Account numbers (IBAN), postcodes, page numbers and legal mentions ("§ 4 Nr. 8") are not taken for amounts.
 
 ### The test bench
 
-The application is checked against **160 real trade notes** from 10 European brokers, published (anonymised) by the free software Portfolio Performance under the EPL licence. Current result: 103 notes read entirely right, 13 more read with the right date, direction and quantity but a price in another currency, only 1 read wrong, the others handing over to the « Complete the transaction » form. All Bourse Direct and BoursoBank notes of the bench are read.
+The software's tests replay **160 real trade notes** from 10 European brokers, published (anonymised) by the free software Portfolio Performance under the EPL licence: 111 read entirely right, 10 more with a price in another currency, 36 handed over to the "Complete the transaction" form, 2 read in part and 1 read wrong. For Bourse Direct, BoursoBank, Fortuneo and Keytrade, the amount paid is right to the cent on every note read.
+
+A wider measurement on 27/12/2026, over 1,927 anonymised documents from 113 banks and brokers: 61% are recorded correctly without asking anything, 4% with the value date instead of the trade date, 29% arrive prefilled in the form, and 6% keep a discrepancy, mostly foreign statements with several transactions. Hence the advice: glance at the "Read in …" card after each import.
 
 ### Limits
 
 - A note without an ISIN code (crypto-currencies, options, some derivatives) is not read automatically: the [[Complete the transaction]] form takes over.
-- For a transaction in a foreign currency, the price kept is the one written next to the quantity; check the currency in the [[Transactions]] tab.
-- Corporate actions (merger, redemption) are not read automatically yet. Bonds and funds have their own fiche.
+- For a transaction in a foreign currency, the price kept is the one written next to the quantity; check the currency on the [[Transactions]] page.
+- Corporate actions (merger, redemption) are not read automatically yet. Bonds and funds have their own entry.
 
 ## Bond or fund (UCITS) trade confirmations
 <!-- fiche: import-obligations-fonds | questions: is my bond purchase confirmation read ; bond price in percent ; what is accrued interest ; why is my bond quantity divided by 100 ; bond nominal ; fund units subscription ; fractional sicav units ; net asset value ; entry charges ; fund redemption | mots: bond, nominal, price in %, clean price, accrued interest, coupon couru, Stückzinsen, fund, UCITS, SICAV, FCP, units, net asset value, NAV, entry charges -->
@@ -841,21 +876,21 @@ Content reading always checks an equation between the numbers of the document. F
 
 ### Bond: nominal × price in % = gross amount
 
-A bond's price is expressed **as a percentage of the nominal** (of par). Example: a nominal of €5,000 bought at 101.25% costs `5,000 × 101.25 / 100 = €5,062.50`. The software recognises this case when the price is followed by « % », or when the document talks about a bond (obligation, OAT, bond, Anleihe, nominal…).
+A bond's price is expressed **as a percentage of the nominal** (of par). Example: a nominal of €5,000 bought at 101.25% costs `5,000 × 101.25 / 100 = €5,062.50`. The software recognises this case when the price is followed by "%", or when the document talks about a bond (obligation, OAT, bond, Anleihe, nominal…).
 
-- **Quantity recorded**: the nominal divided by 100, i.e. 50 « units » of €100 at a price of 101.25. So `quantity × price = amount` remains true in the portfolio, and the price stays readable as a percentage of par.
-- **Accrued interest** (« coupon couru », « intérêts courus », Stückzinsen, accrued interest): the share of the next coupon that belongs to the seller; the buyer advances it and gets it back when the coupon is paid. It is **not a fee**: it is not added to the fees, but it is used to check the net amount (`gross + fees + accrued interest = net`). The price kept is therefore the clean price (excluding accrued interest).
+- **Quantity recorded**: the nominal divided by 100, i.e. 50 "units" of €100 at a price of 101.25. So `quantity × price = amount` remains true in the portfolio, and the price stays readable as a percentage of par.
+- **Accrued interest** ("coupon couru", "intérêts courus", Stückzinsen, accrued interest): the share of the next coupon that belongs to the seller; the buyer advances it and gets it back when the coupon is paid. It is **not a fee**: it is not added to the fees, but it is used to check the net amount (`gross + fees + accrued interest = net`). The price kept is therefore the clean price (excluding accrued interest).
 - Bonds rarely have a price on Yahoo Finance: the security may require you to give a ticker or to be entered by hand, and its valuation will then follow the last known price.
 
 ### Fund (UCITS, SICAV, FCP): units × net asset value = gross amount
 
-- **Units** are often fractional (« 12.3456 units ») and rounded on the confirmation: a small gap due to this rounding is accepted.
-- The **net asset value** (NAV, « valeur liquidative ») is read as the price.
-- **Entry charges** (« Droits d'entrée (2,00 %) : 37,62 EUR ») are fees: `gross + entry charges = net`.
-- A subscription is a purchase; a redemption (« REPRISE SICAV », « REPRISE F.C.P. », « rachat ») is a sale.
+- **Units** are often fractional ("12.3456 units") and rounded on the confirmation: a small gap due to this rounding is accepted.
+- The **net asset value** (NAV, "valeur liquidative") is read as the price.
+- **Entry charges** ("Droits d'entrée (2,00 %) : 37,62 EUR") are fees: `gross + entry charges = net`.
+- A subscription is a purchase; a redemption ("REPRISE SICAV", "REPRISE F.C.P.", "rachat") is a sale.
 
 ## Checking the price read against the market price
-<!-- fiche: import-pdf-verification-marche | questions: does the software check the price read in my confirmation ; price read replaced by why ; the software changed my quantity and price ; how does it choose between two readings of the pdf ; closing price shown in the form ; the unit price should be close to it what does it mean ; check of my confirmation price with yahoo finance ; why are the numbers in the list in this order | mots: market check, closing price, Yahoo Finance, tie-break, arbitration, alternative reading, 15%, 5%, price read replaced | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: import-pdf-verification-marche | questions: does the software check the price read in my confirmation ; price read replaced by why ; the software changed my quantity and price ; how does it choose between two readings of the pdf ; closing price shown in the form ; the unit price should be close to it what does it mean ; check of my confirmation price with yahoo finance ; why are the numbers in the list in this order | mots: market check, closing price, Yahoo Finance, tie-break, arbitration, alternative reading, 15%, 5%, price read replaced | aller: Transactions -->
 
 In a trade confirmation, several pairs of numbers can satisfy `quantity × price = amount`. To choose the right reading, the software compares the price read with the **security's closing price on the day of the transaction**, downloaded from Yahoo Finance.
 
@@ -888,12 +923,12 @@ When the [[Complete the transaction]] form opens and the security and date are k
 ## Completing a transaction when the PDF is not recognised
 <!-- fiche: import-pdf-formulaire | questions: my trade confirmation is not recognised ; no transaction found in this pdf ; my teacher has a pdf that won't go through ; my bank's pdf doesn't work what do I do ; transaction not recognised automatically in this pdf ; what is the complete the transaction form ; how do I pick the quantity and price from the list ; the software suggests numbers which one do I take ; enter my trade confirmation by hand from the pdf | mots: form, complete the transaction, unrecognised PDF, assisted entry, suggested values, quantity, price, fees, safety net -->
 
-When a PDF gives no certain transaction, the software does not just show an error message: it opens the [[Complete the transaction]] form, prefilled with what it found in the document.
+When a PDF gives no certain transaction, the software does not just show an error message: it opens the [[Complete the transaction]] form, prefilled with what it found in the document. If everything is read but one value remains uncertain, the form is called [[Check the transaction read]] and says which. For a document with several transactions, it is a table, [[Check the transactions read]]: doubtful rows come first and every cell can be corrected.
 
 ### When the form appears
 
 - On the [[Add transactions]] page, [[From a file]] tab: for any PDF whose automatic import is not certain (no transaction read, security not found…).
-- After an upload with [[Upload a file (CSV, Excel, PDF or image)]] in the sidebar: when the PDF gives no transaction, whether the file is sent alone or with others.
+- After an upload with [[Import a statement]] in the sidebar: when the PDF gives no transaction, whether the file is sent alone or with others.
 
 The reason is shown under the form's title, for example "Transaction not recognised automatically in this PDF…".
 
@@ -903,15 +938,15 @@ The reason is shown under the form's title, for example "Transaction not recogni
 2. **[[Execution date]]**: prefilled with the probable execution date; the field's help lists the dates found in the document.
 3. **[[Security]]**: the ISIN code found, followed by the name; you can also type a ticker (e.g. MC.PA), an ISIN or a name.
 4. **[[Quantity]]**, **[[Unit price]]** and **[[Fees (€)]]**: each list contains the numbers of the document, each followed by the words around it (for example "Quantity: [60]"). The best suggestion is already selected; you can choose another or type a value.
-5. With Internet, a line gives the security's closing price on that day: the unit price should be close to it (see the fiche "Checking the price read against the market price").
+5. With Internet, a line gives the security's closing price on that day: the unit price should be close to it (see the entry "Checking the price read against the market price").
 6. Check the control line, for example "Check: 60 × 41.295 = 2477.7": it must match the gross amount of your confirmation.
 7. Click [[Add this transaction]].
 
-The [[Text read in the document]] box shows the extracted text, so you can check a value. It also contains the [[Prepare an anonymised report]] button (see the fiche "Sending a misread PDF without personal data").
+The [[Text read in the document]] box shows the extracted text, so you can check a value. It also contains the [[Prepare an anonymised report]] button (see the entry "Sending a misread PDF without personal data").
 
 ### The software learns from it
 
-When you confirm a purchase or a sale, you teach the software to read this type of document: it remembers, on the computer, the heading placed before each value you chose. The next confirmation with the same layout will be read automatically (see the fiche "The software learns your trade confirmations").
+When you confirm a purchase or a sale, you teach the software to read this type of document: it remembers, on the computer, the heading placed before each value you chose. The next confirmation with the same layout will be read automatically (see the entry "The software learns your trade confirmations").
 
 ### Next
 
@@ -924,7 +959,7 @@ Every suggested value appears in the document. If the PDF contains no readable t
 
 ### Cancel
 
-The [[Cancel]] button, at the top right of the form (and of the import assistant, or next to an error message), gives up reading the file without saving anything and goes back to the portfolio shown before. The file stays in the upload area, set aside (« Reading cancelled: … »): [[Resume]] reads it again, the cross in the upload area removes it.
+The [[Cancel]] button, at the top right of the form (and of the import assistant, or next to an error message), gives up reading the file without saving anything and goes back to the portfolio shown before. The file stays in the upload area, set aside ("Reading cancelled: …"): [[Resume]] reads it again, the cross in the upload area removes it.
 
 ## The software learns your trade confirmations: learned models
 <!-- fiche: import-pdf-modeles-appris | questions: does the software learn my trade confirmations ; do I have to fill in the form every time for the same broker ; what is a learned model ; confirmation read with the model learned from a previous entry ; where is modeles_pdf.json stored ; does the model keep my amounts ; direction S or A on my confirmation ; why does the form come back when I already filled in this type of confirmation ; forget a learned model | mots: learned model, learning, modeles_pdf.json, headings, fingerprint, hashing, direction code, pdf_modele, layout -->
@@ -944,7 +979,7 @@ No amount, no quantity and no name is stored in clear. The model is kept only if
 
 ### The next time
 
-If no other reading succeeds, the software compares the vocabulary of the new document with that of the models. If the similarity reaches **0.6** (60% of words in common, measured over all the words of both documents), it reads the values placed after the learned headings. The transaction is accepted only if an ISIN, a quantity, a price and a date are found; if the model knows the amount's heading, quantity × price must also match that amount (within 1%, or within a few cents once the fees are added or subtracted). The summary then says: "PDF trade confirmation read with the model learned from a previous entry: please check the transaction ("Transactions" tab).".
+If no other reading succeeds, the software compares the vocabulary of the new document with that of the models. If the similarity reaches **0.6** (60% of words in common, measured over all the words of both documents), it reads the values placed after the learned headings. The transaction is accepted only if an ISIN, a quantity, a price and a date are found; if the model knows the amount's heading, quantity × price must also match that amount (within 1%, or within a few cents once the fees are added or subtracted). The summary then says: "PDF trade confirmation read with the model learned from a previous entry: please check the transaction ("Transactions" page).".
 
 The direction is read in the document (achat, vente…); failing that, in the learned direction code; if the document has neither a direction word nor a code, the type chosen when learning is used. If the document carries a direction code never seen before (for example "Sens : R" when only "A" and "S" have been learned), the form appears again: you choose the type, and the new code is learned in turn.
 
@@ -970,7 +1005,7 @@ For an image PDF, the software "looks at" each page and recognises the letters a
 
 ### Three attempts, from the fastest to the most careful
 
-1. A low-resolution **glance** at each page. It serves three purposes: finding the right way up (portrait or landscape), spotting pages of no interest (terms and conditions, letters: running text with no date, amount or ISIN code), which are then not read, and spotting the **useful band** of each page (the lines with dates, amounts, ISINs, direction words or short labels). The glance's figures are never kept: at low resolution a date can be misread (« 2028 » for « 2026 ») without any calculation revealing it.
+1. A low-resolution **glance** at each page. It serves three purposes: finding the right way up (portrait or landscape), spotting pages of no interest (terms and conditions, letters: running text with no date, amount or ISIN code), which are then not read, and spotting the **useful band** of each page (the lines with dates, amounts, ISINs, direction words or short labels). The glance's figures are never kept: at low resolution a date can be misread ("2028" for "2026") without any calculation revealing it.
 2. Then a **fine reading** at high resolution, but only of the useful band of the useful pages. Example: a 5-page scan (the note then 4 pages of terms and conditions) is read in 14 seconds instead of 24; a note followed by long text on the same page, in 7 seconds instead of 12.
 3. If it gives no certain transaction, a slower **second reading** on a cleaned image at a higher resolution (scale 4 instead of 3): conversion to greyscale, stretched contrast, page straightened (the tilt is searched between −3° and +3°, in half-degree steps), then conversion to pure black and white (Otsu threshold, which automatically separates the ink from the background). A pale, grainy or slightly crooked scan thus becomes readable.
 
@@ -988,16 +1023,16 @@ The recognised text is then read as a "one transaction per line" statement (see 
 
 ### Always check
 
-Reading an image takes time: about 10 to 30 seconds per page depending on the computer (more if the second attempt is needed); the waiting message says so, with the number of pages. Meanwhile, the previous dashboard stays greyed out: this is normal. It remains less reliable than a text PDF. The summary says so: "Image PDF read by character recognition: please check the transactions ("Transactions" tab).". Check the date, quantity and price.
+Reading an image takes time: about 10 to 30 seconds per page depending on the computer (more if the second attempt is needed); the waiting message says so, with the number of pages. Meanwhile, the previous dashboard stays greyed out: this is normal. It remains less reliable than a text PDF. The summary says so: "Image PDF read by character recognition: please check the transactions ("Transactions" page).". Check the date, quantity and price.
 
 ## A photo or screenshot of a trade confirmation (JPG, PNG)
 <!-- fiche: import-photo | questions: can I upload a photo of my trade confirmation ; screenshot of my banking app ; does the software read images ; jpg png accepted ; photo taken with my phone ; crooked photo ; photo with a shadow ; click the 4 corners ; photo misread ; iphone heic photo ; straighten the photo | mots: photo, screenshot, JPG, PNG, WEBP, HEIC, image, straightening, perspective, 4 corners, shadow, OpenCV, EXIF -->
 
-In addition to CSV, Excel and PDF files, the software accepts a **photo** or a **screenshot** of a trade confirmation: JPG, PNG and WEBP formats, as well as HEIC (iPhone photos) if the `pillow-heif` library is installed. Upload it like any other file, from [[Upload a file (CSV, Excel, PDF or image)]] in the sidebar or from the [[Add transactions]] page.
+In addition to CSV, Excel and PDF files, the software accepts a **photo** or a **screenshot** of a trade confirmation: JPG, PNG and WEBP formats, as well as HEIC (iPhone photos) if the `pillow-heif` library is installed. Upload it like any other file, from [[Import a statement]] in the sidebar or from the [[Add transactions]] page.
 
 ### What the software does
 
-The image is first **prepared**, then read exactly like a scanned PDF (see the fiche « A scanned or printed PDF: character recognition »):
+The image is first **prepared**, then read exactly like a scanned PDF (see the entry "A scanned or printed PDF: character recognition"):
 
 1. **The right way up**: a phone held upright often records the photo lying on its side, with a separate rotation flag (EXIF data); the photo is turned upright.
 2. **The sheet flattened**: the 4 corners of the sheet are searched automatically (outline of the sheet on the table, OpenCV library), then the perspective is corrected: a sheet photographed at an angle becomes a rectangle again.
@@ -1024,7 +1059,7 @@ When the sheet is not found (a corner outside the frame, a light table under a w
 ## Why is my scanned PDF rejected?
 <!-- fiche: import-pdf-scan-refuse | questions: scanned pdf rejected ; message cannot be read automatically ; no transaction was recognised in my image pdf ; why wont my scan work ; the software rejects my photo of a trade confirmation ; what should I do if my pdf is an image ; install character recognition | mots: scanned PDF, rejection, image PDF, OCR not installed, error message, PDF format, manual entry, requirements-ocr -->
 
-An image PDF is no longer simply refused: when it is not read automatically, one of the messages below is shown at the top of the [[Complete the transaction]] form (see the fiche "Completing a transaction when the PDF is not recognised").
+An image PDF is no longer simply refused: when it is not read automatically, one of the messages below is shown at the top of the [[Complete the transaction]] form (see the entry "Completing a transaction when the PDF is not recognised").
 
 ### "Scanned PDF (image): it cannot be read automatically…"
 
@@ -1049,12 +1084,12 @@ A misread transaction (a quantity of 60 read as 80, a price shifted by one decim
 1. **Download the real PDF** from your online banking, with the "PDF format" or "Download" button rather than "Print": the text is then read exactly.
 2. **Export the transactions as Excel or CSV**, if your bank offers it.
 3. **Complete the transaction** in the suggested form, or enter it by hand: [[Add transactions]] page, [[Manual entry]] tab.
-4. Run the PDF diagnostic to understand what was read, or prepare an anonymised report to send (see the following fiches).
+4. Run the PDF diagnostic to understand what was read, or prepare an anonymised report to send (see the following entries).
 
 ## Checks after reading a PDF
 <!-- fiche: import-pdf-controles | questions: the amount written does not match quantity × price ; transaction dated on a saturday non-trading day ; fees of more than 3% check the fees ; the same transaction appears twice confirmation sent twice ; what checks after reading a pdf ; messages in the sidebar summary after a pdf ; does the software check my trade confirmation ; execution date on a sunday | mots: checks, verification, amount written, quantity × price, weekend, non-trading day, high fees, 3%, duplicate, confirmation sent twice, summary -->
 
-After reading a PDF uploaded from the sidebar, the software runs each transaction through four checks. They block nothing: each point found is added to the sidebar summary, so that you can check it in the [[Transactions]] tab.
+After reading a PDF uploaded from the sidebar, the software runs each transaction through four checks. They block nothing: each point found is added to the sidebar summary, so that you can check it on the [[Transactions]] page.
 
 ### The four checks
 
@@ -1078,12 +1113,12 @@ When several files are uploaded together, the checks of each file are combined, 
 
 ### What to do
 
-Open the [[Transactions]] tab and compare the transaction with your confirmation. An error is corrected with [[Edit transactions]].
+Open the [[Transactions]] page and compare the transaction with your confirmation. An error is corrected with [[Edit transactions]].
 
-These checks are not shown on the [[Add transactions]] page, which has its own checks before saving (see the fiche "Which checks block saving?").
+These checks are not shown on the [[Add transactions]] page, which has its own checks before saving (see the entry "Which checks block saving?").
 
 ## Importing a PDF portfolio statement (holdings and cost price)
-<!-- fiche: import-releve-portefeuille-pdf | questions: import my pdf portfolio statement ; I only have the list of my holdings with the cost price ; securities account statement with valuation and cost price ; is a portfolio valuation pdf accepted ; portfolio statement pdf ; why does my performance start on the statement date ; my holdings became purchases ; how do I start from my current portfolio without the history | mots: portfolio statement, holdings, positions, PRU, cost price, valuation, starting portfolio, pdf_positions, statement of holdings | aller: Analyse du portefeuille/Positions -->
+<!-- fiche: import-releve-portefeuille-pdf | questions: import my pdf portfolio statement ; I only have the list of my holdings with the cost price ; securities account statement with valuation and cost price ; is a portfolio valuation pdf accepted ; portfolio statement pdf ; why does my performance start on the statement date ; my holdings became purchases ; how do I start from my current portfolio without the history | mots: portfolio statement, holdings, positions, PRU, cost price, valuation, starting portfolio, pdf_positions, statement of holdings | aller: Positions -->
 
 A **portfolio statement** (or "portfolio valuation", "relevé de portefeuille") lists the securities held on a date, with their quantity, price, valuation and often the average cost price (PRU). The software can use it as a **starting portfolio**.
 
@@ -1121,7 +1156,7 @@ Some banks send their statements and trade confirmations as password-protected P
 
 ### What is displayed
 
-When you upload such a PDF ([[Upload a file (CSV, Excel, PDF or image)]] area of the sidebar, or [[Add transactions]] page), a [[Protected PDF]] box appears with the file name and the message:
+When you upload such a PDF ([[Import a statement]] area of the sidebar, or [[Add transactions]] page), a [[Protected PDF]] box appears with the file name and the message:
 
 "Password-protected PDF: enter the password to open it (often given in the bank's e-mail: date of birth, customer ID…). It is not stored."
 
@@ -1144,14 +1179,14 @@ The [[Add a portfolio]] section of [[My account]] does not ask for a password: u
 ## Uploading several files at once
 <!-- fiche: import-plusieurs-fichiers | questions: upload several files at the same time ; import all my trade confirmations at once ; I have 10 pdfs how do I put them together ; several files in the sidebar ; analyse the transactions already read ; files sent waiting ; a confirmation is in two files is it counted twice ; combine several statements in one portfolio ; drop all my pdfs in one go | mots: several files, batch, multiple upload, Files sent, trade confirmations, merge, waiting, duplicates, sidebar, in one go, at once -->
 
-The [[Upload a file (CSV, Excel, PDF or image)]] area of the sidebar accepts several files at once: for example all the trade confirmations of a year, or a CSV export and a few PDF confirmations. Their transactions are combined into one portfolio.
+The [[Import a statement]] area of the sidebar accepts several files at once: for example all the trade confirmations of a year, or a CSV export and a few PDF confirmations. Their transactions are combined into one portfolio.
 
 ### What happens
 
 A [[Files sent]] box is displayed in place of the dashboard and processes each file:
 
 - a file read automatically shows "[name]: [n] transaction(s) read.";
-- a protected PDF shows the [[Protected PDF]] box to enter its password (see the dedicated fiche);
+- a protected PDF shows the [[Protected PDF]] box to enter its password (see the dedicated entry);
 - an unrecognised PDF opens the [[Complete the transaction]] form; once confirmed, its transaction joins the others;
 - an unrecognised CSV or Excel file shows its reason and the advice "Send this file on its own to open the import assistant.": the import assistant does not open for a batch.
 
@@ -1159,7 +1194,7 @@ When all the files have been read, the analysis starts. While some are waiting, 
 
 ### Duplicates between files
 
-A transaction present in several files (same date, same type, same security, same quantity, same price) is counted only **once**. The sidebar summary says so: "… transaction(s) found in two files counted only once.". It also includes the checks of each file (see the fiche "Checks after reading a PDF").
+A transaction present in several files (same date, same type, same security, same quantity, same price) is counted only **once**. The sidebar summary says so: "… transaction(s) found in two files counted only once.". It also includes the checks of each file (see the entry "Checks after reading a PDF").
 
 ### Keeping the result
 
@@ -1208,7 +1243,7 @@ A password-protected PDF cannot be diagnosed this way: the script stops on the p
 
 The result is also saved in the `diagnostic_pdf.txt` file, next to the script. Note: this file contains all the text of your document.
 
-With `--anonyme`, the report is saved in `diagnostic_pdf_anonyme.txt`: names, address lines, e-mail addresses, IBANs, phone numbers and account or reference numbers are masked; ISIN codes, dates and amounts are kept. This is the file to send in order to get a faulty reading corrected (see the fiche "Sending a misread PDF without personal data").
+With `--anonyme`, the report is saved in `diagnostic_pdf_anonyme.txt`: names, address lines, e-mail addresses, IBANs, phone numbers and account or reference numbers are masked; ISIN codes, dates and amounts are kept. This is the file to send in order to get a faulty reading corrected (see the entry "Sending a misread PDF without personal data").
 
 ## Sending a misread PDF without personal data: the anonymised report
 <!-- fiche: import-rapport-anonymise | questions: how do I report a misread pdf without giving my personal details ; what does prepare an anonymised report do ; rapport_lecture_pdf_anonymise.txt ; are my name and iban removed ; send my trade confirmation to the developer ; anonymous diagnostic ; add a real confirmation to the test bench ; vrais_avis folder and attendus.csv | mots: anonymised report, anonymisation, personal data, masking, IBAN, account number, vrais_avis, attendus.csv, test bench, reporting, diagnostic -->
@@ -1247,13 +1282,13 @@ The project checks its PDF reading on 20 fictitious confirmations with very diff
 4. run `python -m pytest tests/test_pdf_universel.py`: each document must be read exactly as stated.
 
 ## How do I check what the software has read?
-<!-- fiche: import-verifier | questions: how do I check my import ; were all my transactions imported ; where do I see the imported transactions ; price far from the day's price is that serious ; the summary in the sidebar ; how many transactions were read ; import quality check ; stock split detected | mots: verification, import summary, Transactions tab, price alert, gap, quality check, number of transactions, split, stock split | aller: Analyse du portefeuille/Transactions | chiffres: nb_operations -->
+<!-- fiche: import-verifier | questions: how do I check my import ; were all my transactions imported ; where do I see the imported transactions ; price far from the day's price is that serious ; the summary in the sidebar ; how many transactions were read ; import quality check ; stock split detected | mots: verification, import summary, Transactions tab, price alert, gap, quality check, number of transactions, split, stock split | aller: Transactions | chiffres: nb_operations -->
 
 After an import, take a minute to check the result. The software helps you in three ways.
 
 ### 1. The sidebar summary
 
-After an automatic import, a box summarises what was understood: number of transactions and securities, PDF read (and how), prices replaced thanks to the market price, points to check after reading a PDF, columns identified without a header row, tickers and ISINs converted, order of the dates, ignored rows, currency conversions. At the bottom of the sidebar, the "Transactions" line reminds you of the number of transactions analysed. Compare it with the number of rows in your statement.
+After an automatic import, a box summarises what was understood: number of transactions and securities, PDF read (and how), prices replaced thanks to the market price, points to check after reading a PDF, columns identified without a header row, tickers and ISINs converted, order of the dates, ignored rows, currency conversions. Compare the number of transactions with that of your statement (it is also on the Transactions page).
 
 ### 2. The price alerts
 
@@ -1262,18 +1297,18 @@ Each purchase and sale price is compared with the closing price of the day. If p
 Possible causes:
 - **wrong ticker** (namesake on another exchange);
 - **wrong currency** (euros read as dollars, pounds instead of pence);
-- **stock split**: after a split, the price history may no longer match the price paid at the time (see the fiche "Stock split or reverse split");
+- **stock split**: after a split, the price history may no longer match the price paid at the time (see the entry "Stock split or reverse split");
 - a simple data entry error in the file.
 
 An alert does not stop the analysis: it is up to you to judge.
 
-### 3. The Transactions tab
+### 3. The Transactions page
 
-In [[Transaction history]], all transactions are listed, from most recent to oldest, with the type, ticker, security, quantity, price converted into euros, fees, currency and the [[Price in currency]] as read. The [[Type]] and [[Securities]] filters help you find a row. An error is corrected directly with [[Edit transactions]] (see the dedicated fiche).
+All transactions are there, most recent first, with the quantity, price, fees and amount in euros; for a security in another currency, the original price and the exchange rate are below. The filters and the search box help you find a row. An error is corrected directly with [[Edit transactions]] (see the dedicated entry).
 
 ### Recommended checkpoints
 
-- the quantities held (Holdings tab) match your portfolio statement;
+- the quantities held (Holdings page) match your portfolio statement;
 - the dates are in the right day/month order;
 - dividends are total amounts, with a quantity of 0;
 - foreign securities have a consistent price in their currency.
@@ -1281,18 +1316,18 @@ In [[Transaction history]], all transactions are listed, from most recent to old
 ## Saving an imported portfolio to my space
 <!-- fiche: import-enregistrer-espace | questions: how do I keep my imported portfolio ; save to my space where is the button ; do I have to upload my file every time ; save the encrypted portfolio ; add a portfolio from my account ; the save button doesnt appear ; same portfolio name is it replaced | mots: save, back up, My space, personal space, encrypted, My account, Add a portfolio, persistence -->
 
-An uploaded file is kept only for the session. To find it again later, save it to your encrypted personal space. You must be signed in (the [[Sign in]] button at the top of the sidebar).
+An uploaded file is kept only for the session. To find it again later, save it to your encrypted personal space. You must be signed in (the [[Sign in]] button at the bottom of the sidebar).
 
 ### From the sidebar
 
-1. Upload the file with [[Upload a file (CSV, Excel, PDF or image)]] and let the software analyse it (assistant included, if needed).
+1. Upload the file with [[Import a statement]] and let the software analyse it (assistant included, if needed).
 2. Under the upload area the [[Save to my space]] block appears, with a [[Portfolio name]] field pre-filled with the file name.
 3. Change the name if you wish, then click [[Save]].
 4. The message ""…" has been saved to your space (encrypted)." confirms the operation.
 
 What is saved is the portfolio **after reading and conversion**, in the project format (Yahoo tickers, prices in the trading currency): it will be reopened without going through detection again.
 
-The block appears only once the portfolio has been analysed successfully. To then work on the saved version, remove the file from the upload area and choose "My space · portfolio name" in the "Data" list.
+The block appears only once the portfolio has been analysed successfully. To then work on the saved version, remove the file from the upload area and choose "portfolio name" in the list at the top of the sidebar.
 
 ### From the "My account" page
 
@@ -1316,15 +1351,15 @@ The page shows which portfolio it concerns. [[Back to the dashboard]] closes it 
 
 ### Three ways to add
 
-- **[[From a file]] tab**: the [[Files (CSV, Excel, PDF or image)]] area, which accepts several files at once (several trade confirmations, an export of the latest transactions…). Each file goes through the same automatic reading as the main upload; the message gives the number of transactions read, for example "avis.pdf: 1 transaction(s) read.". A file already read on the page is not read again. A protected PDF first asks for its password ([[Protected PDF]] box). A split or reverse split notice opens the [[Corporate action]] box (see the fiche "Stock split or reverse split").
-- **[[Manual entry]] tab**: an order typed in by hand (see the dedicated fiche).
+- **[[From a file]] tab**: the [[Files (CSV, Excel, PDF or image)]] area, which accepts several files at once (several trade confirmations, an export of the latest transactions…). Each file goes through the same automatic reading as the main upload; the message gives the number of transactions read, for example "avis.pdf: 1 transaction(s) read.". A file already read on the page is not read again. A protected PDF first asks for its password ([[Protected PDF]] box). A split or reverse split notice opens the [[Corporate action]] box (see the entry "Stock split or reverse split").
+- **[[Manual entry]] tab**: an order typed in by hand (see the dedicated entry).
 - The two can be combined: all the transactions accumulate in the same list.
 
-If a file is not understood automatically, the reason is displayed; for a PDF, the [[Complete the transaction]] form opens with the values found (see the dedicated fiche). This page has no import assistant: for an unusual format, first upload the file from the sidebar, download the converted file, then add it here.
+If a file is not understood automatically, the reason is displayed; for a PDF, the [[Complete the transaction]] form opens with the values found (see the dedicated entry). This page has no import assistant: for an unusual format, first upload the file from the sidebar, download the converted file, then add it here.
 
 ### The check before saving
 
-The [[Check before saving]] box lists the transactions to be added. The cells are editable. The [[Add]] column lets you untick a row; the [[Status]] column shows "new" or "already in the portfolio" (duplicates are unticked by default). A summary line gives the number of transactions added and the total after adding. Blocking checks are displayed in red (see the dedicated fiche).
+The [[Check before saving]] box lists the transactions to be added. The cells are editable. The [[Add]] column lets you untick a row; the [[Status]] column shows "new" or "already in the portfolio" (duplicates are unticked by default). A summary line gives the number of transactions added and the total after adding. Blocking checks are displayed in red (see the dedicated entry).
 
 ### Saving
 
@@ -1341,7 +1376,7 @@ After a **stock split** or a **reverse split** (share consolidation), Yahoo Fina
 
 ### Automatic detection
 
-With Internet, the software knows the splits of each security held (Yahoo Finance data) and checks your transactions: if the price of a purchase before the split is about the split factor times the adjusted price of that day (10 times for a 10-for-1 split), the transaction is still in the old units. A **Stock split or reverse split detected** box then appears at the top of the [[Overview]], for example « Division on 10/06/2024: 1 old → 10 new (3 earlier transaction(s)). ». The « Adjust the … transactions » button applies the conversion described below, after your click: nothing is changed without your agreement. If your prices already match the adjusted price, nothing is suggested.
+With Internet, the software knows the splits of each security held (Yahoo Finance data) and checks your transactions: if the price of a purchase before the split is about the split factor times the adjusted price of that day (10 times for a 10-for-1 split), the transaction is still in the old units. A **Stock split or reverse split detected** box then appears at the top of the [[Overview]], for example "Division on 10/06/2024: 1 old → 10 new (3 earlier transaction(s)).". The "Adjust the … transactions" button applies the conversion described below, after your click: nothing is changed without your agreement. If your prices already match the adjusted price, nothing is suggested.
 
 ### How to do it (with the broker's notice)
 
@@ -1379,17 +1414,17 @@ The adjustment is saved like other changes: the message "… transaction(s) of �
 
 ### If the notice is not recognised
 
-With no transaction of the security before the effective date, the box says there is nothing to adjust. If the notice is not read (scan, ratio missing), correct it yourself in the Transactions tab with [[Edit transactions]]: quantity multiplied and price divided by the same factor. Mergers and ticker changes are not handled automatically; for spin-offs and free share allotments, see the next fiche.
+With no transaction of the security before the effective date, the box says there is nothing to adjust. If the notice is not read (scan, ratio missing), correct it yourself on the Transactions page with [[Edit transactions]]: quantity multiplied and price divided by the same factor. Mergers and ticker changes are not handled automatically; for spin-offs and free share allotments, see the next entry.
 
 ### Reverse split not reported by Yahoo (ORPEA example)
 
 Some reverse splits are missing from Yahoo Finance's split data, or Yahoo has not even adjusted its history. Real example: 2,000 ORPEA shares bought at €0.0145 in December 2023, then a 1,000-for-1 reverse split. Without correction, the software valued 2,000 shares at today's price (about €12), nearly €24,000 instead of 2 shares.
 
-- **Split deduced from prices**: if the price of your transactions is a round factor (at least ×5 or ÷5: 10, 1,000, 1/1,000…) times the day's adjusted price, and later transactions match the price, the « Stock split or reverse split detected » box suggests it (« Reverse split found from the prices (exact date unknown): 1,000 old → 1 new »), even offline.
+- **Split deduced from prices**: if the price of your transactions is a round factor (at least ×5 or ÷5: 10, 1,000, 1/1,000…) times the day's adjusted price, and later transactions match the price, the "Stock split or reverse split detected" box suggests it ("Reverse split found from the prices (exact date unknown): 1,000 old → 1 new"), even offline.
 - **Known reverse splits, applied automatically**: a few certain reverse splits on the Paris stock exchange are built into the software — ORPEA, now emeis (1,000 old shares for 1 new share on 22/03/2024), Casino (100 for 1 on 14/06/2024), Atos (10,000 for 1 on 24/04/2025). Purchases and sales before the date, still in the old units, are brought into the new units for the calculations (2,000 ORPEA at €0.0145 → 2 at €14.50), whatever Yahoo's history, without a click and without changing your file; a note says so. A transaction already corrected is left alone, as are subscription rights (a different security).
 - **Factor not quite round**: Yahoo often also adjusts its prices for capital increases in the same period; for a factor of 100 or more, a 40% gap is therefore accepted (instead of 15%).
 - **Inconsistent value**: a holding worth more than 50 times its cost (and at least €500) is flagged at the top of the [[Overview]]: it is almost always a split or reverse split not applied, not a real rise. This check applies to every company.
-- **History not adjusted by Yahoo**: a price that jumps by a round factor of at least ×10 from one day to the next, and stays there, is an unadjusted reverse split; earlier prices are brought into the new units for the calculations, and a note says so. A 90% fall is never « corrected »: it may be real.
+- **History not adjusted by Yahoo**: a price that jumps by a round factor of at least ×10 from one day to the next, and stays there, is an unadjusted reverse split; earlier prices are brought into the new units for the calculations, and a note says so. A 90% fall is never "corrected": it may be real.
 
 ## Spin-off or free allotment: a security without a purchase price
 <!-- fiche: import-scission | questions: how to enter a spin-off ; I received free shares ; security received without a purchase price ; cost price of zero ; sale of a security never bought ; impossible sale security never bought ; securities received without a price ; split the cost price after a spin-off | mots: spin-off, demerger, free allotment, bonus shares, zero PRU, zero cost price, sale without purchase, allocation ratio, alert -->
@@ -1398,12 +1433,12 @@ In a **spin-off** (for example a company that separates one of its businesses an
 
 ### What the software does
 
-- A holding entered as a purchase at price 0, or held without any paid purchase, is flagged at the top of the [[Overview]]: « … share(s) held without a purchase price (cost price of 0) — its whole value counts as a gain. »
+- A holding entered as a purchase at price 0, or held without any paid purchase, is flagged at the top of the [[Overview]]: "… share(s) held without a purchase price (cost price of 0) — its whole value counts as a gain."
 - A **sale** of a security never bought no longer stops the analysis: the securities are counted as received at a zero cost price (the whole sale is a realised gain), and the box says so.
 
 ### For a correct calculation
 
-The cost price of the original company must be **split** between the two securities, using the ratio published by the issuer (and accepted by the tax authorities). Example: 100 shares of A bought at €50 (cost €5,000); the spin-off allots 100 shares of B, with a ratio of 80% for A and 20% for B. Correct it in the Transactions tab with [[Edit transactions]]: the purchase of A becomes €40 (€4,000), and add the purchase of 100 B at €10 (€1,000) on the spin-off date. The total amount invested remains €5,000.
+The cost price of the original company must be **split** between the two securities, using the ratio published by the issuer (and accepted by the tax authorities). Example: 100 shares of A bought at €50 (cost €5,000); the spin-off allots 100 shares of B, with a ratio of 80% for A and 20% for B. Correct it on the Transactions page with [[Edit transactions]]: the purchase of A becomes €40 (€4,000), and add the purchase of 100 B at €10 (€1,000) on the spin-off date. The total amount invested remains €5,000.
 
 ## Entering an order by hand
 <!-- fiche: import-saisie-manuelle | questions: how do I enter a purchase by hand ; add a transaction manually ; manual entry of a dividend ; I have no file I want to type my order ; which price do I put in manual entry ; security not found in manual entry ; enter an order with the isin ; is the price in euros or dollars in the entry form | mots: manual entry, form, order, manual addition, ticker, ISIN, Bloomberg code, Add to the list -->
@@ -1419,10 +1454,10 @@ Above the form, the [[Find a security]] box accepts a name, a ticker or an ISIN 
 | Field | Content |
 |---|---|
 | [[Date]] | Transaction date (today by default), in DD/MM/YYYY format |
-| [[Type]] | Buy, Sell or Dividend |
+| [[Type]] | Purchase, sale, dividend, deposit, withdrawal or fees |
 | [[Security]] | Yahoo ticker, ISIN code, company name or Bloomberg code |
 | [[Quantity]] | Number of securities (1 by default); 0 for a dividend |
-| [[Unit price (security currency) or dividend amount]] | Price of one security in its trading currency (dollars for Apple, pence for London); for a dividend, the total amount received |
+| [[Unit price or amount]] | Price of one security in its trading currency (dollars for Apple, pence for London); for a dividend, a deposit, a withdrawal or fees, the total amount |
 | [[Fees (€)]] | Brokerage fees, in euros |
 
 Click [[Add to the list]]: the transaction joins the check table. The form is emptied for the next entry.
@@ -1476,7 +1511,7 @@ If you really placed two identical orders on the same day at the same price, the
 
 ### Outside the add page
 
-This detection applies only to the [[Add transactions]] page. A complete file uploaded alone from the sidebar is read as it is: if it contains the same row twice, it will be counted twice (for a PDF, the summary reports it: "… the same transaction appears twice …"). Then delete the extra row in the Transactions tab. When several files are uploaded together, an identical transaction (same date, type, security, quantity and price) is counted only once.
+This detection applies only to the [[Add transactions]] page. A complete file uploaded alone from the sidebar is read as it is: if it contains the same row twice, it will be counted twice (for a PDF, the summary reports it: "… the same transaction appears twice …"). Then delete the extra row on the Transactions page. When several files are uploaded together, an identical transaction (same date, type, security, quantity and price) is counted only once.
 
 ## Which checks block saving?
 <!-- fiche: import-controles | questions: why cant I save ; the save button is greyed out ; sale of securities but only 0 held ; transaction dated in the future ; zero quantity or price message ; short sale refused ; red message in the check ; the portfolio cannot be empty | mots: checks, blocking, short sale, future date, zero quantity, zero price, consistency, validation, blocking error -->
@@ -1497,7 +1532,7 @@ A transaction dated today is accepted. A dividend may have a zero quantity (that
 
 The transactions are replayed in date order; on the same day, a purchase comes before a dividend, which comes before a sale. The software tracks the quantity held of each security; if a sale makes it negative, the check fails. Example: 3 LVMH bought on 16/01/2024; a sale of 10 LVMH on 02/05/2024 gives "Sale of 10 LVMH on 02/05/2024, but only 3 held on that date.".
 
-### The other alerts in the Transactions tab
+### The other alerts on the Transactions page
 
 - Deleting a purchase on which a later sale depends triggers the sale check; the software then advises: also delete the sale(s) that depend on it (same security, later date).
 - "The portfolio cannot be empty: keep at least one transaction." also blocks.
@@ -1505,21 +1540,21 @@ The transactions are replayed in date order; on the same day, a purchase comes b
 
 ### What to do
 
-Correct the row concerned directly in the table (date, quantity, price) or untick it. If the error comes from an older transaction in the portfolio, correct it in the Transactions tab.
+Correct the row concerned directly in the table (date, quantity, price) or untick it. If the error comes from an older transaction in the portfolio, correct it on the Transactions page.
 
-## Deleting or correcting a transaction (Transactions tab)
-<!-- fiche: import-modifier-supprimer | questions: how do I delete a transaction ; I entered a purchase by mistake ; correct the quantity of a purchase ; change the price of a transaction ; erase a row from my portfolio ; I got the date wrong ; how do I change the ticker of a transaction ; remove a wrong sale ; edit transactions doesnt save | mots: edit, delete, correct, transaction, editing, data entry error, Edit transactions, I confirm these changes | aller: Analyse du portefeuille/Transactions | chiffres: nb_operations -->
+## Deleting or correcting a transaction (Transactions page)
+<!-- fiche: import-modifier-supprimer | questions: how do I delete a transaction ; I entered a purchase by mistake ; correct the quantity of a purchase ; change the price of a transaction ; erase a row from my portfolio ; I got the date wrong ; how do I change the ticker of a transaction ; remove a wrong sale ; edit transactions doesnt save | mots: edit, delete, correct, transaction, editing, data entry error, Edit transactions, I confirm these changes | aller: Transactions | chiffres: nb_operations -->
 
-Any transaction in the portfolio can be deleted or corrected, in the "Portfolio analysis" workspace, Transactions tab.
+Any transaction in the portfolio can be deleted or corrected on the [[Transactions]] page.
 
 ### The steps
 
-1. Click [[Edit transactions]] (to the right of [[Transaction history]]). The table becomes editable; the button becomes [[Done]].
-2. Find the row using the [[Type]] and [[Securities]] filters; rows hidden by the filters are not modified.
+1. At the top right, click [[Edit transactions]]. The list becomes an editable table; the button becomes [[Done]].
+2. Find the row using the filters; hidden rows are not modified.
 3. To **delete**, tick the [[Delete]] box on the row.
-4. To **correct**, edit the date, the quantity, the [[Price (trading currency)]] or the fees directly.
+4. To **correct**, edit the date, the quantity, the price (in the trading currency) or the fees directly.
 5. A [[Summary]] lists the "Deleted" and "Corrected" transactions, with the old and the new value (for example "quantity: 10 → 1").
-6. The checks are displayed (see the fiche on blocking checks).
+6. The checks are displayed (see the entry on blocking checks).
 7. Tick [[I confirm these changes]], then click [[Save changes]].
 
 [[Cancel all]] abandons the changes in progress and leaves edit mode.
@@ -1538,13 +1573,13 @@ The type, ticker and name of a transaction cannot be edited, and no row can be a
 - **Uploaded file or example portfolio**: the modification holds for the session; the message invites you to download the updated file.
 
 ## Undoing the last change
-<!-- fiche: import-annuler | questions: how do I undo my last change ; go back after a deletion ; I deleted a transaction by mistake ; undo an addition of transactions ; restore the previous version of my portfolio ; the undo button has disappeared ; can I undo several times ; ctrl z | mots: undo, rollback, previous version, restore, Undo last change, My account | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: import-annuler | questions: how do I undo my last change ; go back after a deletion ; I deleted a transaction by mistake ; undo an addition of transactions ; restore the previous version of my portfolio ; the undo button has disappeared ; can I undo several times ; ctrl z | mots: undo, rollback, previous version, restore, Undo last change, My account | aller: Transactions -->
 
 ### For a portfolio in your space
 
 With each addition of transactions or saved modification, the software keeps the previous version of the portfolio (also encrypted). The [[Undo last change]] button restores it. It is found:
 
-- in the Transactions tab, below the table, outside edit mode (or in edit mode as long as no change has been entered);
+- on the Transactions page, below the table, outside edit mode (or in edit mode as long as no change has been entered);
 - in [[My account]], under the portfolio concerned.
 
 A tooltip reminds you of the date of the version that will be restored ("Go back to the version of …").
@@ -1555,7 +1590,7 @@ Only the **last** previous version is kept. After an undo, the button disappears
 
 ### For an uploaded file or an example portfolio
 
-After a modification made in the Transactions tab, the [[Undo last change]] button also appears in that tab and returns to the previous state for the session. On the other hand, an addition made with [[Add transactions]] without an account does not offer an undo button: delete the added rows in the Transactions tab. Session changes disappear anyway when the software is closed.
+After a modification made on the Transactions page, the [[Undo last change]] button also appears in that page and returns to the previous state for the session. On the other hand, an addition made with [[Add transactions]] without an account does not offer an undo button: delete the added rows on the Transactions page. Session changes disappear anyway when the software is closed.
 
 ### Tip
 
@@ -1568,14 +1603,14 @@ Without being signed in, you can do everything: upload a file, add transactions,
 
 ### The updated file
 
-After an addition or a modification, a message reminds you: "Download the updated file to keep it.". In the sidebar, next to the [[Add transactions]] link, the [[Download the updated file]] button saves the complete portfolio, in the project format, under the name `<original name>_mis_a_jour.csv`. The "File" line of the sidebar information then shows "… (updated)".
+After an addition or a modification, a message reminds you: "Download the updated file to keep it.". In the sidebar, next to the [[Add transactions]] link, the [[Download the updated file]] button saves the complete portfolio, in the project format, under the name `<original name>_mis_a_jour.csv`.
 
 Next time, simply upload this file: it is read directly.
 
 ### The other downloads
 
 - [[Download the converted file (project format)]] in the import assistant: the file as read, before any addition.
-- [[Download the selection (CSV)]] in the Transactions tab: the transactions displayed, with **prices converted into euros** and extra columns (currency, price in currency). This file is for viewing or analysing in a spreadsheet; to resume the portfolio later, prefer the updated file.
+- [[Download these transactions (CSV)]] on the Transactions page: the transactions displayed, with **prices converted into euros** and extra columns (currency, price in currency). This file is for viewing or analysing in a spreadsheet; to resume the portfolio later, prefer the updated file.
 
 ### One update at a time
 
@@ -1590,15 +1625,15 @@ Create an account: your portfolios are saved encrypted, additions and correction
 
 ### What they are
 
-The software comes with example portfolios, offered in the "Portfolio" list, after your personal portfolios. Depending on the files present in the `data` folder:
+The software comes with example portfolios, offered in the list at the top of the sidebar, after your personal portfolios. Depending on the files present in the `data` folder:
 
 | Displayed name | File |
 |---|---|
-| Diversified portfolio (multi-asset) | `transactions_diversifie.csv` |
-| Global equity portfolio | `transactions_mondial.csv` |
-| Example portfolio | `transactions.csv` (offered only if it is the only example file) |
+| Sample: diversified | `transactions_diversifie.csv` (stocks, bonds, gold) |
+| Sample: global stocks | `transactions_mondial.csv` |
+| Simple sample | `transactions.csv` |
 
-The diversified portfolio is offered first when it exists. The first two are produced by the project's scripts `generer_portefeuille_diversifie.py` and `generer_portefeuille_mondial.py`.
+The first two are produced by the project's scripts `generer_portefeuille_diversifie.py` and `generer_portefeuille_mondial.py`.
 
 ### What they are for
 
@@ -1631,14 +1666,14 @@ The list does not offer a way to hide them; they remain available, after your pe
 | "No transaction read." | All rows ignored or in error | Check the types (step 3) and the mapping (step 2) |
 | "Unable to analyse the portfolio: Sale impossible on …" | Sale of more securities than held (missing purchase in the history) | Add the missing purchase or correct the quantity |
 | "Prices not checked against market data (no connection)." | No Internet during the import | Normal when offline; check the foreign securities |
-| "… price(s) far from that day's market price …" | Wrong ticker, currency or stock split | See the fiche on checking the import |
-| Messages about scanned PDFs or PDFs with "encoded" text | Image PDF, or text that cannot be extracted | See the fiches on image PDFs and rejected scans |
+| "… price(s) far from that day's market price …" | Wrong ticker, currency or stock split | See the entry on checking the import |
+| Messages about scanned PDFs or PDFs with "encoded" text | Image PDF, or text that cannot be extracted | See the entries on image PDFs and rejected scans |
 | "Transaction not recognised automatically in this PDF: complete it…" | Readable PDF, but no certain transaction | Complete the transaction in the [[Complete the transaction]] form |
 | "Password-protected PDF: enter the password to open it…" | PDF encrypted by the bank | Enter the password in [[PDF password]], then [[Open the PDF]] |
 | "Incorrect password." | Wrong PDF password | Check it in the bank's e-mail (date of birth, customer ID…) |
-| "… the amount written (…) does not match quantity × price ± fees …", "… a non-trading day …", "… (more than 3%) …", "… appears twice …" | Points found after reading a PDF | See the fiche "Checks after reading a PDF" |
+| "… the amount written (…) does not match quantity × price ± fees …", "… a non-trading day …", "… (more than 3%) …", "… appears twice …" | Points found after reading a PDF | See the entry "Checks after reading a PDF" |
 | Values 1,000 times too small | Thousands separator read as a decimal (`1.234`) | Remove the thousands separator in the file |
-| London shares 100 times too expensive | Confusion between pounds and pence | See the fiche on pence |
+| London shares 100 times too expensive | Confusion between pounds and pence | See the entry on pence |
 
 ### Row numbers
 
@@ -1673,7 +1708,7 @@ Date opération;Opération;Code ISIN;Libellé;Qté;Cours;Frais;Montant net
 
 ### 2. Upload and automatic reading
 
-Upload the file with [[Upload a file (CSV, Excel, PDF or image)]]. The software:
+Upload the file with [[Import a statement]]. The software:
 
 - detects the semicolon as the separator and ignores the first three lines: the header row is the fourth;
 - recognises the columns by their name: "Date opération" (date), "Opération" (type), "Code ISIN" (security), "Libellé" (name), "Qté" (quantity), "Cours" (price), "Frais" (fees), "Montant net" (amount);
@@ -1699,11 +1734,11 @@ The sidebar summary states in particular the number of transactions and "1 row(s
 
 ### 3. The check
 
-Open the Transactions tab: four transactions. In the Holdings tab: 2 LVMH and 10 Apple.
+Open the Transactions page: four transactions. On the Holdings page: 2 LVMH and 10 Apple.
 
 ### 4. Saving
 
-When signed in, enter "Compte titres" in [[Portfolio name]] under [[Save to my space]], then click [[Save]]. Remove the file from the upload area and choose "My space · Compte titres" in the list.
+When signed in, enter "Compte titres" in [[Portfolio name]] under [[Save to my space]], then click [[Save]]. Remove the file from the upload area and choose "Compte titres" in the list.
 
 ### 5. Adding a trade confirmation
 
@@ -1711,4 +1746,4 @@ In October, you buy 4 LVMH. Click [[Add transactions]], [[From a file]] tab, and
 
 ### 6. A correction
 
-You realise that the October purchase was for 3 securities, not 4. Transactions tab, [[Edit transactions]], quantity 4 replaced by 3. The summary shows "quantity: 4 → 3". Tick [[I confirm these changes]], then [[Save changes]]. In case of error, [[Undo last change]] restores the previous version.
+You realise that the October purchase was for 3 securities, not 4. Transactions page, [[Edit transactions]], quantity 4 replaced by 3. The summary shows "quantity: 4 → 3". Tick [[I confirm these changes]], then [[Save changes]]. In case of error, [[Undo last change]] restores the previous version.

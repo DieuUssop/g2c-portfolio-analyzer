@@ -38,7 +38,6 @@ import urllib.request
 import pandas as pd
 
 from src import base_titres as base
-from src import fond_de_carte
 from src.devises import devise_par_suffixe
 from src.classement import classer_etf, normaliser_secteur
 from src.import_fichier import convertir_code_global, isin_valide
@@ -328,18 +327,12 @@ def main():
         print(f"⏳ Mise à jour de {len(tickers)} titres depuis le {debut}...")
         telecharger(tickers, debut, set(), nom="titres")
         print(f"✅ Base à jour (dernier cours : {base.derniere_date():%d/%m/%Y})")
-        if not fond_de_carte.chemin().exists():
-            fond_de_carte.telecharger()
         return
 
     print("⏳ 1. Composition des indices (Wikipédia)...")
     titres = univers()
     base.ajouter_titres(titres)
     print(f"✅ {len(titres)} titres dans la fiche des titres (data/base/titres.csv)")
-    if fond_de_carte.telecharger():
-        print("✅ Fond de carte du monde enregistré (data/base/pays.geojson)")
-    else:
-        print("   Fond de carte non téléchargé : la carte du monde s'affichera seulement avec Internet")
     if "--liste" in arguments:
         return
 

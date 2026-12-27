@@ -12,7 +12,7 @@ Un compte n'est **pas obligatoire** pour analyser un portefeuille. Sans compte, 
 
 Le compte vous donne un **espace personnel chiffré**, où vos portefeuilles sont conservés d'une utilisation à l'autre :
 
-- vos portefeuilles enregistrés apparaissent en tête de la liste des portefeuilles de la barre latérale, sous la forme « Mon espace · » suivi de leur nom ;
+- vos portefeuilles enregistrés apparaissent en tête de la liste des portefeuilles de la barre latérale, sous leur nom ;
 - vous pouvez leur ajouter de nouvelles opérations, corriger ou supprimer une opération, puis revenir en arrière ;
 - la page [[Mon compte]] permet de les renommer, de les télécharger ou de les supprimer ;
 - le mode d'affichage choisi (clair ou nuit) est retrouvé à chaque connexion.
@@ -30,7 +30,7 @@ Tout ce que vous enregistrez dans votre espace est chiffré avec une clé tirée
 
 ### Les étapes
 
-1. En haut de la barre latérale, à côté de la mention [[Espace personnel chiffré]], cliquez sur [[Se connecter]]. Un formulaire s'ouvre (le bouton devient [[Fermer]]).
+1. En bas de la barre latérale, à côté de « Espace personnel », cliquez sur [[Se connecter]]. Une fenêtre s'ouvre.
 2. Choisissez [[Créer un compte]].
 3. Remplissez [[Identifiant]], [[Mot de passe]] et [[Confirmer le mot de passe]].
 4. Cliquez sur [[Créer mon compte]].
@@ -73,13 +73,13 @@ Le formulaire le rappelle : s'il est oublié, le mot de passe ne peut pas être 
 
 ### Se connecter
 
-1. Dans la barre latérale, cliquez sur [[Se connecter]].
-2. Laissez le choix sur [[Se connecter]], puis saisissez votre [[Identifiant]] et votre [[Mot de passe]].
-3. Validez avec le bouton [[Se connecter]] du formulaire.
+1. En bas de la barre latérale, cliquez sur [[Se connecter]]. Une fenêtre s'ouvre.
+2. Gardez [[J'ai un compte]], puis saisissez votre [[Identifiant]] et votre [[Mot de passe]].
+3. Cliquez sur [[Se connecter]].
 
-La vérification prend un court instant (le message « Vérification... » s'affiche) : ce délai est voulu, il rend les tentatives de piratage très lentes. Une fois connecté, la barre latérale affiche une pastille avec vos initiales, votre identifiant, et deux liens : [[Mon compte]] et [[Déconnexion]]. Le mode clair ou nuit que vous aviez choisi est rétabli.
+La vérification prend un court instant : ce délai est voulu, il rend les tentatives de piratage très lentes. Une fois connecté, la barre latérale affiche votre identifiant et deux liens : [[Mon compte]] et [[Déconnexion]]. Le mode clair ou nuit que vous aviez choisi est rétabli.
 
-Si l'identifiant ou le mot de passe est faux, le message est toujours le même : « Identifiant ou mot de passe incorrect. ». Le logiciel ne dit volontairement pas lequel des deux est faux, pour ne pas révéler quels comptes existent.
+Si l'identifiant ou le mot de passe est faux, le message est toujours le même : « Identifiant ou mot de passe incorrect. » Le logiciel ne précise volontairement pas lequel des deux est faux, pour ne pas révéler quels comptes existent.
 
 ### Se déconnecter
 
@@ -145,7 +145,7 @@ Si le fichier ne peut pas être lu automatiquement, un message vous invite à l'
 
 ### Ce qui est enregistré
 
-Le portefeuille est enregistré **après lecture et conversion**, au format du projet (date, type, ticker, nom, quantité, prix, frais), et non sous la forme du fichier d'origine. Il est chiffré avant d'être écrit sur le disque. Il apparaît ensuite dans la liste des portefeuilles, sous la forme « Mon espace · » suivi de son nom.
+Le portefeuille est enregistré **après lecture et conversion**, au format du projet (date, type, ticker, nom, quantité, prix, frais), et non sous la forme du fichier d'origine. Il est chiffré avant d'être écrit sur le disque. Il apparaît ensuite dans la liste des portefeuilles, sous son nom.
 
 ### Attention aux noms identiques
 
@@ -154,27 +154,28 @@ Enregistrer un portefeuille sous un nom **déjà utilisé** dans votre espace (s
 ## La page « Mon compte » : renommer, télécharger, supprimer un portefeuille
 <!-- fiche: compte-page-mon-compte | questions: ou est la page mon compte ; comment renommer un portefeuille ; télécharger mon portefeuille en csv ; supprimer un portefeuille enregistré ; le bouton supprimer est grisé ; récupérer mon fichier depuis le logiciel ; gérer mes portefeuilles ; je veux exporter mon portefeuille | mots: Mon compte, gestion, renommer, télécharger, export, CSV, supprimer un portefeuille, Mes portefeuilles -->
 
-Une fois connecté, cliquez sur [[Mon compte]] dans la barre latérale. Pour revenir aux analyses, cliquez sur n'importe quel espace de travail du menu (ou de nouveau sur [[Mon compte]]).
+Une fois connecté, cliquez sur [[Mon compte]] dans la barre latérale. Pour revenir aux analyses, cliquez sur n'importe quelle page du menu.
 
-La page rappelle que vos portefeuilles sont chiffrés avec une clé tirée de votre mot de passe. Elle comprend quatre rubriques : [[Ajouter un portefeuille]], [[Mes portefeuilles]], [[Changer de mot de passe]] et [[Supprimer mon compte]].
+### Mes portefeuilles
 
-### La rubrique « Mes portefeuilles »
-
-Chaque portefeuille occupe une ligne, avec son nombre d'opérations et sa date de dernière modification.
+Une carte par portefeuille, avec son nombre d'opérations et la date de sa dernière modification.
 
 | Action | Comment faire |
 |---|---|
-| Renommer | Modifiez le nom dans le champ de la ligne, puis validez (touche Entrée). Un nom vide est ignoré. |
-| Télécharger | Bouton [[Télécharger]] : vous obtenez un fichier CSV portant le nom du portefeuille. |
-| Supprimer | Cochez [[Confirmer]] : le bouton [[Supprimer]], grisé jusque-là, devient actif. Cliquez dessus. |
-| Ajouter des opérations | Bouton [[Ajouter des opérations]] (voir la fiche suivante). |
-| Revenir en arrière | Bouton [[Annuler la dernière modification]], présent seulement après un ajout ou une correction. |
+| Renommer | Modifiez le nom dans la carte, puis validez (touche Entrée). Un nom vide est ignoré. |
+| Indiquer le type | Liste [[Type de compte]] : PEA, CTO, assurance-vie ou autre. |
+| Télécharger | [[Télécharger]] : un fichier CSV portant le nom du portefeuille. |
+| Ajouter des opérations | [[Ajouter des opérations]] (fiche suivante). |
+| Revenir en arrière | [[Annuler la dernière modification]], présent après un ajout ou une correction. |
+| Supprimer | [[Supprimer]] : une fenêtre rappelle le nom du portefeuille et demande de confirmer avec [[Supprimer le portefeuille]]. |
+
+La page sert aussi à ajouter un portefeuille, à revenir à une sauvegarde, à changer de mot de passe et à supprimer le compte.
 
 ### Bon à savoir
 
-- **Le fichier téléchargé n'est pas chiffré** : c'est un CSV lisible par Excel, au format du projet. Rangez-le en lieu sûr.
-- **La suppression est définitive** : le portefeuille et sa version précédente éventuelle sont effacés. Aucune annulation n'est possible. Téléchargez-le d'abord si vous avez un doute.
-- Renommer un portefeuille ne modifie pas son contenu et ne crée pas de version précédente.
+- **Le fichier téléchargé n'est pas chiffré** : c'est un CSV lisible par Excel. Rangez-le en lieu sûr.
+- **La suppression est définitive.** Téléchargez d'abord le portefeuille en cas de doute ; une sauvegarde hebdomadaire peut aussi le contenir encore.
+- Renommer un portefeuille ne change pas son contenu.
 
 ## Ajouter des opérations et annuler la dernière modification
 <!-- fiche: compte-ajouter-annuler | questions: comment ajouter mes nouveaux achats à un portefeuille enregistré ; annuler la dernière modification ça fait quoi ; je me suis trompé en ajoutant des opérations ; revenir à la version d'avant ; le bouton annuler n'apparait pas ; on peut annuler plusieurs fois ; mettre à jour mon portefeuille avec un avis d'opéré ; défaire une correction | mots: ajouter des opérations, mise à jour, annuler, undo, version précédente, retour arrière, restauration, avis d'opéré -->
@@ -190,11 +191,11 @@ Envoyez seulement les **nouveaux** mouvements (avis d'opéré PDF, export CSV ou
 
 ### Ce qui se passe à l'enregistrement
 
-Le portefeuille est réenregistré, chiffré, avec les nouvelles opérations. **La version d'avant est conservée**, chiffrée elle aussi. Il en va de même quand vous corrigez ou supprimez des opérations avec [[Modifier les opérations]] dans l'onglet Transactions, puis [[Enregistrer les modifications]].
+Le portefeuille est réenregistré, chiffré, avec les nouvelles opérations. **La version d'avant est conservée**, chiffrée elle aussi. Il en va de même quand vous corrigez ou supprimez des opérations avec [[Modifier les opérations]] sur la page Transactions, puis [[Enregistrer les modifications]].
 
 ### Annuler la dernière modification
 
-Le bouton [[Annuler la dernière modification]] apparaît alors sur la ligne du portefeuille, dans [[Mon compte]], et dans l'onglet Transactions. Son info-bulle indique la date de la version à laquelle vous allez revenir. Un clic remet le portefeuille exactement dans cet état.
+Le bouton [[Annuler la dernière modification]] apparaît alors sur la ligne du portefeuille, dans [[Mon compte]], et sur la page Transactions. Son info-bulle indique la date de la version à laquelle vous allez revenir. Un clic remet le portefeuille exactement dans cet état.
 
 ### Les limites
 
@@ -212,11 +213,10 @@ Chaque portefeuille de votre espace est **un compte**. Vous pouvez indiquer son 
 - à l'enregistrement d'un fichier, sous l'envoi de la barre latérale : liste [[Type de compte]] ;
 - à tout moment sur la page [[Mon compte]], sous le nom de chaque portefeuille.
 
-Le type s'affiche entre parenthèses dans la liste des portefeuilles, par exemple « Mon espace · Boursorama (PEA) ».
+Le type s'affiche entre parenthèses dans la liste des portefeuilles, par exemple « Boursorama (PEA) ».
 
 ### À quoi il sert
 
-- **Conseil patrimonial › Fiscalité** : la carte de votre enveloppe passe en premier, marquée « votre compte » ; les autres restent affichées pour comparaison.
 - **Tous mes comptes** : le tableau « Mes comptes » de la Vue d'ensemble indique le type de chacun.
 
 Le type est gardé, chiffré, avec le portefeuille. Il ne change aucun calcul de performance ou de risque.
@@ -232,15 +232,11 @@ Dès que votre espace contient au moins deux portefeuilles, la liste des portefe
 - les frais de compte ;
 - les espèces : le **solde total est la somme des soldes de chaque compte**, calculés séparément. Un compte dont le solde est inconnu ne compte pas.
 
-Toute l'analyse (performance, risque, expositions, allocation cible, rapport PDF, Excel) porte alors sur l'ensemble. La Vue d'ensemble ajoute le tableau **Mes comptes** : valeur, investi, gain, espèces et part de chaque compte.
+Toutes les pages, le rapport PDF et l'Excel portent alors sur l'ensemble. La Vue d'ensemble ajoute le tableau **Mes comptes** : valeur, investi, gain, espèces et part de chaque compte.
 
 ### Lecture seule
 
-Dans cette vue, on ne modifie rien : pas de crayon du solde, pas d'[[Ajouter des opérations]], pas de [[Modifier les opérations]]. Choisissez le compte concerné dans la liste pour le mettre à jour.
-
-### Fiscalité
-
-L'espace Conseil patrimonial suppose alors que tout est dans la même enveloppe : un message le rappelle. Pour la fiscalité réelle, ouvrez chaque compte séparément.
+Dans cette vue, on ne modifie rien : pas de saisie du solde, pas d'[[Ajouter des opérations]], pas de [[Modifier les opérations]]. Choisissez le compte concerné dans la liste pour le mettre à jour.
 
 ## Le journal des modifications
 <!-- fiche: compte-journal | questions: historique des modifications de mon portefeuille ; qui a modifié mon portefeuille ; journal des modifications ; quand ai-je ajouté des opérations ; liste des changements ; voir les annulations | mots: journal, historique des modifications, traçabilité, ajout, suppression, correction, annulation, restauration -->
@@ -249,7 +245,7 @@ Chaque portefeuille de votre espace garde un **journal des modifications** : cr�
 
 ### Où le voir
 
-- dans l'onglet **Transactions**, sous le tableau : [[Journal des modifications ({n})]], replié ;
+- sur la page **Transactions**, sous le tableau : [[Journal des modifications ({n})]], replié ;
 - sur la page [[Mon compte]], sous chaque portefeuille.
 
 Les 50 dernières lignes sont gardées, chiffrées avec le portefeuille. Le journal sert de traçabilité (volet « conformité » du Master G2C) : il dit ce qui a changé et quand.
@@ -263,7 +259,7 @@ Une fois par semaine, à la connexion, le logiciel fait une **copie chiffrée de
 
 - [[Sauvegarder maintenant]] fait une copie tout de suite (par exemple avant une grosse modification) ;
 - chaque sauvegarde est listée avec sa date et son nombre de portefeuilles ;
-- cochez [[Confirmer]] puis [[Restaurer]] pour remettre votre espace dans cet état. L'état actuel est **d'abord sauvegardé** : vous pouvez revenir en arrière.
+- [[Restaurer]] remet votre espace dans cet état, après confirmation. L'état actuel est **d'abord sauvegardé** : vous pouvez revenir en arrière.
 
 ### À savoir
 
@@ -312,7 +308,7 @@ Si vous pensez que quelqu'un connaît votre mot de passe, ou si vous l'avez choi
 
 1. Connectez-vous et ouvrez [[Mon compte]].
 2. Dans la rubrique [[Supprimer mon compte]], saisissez votre [[Mot de passe]].
-3. Cliquez sur [[Supprimer définitivement mon compte]].
+3. Cliquez sur le bouton rouge [[Supprimer mon compte]].
 
 Vous êtes déconnecté et le message « Compte et données supprimés. » s'affiche.
 
@@ -519,7 +515,7 @@ Certains fichiers servent à tout le monde et ne sont pas chiffrés. Ils ne cont
 - la base locale de titres et la mémoire des titres reconnus (correspondances entre codes ISIN, noms et tickers, avec leur date) ;
 - les fichiers de cache des cours (codes et cours des derniers titres analysés) ;
 - les modèles d'avis d'opéré appris (`modeles_pdf.json`) : intitulés des valeurs et empreintes du vocabulaire, sans montant ni nom en clair ;
-- le journal des questions sans réponse de l'assistant : **toutes les questions restées sans réponse sont visibles par tous les utilisateurs**, dans l'espace Manuel et aide. N'y tapez pas d'information personnelle.
+- le journal des questions sans réponse de l'assistant : **toutes les questions restées sans réponse sont visibles par tous les utilisateurs**, sur la page Manuel et aide. N'y tapez pas d'information personnelle.
 
 Un utilisateur qui ouvre le dossier des comptes voit aussi la liste des identifiants existants.
 
@@ -540,7 +536,7 @@ Le tableau de bord tourne sur votre ordinateur (`localhost`) et n'accepte aucune
 
 | Destinataire | Ce qui est envoyé | Quand |
 |---|---|---|
-| Yahoo Finance | les **codes** des titres (tickers), de l'indice de référence et des taux de change, avec la **date de début** de l'historique demandé (la date de votre première opération) | à chaque analyse, quand les cours ne sont pas déjà en mémoire, et avec [[Actualiser]] |
+| Yahoo Finance | les **codes** des titres (tickers), de l'indice de référence et des taux de change, avec la **date de début** de l'historique demandé (la date de votre première opération) | à chaque analyse, quand les cours ne sont pas déjà en mémoire, et avec la flèche ronde en haut à droite |
 | Yahoo Finance | le code d'un titre, pour connaître sa devise de cotation | la première fois que ce titre est rencontré (la réponse est ensuite gardée) |
 | Moteur de recherche de Yahoo Finance | un **code ISIN**, un **nom de société** ou un libellé lu dans votre fichier, ou un ticker sans place de cotation | à l'import, pour un titre que le logiciel ne connaît pas encore |
 | GitHub (ou, à défaut, le service jsDelivr) | une simple demande de téléchargement des contours des pays (Natural Earth) | une seule fois, si le fond de carte n'est pas déjà sur l'ordinateur |
@@ -664,7 +660,7 @@ Après chaque mise à jour importante d'un portefeuille, et toujours avant de d�
 
 ### Ce qui est noté
 
-Quand l'assistant de l'espace Manuel et aide ne trouve pas de réponse sûre à une question tapée dans [[Poser une question]], il le dit et note la question dans un fichier local, avec la date et l'heure. Les questions qui ont trouvé une réponse ne sont pas notées. Chaque question est tronquée à 300 caractères.
+Quand l'assistant de la page Manuel et aide ne trouve pas de réponse sûre à une question tapée dans [[Poser une question]], il le dit et note la question dans un fichier local, avec la date et l'heure. Les questions qui ont trouvé une réponse ne sont pas notées. Chaque question est tronquée à 300 caractères.
 
 ### Où est ce fichier ?
 
@@ -672,7 +668,7 @@ Dans le dossier `data` du logiciel, sous le nom `questions_sans_reponse.csv` (so
 
 ### Il n'est jamais envoyé
 
-Le logiciel ne transmet ce fichier à personne. En bas de l'espace Manuel et aide, la rubrique « Questions restées sans réponse » affiche les 30 plus récentes et propose le bouton [[Exporter les questions (CSV)]]. Si vous le souhaitez, envoyez vous-même ce fichier au créateur du logiciel : chaque question ajoutée au manuel améliore l'assistant.
+Le logiciel ne transmet ce fichier à personne. En bas de la page Manuel et aide, la rubrique « Questions restées sans réponse » affiche les 30 plus récentes et propose le bouton [[Exporter les questions (CSV)]]. Si vous le souhaitez, envoyez vous-même ce fichier au créateur du logiciel : chaque question ajoutée au manuel améliore l'assistant.
 
 ### Visible par tous les utilisateurs
 

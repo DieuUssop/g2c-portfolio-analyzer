@@ -4,7 +4,6 @@ import pandas as pd
 import pytest
 
 from src import devises, mouvements
-from src import import_fichier as imp
 from src import interface as ui
 from src.analyse import _date_du_cache
 from src.portfolio import Portfolio
@@ -72,13 +71,15 @@ def test_dividende_brut_retenues_net():
 
 
 def test_avis_de_dividende_retenues_lues_ou_deduites():
-    texte = ("Montant brut : 12,00 USD\nRetenue à la source (15 %) : 1,80 USD\nPrélèvements sociaux : 1,50 USD\n"
-             "Net crédité : 8,70 USD")
-    assert imp._dividende_brut_et_retenues(texte, "", 0) == ("12.00", 3.3)
-    # retenue non détaillée : brut − net
-    assert imp._dividende_brut_et_retenues("Montant brut : 100,00\nNet crédité : 87,20", "", 0) == ("100.00", 12.8)
-    # pas de montant brut écrit : rien n'est inventé
-    assert imp._dividende_brut_et_retenues("Dividende 0,79 x 40", "31,60", 0) == ("31,60", 0)
+    from src import lecteur_avis
+    entete = "Avis de dividende\nAPPLE INC US0378331005\nDate de paiement : 15/05/2024\n"
+    o = lecteur_avis.lire(entete + "Quantité : 50\nMontant brut : 12,00 USD\nRetenue à la source (15 %) : 1,80 USD\n"
+                          "Prélèvements sociaux : 1,50 USD\nNet crédité : 8,70 USD")[0]
+    assert (o["sens"], o["date"], o["montant"], o["frais"], o["net"]) == ("DIVIDENDE", "15/05/2024", 12.0, 3.3, 8.7)
+    assert o["frais_surs"]                                    # 12,00 − 1,80 − 1,50 = 8,70
+    # retenue non détaillée : brut − net ; 12,8 % est un prélèvement connu, 16,9 % est à relire
+    o = lecteur_avis.lire(entete + "Montant brut : 100,00 EUR\nNet crédité : 87,20 EUR")[0]
+    assert (o["montant"], o["frais"], o["net"]) == (100.0, 12.8, 87.2) and "frais" not in o["doutes"]
 
 
 # ----------------------------------------------------------------------
@@ -132,8 +133,7 @@ def test_division_deja_appliquee_rien_a_faire():
 def test_date_des_cours_hors_connexion():
     assert _date_du_cache("cache local du 2026-10-08 (Yahoo Finance injoignable)") == pd.Timestamp("2026-10-08")
     assert _date_du_cache("Yahoo Finance (en direct)") is None
-    bandeau = ui.entete("T", "S", "s", "cache local du 2026-10-08 (Yahoo Finance injoignable)", "08/10/2026",
-                        date_cours=pd.Timestamp("2026-10-08"))
+    bandeau = ui.entete("T", cours=ui.etat_des_cours("cache local du 2026-10-08 (Yahoo Finance injoignable)", pd.Timestamp("2026-10-08")))
     assert "Hors ligne : cours du 08/10/2026" in bandeau
 
 

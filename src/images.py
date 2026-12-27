@@ -177,7 +177,8 @@ def egaliser_eclairage(image):
         fond = np.asarray(gris.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(rayon / 2)),
                           dtype=np.float32)
     plat = np.clip(pixels / np.maximum(fond, 1.0) * 255.0, 0, 255).astype(np.uint8)
-    return ImageOps.autocontrast(Image.fromarray(plat), cutoff=1)
+    # le texte couvre souvent moins de 1 % de la page : couper autant du côté sombre noircirait aussi son contour
+    return ImageOps.autocontrast(Image.fromarray(plat), cutoff=(0.05, 1))
 
 
 def eclairage_inegal(image):

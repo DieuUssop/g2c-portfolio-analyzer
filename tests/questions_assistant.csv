@@ -18,7 +18,7 @@ le site en ligne garde mes portefeuilles ?;demarrage-version-en-ligne,compte-ver
 lancer avec python depuis vs code;demarrage-code-source
 mettre l'interface en anglais;ecran-langue,faq-anglais
 je veux un fond sombre;ecran-mode-nuit
-c'est quoi la difference entre conseil patrimonial et gestion d'actifs;ecran-espaces,conseil-presentation,gestion-presentation
+ou sont passes le conseil patrimonial et la gestion d'actifs;ecran-espaces,conseil-presentation
 changer de portefeuille affiché;ecran-choisir-portefeuille
 ou on change le taux sans risque;ecran-parametres,ecran-taux-sans-risque
 quel benchmark choisir pour un portefeuille obligataire;ecran-indice-reference,sources-indices
@@ -106,7 +106,7 @@ skewness negatif interpretation;analyse-asymetrie,formule-asymetrie
 queues epaisses kurtosis;analyse-kurtosis,formule-kurtosis
 jarque bera p value;analyse-jarque-bera,formule-jarque-bera
 le diagnostic me dit quoi acheter ?;analyse-diagnostic,faq-conseil
-profil prudent ou dynamique dans expositions;analyse-seuils-profil
+profil prudent ou dynamique dans diversification;analyse-seuils-profil
 exposition au dollar;analyse-devises-exposition,faq-devises
 sensibilite aux taux des obligations;analyse-duration,conseil-hausse-taux,formule-duration
 regle 5 10 40;analyse-concentration
@@ -123,9 +123,9 @@ bootstrap ou loi normale pour la projection;optim-methode-normale-historique
 pourquoi la moyenne est au dessus de la mediane;optim-distribution-finale
 probabilite de perdre de l'argent dans 10 ans;optim-probabilites
 la projection c'est une prevision ?;optim-pas-une-prevision,faq-projection
-flat tax 2026;conseil-taux-2026,conseil-cto
-fiscalite du pea apres 5 ans;conseil-pea
-assurance vie abattement;conseil-assurance-vie
+comment est calcule mon gain;analyse-gain-total,formule-plus-values
+le logiciel calcule t il mes impots;faq-declaration-impots
+combien dois je investir pour etre mieux diversifie;analyse-onglet-expositions,analyse-seuils-profil
 mes etf americains sont ils eligibles au pea;conseil-eligibilite-pea
 que perdrait mon portefeuille en 2008;conseil-stress-historiques
 choc de baisse des actions;conseil-chocs-hypothetiques
@@ -203,9 +203,17 @@ restaurer une sauvegarde de la semaine dernière;compte-sauvegardes
 résumé de mon portefeuille en trois phrases;analyse-retenir
 estimation de mes dividendes des 12 prochains mois;analyse-dividendes
 aurais-je mieux fait de tout mettre sur un livret a;analyse-livret-a
-où investir mon prochain versement;analyse-allocation-cible
+où investir mon prochain versement;analyse-allocation-cible,analyse-onglet-expositions
 tester un achat avant de le faire;analyse-simulateur
 ou voir les actualites de mes actions;analyse-actualites
 quand est le prochain dividende de mes titres;analyse-actualites,analyse-dividendes
 suivre une action que je n'ai pas;analyse-surveillance
 creer une alerte quand une action baisse;analyse-surveillance
+gain mois par mois calendrier;analyse-onglet-performance,analyse-rendements-annuels
+ou est passee la carte du monde;analyse-carte-monde,ecran-espaces,analyse-vue-ensemble
+suivre une societe non cotee en bourse;import-titre-introuvable,erreur-titre-introuvable-causes,faq-classes-actifs
+c'est quoi la zone de confort;analyse-seuils-profil
+les cent jours de bourse du pire au meilleur;analyse-onglet-risque
+quel secteur m'a fait gagner le plus d'argent;gestion-classe-secteur
+le bouton point d'interrogation en bas a droite;ecran-bulle-aide
+telecharger mes operations affichees;analyse-transactions,import-sans-compte

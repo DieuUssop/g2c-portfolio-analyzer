@@ -49,6 +49,11 @@ def _rapidocr():
                 moteur = ("nouveau", RapidOCR())
             except Exception:
                 moteur = None
+        # Le sens de la page est cherché ici (texte_pdf) : le classement ligne par ligne du moteur en retournait à tort. Une bande
+        # large et basse reste une page : sans cela, au-delà de 8 pour 1, elle est lue comme une seule ligne.
+        for nom, valeur in (("use_angle_cls", False), ("use_cls", False), ("width_height_ratio", -1)):
+            if moteur and hasattr(moteur[1], nom):
+                setattr(moteur[1], nom, valeur)
         _MOTEUR["rapid"] = moteur
     return _MOTEUR["rapid"]
 
@@ -62,21 +67,24 @@ def disponible():
     return _rapidocr() is not None or _tesseract() is not None
 
 
+COTE_MAX = 2400                             # une page A4 à 200 points par pouce : au-delà, RapidOCR est plus lent et lit moins bien
+
+
 def _boites_rapidocr(image):
     import numpy as np
+    from PIL import Image
     version, moteur = _rapidocr()
+    echelle = min(1.0, COTE_MAX / max(image.size))
+    if echelle < 1:
+        image = image.resize((max(1, round(image.width * echelle)), max(1, round(image.height * echelle))), Image.LANCZOS)
     tableau = np.array(image.convert("RGB"))
     if version == "ancien":
-        resultat, _ = moteur(tableau)
-        resultat = resultat or []
-        return [(min(p[0] for p in b), min(p[1] for p in b), max(p[0] for p in b), max(p[1] for p in b), t)
-                for b, t, _score in resultat]
-    sortie = moteur(tableau)
-    boites, textes = getattr(sortie, "boxes", None), getattr(sortie, "txts", None)
-    if boites is None or textes is None:
-        return []
-    return [(min(p[0] for p in b), min(p[1] for p in b), max(p[0] for p in b), max(p[1] for p in b), t)
-            for b, t in zip(boites, textes)]
+        lus = [(b, t) for b, t, _ in moteur(tableau)[0] or []]
+    else:
+        sortie = moteur(tableau)
+        boites, textes = getattr(sortie, "boxes", None), getattr(sortie, "txts", None)
+        lus = [] if boites is None or textes is None else list(zip(boites, textes))
+    return [(min(p[0] for p in b) / echelle, min(p[1] for p in b) / echelle, max(p[0] for p in b) / echelle, max(p[1] for p in b) / echelle, t) for b, t in lus]
 
 
 def _boites_tesseract(image):
@@ -129,7 +137,8 @@ def ameliorer(image):
     estimée par le profil des lignes, de −3° à +3°), puis noir et blanc (seuil d'Otsu)."""
     import numpy as np
     from PIL import ImageOps
-    gris = ImageOps.autocontrast(image.convert("L"), cutoff=2)
+    # le texte d'un avis couvre moins de 2 % de la page : couper autant du côté sombre noircirait les mots et leur contour
+    gris = ImageOps.autocontrast(image.convert("L"), cutoff=(0.05, 2))
     # inclinaison : l'angle qui rend les lignes de texte les plus nettes (variance des sommes par ligne)
     petit = gris.resize((max(1, gris.width // 4), max(1, gris.height // 4)))
     meilleur, variance_max = 0.0, -1.0
@@ -142,7 +151,7 @@ def ameliorer(image):
         gris = gris.rotate(meilleur, expand=True, fillcolor=255)
     # seuil d'Otsu
     histogramme = np.bincount(np.asarray(gris).ravel(), minlength=256).astype(float)
-    total, cumul, moyenne_totale = histogramme.sum(), 0.0, (np.arange(256) * histogramme).sum()
+    total, moyenne_totale = histogramme.sum(), (np.arange(256) * histogramme).sum()
     poids_fond, somme_fond, seuil, ecart_max = 0.0, 0.0, 128, -1.0
     for niveau in range(256):
         poids_fond += histogramme[niveau]
@@ -346,7 +355,8 @@ def reparer_nombres(texte):
         if sum(ch.isdigit() for ch in groupe) < 2 or not re.search(r"[.,]", groupe):
             return groupe
         return groupe.translate(_CONFUSIONS)
-    return re.sub(r"(?<![A-Za-z0-9])[0-9OoIl|SB][0-9OoIl|SB ]*[.,][0-9OoIl|SB]{1,4}(?![A-Za-z0-9])", corriger, texte)
+    texte = re.sub(r"(?<![A-Za-z0-9])[0-9OoIl|SB][0-9OoIl|SB ]*[.,][0-9OoIl|SB]{1,4}(?![A-Za-z0-9])", corriger, texte)
+    return re.sub(r"(?<=\d[.,]\d\d) ?(?:E|[\u4e00-\u9fff])(?![A-Za-z0-9])", " EUR", texte)            # « 62,10E » : le signe € mal lu
 
 
 # ----------------------------------------------------------------------
@@ -381,4 +391,5 @@ def reparer_isin(texte):
                 return candidat + (" " + reste if reste else "")
         return brut
 
-    return re.sub(r"(?<![A-Z0-9])[A-Z]{2}[A-Z0-9OoIlSBZ]{10}[A-Z0-9OoIlSBZ.]*", corriger, texte)
+    from .lecteur_avis import detacher_isins                  # « LVMHFR0000121014 » : un code juste collé à un mot, rien à réparer
+    return re.sub(r"(?<![A-Z0-9])[A-Z]{2}[A-Z0-9OoIlSBZ]{10}[A-Z0-9OoIlSBZ.]*", corriger, detacher_isins(texte))

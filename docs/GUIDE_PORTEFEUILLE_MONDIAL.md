@@ -1,4 +1,4 @@
-# Portefeuille actions monde et nuage de points Monte-Carlo
+# Portefeuille d'exemple « actions du monde » et nuage de points Monte-Carlo
 
 ## Ce que contient cette mise à jour
 
@@ -28,9 +28,9 @@ Résultat attendu :
 
 3. Analyse-le :
    - **en texte** : `python main.py data/transactions_mondial.csv` ;
-   - **dans le tableau de bord** : `python -m streamlit run app.py`, puis choisis **« Portefeuille actions monde »** dans la liste « Portefeuille » de la barre latérale.
+   - **dans le tableau de bord** : `python -m streamlit run app.py`, puis choisis **« Exemple : actions du monde »** dans la liste de la barre latérale.
 
-4. Tests : `python -m pytest`. Résultat attendu : **55 passed**.
+4. Tests : `python -m pytest`. Tous doivent passer.
 
 ## B. La politique de gestion simulée
 
@@ -50,7 +50,7 @@ Le script reproduit la gestion d'un **fonds actions monde** :
 
 ## C. Le nuage de points Monte-Carlo
 
-Dans l'onglet **Projection**, le sélecteur **Affichage** propose : *Éventail*, *Nuage de points*, *Les deux*.
+Sur la page **Projection**, deux vues au choix : *Éventail* et *Nuage de points*.
 
 Dans le nuage, **chaque point est un scénario simulé** à une date donnée (tous les 6 mois). On en affiche 400, tirés parmi les 5 000. Sa couleur indique sa **tranche de probabilité** à cette date, par rapport à l'ensemble des 5 000 scénarios :
 
@@ -83,9 +83,9 @@ Avec 69 lignes, certains affichages devenaient illisibles. Ils s'adaptent donc a
 
 ## E. Exercices
 
-1. Compare **« Mon portefeuille »** et **« Portefeuille actions monde »** dans le tableau de bord : lequel a la meilleure volatilité ? le meilleur Sharpe ? Relie ta réponse à la diversification (corrélation moyenne).
-2. Dans l'onglet **Risque**, quelle est la VaR du portefeuille mondial ? Pourquoi est-elle plus faible en pourcentage que celle d'une action seule ?
-3. Dans l'onglet **Optimisation**, choisis un poids maximal de **10 %** (la règle des fonds OPCVM). Combien de titres garde l'optimiseur ?
+1. Compare ton portefeuille et **« Exemple : actions du monde »** dans le tableau de bord : lequel a la meilleure volatilité ? le meilleur Sharpe ? Relie ta réponse à la diversification (corrélation moyenne).
+2. Sur la page **Risque**, quelle est la VaR du portefeuille mondial ? Pourquoi est-elle plus faible en pourcentage que celle d'une action seule ?
+3. Sur la page **Optimisation**, choisis un poids maximal de **10 %** (la règle des fonds OPCVM). Combien de titres garde l'optimiseur ?
 4. Dans **Projection**, affiche le nuage de points sur 20 ans. Les points rouges passent-ils sous la ligne orange (argent investi) ? À partir de quel horizon n'y en a-t-il presque plus ?
 5. Modifie `POIDS_REGIONS` en haut de `generer_portefeuille_mondial.py` (par exemple 40 % États-Unis et 33 % Europe), relance-le et compare les résultats.
 
@@ -96,4 +96,4 @@ Avec 69 lignes, certains affichages devenaient illisibles. Ils s'adaptent donc a
 | « Titres introuvables, retirés de l'univers » | Normal si Yahoo ne connaît plus un ticker : le script continue sans lui et répartit son poids sur les autres |
 | Le script est long | Il fait une requête de dividendes par titre (69) : 1 à 2 minutes, c'est normal |
 | Le tableau de bord est lent au premier chargement | Normal avec 69 titres (téléchargement + optimisation). Ensuite, le cache le rend instantané |
-| « Portefeuille actions monde » n'apparaît pas dans la liste | Lance d'abord `python generer_portefeuille_mondial.py` |
+| « Exemple : actions du monde » n'apparaît pas dans la liste | Lance d'abord `python generer_portefeuille_mondial.py` |

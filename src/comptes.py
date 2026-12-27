@@ -40,7 +40,7 @@ VERSIONS_MAX = 5                   # versions précédentes gardées par portefe
 JOURNAL_MAX = 50                   # lignes du journal des modifications gardées par portefeuille
 SAUVEGARDE_JOURS = 7               # une sauvegarde automatique par semaine...
 SAUVEGARDES_MAX = 4                # ... les 4 dernières sont gardées
-# Type de compte d'un portefeuille (enveloppe fiscale) : sert à la fiscalité et à la vue « Tous mes comptes »
+# Type de compte d'un portefeuille (enveloppe fiscale) : affiché dans la vue « Tous mes comptes »
 ENVELOPPES = ["PEA", "CTO", "Assurance-vie", "Autre"]
 
 

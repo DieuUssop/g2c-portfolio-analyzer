@@ -208,8 +208,9 @@ def _frais_multiples():
                  (60, 216, "Date de règlement : 19/03/2024")])
 
 
-@modele("usd_avec_contre_valeur_euros", [A("21/03/2024", "ACHAT", "US5949181045", 12, 415.23, 4.50, "USD")])
+@modele("usd_avec_contre_valeur_euros", [A("21/03/2024", "ACHAT", "US5949181045", 12, 4592.40 / 12, 4.50, "EUR")])
 def _usd_conversion():
+    """L'avis donne le montant débité en euros : c'est lui qui compte (382,70 € par titre), pas une conversion au taux du jour."""
     return _pdf([(60, 50, "Confirmation d'ordre"), (60, 80, "Achat de 12 MICROSOFT CORP US5949181045"),
                  (60, 98, "Date d'exécution 21/03/2024"), (60, 116, "Cours d'exécution : 415,2300 USD"),
                  (60, 134, "Montant brut : 4 982,76 USD"), (60, 152, "Taux de change : 1,0850"),

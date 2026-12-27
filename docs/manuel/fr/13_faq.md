@@ -116,18 +116,18 @@ Ouvrir le logiciel, se connecter, analyser un portefeuille dont les titres sont 
 
 ### Ce qui demande Internet
 
-Les cours du jour, un titre jamais rencontré, la reconnaissance d'un ISIN inconnu, le bouton [[Actualiser]], et la carte du monde si son fond n'a jamais été enregistré.
+Les cours du jour, un titre jamais rencontré, la reconnaissance d'un ISIN inconnu et la flèche ronde (actualiser les cours).
 
 ### Comment le savoir
 
-Le bandeau affiche « Cours en cache (hors ligne) » avec un point orange, et la barre latérale la date des derniers cours connus. Les calculs restent justes, mais arrêtés à cette date.
+L'en-tête de la Vue d'ensemble affiche « Hors ligne : cours du … », avec un point orange. Les calculs restent justes, mais arrêtés à cette date.
 
 ### Conseil pour une soutenance
 
 La veille, analysez votre portefeuille avec Internet : ses cours seront ajoutés à la base et au cache, et le jour J, le logiciel fonctionnera même sans réseau.
 
 ## Quelles sont les limites de la loi normale dans le logiciel ?
-<!-- fiche: faq-loi-normale | questions: limites de la loi normale ; pourquoi utiliser la loi normale alors que les rendements ne sont pas normaux ; la var normale sous-estime le risque ; queues épaisses ; comment le logiciel corrige la loi normale ; hypothèse de normalité critique | mots: loi normale, normalité, queues épaisses, Jarque-Bera, Cornish-Fisher, bootstrap, VaR historique, krach | aller: Analyse du portefeuille/Risque -->
+<!-- fiche: faq-loi-normale | questions: limites de la loi normale ; pourquoi utiliser la loi normale alors que les rendements ne sont pas normaux ; la var normale sous-estime le risque ; queues épaisses ; comment le logiciel corrige la loi normale ; hypothèse de normalité critique | mots: loi normale, normalité, queues épaisses, Jarque-Bera, Cornish-Fisher, bootstrap, VaR historique, krach | aller: Risque -->
 
 ### Où le logiciel utilise la loi normale
 
@@ -141,7 +141,7 @@ Les rendements réels ont des **queues épaisses** et souvent une **asymétrie n
 
 ### Ce que le logiciel propose pour la dépasser
 
-1. **Il mesure l'écart** : asymétrie, kurtosis en excès, part des jours à plus de 3 écarts-types (contre 0,27 % attendus) et test de Jarque-Bera, dans l'onglet Risque.
+1. **Il mesure l'écart** : asymétrie, kurtosis en excès, part des jours à plus de 3 écarts-types (contre 0,27 % attendus) et test de Jarque-Bera, sur la page Risque.
 2. **Il compare plusieurs VaR** : historique (sans hypothèse de loi), loi normale, Cornish-Fisher (corrigée de l'asymétrie et de la kurtosis), et la CVaR.
 3. **Il propose une projection « Historique (bootstrap) »**, qui tire de vrais jours du portefeuille et conserve ses krachs réels.
 4. **Il complète par des stress tests** qui rejouent de vraies crises.
@@ -151,9 +151,9 @@ Les rendements réels ont des **queues épaisses** et souvent une **asymétrie n
 La loi normale reste un repère simple et standard ; le logiciel la présente toujours à côté de mesures qui ne la supposent pas.
 
 ## TWR ou TRI : lequel regarder ?
-<!-- fiche: faq-twr-tri | questions: différence entre twr et tri ; lequel regarder twr ou tri ; pourquoi mon tri est différent de mon twr ; quelle performance donner à mon client ; twr ou mwr ; ma performance réelle c'est laquelle | mots: TWR, TRI, performance, time-weighted return, money-weighted return, apports, calendrier, comparaison | aller: Analyse du portefeuille/Performance | chiffres: twr_annualise, tri_annuel -->
+<!-- fiche: faq-twr-tri | questions: différence entre twr et tri ; lequel regarder twr ou tri ; pourquoi mon tri est différent de mon twr ; quelle performance donner à mon client ; twr ou mwr ; ma performance réelle c'est laquelle | mots: TWR, TRI, performance, time-weighted return, money-weighted return, apports, calendrier, comparaison | aller: Performance | chiffres: twr_annualise, tri_annuel -->
 
-Les deux sont justes : ils répondent à deux questions différentes.
+Le logiciel met en avant votre **gain réel**, en euros et en pourcentage de l'argent investi. Le TWR et le TRI répondent à deux autres questions.
 
 | | TWR | TRI |
 |---|---|---|
@@ -164,7 +164,7 @@ Les deux sont justes : ils répondent à deux questions différentes.
 
 ### Exemple
 
-10 000 € gagnent 20 % la première année ; vous ajoutez alors 50 000 €, puis le portefeuille perd 10 %. Le TWR est de +8 % sur deux ans (+3,9 % par an) : les choix de titres ont été bons en moyenne. Le TRI est de −6,05 % par an : la baisse a touché une somme bien plus grosse que la hausse, et vous avez perdu de l'argent.
+10 000 € gagnent 20 % la première année ; vous ajoutez alors 50 000 €, puis le portefeuille perd 10 %. Le TWR est de +8 % sur deux ans (+3,9 % par an) : les choix de titres ont été bons en moyenne. Le TRI est de −6,05 % par an : la baisse a touché une somme bien plus grosse que la hausse. Votre gain réel le dit simplement : −4 200 € sur 60 000 € investis, soit −7 %.
 
 ### Lequel regarder
 
@@ -175,7 +175,7 @@ Les deux sont justes : ils répondent à deux questions différentes.
 Les formules exactes sont au chapitre « Toutes les formules ».
 
 ## Que vaut vraiment l'optimisation de Markowitz ?
-<!-- fiche: faq-markowitz | questions: que vaut l'optimisation de markowitz ; faut il suivre le portefeuille optimal ; limites de markowitz ; pourquoi l'optimiseur concentre sur quelques titres ; le portefeuille de sharpe maximal est il fiable ; critique de markowitz par un jury ; pourquoi un poids maximal de 30 % | mots: Markowitz, optimisation, frontière efficiente, erreur d'estimation, rendements espérés, poids maximal, concentration, parité des risques | aller: Analyse du portefeuille/Optimisation -->
+<!-- fiche: faq-markowitz | questions: que vaut l'optimisation de markowitz ; faut il suivre le portefeuille optimal ; limites de markowitz ; pourquoi l'optimiseur concentre sur quelques titres ; le portefeuille de sharpe maximal est il fiable ; critique de markowitz par un jury ; pourquoi un poids maximal de 30 % | mots: Markowitz, optimisation, frontière efficiente, erreur d'estimation, rendements espérés, poids maximal, concentration, parité des risques | aller: Optimisation -->
 
 C'est un **excellent outil pédagogique** et un mauvais pilote automatique.
 
@@ -194,22 +194,22 @@ C'est un **excellent outil pédagogique** et un mauvais pilote automatique.
 
 ### Ce que le logiciel propose à côté
 
-La **parité des risques** et la **variance minimale**, dans l'onglet [[Budget de risque]], n'utilisent pas les rendements espérés, la source d'erreur principale.
+La **parité des risques** et la **variance minimale**, vue [[Origine du risque]] des analyses avancées, n'utilisent pas les rendements espérés, la source d'erreur principale.
 
 L'écran le rappelle : « Exercice académique, pas un conseil en investissement. »
 
 ## Est-ce un conseil en investissement ?
 <!-- fiche: faq-conseil | questions: est-ce un conseil en investissement ; puis je suivre les recommandations du logiciel ; le logiciel me dit d'acheter ; les pistes du diagnostic sont-elles des conseils ; responsabilité en cas de perte ; outil réglementé ; le logiciel remplace-t-il un conseiller | mots: conseil en investissement, recommandation, responsabilité, outil pédagogique, diagnostic, pistes, avertissement, réglementation -->
 
-**Non.** Le pied de page de chaque écran le rappelle : « Outil pédagogique réalisé dans le cadre du Master G2C — ne constitue pas un conseil en investissement. »
+**Non.** Le pied de page de chaque écran le rappelle : « Outil pédagogique réalisé dans le cadre du Master G2C, qui ne constitue pas un conseil en investissement. »
 
 ### Pourquoi
 
 - Le logiciel ne connaît ni votre situation, ni vos objectifs, ni votre horizon, ni votre tolérance au risque.
 - Ses calculs reposent sur le passé, qui ne préjuge pas de l'avenir.
-- Les **pistes** du diagnostic (onglet Expositions) découlent de règles simples aux seuils documentés ; l'écran précise : « Analyse pédagogique fondée sur des règles simples et des données passées : elle ne constitue pas un conseil en investissement. »
+- Les **constats** de la page Diversification découlent de règles simples, aux limites documentées : ils décrivent et chiffrent, sans dire quel titre acheter ou vendre.
 - L'optimisation est présentée comme un « exercice académique ».
-- La fiscalité est simplifiée.
+- Le logiciel ne calcule pas d'impôt.
 
 ### Le bon usage
 
@@ -247,7 +247,7 @@ Un portefeuille par client fonctionne de la même façon, mais le logiciel n'a n
 
 ### Comment y faire entrer vos opérations
 
-1. **Un export** de votre banque ou courtier, en CSV ou Excel : envoyez-le avec [[Envoyer un fichier (CSV, Excel, PDF ou image)]] ; l'import automatique reconnaît la plupart des formats, sinon l'assistant d'import vous guide.
+1. **Un export** de votre banque ou courtier, en CSV ou Excel : envoyez-le avec [[Importer un relevé]] ; l'import automatique reconnaît la plupart des formats, sinon l'assistant d'import vous guide.
 2. **Un relevé ou un avis d'opéré en PDF** (plusieurs à la fois si vous le souhaitez, même protégés par un mot de passe) : il est lu automatiquement, quel que soit le courtier (PDF texte, ou image si la reconnaissance de caractères est installée) ; s'il n'est pas reconnu, le formulaire [[Compléter l'opération]] propose les valeurs trouvées dans le document.
 3. **Une saisie à la main** : [[Ajouter des opérations]], onglet [[Saisie manuelle]].
 
@@ -256,7 +256,7 @@ Un portefeuille par client fonctionne de la même façon, mais le logiciel n'a n
 Inutile de tout renvoyer : avec [[Ajouter des opérations]], envoyez seulement les nouveaux mouvements. Les opérations déjà présentes sont reconnues et ne sont pas ajoutées deux fois.
 
 ## Obligations, or, monétaire : sont-ils pris en charge ?
-<!-- fiche: faq-classes-actifs | questions: le logiciel gère-t-il les obligations ; puis je suivre de l'or ; fonds monétaire pris en charge ; etf obligataire ; obligation en direct ; fonds en euros d'assurance vie ; portefeuille multi actifs | mots: obligations, or, monétaire, classe d'actifs, ETF obligataire, duration, fonds en euros, multi-actifs | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: faq-classes-actifs | questions: le logiciel gère-t-il les obligations ; puis je suivre de l'or ; fonds monétaire pris en charge ; etf obligataire ; obligation en direct ; fonds en euros d'assurance vie ; portefeuille multi actifs | mots: obligations, or, monétaire, classe d'actifs, ETF obligataire, duration, fonds en euros, multi-actifs | aller: Diversification -->
 
 **Oui, s'ils sont cotés** et ont un ticker Yahoo Finance, ce qui est le cas des ETF obligataires, d'or ou monétaires.
 
@@ -268,11 +268,11 @@ Inutile de tout renvoyer : avec [[Ajouter des opérations]], envoyez seulement l
 - **Indices de référence** adaptés : emprunts d'État zone euro, obligations d'entreprises, monétaire €STR, ou mixtes 20/80, 60/40 et 80/20.
 - **Coupons** : à enregistrer comme des dividendes (type DIVIDENDE).
 
-Le portefeuille d'exemple « Portefeuille diversifié (multi-actifs) » illustre ces classes.
+Le portefeuille « Exemple : diversifié » illustre ces classes.
 
 ### Ce qui n'est pas pris en charge
 
-Tout produit sans cours quotidien sur Yahoo Finance : fonds en euros d'assurance-vie, livrets, obligations détenues en direct sans cotation, produits structurés. Ils ne peuvent pas être valorisés.
+Tout produit sans cours quotidien sur Yahoo Finance : fonds en euros d'assurance-vie, livrets, obligations détenues en direct sans cotation, produits structurés. Donnez-leur un nom qui finit par `.NC` : ils sont suivis au dernier prix que vous avez indiqué.
 
 ### À noter
 
@@ -295,7 +295,7 @@ Tout est exprimé **en euros**.
 
 ### Le risque de change
 
-La performance d'un titre étranger inclut la variation de sa devise. L'onglet Expositions mesure l'**exposition réelle** aux devises, ETF compris : un ETF monde coté en euros reste exposé au dollar, sauf s'il est couvert (« EUR Hedged »). Les stress tests incluent une baisse du dollar de 10 %.
+La performance d'un titre étranger inclut la variation de sa devise. L'page Diversification mesure l'**exposition réelle** aux devises, ETF compris : un ETF monde coté en euros reste exposé au dollar, sauf s'il est couvert (« EUR Hedged »). Les stress tests incluent une baisse du dollar de 10 %.
 
 ## Comment les frais sont-ils pris en compte ?
 <!-- fiche: faq-frais | questions: les frais sont ils pris en compte ; frais de courtage dans la performance ; frais de gestion des etf ; droits de garde ; les frais sont ils dans le pru ; frais dans l'optimisation ; ter de mon etf | mots: frais, frais de courtage, PRU, frais de gestion, TER, droits de garde, performance nette, backtest | chiffres: frais_totaux -->
@@ -309,7 +309,7 @@ Saisis en euros dans la colonne `frais` de chaque opération, ils comptent parto
 - **sur un dividende**, ils sont déduits du montant reçu ;
 - **dans la performance**, ils font partie des flux : le rendement du jour d'achat les intègre.
 
-Leur total figure dans la carte « Frais de courtage » de la Vue d'ensemble.
+Leur total figure dans la carte « Frais payés » de la page Performance.
 
 ### Les frais de gestion des ETF
 
@@ -323,7 +323,6 @@ Ce ne sont pas des opérations sur titres : à l'import, les lignes de frais de 
 
 - **Optimisation** : les montants à acheter ou vendre sont calculés hors frais.
 - **Backtest** : des frais de transaction réglables (0,10 % par défaut) s'appliquent à chaque achat et rééquilibrage.
-- **Fiscalité** : les frais de gestion des contrats d'assurance-vie sont ignorés.
 
 ## Comment les dividendes sont-ils pris en compte ?
 <!-- fiche: faq-dividendes | questions: les dividendes sont ils pris en compte ; comment saisir un dividende ; le logiciel télécharge-t-il mes dividendes ; dividendes dans la performance ; etf capitalisant et dividendes ; pourquoi le cours baisse au détachement ; coupons des obligations | mots: dividendes, coupons, détachement, ETF capitalisant, ETF distribuant, performance, saisie, DIVIDENDE | chiffres: dividendes -->
@@ -335,8 +334,8 @@ Le logiciel ne télécharge **pas** les dividendes : seuls ceux de vos opératio
 ### Leur effet
 
 - ils s'ajoutent au **gain total** (nets de frais) ;
-- ils comptent dans la **performance** (TWR, TRI) comme de l'argent récupéré ;
-- ils sont affichés par ligne dans l'onglet Positions et au total dans la carte « Dividendes et coupons ».
+- ils comptent dans votre **gain** et dans le TRI, comme de l'argent récupéré ;
+- ils sont affichés par ligne et par année sur la page [[Positions]].
 
 ### Pourquoi c'est indispensable
 
@@ -352,11 +351,11 @@ Les coupons d'un fonds obligataire distribuant se saisissent de la même façon.
 ## Puis-je obtenir un rapport à rendre ou à imprimer ?
 <!-- fiche: faq-rapport-pdf | questions: puis je obtenir un rapport pdf ; rapport à rendre pour mon mémoire ; imprimer l'analyse ; le rapport est il en anglais ; exporter les résultats ; rapport pour mon client ; le rapport reprend-il mes réglages | mots: rapport PDF, export, impression, mémoire, synthèse, document, annexe, reportlab -->
 
-**Oui.** En haut de la page, sous le bandeau, cliquez sur [[Créer le rapport PDF]], puis sur [[Télécharger le rapport PDF]].
+**Oui.** En haut à droite, cliquez sur [[Exporter]], puis [[Créer le rapport PDF]], et enfin [[Télécharger le rapport PDF]].
 
 ### Son contenu
 
-Un document A4 qui reprend toute l'analyse : synthèse et chiffres clés, positions, expositions et diversification, performance, risque, optimisation, projection, conseil patrimonial (fiscalité, stress tests), gestion d'actifs (attribution, budget de risque, backtest) et une partie **méthodologie** qui définit chaque indicateur et ses limites.
+Un document A4 qui reprend toute l'analyse : synthèse, positions, diversification, performance, risque, optimisation, projection, analyses avancées (crises, origine de la performance et du risque, stratégies) et une partie **méthodologie** qui définit chaque indicateur et ses limites.
 
 ### Ses particularités
 
@@ -366,7 +365,7 @@ Un document A4 qui reprend toute l'analyse : synthèse et chiffres clés, positi
 
 ### Autres exports
 
-- l'historique des opérations en CSV, dans l'onglet Transactions ;
+- l'historique des opérations en CSV, sur la page Transactions ;
 - chaque portefeuille de votre espace en CSV, depuis [[Mon compte]].
 
 ## Le logiciel fonctionne-t-il sur Mac ?
@@ -424,7 +423,7 @@ Chaque analyse avec Internet télécharge les cours récents et les ajoute à la
 - loi normale pour la VaR paramétrique et une des méthodes de projection ;
 - Markowitz fondé sur les rendements passés ;
 - stress tests sans effet de change et sur des cours hors dividendes ;
-- fiscalité simplifiée (pas de barème progressif, pas de frais de contrat) ;
+- pas de calcul d'impôt ;
 - attribution limitée à la poche actions, par grandes régions.
 
 ### Fonctionnement
@@ -454,7 +453,7 @@ L'assistant cherche dans ce manuel la fiche la plus proche de votre question et 
 
 ### Faire compléter le manuel
 
-Votre question sans réponse est notée sur cet ordinateur. Dans l'espace « Manuel et aide », la rubrique des questions restées sans réponse permet de les exporter avec [[Exporter les questions (CSV)]] et de les envoyer au créateur du logiciel. N'y tapez pas d'information personnelle : ces questions sont visibles par tous les utilisateurs de l'ordinateur.
+Votre question sans réponse est notée sur cet ordinateur. Dans la page « Manuel et aide », la rubrique des questions restées sans réponse permet de les exporter avec [[Exporter les questions (CSV)]] et de les envoyer au créateur du logiciel. N'y tapez pas d'information personnelle : ces questions sont visibles par tous les utilisateurs de l'ordinateur.
 
 ## Pourquoi mes chiffres diffèrent-ils de ceux de ma banque ?
 <!-- fiche: faq-ecart-banque | questions: pourquoi mes chiffres diffèrent de ma banque ; mon pru n'est pas le même que chez mon courtier ; la valeur de mon portefeuille est différente ; ma performance ne correspond pas à celle de ma banque ; écart de plus-value avec mon relevé ; pourquoi le gain est différent | mots: écart, banque, courtier, PRU, valorisation, performance, taux de change, cours, différence -->
@@ -468,43 +467,36 @@ Plusieurs causes, souvent cumulées.
 | PRU | le logiciel inclut les frais d'achat ; certaines banques non |
 | Plus-values | dépendent du PRU, donc des frais et des taux de change |
 | Gain total | inclut les dividendes saisis ; sans eux, il est plus faible |
-| Performance | le logiciel calcule TWR et TRI ; votre banque peut afficher une autre mesure (plus-value en %, performance depuis le 1er janvier…) |
+| Performance | le logiciel rapporte votre gain à l'argent investi ; votre banque affiche souvent la plus-value des seuls titres détenus, ou une performance depuis le 1er janvier |
 | Historique | une opération manquante ou une division d'actions non saisie change tout |
 
 ### Comment vérifier
 
-1. Comparez d'abord les **quantités** détenues (onglet Positions).
-2. Puis les **cours** et la date « Données au » du bandeau.
-3. Puis les **opérations** (onglet Transactions), en particulier les dividendes et les anciens achats.
+1. Comparez d'abord les **quantités** détenues (page Positions).
+2. Puis les **cours** et leur date.
+3. Puis les **opérations** (page Transactions), en particulier les dividendes et les anciens achats.
 
 Pour les montants officiels, notamment fiscaux, ce sont les documents de votre établissement qui font foi.
 
 ## Peut-on utiliser le logiciel pour sa déclaration d'impôts ?
-<!-- fiche: faq-declaration-impots | questions: puis je utiliser le logiciel pour ma déclaration d'impôts ; les plus-values calculées sont elles fiscales ; calcul de l'impôt exact ; le logiciel remplace-t-il l'ifu ; fiscalité du logiciel fiable ; taux 2026 utilisés | mots: déclaration d'impôts, fiscalité, plus-values imposables, PFU, documents fiscaux, simplifications, IFU | aller: Conseil patrimonial/Fiscalité -->
+<!-- fiche: faq-declaration-impots | questions: puis je utiliser le logiciel pour ma déclaration d'impôts ; les plus-values calculées sont elles fiscales ; calcul de l'impôt exact ; le logiciel remplace-t-il l'ifu ; fiscalité du logiciel fiable ; taux 2026 utilisés ; le logiciel calcule-t-il mes impôts ; ou est la fiscalité | mots: déclaration d'impôts, fiscalité, plus-values imposables, PFU, documents fiscaux, simplifications, IFU | aller: Positions -->
 
-**Non.** Les chiffres sont fiables pour l'analyse et la comparaison, pas pour une déclaration.
+**Non.** Le logiciel ne calcule pas d'impôt, et ses chiffres ne remplacent pas ceux de votre établissement.
 
-### Pourquoi
-
-- Le logiciel calcule l'impôt d'une **vente totale hypothétique**, pour comparer CTO, PEA et assurance-vie, avec les taux 2026 (prélèvement forfaitaire unique de 31,4 %, PEA après 5 ans, assurance-vie après 8 ans).
-- Il **simplifie** : option pour le barème progressif ignorée, primes d'assurance-vie supposées inférieures à 150 000 €, frais de contrat ignorés, dividendes supposés conservés dans l'enveloppe.
-- Ses cours et taux de change viennent de Yahoo Finance, pas de votre établissement.
+- Ses cours et ses taux de change viennent de Yahoo Finance, pas de votre banque.
 - Il ne connaît que les opérations que vous lui donnez.
+- Le prix de revient fiscal peut suivre des règles particulières (transferts, opérations sur titres).
 
-### Ce qui fait foi
+Ce qui fait foi : l'imprimé fiscal et les relevés envoyés par votre banque ou votre courtier.
 
-Les documents fiscaux et relevés transmis par votre banque ou votre courtier.
-
-### À quoi sert l'onglet Fiscalité
-
-À comprendre l'effet de l'enveloppe et de la durée de détention : il montre le gain net selon l'année de sortie, avec les seuils de 5 ans (PEA) et 8 ans (assurance-vie), et la part du portefeuille éligible au PEA.
+Pour préparer vos chiffres, la page [[Positions]] donne les plus-values des titres vendus et les dividendes de chaque année ; comparez-les à ces documents.
 
 ## Comment savez-vous que les formules sont justes ?
 <!-- fiche: faq-calculs-testes | questions: comment savez vous que les formules sont justes ; les calculs sont ils testés ; tests automatiques du logiciel ; pytest ; comment prouver que le twr est bien calculé ; validation des calculs ; vérification croisée | mots: tests, pytest, validation, vérification, formules, contrôle croisé, exactitude, qualité du code -->
 
 ### Des tests automatiques
 
-Le projet contient un dossier `tests` d'environ 150 tests automatiques, lancés par le développeur avec la commande `python -m pytest`. Ils vérifient les calculs sur des exemples dont le résultat est connu : PRU, plus-values, TWR, TRI, volatilité, VaR, devises, optimisation, simulation, import des fichiers, comptes chiffrés…
+Le projet contient un dossier `tests` d'plus de 400 tests automatiques, lancés par le développeur avec la commande `python -m pytest`. Ils vérifient les calculs sur des exemples dont le résultat est connu : PRU, plus-values, TWR, TRI, volatilité, VaR, devises, optimisation, simulation, import des fichiers, comptes chiffrés…
 
 ### Des vérifications croisées
 
@@ -561,14 +553,14 @@ Il ne rédige rien. Il compare les mots de votre question à ceux des fiches du 
 
 - **La reconnaissance des colonnes** d'un fichier importé repose sur des règles : noms de colonnes connus, contenu des cellules, cohérence des chiffres.
 - **La reconnaissance de caractères** des PDF image utilise un moteur spécialisé (RapidOCR ou Tesseract), qui lit des lettres sur une image.
-- **Le diagnostic** de l'onglet Expositions applique des règles simples aux seuils documentés.
+- **Le diagnostic** de la page Diversification applique des règles simples aux seuils documentés.
 
 Tous les résultats chiffrés viennent de formules explicites, décrites au chapitre « Toutes les formules ».
 
 ## Le logiciel existe-t-il en anglais ?
 <!-- fiche: faq-anglais | questions: le logiciel existe-t-il en anglais ; passer en anglais ; english version ; le rapport pdf en anglais ; le manuel en anglais ; changer de langue | mots: anglais, English, langue, traduction, FR, EN, rapport en français -->
 
-**Oui pour l'écran.** En haut de la barre latérale, le sélecteur **FR | EN** fait passer le tableau de bord en anglais : menus, boutons, indicateurs, graphiques et l'essentiel des messages.
+**Oui pour l'écran.** En bas de la barre latérale, **EN** fait passer le logiciel en anglais : menus, boutons, indicateurs, graphiques, messages et manuel.
 
 ### Ce qui reste en français
 
@@ -595,14 +587,14 @@ Après une division d'actions, Yahoo Finance corrige rétroactivement ses cours.
 
 ### La correction
 
-Exprimez l'opération en titres d'après la division, **sans changer le montant** : ici, 100 actions à 80 €. Le plus simple : déposez l'avis de division (PDF) sur la page [[Ajouter des opérations]], puis cliquez sur [[Appliquer aux opérations antérieures]] (voir le chapitre sur l'import, fiche « Division ou regroupement d'actions »). Sinon, faites-le à la main dans l'onglet Transactions avec [[Modifier les opérations]].
+Exprimez l'opération en titres d'après la division, **sans changer le montant** : ici, 100 actions à 80 €. Le plus simple : déposez l'avis de division (PDF) sur la page [[Ajouter des opérations]], puis cliquez sur [[Appliquer aux opérations antérieures]] (voir le chapitre sur l'import, fiche « Division ou regroupement d'actions »). Sinon, faites-le à la main sur la page Transactions avec [[Modifier les opérations]].
 
 ### Les autres opérations sur titres
 
 Fusions et changements de code : à traduire vous-même en achats et ventes. Scissions et attributions gratuites : le titre reçu sans prix d'achat est signalé (voir la fiche « Scission (spin-off) ou attribution gratuite »).
 
 ## Pourquoi le MSCI World est-il l'indice de référence par défaut ?
-<!-- fiche: faq-indice-defaut | questions: pourquoi le msci world par défaut ; pourquoi comparer à un etf ; quel indice choisir pour mon portefeuille ; pourquoi pas le cac 40 ; indice de référence adapté ; changer d'indice | mots: indice de référence, MSCI World, CW8, benchmark, CAC 40, dividendes réinvestis, choix de l'indice | aller: Analyse du portefeuille/Performance -->
+<!-- fiche: faq-indice-defaut | questions: pourquoi le msci world par défaut ; pourquoi comparer à un etf ; quel indice choisir pour mon portefeuille ; pourquoi pas le cac 40 ; indice de référence adapté ; changer d'indice | mots: indice de référence, MSCI World, CW8, benchmark, CAC 40, dividendes réinvestis, choix de l'indice | aller: Performance -->
 
 ### Les raisons
 
@@ -615,10 +607,10 @@ Le CAC 40 proposé est l'indice de prix, **hors dividendes** : il désavantage l
 
 ### Choisir le bon indice
 
-Dans [[Outils et paramètres]], [[Indice de référence]] propose des indices d'actions, obligataires, monétaire et mixtes (20/80, 60/40, 80/20). Choisissez celui qui ressemble à votre allocation : un portefeuille équilibré se compare mieux à un indice 60/40 qu'au MSCI World. Un indice inadapté fausse le bêta, l'alpha et la tracking error ; face à un indice obligataire ou monétaire, l'onglet Performance prévient que le bêta et l'alpha ont peu de sens.
+Dans le menu [[Réglages]], [[Indice de référence]] propose des indices d'actions, obligataires, monétaire et mixtes (20/80, 60/40, 80/20). Choisissez celui qui ressemble à votre allocation : un portefeuille équilibré se compare mieux à un indice 60/40 qu'au MSCI World. Un indice inadapté fausse le bêta, l'alpha et la tracking error ; face à un indice obligataire ou monétaire, la page Performance prévient que le bêta et l'alpha ont peu de sens.
 
 ## La projection Monte-Carlo est-elle une prévision ?
-<!-- fiche: faq-projection | questions: la projection est elle une prévision ; combien vaudra mon portefeuille dans 10 ans ; le scénario médian va-t-il se réaliser ; fiabilité de la simulation monte carlo ; probabilité de perte fiable ; pourquoi l'éventail s'élargit | mots: projection, Monte-Carlo, prévision, scénario médian, probabilité, incertitude, hypothèses, horizon | aller: Analyse du portefeuille/Projection -->
+<!-- fiche: faq-projection | questions: la projection est elle une prévision ; combien vaudra mon portefeuille dans 10 ans ; le scénario médian va-t-il se réaliser ; fiabilité de la simulation monte carlo ; probabilité de perte fiable ; pourquoi l'éventail s'élargit | mots: projection, Monte-Carlo, prévision, scénario médian, probabilité, incertitude, hypothèses, horizon | aller: Projection -->
 
 **Non.** L'écran le rappelle : « Une projection n'est pas une prévision : elle suppose que les hypothèses se vérifient, ce qui n'est jamais garanti. »
 
@@ -636,10 +628,10 @@ Elle simule 5 000 futurs possibles, tous cohérents avec un rendement et une vol
 
 - rendement et volatilité **constants** sur tout l'horizon ;
 - méthode « Loi normale » : krachs sous-estimés ; la méthode « Historique (bootstrap) » conserve les vrais krachs du portefeuille ;
-- rendement historique souvent flatteur : réduire le [[Rendement annuel supposé (%)]] donne une projection plus prudente.
+- rendement historique souvent flatteur : réduire le [[Rendement annuel supposé]] donne une projection plus prudente.
 
 ## Pourquoi plusieurs VaR, et laquelle retenir ?
-<!-- fiche: faq-plusieurs-var | questions: pourquoi plusieurs var ; quelle var retenir ; var historique ou var normale ; différence entre var et cvar ; quelle mesure de risque présenter ; la var est-elle suffisante ; pourquoi une var sur un jour | mots: VaR, CVaR, VaR historique, VaR loi normale, Cornish-Fisher, mesure de risque, Expected Shortfall | aller: Analyse du portefeuille/Risque | chiffres: var_historique, var_parametrique, var_cornish_fisher, cvar -->
+<!-- fiche: faq-plusieurs-var | questions: pourquoi plusieurs var ; quelle var retenir ; var historique ou var normale ; différence entre var et cvar ; quelle mesure de risque présenter ; la var est-elle suffisante ; pourquoi une var sur un jour | mots: VaR, CVaR, VaR historique, VaR loi normale, Cornish-Fisher, mesure de risque, Expected Shortfall | aller: Risque | chiffres: var_historique, var_parametrique, var_cornish_fisher, cvar -->
 
 Chaque méthode repose sur une hypothèse différente ; les comparer fait partie de l'analyse.
 
@@ -652,7 +644,7 @@ Chaque méthode repose sur une hypothèse différente ; les comparer fait partie
 
 ### Laquelle retenir
 
-- **La VaR historique** est la mesure principale du logiciel : c'est elle qui figure sur la carte en euros de l'onglet Risque et dans le rapport.
+- **La VaR historique** est la mesure principale du logiciel : c'est elle qui figure sur la carte en euros de la page Risque et dans le rapport.
 - **La CVaR** la complète : elle dit ce que coûte un jour au-delà du seuil.
 - **L'écart entre VaR historique et VaR normale** est en soi une information : la lecture automatique le commente.
 

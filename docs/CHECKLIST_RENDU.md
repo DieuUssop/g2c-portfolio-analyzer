@@ -2,11 +2,11 @@
 
 ## 1. Le code
 
-- [ ] `python -m pytest` affiche **391 passed**
+- [ ] `python -m pytest` affiche **536 passed**
 - [ ] `python main.py` fonctionne et crée `rapport_portefeuille.pdf`
 - [ ] `python main.py data/transactions_mondial.csv` fonctionne
 - [ ] `python main.py data/transactions_diversifie.csv` fonctionne
-- [ ] Le tableau de bord s'ouvre (`lancer_tableau_de_bord.bat`) et les 3 espaces (analyse, conseil patrimonial, gestion d'actifs) s'affichent
+- [ ] Le tableau de bord s'ouvre (`lancer_tableau_de_bord.bat`) et chaque page du menu s'affiche
 - [ ] Les noms du groupe sont indiqués en haut du `README.md`
 
 ## 2. Le rapport écrit (Rapport_projet_portefeuille.docx)

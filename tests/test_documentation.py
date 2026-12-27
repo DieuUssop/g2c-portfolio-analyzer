@@ -6,6 +6,8 @@ dans CLAUDE.md, ou un chapitre du manuel dans une seule langue.
 
 from pathlib import Path
 
+from tests import RETIRES
+
 RACINE = Path(__file__).resolve().parent.parent
 
 
@@ -21,7 +23,7 @@ def test_fichiers_de_reprise_presents():
 def test_chaque_module_est_decrit_dans_claude_md():
     carte = _texte("CLAUDE.md")
     oublies = [f"src/{f.name}" for f in sorted((RACINE / "src").glob("*.py"))
-               if f.name != "__init__.py" and f"`{f.name}`" not in carte]
+               if f.name != "__init__.py" and f.name not in RETIRES and f"`{f.name}`" not in carte]
     oublies += [f.name for f in sorted(RACINE.glob("*.py")) if f"`{f.name}`" not in carte]
     assert not oublies, "À décrire dans la carte des fichiers de CLAUDE.md : " + ", ".join(oublies)
 

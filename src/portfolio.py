@@ -32,7 +32,9 @@ TYPES_TITRES = {"ACHAT", "VENTE", "DIVIDENDE"}
 # Mouvements d'espèces du compte (pas des titres). SOLDE : solde disponible saisi à la main à une date
 # (crayon de la carte « Solde espèces ») ; c'est un point de départ, pas un mouvement.
 TYPES_ESPECES = {"VERSEMENT", "RETRAIT", "FRAIS", "SOLDE"}
-TYPES_VALIDES = TYPES_TITRES | TYPES_ESPECES
+# COURS : cours saisi à la main pour un titre sans cotation (société non cotée, SCPI…), valable à partir de sa date
+TYPE_COURS = "COURS"
+TYPES_VALIDES = TYPES_TITRES | TYPES_ESPECES | {TYPE_COURS}
 TICKER_ESPECES = "ESPECES"
 
 
@@ -122,7 +124,8 @@ class Portfolio:
         """
         toutes = self._charger_transactions(chemin_csv)
         # Mouvements d'espèces (versements, retraits, frais de compte) : gardés à part, ce ne sont pas des titres
-        self.transactions, self.especes = separer_especes(toutes)
+        self.transactions, self.especes = separer_especes(toutes[toutes["type"] != TYPE_COURS])
+        self.cours_saisis = toutes[toutes["type"] == TYPE_COURS].reset_index(drop=True)
         if self.transactions.empty:
             raise ValueError("Aucune opération sur titres (achat, vente, dividende) : seulement des mouvements "
                              "d'espèces. Ajoutez au moins un achat.")

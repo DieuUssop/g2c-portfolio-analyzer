@@ -1,0 +1,62 @@
+<style>
+.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; min-height: 36px; }
+.lu { font-size: 14px; color: var(--texte-2); }
+.lu b { font-weight: 600; }
+.unites { display: flex; padding: 2px; border: 1px solid var(--bordure); border-radius: 10px; }
+.unites button { min-width: 44px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; color: var(--texte-2); }
+.unites button:hover { color: var(--texte); background: var(--fond-survol); }
+.unites button[aria-pressed="true"] { color: var(--texte); background: var(--fond-actif); }
+.grille { display: grid; grid-template-columns: 44px repeat(12, minmax(0, 1fr)) 84px; gap: 3px; }
+.grille > * { min-width: 0; }
+.tete, .annee { font-size: 12px; color: var(--texte-3); }
+.tete { text-align: center; padding-bottom: 4px; }
+.annee { align-self: center; }
+.mois { position: relative; height: 34px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; color: var(--texte); background: var(--fond-doux); overflow: hidden; cursor: default; }
+.mois::before { content: ""; position: absolute; inset: 0; background: var(--teinte); opacity: var(--force); }
+.mois span { position: relative; }
+.mois.vide { background: transparent; }
+.mois:not(.vide):is(:hover, .vu, :focus-visible) { outline: 2px solid var(--texte); outline-offset: -1px; border-radius: 6px; }
+.total { align-self: center; text-align: right; font-size: 13px; font-weight: 500; white-space: nowrap; }
+@media (max-width: 720px) { .grille { grid-template-columns: 34px repeat(12, minmax(0, 1fr)) 62px; gap: 2px; } .mois { height: 30px; border-radius: 4px; } .mois span { display: none; } .total { font-size: 12px; } .unites button { height: 40px; } }
+</style>
+<section class="bloc">
+  <div class="haut"><div class="lu" aria-live="polite"></div><div class="unites" role="group"></div></div>
+  <div class="grille"></div>
+</section>
+<script>
+/* Un carré par mois : ce que le portefeuille a gagné ou perdu, versements retirés. Survoler un mois l'écrit en toutes lettres. */
+const T = D.textes, grille = $(".grille"), lu = $(".lu"), LOCALE = FR ? "fr-FR" : "en-GB";
+const nomMois = (m, long) => new Date(2024, m, 15).toLocaleDateString(LOCALE, { month: long ? "long" : "short" }).replace(".", "");
+const forces = D.annees.flatMap(a => a.mois).filter(Boolean).map(m => Math.abs(m[1])).sort((a, b) => a - b), borne = forces[Math.floor(forces.length * 0.95)] || 0.01;
+const petit = x => Math.abs(x) >= 1e5 ? format(x / 1e3, 0, true) + "k" : Math.abs(x) >= 1e3 ? format(x / 1e3, 1, true) + "k" : format(x, 0, true);
+let unite = memoire.lire("calendrier") === "eur" ? "eur" : "pct";
+function repos() {
+    const [a, m] = D.meilleur, [b, n] = D.pire;
+    lu.replaceChildren(T.meilleur + " ", el("b", "", nomMois(m, true) + " " + a), " ", el("b", "positive", euros(D.annees.find(x => x.annee === a).mois[m][0], true)), " ; " + T.pire + " ",
+                       el("b", "", nomMois(n, true) + " " + b), " ", el("b", sens(D.annees.find(x => x.annee === b).mois[n][0]), euros(D.annees.find(x => x.annee === b).mois[n][0], true)));
+}
+function dessiner() {
+    grille.replaceChildren(el("div"), ...Array.from({ length: 12 }, (_, m) => el("div", "tete", innerWidth < 720 ? nomMois(m)[0].toUpperCase() : nomMois(m))), el("div", "tete total", T.annee));
+    for (const a of D.annees) {
+        grille.append(el("div", "annee", String(a.annee)));
+        a.mois.forEach((x, m) => {
+            const c = el("div", "mois" + (x ? "" : " vide"));
+            if (x) {
+                const [gain, part] = x; c.tabIndex = 0;
+                c.style.setProperty("--teinte", part >= 0 ? "var(--positif)" : "var(--negatif)"); c.style.setProperty("--force", (0.10 + 0.55 * Math.min(Math.abs(part) / borne, 1)).toFixed(2));
+                c.append(el("span", "", unite === "eur" ? petit(gain) : format(part * 100, 1, true)));
+                const phrase = `${nomMois(m, true)} ${a.annee}`;
+                c.setAttribute("aria-label", `${phrase} : ${euros(gain, true)}, ${pct(part)}`);
+                const montrer = () => lu.replaceChildren(el("b", "", phrase[0].toUpperCase() + phrase.slice(1)), " : ", el("b", sens(gain), euros(gain, true)), `, ${pct(part)} ` + T.du_portefeuille);
+                c.onpointerenter = montrer; c.onfocus = montrer; c.onclick = montrer; c.onpointerleave = repos; c.onblur = repos;
+            }
+            grille.append(c);
+        });
+        const t = el("div", "total " + sens(a.gain), unite === "eur" ? euros(a.gain, true) : pct(a.part)); grille.append(t);
+    }
+    for (const b of $(".unites").children) b.setAttribute("aria-pressed", b.dataset.unite === unite);
+}
+$(".unites").setAttribute("aria-label", T.unite);
+for (const [code, nom] of [["pct", "%"], ["eur", "€"]]) { const b = el("button", "", nom); b.type = "button"; b.dataset.unite = code; b.onclick = () => { unite = code; memoire.ecrire("calendrier", code); dessiner(); }; $(".unites").append(b); }
+dessiner(); repos();
+</script>

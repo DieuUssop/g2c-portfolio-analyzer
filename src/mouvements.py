@@ -6,8 +6,8 @@ ses nouveaux mouvements (un avis d'opéré PDF, un export Excel des dernières
 opérations, ou une saisie à la main). Ce module :
 
     1. repère les DOUBLONS : opération déjà présente (même date, même titre, même
-       type, même quantité, prix à 0,5 % près) — cas d'un relevé qui chevauche
-       l'ancien ; ils sont exclus par défaut ;
+       type, même quantité, même argent à 0,5 % près) — cas d'un relevé qui chevauche
+       l'ancien, ou d'un avis déjà importé ; ils sont exclus par défaut ;
     2. CONTRÔLE la cohérence : vente de plus de titres que ceux détenus à cette
        date (bloquant), date dans le futur, quantité ou prix nul ;
     3. FUSIONNE l'ancien et le nouveau, trié par date.
@@ -21,11 +21,13 @@ import re
 
 import pandas as pd
 
+from .interface import nombre_lisible
+
 COLONNES = ["date", "type", "ticker", "nom", "quantite", "prix", "frais"]
 TOLERANCE_PRIX = 0.005
 # le même jour : versement d'espèces, puis achat, dividende, vente, et enfin retrait et frais
-ORDRE_TYPES = {"VERSEMENT": -1, "ACHAT": 0, "DIVIDENDE": 1, "VENTE": 2, "RETRAIT": 3, "FRAIS": 3, "SOLDE": 4}
-SANS_QUANTITE = ("DIVIDENDE", "VERSEMENT", "RETRAIT", "FRAIS", "SOLDE")    # montant dans « prix », quantité 0
+ORDRE_TYPES = {"VERSEMENT": -1, "ACHAT": 0, "DIVIDENDE": 1, "VENTE": 2, "RETRAIT": 3, "FRAIS": 3, "SOLDE": 4, "COURS": 5}
+SANS_QUANTITE = ("DIVIDENDE", "VERSEMENT", "RETRAIT", "FRAIS", "SOLDE", "COURS")    # montant dans « prix », quantité 0
 
 
 def lire(contenu):
@@ -51,7 +53,7 @@ def lire(contenu):
 def en_csv(tableau):
     sortie = tableau[COLONNES].copy()
     sortie["date"] = pd.to_datetime(sortie["date"]).dt.strftime("%Y-%m-%d")
-    return sortie.to_csv(index=False, float_format="%.6g").encode("utf-8")
+    return sortie.to_csv(index=False, float_format="%.10g").encode("utf-8")
 
 
 def _trier(tableau):
@@ -60,28 +62,35 @@ def _trier(tableau):
 
 
 def _meme_operation(a, b):
-    if a["date"] != b["date"] or a["ticker"] != b["ticker"] or a["type"] != b["type"]:
+    """Même titre, même type, même quantité et même argent, à 0,5 % près : le prix, le total frais compris (un relevé de
+    compte ne sépare pas toujours les frais) ou le dividende net. Le même jour ; à cinq jours près pour une quantité qui
+    n'appartient qu'à un ordre (« 0,344871 »), datée de l'exécution dans l'avis et de la valeur dans le relevé."""
+    if a["ticker"] != b["ticker"] or a["type"] != b["type"] or abs(a["quantite"] - b["quantite"]) > 1e-6:
         return False
-    if abs(a["quantite"] - b["quantite"]) > 1e-6:
+    rare = abs(round(a["quantite"], 2) - a["quantite"]) > 1e-6
+    if abs((a["date"] - b["date"]).days) > (5 if rare else 0):
         return False
-    reference = max(abs(a["prix"]), abs(b["prix"]), 1e-9)
-    return abs(a["prix"] - b["prix"]) / reference <= TOLERANCE_PRIX
+
+    def proche(x, y, tolerance=TOLERANCE_PRIX, centimes=0.0):
+        return abs(x - y) <= max(tolerance * max(abs(x), abs(y)), centimes, 1e-9)
+
+    def total(o):
+        return (o["quantite"] or 1) * o["prix"] + (1 if o["type"] == "ACHAT" else -1) * o["frais"]
+    return proche(a["prix"], b["prix"], 0.03 if rare else TOLERANCE_PRIX) or proche(total(a), total(b), centimes=0.011)
 
 
 def reperer_doublons(existant, nouvelles):
-    """Série booléenne (index des nouvelles) : vrai si l'opération est déjà dans l'existant
-    (ou en double dans les nouvelles elles-mêmes)."""
-    deja = []
-    vues = []
-    par_cle = {}
+    """Série booléenne (index des nouvelles) : vrai si l'opération est déjà dans l'existant. Une opération existante ne
+    compte qu'une fois : deux achats identiques le même jour dans un relevé restent deux achats."""
+    restantes, deja = {}, []
     for _, e in existant.iterrows():
-        par_cle.setdefault((e["date"], e["ticker"], e["type"]), []).append(e)
-    for i, n in nouvelles.iterrows():
-        candidats = par_cle.get((n["date"], n["ticker"], n["type"]), []) + vues
-        doublon = any(_meme_operation(n, c) for c in candidats)
-        deja.append(doublon)
-        if not doublon:
-            vues.append(n)
+        restantes.setdefault((e["ticker"], e["type"]), []).append(e)
+    for _, n in nouvelles.iterrows():
+        candidates = restantes.get((n["ticker"], n["type"]), [])
+        pareilles = [(abs((c["date"] - n["date"]).days), k) for k, c in enumerate(candidates) if _meme_operation(n, c)]
+        deja.append(bool(pareilles))
+        if pareilles:
+            candidates.pop(min(pareilles)[1])
     return pd.Series(deja, index=nouvelles.index, dtype=bool)
 
 
@@ -112,9 +121,9 @@ def controler(fusion, aujourdhui=None):
             alertes.append({"bloquant": True, "ticker": ligne["ticker"], "date": ligne["date"],
                             "message": "Vente de {quantite} {titre} le {date}, mais seulement {detenu} détenu(s) "
                                        "à cette date.",
-                            "valeurs": {"titre": ligne["nom"] or ligne["ticker"], "quantite": f"{ligne['quantite']:g}",
+                            "valeurs": {"titre": ligne["nom"] or ligne["ticker"], "quantite": nombre_lisible(ligne["quantite"]),
                                         "date": ligne["date"].strftime("%d/%m/%Y"),
-                                        "detenu": f"{detenu[ligne['ticker']] + ligne['quantite']:g}"}})
+                                        "detenu": nombre_lisible(detenu[ligne["ticker"]] + ligne["quantite"])}})
             detenu[ligne["ticker"]] = 0.0
     return alertes
 
@@ -125,8 +134,8 @@ def preparer(existant, nouvelles):
     Renvoie (nouvelles avec les colonnes « inclure » et « statut », alertes)."""
     existant, nouvelles = lire(existant), lire(nouvelles)
     doublons = reperer_doublons(existant, nouvelles)
-    nouvelles = nouvelles.assign(inclure=~doublons,
-                                 statut=["déjà dans le portefeuille" if d else "nouvelle" for d in doublons])
+    jumelles = nouvelles.duplicated(["date", "type", "ticker", "quantite", "prix"], keep=False) & ~doublons
+    nouvelles = nouvelles.assign(inclure=~doublons, statut=["déjà dans le portefeuille" if d else "écrite deux fois : à vérifier" if j else "nouvelle" for d, j in zip(doublons, jumelles)])
     return nouvelles, controler(fusionner(existant, nouvelles))
 
 
@@ -146,7 +155,7 @@ def fusionner_operations(existant, nouvelles):
 
 
 # ======================================================================
-# Modifier ou supprimer des opérations existantes (onglet « Transactions »)
+# Modifier ou supprimer des opérations existantes (page « Transactions »)
 # ======================================================================
 CHAMPS_MODIFIABLES = ["date", "quantite", "prix", "frais"]
 
@@ -520,6 +529,14 @@ def avec_solde_saisi(tableau, montant, date):
     t = t[t["type"] != "SOLDE"]
     ligne = pd.DataFrame([{"date": pd.Timestamp(date), "type": "SOLDE", "ticker": "ESPECES",
                            "nom": "Solde saisi", "quantite": 0.0, "prix": float(montant), "frais": 0.0}])
+    return _trier(pd.concat([t, ligne], ignore_index=True))
+
+
+def avec_cours_saisi(tableau, ticker, nom, cours, date):
+    """Le fichier avec un cours saisi à la main (ligne COURS) pour un titre sans cotation ; il remplace celui du même jour."""
+    t, date = lire(tableau), pd.Timestamp(date)
+    t = t[~((t["type"] == "COURS") & (t["ticker"] == ticker) & (t["date"] == date))]
+    ligne = pd.DataFrame([{"date": date, "type": "COURS", "ticker": ticker, "nom": nom, "quantite": 0.0, "prix": float(cours), "frais": 0.0}])
     return _trier(pd.concat([t, ligne], ignore_index=True))
 
 

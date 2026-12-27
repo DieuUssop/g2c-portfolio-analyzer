@@ -5,7 +5,6 @@ import time
 
 import pandas as pd
 
-from src import graphiques_interactifs as gi
 from src import import_fichier, market_data
 
 
@@ -34,8 +33,10 @@ def test_hors_connexion_le_cache_sans_attendre(monkeypatch, tmp_path):
     assert time.perf_counter() - debut < 1.0          # ni Yahoo ni pause de 2 s avant un nouvel essai
 
 
-def test_periode_de_la_courbe_du_haut():
-    serie = pd.Series(range(400), index=pd.bdate_range("2025-01-01", periods=400))
-    un_an = gi.periode(serie, "1A")
-    assert un_an.index[0] <= serie.index[-1] - pd.DateOffset(months=12) < un_an.index[1]
-    assert gi.periode(serie, "Tout").equals(serie) and len(gi.periode(serie, "1M")) < 30
+def test_periodes_proposees_selon_l_anciennete():
+    from src import composants
+    jours = pd.bdate_range("2025-01-01", periods=400)
+    periodes = {p["code"]: p["debut"] for p in composants.periodes_disponibles(jours)}
+    assert jours[periodes["1A"]] <= jours[-1] - pd.DateOffset(months=12) < jours[periodes["1A"] + 1]
+    assert "3A" not in periodes and periodes["Tout"] == -1                       # trois ans : pas encore ; « Tout » part de l'origine
+    assert list(composants.periodes_disponibles(jours[:10])[0].values())[0] == "Tout"

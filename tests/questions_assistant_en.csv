@@ -23,7 +23,7 @@ fat tails kurtosis;analyse-kurtosis,formule-kurtosis
 how to read the correlation matrix;analyse-matrice-correlation
 what is the efficient frontier;optim-frontiere-efficiente,formule-frontiere-efficiente
 is the monte carlo projection a forecast;optim-pas-une-prevision,faq-projection
-pea tax after 5 years;conseil-pea
+does the app work out my taxes;faq-declaration-impots
 what would my portfolio lose in 2008;conseil-stress-historiques
 risk parity;gestion-parite-risques
 where do prices come from;sources-vue-ensemble,sources-cours-yahoo,faq-pourquoi-yahoo
@@ -55,3 +55,7 @@ test a purchase before making it;analyse-simulateur
 where can i see news about my shares;analyse-actualites
 follow a share i do not own;analyse-surveillance
 create a price alert;analyse-surveillance
+how is my gain calculated;analyse-gain-total,formule-plus-values
+where is the world map;analyse-carte-monde,ecran-espaces,analyse-vue-ensemble
+what is the comfort zone;analyse-seuils-profil
+which sector earned me the most money;gestion-classe-secteur

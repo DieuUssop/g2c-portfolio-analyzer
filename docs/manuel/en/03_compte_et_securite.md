@@ -12,7 +12,7 @@ An account is **not mandatory** to analyse a portfolio. Without an account, you 
 
 The account gives you an **encrypted personal space**, where your portfolios are kept from one use to the next:
 
-- your saved portfolios appear at the top of the sidebar's portfolio list, in the form "My space · " followed by their name;
+- your saved portfolios appear at the bottom of the sidebar's portfolio list, under their name;
 - you can add new transactions to them, correct or delete a transaction, then go back;
 - the [[My account]] page lets you rename them, download them or delete them;
 - the display mode you chose (light or dark) is restored at each sign-in.
@@ -30,7 +30,7 @@ Everything you save in your space is encrypted with a key derived from your pass
 
 ### The steps
 
-1. At the top of the sidebar, next to the label [[Encrypted personal space]], click [[Sign in]]. A form opens (the button becomes [[Close]]).
+1. At the bottom of the sidebar, next to "Personal space", click [[Sign in]]. A window opens.
 2. Choose [[Create an account]].
 3. Fill in [[Username]], [[Password]] and [[Confirm password]].
 4. Click [[Create my account]].
@@ -73,11 +73,11 @@ The form reminds you: if it is forgotten, the password cannot be recovered, and 
 
 ### Signing in
 
-1. In the sidebar, click [[Sign in]].
-2. Leave the choice on [[Sign in]], then enter your [[Username]] and your [[Password]].
-3. Confirm with the form's [[Sign in]] button.
+1. At the bottom of the sidebar, click [[Sign in]]. A window opens.
+2. Leave the choice on [[I have an account]], then enter your [[Username]] and your [[Password]].
+3. Click [[Sign in]].
 
-The check takes a short moment (the message "Checking..." is displayed): this delay is deliberate, it makes hacking attempts very slow. Once signed in, the sidebar shows a badge with your initials, your username, and two links: [[My account]] and [[Sign out]]. The light or dark mode you had chosen is restored.
+The check takes a short moment: this delay is deliberate, it makes hacking attempts very slow. Once signed in, the sidebar shows your username and two links: [[My account]] and [[Sign out]]. The light or dark mode you had chosen is restored.
 
 If the username or the password is wrong, the message is always the same: "Incorrect username or password." The software deliberately does not say which of the two is wrong, so as not to reveal which accounts exist.
 
@@ -145,7 +145,7 @@ If the file cannot be read automatically, a message invites you to upload it fro
 
 ### What is saved
 
-The portfolio is saved **after reading and conversion**, in the project's format (date, type, ticker, name, quantity, price, fees), and not in the form of the original file. It is encrypted before being written to disk. It then appears in the portfolio list, in the form "My space · " followed by its name.
+The portfolio is saved **after reading and conversion**, in the project's format (date, type, ticker, name, quantity, price, fees), and not in the form of the original file. It is encrypted before being written to disk. It then appears in the portfolio list, under its name.
 
 ### Beware of identical names
 
@@ -154,27 +154,28 @@ Saving a portfolio under a name **already used** in your space (ignoring capital
 ## The "My account" page: renaming, downloading, deleting a portfolio
 <!-- fiche: compte-page-mon-compte | questions: where is the my account page ; how do I rename a portfolio ; download my portfolio as csv ; delete a saved portfolio ; the delete button is greyed out ; get my file back from the software ; manage my portfolios ; I want to export my portfolio | mots: My account, management, rename, download, export, CSV, delete a portfolio, My portfolios -->
 
-Once signed in, click [[My account]] in the sidebar. To return to the analyses, click any workspace in the menu (or [[My account]] again).
+Once signed in, click [[My account]] in the sidebar. To return to the analyses, click any page of the menu.
 
-The page recalls that your portfolios are encrypted with a key derived from your password. It has four sections: [[Add a portfolio]], [[My portfolios]], [[Change password]] and [[Delete my account]].
+### My portfolios
 
-### The "My portfolios" section
-
-Each portfolio occupies one row, with its number of transactions and its date of last modification.
+One card per portfolio, with its number of transactions and the date it was last changed.
 
 | Action | How to do it |
 |---|---|
-| Rename | Edit the name in the row's field, then confirm (Enter key). An empty name is ignored. |
-| Download | [[Download]] button: you get a CSV file bearing the portfolio's name. |
-| Delete | Tick [[Confirm]]: the [[Delete]] button, greyed out until then, becomes active. Click it. |
-| Add transactions | [[Add transactions]] button (see the next entry). |
-| Go back | [[Undo last change]] button, present only after an addition or a correction. |
+| Rename | Edit the name in the card, then confirm (Enter key). An empty name is ignored. |
+| Set the type | [[Account type]] list: PEA, CTO, life insurance or other. |
+| Download | [[Download]]: a CSV file bearing the portfolio's name. |
+| Add transactions | [[Add transactions]] (next entry). |
+| Go back | [[Undo last change]], present after an addition or a correction. |
+| Delete | [[Delete]]: a window repeats the name of the portfolio and asks you to confirm with [[Delete the portfolio]]. |
+
+The page is also used to add a portfolio, go back to a backup, change your password and delete the account.
 
 ### Good to know
 
-- **The downloaded file is not encrypted**: it is a CSV readable by Excel, in the project's format. Store it somewhere safe.
-- **Deletion is permanent**: the portfolio and its possible previous version are erased. No undo is possible. Download it first if you have any doubt.
-- Renaming a portfolio does not change its content and does not create a previous version.
+- **The downloaded file is not encrypted**: it is a CSV readable by Excel. Store it somewhere safe.
+- **Deletion is permanent.** Download the portfolio first if you have any doubt; a weekly backup may also still contain it.
+- Renaming a portfolio does not change its content.
 
 ## Adding transactions and undoing the last change
 <!-- fiche: compte-ajouter-annuler | questions: how do I add my new purchases to a saved portfolio ; what does undo last change do ; I made a mistake when adding transactions ; go back to the previous version ; the undo button doesn't appear ; can you undo several times ; update my portfolio with a contract note ; undo a correction | mots: add transactions, update, undo, previous version, rollback, restore, contract note -->
@@ -190,11 +191,11 @@ Upload only the **new** movements (PDF contract note, CSV or Excel export) or en
 
 ### What happens when you save
 
-The portfolio is saved again, encrypted, with the new transactions. **The previous version is kept**, also encrypted. The same applies when you correct or delete transactions with [[Edit transactions]] in the Transactions tab, then [[Save changes]].
+The portfolio is saved again, encrypted, with the new transactions. **The previous version is kept**, also encrypted. The same applies when you correct or delete transactions with [[Edit transactions]] on the Transactions page, then [[Save changes]].
 
 ### Undoing the last change
 
-The [[Undo last change]] button then appears on the portfolio's row, in [[My account]], and in the Transactions tab. Its tooltip gives the date of the version you are about to return to. One click puts the portfolio back in exactly that state.
+The [[Undo last change]] button then appears on the portfolio's row, in [[My account]], and on the Transactions page. Its tooltip gives the date of the version you are about to return to. One click puts the portfolio back in exactly that state.
 
 ### The limits
 
@@ -212,11 +213,10 @@ Each portfolio in your space is **an account**. You can set its type: **PEA**, *
 - when saving a file, under the upload area of the sidebar: [[Account type]] list;
 - at any time on the [[My account]] page, under the name of each portfolio.
 
-The type is shown in brackets in the list of portfolios, for example "My space · Boursorama (PEA)".
+The type is shown in brackets in the list of portfolios, for example "Boursorama (PEA)".
 
 ### What it is for
 
-- **Wealth advisory › Taxation**: the card of your wrapper comes first, marked "your account"; the others remain displayed for comparison.
 - **All my accounts**: the "My accounts" table of the Overview shows the type of each one.
 
 The type is kept, encrypted, with the portfolio. It does not change any performance or risk calculation.
@@ -232,15 +232,11 @@ As soon as your space contains at least two portfolios, the list of portfolios o
 - account fees;
 - cash: the **total balance is the sum of the balances of each account**, calculated separately. An account whose balance is unknown does not count.
 
-The whole analysis (performance, risk, exposures, target allocation, PDF report, Excel) then covers the whole. The Overview adds the **My accounts** table: value, invested, gain, cash and share of each account.
+Every page, the PDF report and the Excel file then cover the whole. The Overview adds the **My accounts** table: value, invested, gain, cash and share of each account.
 
 ### Read-only
 
-In this view, nothing can be changed: no balance pencil, no [[Add transactions]], no [[Edit transactions]]. Choose the account concerned in the list to update it.
-
-### Taxation
-
-The Wealth advisory workspace then assumes that everything is in the same wrapper: a message says so. For the actual taxation, open each account separately.
+In this view, nothing can be changed: no balance entry, no [[Add transactions]], no [[Edit transactions]]. Choose the account concerned in the list to update it.
 
 ## The change log
 <!-- fiche: compte-journal | questions: history of changes to my portfolio ; who changed my portfolio ; change log ; when did I add transactions ; list of changes ; see the undos | mots: log, change history, traceability, addition, deletion, correction, undo, restore -->
@@ -249,7 +245,7 @@ Each portfolio in your space keeps a **change log**: creation, transactions adde
 
 ### Where to see it
 
-- in the **Transactions** tab, under the table: [[Change log ({n})]], folded;
+- on the **Transactions** page, under the table: [[Change log ({n})]], folded;
 - on the [[My account]] page, under each portfolio.
 
 The last 50 rows are kept, encrypted with the portfolio. The log provides traceability (the "compliance" side of the G2C Master's): it says what changed and when.
@@ -263,7 +259,7 @@ Once a week, when you sign in, the software makes an **encrypted copy of your wh
 
 - [[Back up now]] makes a copy straight away (for example before a big change);
 - each backup is listed with its date and its number of portfolios;
-- tick [[Confirm]] then [[Restore]] to put your space back in that state. The current state is **backed up first**: you can go back.
+- [[Restore]] puts your space back in that state, after you confirm. The current state is **backed up first**: you can go back.
 
 ### Good to know
 
@@ -312,7 +308,7 @@ If you think someone knows your password, or if you chose one that is too short.
 
 1. Sign in and open [[My account]].
 2. In the [[Delete my account]] section, enter your [[Password]].
-3. Click [[Permanently delete my account]].
+3. Click the red [[Delete my account]] button.
 
 You are signed out and the message "Account and data deleted." is displayed.
 
@@ -519,7 +515,7 @@ Some files serve everyone and are not encrypted. They contain no quantity or amo
 - the local securities database and the memory of recognised securities (matches between ISIN codes, names and tickers, with their date);
 - the price cache files (codes and prices of the latest securities analysed);
 - the learned trade confirmation models (`modeles_pdf.json`): headings of the values and fingerprints of the vocabulary, with no amount or name in clear;
-- the assistant's log of unanswered questions: **all unanswered questions are visible to all users**, in the Manual and help workspace. Do not type any personal information there.
+- the assistant's log of unanswered questions: **all unanswered questions are visible to all users**, on the Manual and help page. Do not type any personal information there.
 
 A user who opens the accounts folder also sees the list of existing usernames.
 
@@ -540,7 +536,7 @@ The dashboard runs on your computer (`localhost`) and accepts no connection from
 
 | Recipient | What is sent | When |
 |---|---|---|
-| Yahoo Finance | the **codes** of the securities (tickers), of the benchmark index and of the exchange rates, with the **start date** of the history requested (the date of your first transaction) | at each analysis, when prices are not already in memory, and with [[Refresh]] |
+| Yahoo Finance | the **codes** of the securities (tickers), of the benchmark index and of the exchange rates, with the **start date** of the history requested (the date of your first transaction) | at each analysis, when prices are not already in memory, and with the round arrow at the top right |
 | Yahoo Finance | a security's code, to find out its trading currency | the first time that security is encountered (the answer is then kept) |
 | Yahoo Finance search engine | an **ISIN code**, a **company name** or a label read from your file, or a ticker without a trading venue | at import, for a security the software does not yet know |
 | GitHub (or, failing that, the jsDelivr service) | a simple request to download the country outlines (Natural Earth) | only once, if the base map is not already on the computer |
@@ -664,7 +660,7 @@ After each important update of a portfolio, and always before uninstalling the s
 
 ### What is recorded
 
-When the assistant in the Manual and help workspace does not find a reliable answer to a question typed in [[Ask a question]], it says so and records the question in a local file, with the date and time. Questions that found an answer are not recorded. Each question is truncated to 300 characters.
+When the assistant on the Manual and help page does not find a reliable answer to a question typed in [[Ask a question]], it says so and records the question in a local file, with the date and time. Questions that found an answer are not recorded. Each question is truncated to 300 characters.
 
 ### Where is this file?
 
@@ -672,7 +668,7 @@ In the software's `data` folder, under the name `questions_sans_reponse.csv` (on
 
 ### It is never sent
 
-The software passes this file to nobody. At the bottom of the Manual and help workspace, the "Unanswered questions" section shows the 30 most recent and offers the [[Export the questions (CSV)]] button. If you wish, send this file to the software's creator yourself: each question added to the manual improves the assistant.
+The software passes this file to nobody. At the bottom of the Manual and help page, the "Unanswered questions" section shows the 30 most recent and offers the [[Export the questions (CSV)]] button. If you wish, send this file to the software's creator yourself: each question added to the manual improves the assistant.
 
 ### Visible to all users
 

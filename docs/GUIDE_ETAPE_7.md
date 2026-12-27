@@ -48,7 +48,7 @@ CW8.PA  Amundi MSCI World  31.5       9.0          0.0              -14200.0
 
 Deux nouveaux graphiques : `graphique_frontiere.png` et `graphique_poids.png`.
 
-**Tableau de bord :** `python -m streamlit run app.py`, puis le nouvel onglet **🎯 Optimisation**. Déplace le curseur « Poids maximal par titre » et observe la frontière se déformer.
+**Tableau de bord :** `python -m streamlit run app.py`, puis la page **Optimisation**. Déplace le curseur « Poids maximal par titre » et observe la frontière se déformer.
 
 **Tests :** `python -m pytest`. Résultat attendu : **38 passed**.
 

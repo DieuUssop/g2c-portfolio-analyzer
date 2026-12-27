@@ -4,17 +4,17 @@
 This chapter explains what Portfolio Tracker is, how to install it on Windows or Mac, how to start and close it, what works without Internet, how to update or uninstall it, and how to use it online or from its source code. Start here if you are new to the software.
 
 ## What is Portfolio Tracker and who is it for?
-<!-- fiche: demarrage-presentation | questions: what is this software ; what is portfolio tracker for ; what can I do with this program ; is it investment advice ; who is this tool made for ; does the software connect to my bank ; what exactly does the app do ; software overview ; who is this software aimed at ; which master's programme is it for ; is it the iae caen project ; what does g2c stand for ; who made this software ; who created portfolio tracker ; how many students built the project ; is it for all iae students ; I am not in g2c can I use it | mots: overview, purpose, features, Master G2C, asset management, risk control, compliance, IAE Caen, University of Caen Normandy, educational tool, portfolio tracking, dashboard | aller: Analyse du portefeuille -->
+<!-- fiche: demarrage-presentation | questions: what is this software ; what is portfolio tracker for ; what can I do with this program ; is it investment advice ; who is this tool made for ; does the software connect to my bank ; what exactly does the app do ; software overview ; who is this software aimed at ; which master's programme is it for ; is it the iae caen project ; what does g2c stand for ; who made this software ; who created portfolio tracker ; how many students built the project ; is it for all iae students ; I am not in g2c can I use it | mots: overview, purpose, features, Master G2C, asset management, risk control, compliance, IAE Caen, University of Caen Normandy, educational tool, portfolio tracking, dashboard | aller: Vue d'ensemble -->
 
 Portfolio Tracker is a tool for tracking and analysing a securities portfolio, built by a group of 4 students of the Master G2C (Asset Management, Risk Control and Compliance) at IAE Caen (University of Caen Normandy), as part of their programme. It reads a portfolio's transaction history (purchases, sales, dividends), values it at market prices and calculates the indicators used by investment professionals.
 
 ### What it does
 
 - **Tracking**: cost basis per unit (PRU), unrealised and realised gains, dividends, fees, day-by-day value, foreign-currency holdings converted into euros.
-- **Performance and risk**: TWR (time-weighted return), IRR (TRI), comparison with a benchmark index, volatility, drawdown, Sharpe and Sortino ratios, beta, alpha, VaR and CVaR.
-- **Advanced analyses**: look-through exposures, Markowitz optimisation, Monte Carlo projection.
-- **Wealth advice**: comparative taxation of the CTO (securities account), PEA (French equity savings plan) and assurance-vie (life insurance), stress tests.
-- **Asset management**: performance attribution, risk budget, strategy backtesting.
+- **Performance and risk**: real gain in euros and as a percentage, return per year (IRR), comparison with a benchmark index, volatility, drawdown, Sharpe and Sortino ratios, beta, alpha, VaR and CVaR.
+- **Diversification**: where each euro goes, ETFs included, and how to spread the next deposit.
+- **To decide**: target allocation, Markowitz optimisation, Monte Carlo projection.
+- **Advanced analysis**: the 2008 and 2020 crises replayed on your portfolio, origin of the performance and of the risk, strategies compared.
 - **Reporting**: interactive dashboard in French or English, and a PDF summary report.
 
 ### Who it is for
@@ -202,7 +202,7 @@ The software is a web application that runs on your own computer. Its address be
 
 ### What you see first
 
-The dashboard opens on the "Portfolio analysis" space, with the first portfolio in the list. You can immediately choose another one, upload your own file or sign in to your personal space (see the chapter "The screen and navigation").
+The app opens on the Overview, with the first portfolio in the list. You can immediately choose another one, upload your own file or sign in to your personal space (see the chapter "The screen and navigation").
 
 ### If you click the icon a second time
 
@@ -289,20 +289,18 @@ The software is designed to work without Internet. It comes with a **local secur
 - opening the dashboard, signing in to your account, opening your portfolios;
 - analysing a portfolio whose securities are in the database or in the cache;
 - importing a CSV or Excel file, recognising ISIN codes or names already known to the database or to the securities memory;
-- converting currencies, comparing with a benchmark index, and using the other spaces;
-- the world map, if its base map has already been saved;
+- converting currencies, comparing with a benchmark index, and opening all the other pages;
 - the assistant and the manual.
 
 ### How to tell that the prices are not from today
 
-- In the banner at the top of the page, the badge reads "Cached prices (offline)" with an orange dot, instead of "Live prices (Yahoo Finance)".
-- At the bottom of the sidebar, the "Prices" line reads "local cache of" followed by the date of the latest known prices, and the note "Yahoo Finance unreachable".
+At the top right of the page, an orange dot and "Offline prices" replace the green dot "Live prices". Leave the mouse on it to read the date of the latest known prices.
 
 Offline, prices therefore stop at the latest date known to the database or the cache. The calculations remain correct, but as of that date.
 
 ### When Internet comes back
 
-Prices are completed automatically at the next analysis. Since results are kept in memory for one hour, use the [[Refresh]] button to force an immediate download.
+Prices are completed automatically at the next analysis. Since results are kept in memory for one hour, use the round arrow (refresh prices) to force an immediate download.
 
 ### Limitation
 
@@ -319,7 +317,7 @@ Most functions work offline. Internet is still needed in the following cases.
 | Getting today's prices | They come from Yahoo Finance |
 | Analysing a security that is absent from the local database | Its history has to be downloaded the first time (it is then added to the database) |
 | Recognising, at import, an unknown ISIN code or company name | The search is made with Yahoo Finance (the result is then remembered) |
-| [[Refresh]] button | It downloads the prices again |
+| the round arrow at the top right button | It downloads the prices again |
 | Displaying the world map if its base map has never been saved | The country outlines are downloaded once, then kept on the computer |
 | Launching the software from the source code for the first time | The Python libraries have to be installed |
 
@@ -329,7 +327,7 @@ Each time the software downloads prices or recognises a security, it adds them t
 
 ### If Yahoo Finance does not respond
 
-The software does not crash: it uses the latest saved prices and says so in the banner ("Cached prices (offline)") and at the bottom of the sidebar. If it has no price at all for a security, a clear message flags it.
+The software does not crash: it uses the latest saved prices and says so at the top of the Overview ("Offline: prices of …"). If it has no price at all for a security, a clear message flags it.
 
 ### What never needs Internet
 

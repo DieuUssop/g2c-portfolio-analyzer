@@ -1,0 +1,116 @@
+<style>
+.bloc { background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: 14px; box-shadow: var(--ombre-carte); }
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px 8px; }
+.filtres { display: flex; flex-wrap: wrap; gap: 4px; margin-right: auto; }
+.filtres button { height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; color: var(--texte-2); }
+.filtres button:hover { background: var(--fond-survol); color: var(--texte); }
+.filtres button[aria-pressed="true"] { background: var(--fond-actif); color: var(--texte); }
+.filtres small { font-size: 12px; color: var(--texte-3); margin-left: 4px; }
+.cherche { position: relative; }
+.cherche svg { position: absolute; left: 10px; top: 9px; width: 14px; height: 14px; fill: none; stroke: var(--texte-3); stroke-width: 1.75; stroke-linecap: round; }
+.cherche input, select { height: 32px; border: 1px solid var(--bordure-forte); border-radius: 8px; background: var(--fond-page); color: var(--texte); font: inherit; font-size: 13px; }
+.cherche input { width: 190px; padding: 0 10px 0 32px; } .cherche input::placeholder { color: var(--texte-3); }
+select { padding: 0 8px; }
+.icone { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--bordure); }
+.icone:hover { background: var(--fond-survol); border-color: var(--bordure-forte); }
+.icone svg, .signe svg { width: 16px; height: 16px; fill: none; stroke: var(--texte-2); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.resume { padding: 0 20px 12px; font-size: 13px; color: var(--texte-2); }
+.resume b { font-weight: 500; color: var(--texte); }
+.mois { display: flex; justify-content: space-between; gap: 16px; padding: 8px 20px; border-top: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); background: var(--fond-doux); font-size: 13px; font-weight: 500; }
+.mois + .rangee { border-top: 0; }
+.mois span:last-child { color: var(--texte-2); font-weight: 400; }
+.rangee { display: grid; grid-template-columns: 56px 32px minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(110px, auto); gap: 16px; align-items: center; min-height: 56px; padding: 0 20px; border-top: 1px solid var(--bordure); }
+.rangee:hover { background: var(--fond-survol); }
+.date { font-size: 13px; color: var(--texte-3); white-space: nowrap; }
+.signe { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--fond-doux); border: 1px solid var(--bordure); }
+.signe.dividende svg { stroke: var(--positif); }
+.quoi { min-width: 0; } .quoi div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+small { display: block; font-size: 12px; color: var(--texte-3); }
+.detail { font-size: 13px; color: var(--texte-2); min-width: 0; }
+.montant { text-align: right; font-weight: 500; white-space: nowrap; }
+.pied { padding: 12px 20px; border-top: 1px solid var(--bordure); display: flex; justify-content: center; }
+.pied button, .vide button { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--primaire); }
+.pied button:hover, .vide button:hover { background: var(--fond-survol); }
+.vide { padding: 32px 20px; text-align: center; color: var(--texte-2); border-top: 1px solid var(--bordure); }
+@media (max-width: 720px) {
+    .outils { padding: 12px 16px 8px; } .cherche { flex: 1 1 100%; } select, .icone { order: 1; } .cherche input { width: 100%; height: 44px; } .cherche svg { top: 15px; } select { height: 44px; flex: 1; } .icone { width: 44px; height: 44px; } .filtres button { height: 36px; }
+    .resume { padding: 0 16px 12px; } .mois { padding: 8px 16px; }
+    .rangee { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 16px; } .rangee .date { grid-column: 3; grid-row: 2; text-align: right; font-size: 12px; } .signe { grid-row: 1 / 3; } .detail { grid-column: 2; grid-row: 2; font-size: 12px; } .montant { grid-column: 3; grid-row: 1; }
+    .pied button { height: 44px; }
+}
+</style>
+<section class="bloc">
+  <div class="outils"><div class="filtres" role="group"></div><select></select>
+    <label class="cherche"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input type="search"></label>
+    <button type="button" class="icone"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M5 7.5 8 10.5l3-3M3 13.5h10"/></svg></button></div>
+  <div class="resume" aria-live="polite"></div>
+  <div class="corps"></div>
+  <div class="pied" hidden><button type="button"></button></div>
+</section>
+<script>
+/* Le journal des opérations, regroupé par mois : filtre par nature, année et mot, et téléchargement de ce qui est affiché. */
+const T = D.textes, corps = $(".corps"), LOCALE = FR ? "fr-FR" : "en-GB", PAS = 30;
+const SIGNES = { ACHAT: "M8 3.5v9M3.5 8h9", VENTE: "M3.5 8h9", DIVIDENDE: "M11.5 4.5A4.5 4.5 0 1 0 11.5 11.5M2.5 7h6M2.5 9.2h6", VERSEMENT: "M8 3v9M4.5 8.5 8 12l3.5-3.5", RETRAIT: "M8 13V4M4.5 7.5 8 4l3.5 3.5", FRAIS: "M4 12 12 4M5 5.2h.01M11 10.8h.01", SOLDE: "M4 6.5h8M4 9.5h8", COURS: "M3 11l3.5-4 2.5 2.5L13 5" };
+/* une ligne : [date, type, titre, quantité, prix, frais, montant, devise, prix en devise, taux] ; le titre est un rang dans D.titres */
+const lignes = D.lignes.map(([date, type, k, quantite, prix, frais, montant, devise, prixDevise, taux]) => ({ date, type, ticker: D.titres[k][0], nom: D.titres[k][1], quantite, prix, frais, montant, devise, prixDevise, taux }));
+const etat = { type: "", annee: "", texte: "", combien: PAS };
+const jour = (d, options) => new Date(d + "T12:00:00").toLocaleDateString(LOCALE, options);
+const prix = x => euros(x, false, Math.abs(x) >= 1000 ? 0 : 2), centimes = (x, signe) => euros(x, signe, Math.abs(x) >= 10000 ? 0 : 2);
+const famille = l => D.familles[l.type];
+
+function choisies() {
+    const mot = etat.texte.trim().toLowerCase().replace(",", ".");
+    return lignes.filter(l => (!etat.type || famille(l) === etat.type) && (!etat.annee || l.date.startsWith(etat.annee))
+        && (!mot || (l.nom + " " + l.ticker + " " + l.prix.toFixed(2) + " " + l.montant.toFixed(2) + " " + jour(l.date, { day: "2-digit", month: "2-digit", year: "numeric" })).toLowerCase().includes(mot)));
+}
+function rangee(l) {
+    const r = el("div", "rangee"), signe = el("div", "signe " + l.type.toLowerCase()), dessin = svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }), quoi = el("div", "quoi"), detail = el("div", "detail");
+    dessin.append(svg("path", { d: SIGNES[l.type] || SIGNES.SOLDE })); signe.append(dessin); signe.dataset.aide = D.noms[l.type];
+    quoi.append(el("div", "", l.nom || D.noms[l.type]), el("small", "", l.ticker && l.ticker !== "ESPECES" ? l.ticker + ", " + D.noms[l.type].toLowerCase() : D.noms[l.type])); quoi.firstChild.title = l.nom;
+    if (l.type === "ACHAT" || l.type === "VENTE") detail.append(el("div", "", T.ordre.replace("{q}", format(l.quantite, l.quantite % 1 ? 4 : 0).replace(/([,.]\d*?)0+$/, "$1").replace(/[,.]$/, "")).replace("{prix}", prix(l.prix))));
+    const plus = [l.frais ? T.frais.replace("{frais}", prix(l.frais)) : "", l.devise && l.devise !== "EUR" && l.taux && l.taux !== 1 ? T.devise.replace("{prix}", format(l.prixDevise, 2) + "\u00a0" + l.devise).replace("{taux}", format(l.taux, 4)) : ""].filter(Boolean).join(", ");
+    if (plus) detail.append(el("small", "", plus));
+    r.append(el("div", "date", jour(l.date, { day: "numeric", month: "short" })), signe, quoi, detail, el("div", "montant" + (l.type === "DIVIDENDE" ? " positive" : ""), l.montant ? centimes(l.montant, true) : "—"));
+    return r;
+}
+function dessiner() {
+    const retenues = choisies(), visibles = retenues.slice(0, etat.combien), noeuds = [], parMois = {};
+    for (const l of retenues) parMois[l.date.slice(0, 7)] = (parMois[l.date.slice(0, 7)] || 0) + l.montant;
+    let mois = "";
+    for (const l of visibles) {
+        if (l.date.slice(0, 7) !== mois) {
+            mois = l.date.slice(0, 7); const e = el("div", "mois"), nom = jour(mois + "-15", { month: "long", year: "numeric" });
+            e.append(el("span", "", nom[0].toUpperCase() + nom.slice(1)), el("span", "", euros(parMois[mois], true))); e.lastChild.dataset.aide = T.net; noeuds.push(e);
+        }
+        noeuds.push(rangee(l));
+    }
+    if (!retenues.length) { const v = el("div", "vide", T.aucune + " "), b = el("button", "", T.effacer); b.type = "button"; b.onclick = effacer; v.append(b); noeuds.push(v); }
+    corps.replaceChildren(...noeuds);
+    const reste = retenues.length - visibles.length, pied = $(".pied"); pied.hidden = reste <= 0;
+    pied.firstElementChild.textContent = T.plus.replace("{n}", Math.min(reste, 200)).replace("{reste}", format(reste));
+    for (const b of $(".filtres").children) b.setAttribute("aria-pressed", b.dataset.type === etat.type);
+    const totaux = {}; for (const l of retenues) { const f = famille(l); (totaux[f] ||= [0, 0])[0]++; totaux[f][1] += l.montant; }
+    $(".resume").replaceChildren(...Object.keys(D.groupes).filter(f => totaux[f]).flatMap((f, k) => [k ? " ; " : "", `${format(totaux[f][0])} ${totaux[f][0] > 1 ? D.groupes[f][1] : D.groupes[f][2]} `, el("b", "", euros(totaux[f][1], true))]));
+}
+function effacer() { Object.assign(etat, { type: "", annee: "", texte: "", combien: PAS }); $("input").value = ""; $("select").value = ""; dessiner(); }
+const nombreDe = f => lignes.filter(l => famille(l) === f).length;
+for (const [code, nom, n] of [["", T.toutes, lignes.length], ...Object.keys(D.groupes).map(f => [f, D.groupes[f][0], nombreDe(f)])]) {
+    if (!n && code) continue;
+    const b = el("button", "", nom); b.type = "button"; b.dataset.type = code; b.append(el("small", "", format(n))); b.style.whiteSpace = "nowrap"; b.lastChild.style.display = "inline";
+    b.onclick = () => { etat.type = code; etat.combien = PAS; dessiner(); }; $(".filtres").append(b);
+}
+$(".filtres").setAttribute("aria-label", T.nature);
+const annees = [...new Set(lignes.map(l => l.date.slice(0, 4)))].sort().reverse(), select = $("select");
+select.setAttribute("aria-label", T.annee); select.append(new Option(T.annees, ""), ...annees.map(a => new Option(a, a))); if (annees.length < 2) select.hidden = true;
+select.onchange = () => { etat.annee = select.value; etat.combien = PAS; dessiner(); };
+const champ = $("input"); champ.placeholder = T.chercher; champ.setAttribute("aria-label", T.chercher);
+champ.oninput = () => { etat.texte = champ.value; etat.combien = PAS; dessiner(); };
+$(".pied button").onclick = () => { etat.combien += 200; dessiner(); };
+const telecharger = $(".icone"); telecharger.dataset.aide = T.telecharger; telecharger.setAttribute("aria-label", T.telecharger);
+telecharger.onclick = () => {                                // mêmes colonnes et mêmes codes que le fichier du portefeuille, montants en euros
+    const champs = ["date", "type", "ticker", "nom", "quantite", "prix", "frais", "montant", "devise", "prixDevise", "taux"], entete = ["date", "type", "ticker", "nom", "quantite", "prix", "frais", "montant_total", "devise", "prix_devise", "taux_change"];
+    const texte = [entete, ...choisies().map(l => champs.map(c => l[c] ?? ""))].map(l => l.map(x => /[",\n]/.test(String(x)) ? `"${String(x).replaceAll('"', '""')}"` : x).join(",")).join("\n");
+    const lien = el("a"); lien.href = URL.createObjectURL(new Blob(["\ufeff" + texte], { type: "text/csv" })); lien.download = "transactions_selection.csv"; lien.click(); setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+};
+dessiner();
+</script>

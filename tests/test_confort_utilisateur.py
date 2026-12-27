@@ -199,17 +199,17 @@ def _res(gain=1_000.0, solde=100.0, jours=200):
 def test_ce_qu_il_faut_retenir():
     alerte = {"dimension": "concentration", "niveau": "alerte", "titre": "Ligne trop grosse : {nom}",
               "pistes": ["Alléger {nom}"], "valeurs": {"nom": "LVMH"}}
-    # revue du 23/11/2026 : performance RÉELLE (gain, gain ÷ coût d'achat) et même argent dans l'indice
+    # gain RÉEL (en euros et en % de l'argent investi) et même argent dans l'indice
     plus = {"indice": 10_500.0, "portefeuille": 11_000.0, "ecart_indice": 500.0}
     p = synthese.phrases(_res(), [alerte], "MSCI World", meme_argent=plus)
     assert len(p) == 3
-    assert "de plus que" in p[0][2] and p[0][3]["indice"] == "MSCI World" and "10" in p[0][3]["rendement"]
+    assert "de plus qu'avec" in p[0][2] and p[0][3]["indice"] == "MSCI World" and "10" in p[0][3]["rendement"]
     assert "TWR" not in p[0][2] and p[0][0] == "positive"
     assert p[1][0] == "alerte" and p[1][3]["nom"] == "LVMH"
     assert p[2][1] == "Piste :" and p[2][2] == "Alléger {nom}"
     moins = {"indice": 11_500.0, "portefeuille": 11_000.0, "ecart_indice": -500.0}
     p = synthese.phrases(_res(gain=-106.0, solde=-50), [], "MSCI World", meme_argent=moins)
-    assert "de moins que" in p[0][2] and p[0][0] == "negative" and p[1][0] == "ok" and p[2][0] == "attention"
+    assert "de moins qu'avec" in p[0][2] and p[0][0] == "negative" and p[1][0] == "ok" and p[2][0] == "attention"
     assert "récent" in synthese.phrases(_res(jours=5), [])[0][2]
     assert "{ecart}" not in synthese.phrases(_res(), [])[0][2]          # sans comparaison : gain seul
 
@@ -348,28 +348,19 @@ def test_fenetre_agrandie_sous_windows(monkeypatch):
     assert lanceur.options_fenetre() == ["--window-size=1280,800"]
 
 
-def test_heros_et_mode_clair():
-    from src import interface, theme
-    bloc = interface.heros("Valeur du portefeuille", "6 728 €", delta=("−1,63 %", "negative", "−113 € sur 1 an"),
-                           detail="Avec les espèces : 6 763 €")
-    assert "heros-grand" in bloc and "▼ −1,63 %" in bloc and "<span>\u202f€</span>" in bloc
-    synthese = interface.synthese_heros([("Coût d'achat des titres", "6 908 €", "au PRU", "", "")],
-                                        [("Latentes", -180.0, True), ("Dividendes", 0.0, False)],
-                                        lambda x, signe=False: f"{x:+.0f} €")
-    assert "Coût d&#x27;achat" in synthese and "Latentes" in synthese and "Dividendes" not in synthese
-    # thème de base : nuit ; le mode clair repeint aussi les composants récents de Streamlit (react-aria)
+def test_mode_clair_repeint_les_composants_recents_de_streamlit():
+    from src import theme                                      # thème de base : la nuit
     for selecteur in ('button[data-variant="segmented_control"]', '[data-testid="stPopoverButton"]',
                       'VirtualDropdown', '.react-aria-ComboBox'):
         assert selecteur in theme.CSS_CLAIR
 
 
-def test_mini_courbe_et_tuile():
-    from src import interface
-    courbe = interface.mini_courbe(range(500))
-    assert courbe.count(" L") == 2 * 59 + 2 and "viewBox" in courbe   # 60 points au plus (trait + aire fermée)
-    assert interface.mini_courbe([1.0]) == ""                      # pas de courbe avec un seul point
-    tuile = interface.carte("Volatilité", "9,64 %", detail="Indice 14,74 %", courbe=courbe)
-    assert "kpi-courbe" in tuile and "9,64 %" in tuile
+def test_tuile_reduite_a_120_points():
+    from src import composants
+    serie = pd.Series(range(500), index=pd.bdate_range("2024-01-01", periods=500))
+    tuile = composants.tuile("Volatilité", "9,64 %", serie=serie)
+    assert len(tuile["serie"]) == len(tuile["jours"]) == 120 and tuile["serie"][-1] == 499      # le dernier point est toujours gardé
+    assert composants.tuile("Seul", "1", serie=serie.iloc[:1])["serie"] == []                   # pas de courbe avec un seul point
 
 
 def test_mac_profil_de_navigateur_separe(monkeypatch, tmp_path):

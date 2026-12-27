@@ -19,7 +19,7 @@ Le logiciel n'a pas d'abonnement à un fournisseur professionnel (Bloomberg, Ref
 | Composition des ETF par pays et secteur | fiches MSCI au 30/09/2026 et ordres de grandeur 2025-2026 | fixe, à revoir une fois par an |
 | Poids régionaux de l'indice pour l'attribution de performance | MSCI ACWI IMI au 30/06/2026 | fixe |
 | Taux sans risque | valeur fixe de 2,50 % (taux de la facilité de dépôt de la BCE), modifiable | réglage |
-| Contours des pays (carte du monde) | Natural Earth, domaine public | téléchargés une fois |
+| Contours des pays (carte du monde) | Natural Earth, domaine public | fournis avec le logiciel |
 
 ### Ce qui vient de vous
 
@@ -27,8 +27,8 @@ Les opérations (dates, quantités, prix, frais, dividendes) viennent uniquement
 
 ### Où voir la source des cours
 
-- Dans le bandeau en haut de page : « Cours en direct (Yahoo Finance) » (point vert) ou « Cours en cache (hors ligne) » (point orange), et la mention « Données au » suivie de la date du dernier cours de l'historique.
-- Si Yahoo Finance ne répond pas (panne, ou trop de requêtes quand beaucoup d'étudiants l'utilisent en même temps), l'application réessaie une fois, puis interroge les **sources de secours gratuites** : la BCE pour les taux de change, Stooq pour les actions et ETF des places couvertes. Le bandeau affiche alors « Cours en direct (sources de secours : Yahoo Finance injoignable) ». Les titres qu'aucune source ne donne (par exemple certaines valeurs de Paris) reprennent les derniers cours gardés en mémoire.
+- En haut de la [[Vue d'ensemble]] : « Cours en direct (Yahoo Finance) » (point vert) ou « Hors ligne : cours du … » (point orange). Le détail est en bas du menu [[Réglages]].
+- Si Yahoo Finance ne répond pas (panne, ou trop de requêtes quand beaucoup d'étudiants l'utilisent en même temps), l'application réessaie une fois, puis interroge les **sources de secours gratuites** : la BCE pour les taux de change, Stooq pour les actions et ETF des places couvertes. L'en-tête affiche alors « Cours en direct (sources de secours : Yahoo Finance injoignable) ». Les titres qu'aucune source ne donne (par exemple certaines valeurs de Paris) reprennent les derniers cours gardés en mémoire.
 - En bas de la barre latérale, la ligne « Cours » : « Yahoo Finance (en direct) », ou « cache local du » suivi d'une date, avec la mention « Yahoo Finance injoignable ».
 
 ## Quels cours exactement le logiciel utilise-t-il ?
@@ -83,7 +83,7 @@ Exemple : vous avez acheté 10 actions à 800 €. La société divise ensuite c
 
 À l'import, le contrôle des prix le signale : le prix du fichier est éloigné du cours du jour (ici, écart de +900 %), avec la mention « ticker, devise ou division d'actions à vérifier ».
 
-**La correction** : exprimez l'opération en titres d'après la division, sans changer le montant. Ici, 100 actions à 80 € (100 × 80 = 8 000 €). Le plus simple est de déposer l'avis de division ou de regroupement envoyé par votre courtier sur la page [[Ajouter des opérations]] : l'encadré [[Opération sur titres]] propose [[Appliquer aux opérations antérieures]], qui multiplie la quantité et divise le prix de chaque achat et vente antérieur par le même facteur (voir le chapitre sur l'import, fiche « Division ou regroupement d'actions »). Vous pouvez aussi le faire à la main dans l'onglet Transactions avec [[Modifier les opérations]]. Le prix de revient total, les frais et les flux restent identiques.
+**La correction** : exprimez l'opération en titres d'après la division, sans changer le montant. Ici, 100 actions à 80 € (100 × 80 = 8 000 €). Le plus simple est de déposer l'avis de division ou de regroupement envoyé par votre courtier sur la page [[Ajouter des opérations]] : l'encadré [[Opération sur titres]] propose [[Appliquer aux opérations antérieures]], qui multiplie la quantité et divise le prix de chaque achat et vente antérieur par le même facteur (voir le chapitre sur l'import, fiche « Division ou regroupement d'actions »). Vous pouvez aussi le faire à la main sur la page Transactions avec [[Modifier les opérations]]. Le prix de revient total, les frais et les flux restent identiques.
 
 ### Autres opérations sur titres
 
@@ -101,7 +101,6 @@ La base locale est la « mémoire » du logiciel : elle lui permet de fonctionne
 | `titres.csv` | la fiche de chaque titre : ticker Yahoo, nom, ISIN (quand il est connu), pays, région, secteur, classe d'actifs, devise, indices dont il fait partie |
 | `cours/paquet_00.npz` à `paquet_31.npz` | les cours de clôture quotidiens, répartis en 32 fichiers compressés |
 | `memoire.csv` | les correspondances apprises lors des imports (ISIN, nom ou code vers ticker) |
-| `pays.geojson` | les contours des pays, pour la carte du monde |
 
 ### L'univers couvert
 
@@ -178,7 +177,7 @@ Le logiciel garde les cours à deux endroits pour éviter de les retélécharger
 
 Les résultats d'une analyse sont gardés en mémoire **une heure** tant que le portefeuille et les paramètres ne changent pas : la page reste rapide. Pendant ce temps, les cours ne sont pas redemandés à Yahoo Finance. Le résultat de la lecture automatique d'un fichier importé est gardé de la même façon.
 
-Le bouton [[Actualiser]], en haut à droite de la page, efface toute cette mémoire et relance la page : les cours sont téléchargés de nouveau (Internet nécessaire).
+La flèche ronde (actualiser les cours), en haut à droite de la page, efface toute cette mémoire et relance la page : les cours sont téléchargés de nouveau (Internet nécessaire).
 
 ### 2. Dans des fichiers, pour le hors connexion
 
@@ -190,7 +189,7 @@ Le bouton [[Actualiser]], en haut à droite de la page, efface toute cette mémo
 | `cache_import.csv`, `cache_candidats.csv` | les cours utilisés pour vérifier les fichiers importés |
 | `cache_stress.csv`, `cache_attribution.csv` | les historiques longs des stress tests et de l'attribution de performance |
 
-Ces fichiers sont réécrits à chaque téléchargement réussi. Si Yahoo Finance ne répond pas, le logiciel relit le cache, le complète par la base locale de titres, et l'indique : « Cours en cache (hors ligne) » dans le bandeau, « cache local du » suivi d'une date dans la barre latérale. Cette date est la plus ancienne des sources utilisées.
+Ces fichiers sont réécrits à chaque téléchargement réussi. Si Yahoo Finance ne répond pas, le logiciel relit le cache, le complète par la base locale de titres, et l'indique en haut de la Vue d'ensemble : « Hors ligne : cours du … ».
 
 ### Une particularité : la devise
 
@@ -198,7 +197,7 @@ La devise de chaque titre, une fois connue, est gardée **sans limite de durée*
 
 ### Vider les caches
 
-[[Actualiser]] vide la mémoire d'une heure. Les fichiers `cache_*.csv` peuvent être supprimés sans risque : ils sont recréés à la prochaine analyse en ligne. Hors connexion, en revanche, ils ne seront plus disponibles.
+la flèche ronde en haut à droite vide la mémoire d'une heure. Les fichiers `cache_*.csv` peuvent être supprimés sans risque : ils sont recréés à la prochaine analyse en ligne. Hors connexion, en revanche, ils ne seront plus disponibles.
 
 ## La mémoire des titres reconnus
 <!-- fiche: sources-memoire-titres | questions: le logiciel se souvient-il des titres que j'ai importés ; c'est quoi memoire.csv ; un isin mal reconnu revient à chaque import ; corriger une mauvaise correspondance isin ticker ; pourquoi le titre est reconnu sans internet ; effacer la mémoire des titres ; le mauvais ticker est proposé à chaque fois | mots: mémoire, memoire.csv, correspondances, ISIN, ticker, apprentissage, reconnaissance, hors connexion -->
@@ -346,7 +345,7 @@ La performance d'un titre étranger combine la variation de son cours et celle d
 ## La composition des ETF : d'où vient l'analyse en transparence ?
 <!-- fiche: sources-composition-etf | questions: comment le logiciel connait la composition de mon etf ; la répartition par pays de mon etf est-elle exacte ; d'où viennent les pourcentages du msci world ; analyse en transparence c'est fiable ; date des données de composition des etf ; mon etf est classé non classé ; pourquoi 73 % états-unis dans mon etf monde ; mon etf asie n'est pas reconnu ; mon etf est classé en france ; quels etf sont reconnus ; libellé abrégé de mon etf ; etf asie pacifique hors japon | mots: transparence, composition, ETF, MSCI World, répartition par pays, secteurs, look-through, approximation, fiches MSCI -->
 
-L'onglet Expositions « éclate » chaque ETF selon la composition de l'indice qu'il suit. Ces compositions **ne sont pas téléchargées** : elles sont inscrites dans le logiciel.
+L'page Diversification « éclate » chaque ETF selon la composition de l'indice qu'il suit. Ces compositions **ne sont pas téléchargées** : elles sont inscrites dans le logiciel.
 
 ### Les sources et leur date
 
@@ -397,7 +396,7 @@ L'attribution de performance utilise les poids régionaux du MSCI ACWI IMI au 30
 
 ### Corriger un classement : « Titres à vérifier »
 
-Dans l'onglet [[Positions]], l'encadré « Titres à vérifier » liste les titres mal reconnus : titre écrit par son code ISIN, nom inconnu, ETF dont l'indice suivi n'est pas reconnu (région « À préciser (ETF) »), titre non classé. Le bouton [[Corriger]] (crayon) permet d'indiquer le **nom**, le **ticker Yahoo Finance** et, pour un ETF, l'**indice suivi** (liste) : la région et la composition en découlent. Le nom et le ticker sont corrigés dans le fichier du portefeuille ; le nom et l'indice sont retenus sur cet ordinateur pour les imports suivants (`data/base/corrections.csv`).
+Sur la page [[Positions]], l'encadré « Titres à vérifier » liste les titres mal reconnus : titre écrit par son code ISIN, nom inconnu, ETF dont l'indice suivi n'est pas reconnu (région « À préciser (ETF) »), titre non classé. Le bouton [[Corriger]] permet d'indiquer le **nom**, le **ticker Yahoo Finance** et, pour un ETF, l'**indice suivi** (liste) : la région et la composition en découlent. Le nom et le ticker sont corrigés dans le fichier du portefeuille ; le nom et l'indice sont retenus sur cet ordinateur pour les imports suivants (`data/base/corrections.csv`).
 
 Un ETF dont l'indice n'est pas reconnu n'est plus rangé « Monde » par défaut : une région devinée faussait la diversification (un ETF CAC 40 compté « Monde », par exemple). Un nom qui dit l'indice (« CAC 40 », « S&P 500 », « MSCI World »…) l'emporte sur une catégorie contraire donnée par Yahoo Finance.
 
@@ -418,12 +417,12 @@ Pour réduire les « Non classé », chaque titre passe par ces étapes, dans l'
 
 Un ETF comme « Amundi PEA S&P 500 » détient juridiquement un panier d'actions européennes (c'est ce qui le rend éligible au PEA) et échange sa performance, par un contrat d'échange (swap), contre celle du S&P 500. Le logiciel le classe donc selon l'**indice suivi** (États-Unis), pas selon le panier détenu, et le compte **éligible au PEA** (ETF connus, « PEA » dans le nom, ou « P » dans un libellé abrégé d'avis comme « AM P … »). Un ETF coté à Paris sur un indice hors Europe sans « PEA » dans son nom n'est pas compté éligible.
 
-Conséquence normale : un PEA composé de ces ETF peut être **plus exposé aux États-Unis ou à l'Asie qu'à l'Europe**. Ce n'est ni une erreur ni un problème de conformité : l'onglet [[Expositions]] le rappelle par une note dès qu'un ETF par swap est détenu. Le risque propre à ces fonds est la contrepartie du swap, limitée à 10 % de l'actif du fonds par la réglementation européenne (UCITS).
+Conséquence normale : un PEA composé de ces ETF peut être **plus exposé aux États-Unis ou à l'Asie qu'à l'Europe**. Ce n'est ni une erreur ni un problème de conformité : la page [[Diversification]] le rappelle par une note dès qu'un ETF par swap est détenu. Le risque propre à ces fonds est la contrepartie du swap, limitée à 10 % de l'actif du fonds par la réglementation européenne (UCITS).
 
 ## Les indices de référence et les indices composites
 <!-- fiche: sources-indices | questions: quels indices de référence sont proposés ; comment est calculé l'indice mixte 60 40 ; l'indice de référence inclut il les dividendes ; pourquoi comparer à un etf plutôt qu'à l'indice ; indice composite rééquilibré chaque mois ; changer d'indice de référence ; le cac 40 est hors dividendes ; d'où vient l'historique de l'indice | mots: benchmark, indice de référence, composite, mixte, 60/40, rééquilibrage mensuel, MSCI World, CAC 40, €STR, dividendes réinvestis -->
 
-L'indice de référence se choisit dans [[Outils et paramètres]], dans la barre latérale, rubrique [[Indice de référence]]. Par défaut : le MSCI World, représenté par l'ETF CW8.
+L'indice de référence se choisit dans le menu [[Réglages]], dans la barre latérale, rubrique [[Indice de référence]]. Par défaut : le MSCI World, représenté par l'ETF CW8.
 
 ### Les quatre familles
 
@@ -473,7 +472,7 @@ Le logiciel ne va pas chercher ce taux sur Internet : c'est une **valeur fixe**,
 
 ### Le modifier
 
-Dans la barre latérale, ouvrez [[Outils et paramètres]] et changez [[Taux sans risque (% par an)]] : de 0 à 10 %, par pas de 0,25 point. L'info-bulle rappelle la valeur de la BCE. Tous les indicateurs concernés sont recalculés.
+Dans la barre latérale, ouvrez le menu [[Réglages]] et changez [[Taux sans risque (% par an)]] : de 0 à 10 %, par pas de 0,25 point. L'info-bulle rappelle la valeur de la BCE. Tous les indicateurs concernés sont recalculés.
 
 ### La simplification à connaître
 
@@ -486,29 +485,23 @@ Choisir l'indice de référence « Monétaire €STR » montre ce qu'aurait rapp
 ## Le fond de carte du monde
 <!-- fiche: sources-fond-de-carte | questions: la carte du monde ne s'affiche pas ; d'où viennent les contours des pays ; carte vide sans internet ; pays.geojson c'est quoi ; natural earth ; la guyane apparait en couleur sur la carte ; pourquoi l'antarctique n'est pas sur la carte | mots: carte du monde, fond de carte, Natural Earth, GeoJSON, pays.geojson, contours des pays, hors connexion, Plotly -->
 
-La carte du monde de l'onglet Expositions colore chaque pays selon son poids dans la poche actions.
+La carte du monde de la page [[Diversification]] colore chaque pays selon son poids dans vos actions.
 
 ### La source
 
-Les contours des pays viennent de **Natural Earth**, une base cartographique du domaine public, à l'échelle 1:110 000 000. Le fichier est téléchargé depuis GitHub, ou à défaut depuis le service jsDelivr, puis simplifié :
+Les contours des pays viennent de **Natural Earth**, une base cartographique du domaine public, à l'échelle 1:110 000 000. Ils sont **fournis avec le logiciel** (`assets/pays.geojson.gz`, 40 Ko) : la carte s'affiche sans Internet, dès la première ouverture.
 
-- coordonnées arrondies à environ 1 km, pour un fichier d'environ 400 Ko ;
-- Antarctique retiré (aucune bourse) ;
-- pour la France, seule la métropole est gardée : sinon, la Guyane, dessinée avec la France, se colorerait avec une action française.
+- L'Antarctique est retiré (aucune bourse).
+- Pour la France, seule la métropole est dessinée : sinon, une action française colorerait aussi la Guyane.
+- Hong Kong et Singapour, trop petits à cette échelle, sont marqués par un point.
 
-Il est enregistré dans `data/base/pays.geojson`.
+### La projection
 
-### Quand il est téléchargé
-
-Une seule fois : à la construction de la base, à la fabrication de l'installateur, ou, à défaut, par le tableau de bord la première fois qu'il en a besoin (un seul essai à chaque lancement du logiciel). Ensuite, la carte s'affiche sans Internet.
-
-### Si le fichier manque
-
-La carte est alors dessinée avec le fond de carte que la bibliothèque de graphiques télécharge elle-même : sans Internet, elle reste vide. Le reste de l'onglet n'est pas concerné.
+C'est la projection « Natural Earth » : les pays gardent à peu près leur forme et leur taille, au contraire de Mercator, qui gonfle le Canada et la Russie.
 
 ### Ce que la carte ne montre pas
 
-Une note sous la carte indique la part du portefeuille « hors carte », par classe d'actifs : obligations, or, monétaire, ou actions sans pays connu. Les ETF y sont répartis selon la composition approximative de leur indice.
+Une phrase sous la carte donne la part « hors carte » : obligations, or, monétaire, ou actions sans pays connu. Les ETF sont répartis selon la composition approximative de leur indice.
 
 ## Ce que le logiciel vérifie
 <!-- fiche: sources-controles | questions: quels contrôles fait le logiciel ; le logiciel vérifie-t-il mes prix d'achat ; comment sont détectés les doublons ; prix éloigné du cours du jour ça veut dire quoi ; vente impossible on n'en détient que ; vérification des données importées ; le logiciel détecte-t-il les erreurs de saisie ; contrôle qualité des données | mots: contrôles, vérifications, contrôle qualité, doublons, prix éloigné, 25 %, cohérence, ISIN, clé de contrôle, validation -->
@@ -588,11 +581,11 @@ Le logiciel ne permet pas de saisir un cours à la main : il faut trouver la cau
 
 ### 1. Vérifiez la source et la date
 
-Le bandeau indique-t-il « Cours en cache (hors ligne) » ? Si oui, les cours datent du jour indiqué dans la barre latérale. Reconnectez-vous à Internet et cliquez sur [[Actualiser]].
+L'en-tête de la Vue d'ensemble indique-t-il « Hors ligne : cours du … » ? Si oui, les cours datent de ce jour-là. Reconnectez-vous à Internet et cliquez sur la flèche ronde en haut à droite.
 
 ### 2. Vérifiez le ticker et la place
 
-Dans l'onglet Positions ou Transactions, regardez le ticker retenu. `MC` (Moelis, à New York) n'est pas `MC.PA` (LVMH, à Paris) ; un ETF coté à Londres en dollars n'a pas le même cours que son équivalent coté à Paris en euros. Si le ticker est faux, corrigez votre fichier, ou réimportez-le avec [[Ouvrir l'assistant d'import]] et corrigez la colonne [[Ticker Yahoo Finance]].
+Sur la page Positions ou Transactions, regardez le ticker retenu. `MC` (Moelis, à New York) n'est pas `MC.PA` (LVMH, à Paris) ; un ETF coté à Londres en dollars n'a pas le même cours que son équivalent coté à Paris en euros. Si le ticker est faux, corrigez votre fichier, ou réimportez-le avec [[Ouvrir l'assistant d'import]] et corrigez la colonne [[Ticker Yahoo Finance]].
 
 ### 3. Vérifiez la devise
 
@@ -604,11 +597,11 @@ Une perte d'environ 50 %, 67 % ou 90 % apparue d'un coup évoque une division d'
 
 ### 5. Comparez avec une autre source
 
-Comparez le cours au site de votre courtier, à celui de la bourse concernée, ou à la page du titre sur Yahoo Finance. Si Yahoo Finance lui-même affiche une valeur fausse, le logiciel la reprend : attendez sa correction, puis cliquez sur [[Actualiser]]. Les nouvelles valeurs remplacent alors les anciennes dans la base locale.
+Comparez le cours au site de votre courtier, à celui de la bourse concernée, ou à la page du titre sur Yahoo Finance. Si Yahoo Finance lui-même affiche une valeur fausse, le logiciel la reprend : attendez sa correction, puis cliquez sur la flèche ronde en haut à droite. Les nouvelles valeurs remplacent alors les anciennes dans la base locale.
 
 ### 6. Vérifiez vos opérations
 
-Une quantité ou un prix mal saisis faussent la valeur autant qu'un mauvais cours. Utilisez [[Modifier les opérations]] dans l'onglet Transactions pour corriger.
+Une quantité ou un prix mal saisis faussent la valeur autant qu'un mauvais cours. Utilisez [[Modifier les opérations]] sur la page Transactions pour corriger.
 
 ## Comment vous assurez-vous que les cours sont bons ?
 <!-- fiche: sources-fiabilite | questions: comment vous assurez vous que les cours sont bons ; les données sont-elles fiables ; peut on faire confiance aux cours de yahoo finance ; la source est elle sûre ; est-ce que les chiffres sont justes ; quel crédit accorder aux résultats ; yahoo finance est-il fiable pour un mémoire ; que répondre au jury sur la fiabilité des données | mots: fiabilité, confiance, qualité des données, Yahoo Finance, vérification, exactitude, source gratuite, soutenance -->
@@ -648,15 +641,14 @@ Hors connexion, les cours s'arrêtent à la **dernière date connue** sur votre 
 
 ### Où lire cette date
 
-- **« Données au »**, dans le bandeau en haut de page : la date du dernier cours de l'historique utilisé ;
-- la ligne **« Cours »** en bas de la barre latérale : « cache local du » suivi d'une date, la plus ancienne des sources utilisées pour les cours actuels ;
-- la pastille **« Cours en cache (hors ligne) »**, avec un point orange.
+- En haut de la [[Vue d'ensemble]], à côté du point orange : « Hors ligne : cours du … ».
+- En bas du menu [[Réglages]], la ligne « Cours » : la date du cache local, la plus ancienne des sources utilisées.
 
 Les calculs restent justes, mais arrêtés à cette date : la valeur actuelle est la valeur à la date du dernier cours connu.
 
 ### Obtenir des cours plus récents
 
-- Reconnectez-vous à Internet, puis cliquez sur [[Actualiser]] : les cours manquants sont téléchargés et ajoutés à la base.
+- Reconnectez-vous à Internet, puis cliquez sur la flèche ronde en haut à droite : les cours manquants sont téléchargés et ajoutés à la base.
 - Depuis le code source, `python construire_base_titres.py --mise-a-jour` met à jour toute la base en quelques minutes.
 - Installer la dernière version du logiciel apporte une base plus récente.
 
@@ -667,3 +659,4 @@ Un titre absent de la base, du cache et de la mémoire n'a pas de cours hors con
 ### Tous les titres ne s'arrêtent pas au même jour
 
 Les cours de tous les titres d'un portefeuille ne s'arrêtent pas forcément au même jour. Le logiciel prend, pour chaque titre, son dernier cours connu.
+

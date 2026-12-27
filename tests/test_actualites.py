@@ -6,7 +6,6 @@ import datetime as dt
 import pandas as pd
 
 from src import actualites, surveillance
-from src import graphiques_interactifs as gi
 
 RSS = """<?xml version="1.0"?><rss><channel>
 <item><title>Exemple : la société relève ses prévisions - Journal fictif</title><link>https://exemple.invalid/a</link>
@@ -96,20 +95,20 @@ def test_alertes_de_cours():
         pass
 
 
-def test_evenements_sur_la_courbe():
-    tr = pd.DataFrame({"date": pd.to_datetime(["2026-01-05", "2026-01-05", "2026-03-02", "2026-04-20"]),
+def test_operations_posees_sous_la_courbe():
+    from src import composants
+    jours = pd.to_datetime(["2026-01-05", "2026-01-06", "2026-03-02", "2026-04-20"])
+    tr = pd.DataFrame({"date": pd.to_datetime(["2026-01-03", "2026-01-05", "2026-03-02", "2026-04-20"]),
                        "type": ["ACHAT", "ACHAT", "VENTE", "DIVIDENDE"], "ticker": ["MC.PA", "AI.PA", "MC.PA", "AI.PA"],
-                       "nom": ["LVMH", "Air Liquide", "LVMH", "Air Liquide"], "quantite": [2, 5, 1, 0],
-                       "prix": [600.0, 170.0, 650.0, 16.5], "frais": [2.0, 1.0, 1.5, 0.0]})
-    especes = pd.DataFrame({"date": pd.to_datetime(["2026-01-02"]), "type": ["VERSEMENT"], "ticker": ["ESPECES"],
-                            "nom": ["Versement"], "quantite": [0], "prix": [3000.0], "frais": [0.0]})
-    ev = gi.evenements_portefeuille(tr, especes)
-    achats = ev[ev["categorie"] == "achat"]
-    assert len(achats) == 1 and achats.iloc[0]["montant"] == 2 * 600 + 2 + 5 * 170 + 1   # même jour : regroupés
-    assert ev[ev["categorie"] == "vente"].iloc[0]["montant"] == 650 - 1.5
-    assert set(ev["categorie"]) == {"achat", "vente", "dividende", "versement"}
-    histo = pd.DataFrame({"valeur": [3000.0, 3100.0, 3050.0], "apports_nets": [3000.0] * 3},
-                         index=pd.to_datetime(["2026-01-02", "2026-02-02", "2026-05-01"]))
-    fig = gi.fig_valeur_et_apports(histo, ev)
-    if type(fig).__module__.startswith("plotly"):                                 # (Plotly installé)
-        assert len(fig.data) == 2 + 4                                            # 2 courbes + 4 types d'événements
+                       "nom": ["LVMH", "Air {Liquide}", "LVMH", "Air Liquide"], "quantite": [2, 5, 1, 0], "prix": [600.0, 170.0, 650.0, 16.5], "frais": [2.0, 1.0, 1.5, 0.0]})
+    m = composants.mouvements_du_jour(tr, jours)
+    assert [x["i"] for x in m] == [0, 2]                                         # le samedi 3 est compté le lundi 5 ; le dividende n'est pas un ordre
+    assert m[0]["plus"] == 2 * 600 + 5 * 170 and m[0]["n"] == 2 and m[1]["moins"] == 650
+    assert "LVMH" in m[0]["textes"][0] and "(Liquide)" in m[0]["textes"][1]      # un nom avec des accolades ne casse pas la phrase
+
+
+
+
+def test_un_lien_qui_n_est_pas_une_adresse_web_est_ignore():
+    piege = RSS.replace("https://exemple.invalid/a", "javascript:alert(1)")
+    assert [a["lien"] for a in actualites.articles_google("MC.PA", piege)] == ["https://exemple.invalid/b"]

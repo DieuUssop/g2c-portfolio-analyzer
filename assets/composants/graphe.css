@@ -1,0 +1,38 @@
+/* graphe.css — la courbe partagée (graphe.js) : axes, traits, viseur, boutons de période. */
+.periodes { display: flex; flex: none; padding: 2px; border: 1px solid var(--bordure); border-radius: 10px; }
+.periodes button { min-width: 40px; height: 30px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; color: var(--texte-2); }
+.periodes button:hover { color: var(--texte); background: var(--fond-survol); }
+.periodes button[aria-pressed="true"] { color: var(--texte); background: var(--fond-actif); }
+.trace { position: relative; height: 236px; touch-action: pan-y; cursor: crosshair; }
+.trace svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.trace text { font-size: 12px; fill: var(--texte-3); }
+.regle { stroke: var(--bordure); stroke-width: 1; }
+.serie { fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; transition: opacity 150ms var(--courbe); }
+.serie.premiere { stroke-width: 2.25; }
+.serie.pointille { stroke-width: 1.5; stroke-dasharray: 5 4; }
+.aire, .bande { stroke: none; transition: opacity 150ms var(--courbe); }
+.estompe .serie:not(.vue), .estompe .aire, .estompe .bande:not(.vue) { opacity: 0.18; }
+.viseur { opacity: 0; } .vise .viseur { opacity: 1; }
+.viseur line { stroke: var(--bordure-forte); }
+.viseur circle { stroke: var(--fond-carte); stroke-width: 2; }
+.trace .etiquette { fill: var(--texte-2); }
+.volume { fill: var(--primaire); opacity: 0.55; } .volume.sortie { fill: var(--texte-3); } .volume.vue { opacity: 1; }
+.entree { animation: entree 300ms var(--courbe) both; }
+@keyframes entree { from { opacity: 0; } }
+/* Légende qui sert de lecture : nom, valeur à la date visée, écart */
+.haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 36px; }
+.haut:has(.periodes[hidden]), .haut:not(:has(.periodes)) { min-height: 20px; }
+.quand { font-size: 13px; color: var(--texte-2); }
+.legende { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 4px -12px; }
+.legende > * { padding: 8px 12px; border-radius: 10px; min-width: 132px; }
+.legende button:hover { background: var(--fond-survol); }
+.legende button[aria-pressed="false"] { opacity: 0.45; }
+.nom { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texte-2); }
+.nom i { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+.nom i.pointille { height: 0; border-top: 2px dashed; border-radius: 0; background: none !important; }
+.nom i.zone { height: 10px; border-radius: 3px; }
+.legende b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; font-feature-settings: normal; }
+.legende b.long { font-size: 16px; line-height: 1.7; }
+.legende small { display: block; font-size: 12px; min-height: 18px; color: var(--texte-3); }
+.legende small.positive { color: var(--positif); } .legende small.negative { color: var(--negatif); }
+@media (max-width: 620px) { .legende > * { flex: 1 1 44%; min-width: 0; padding: 6px 12px; } .legende b { font-size: 17px; } .periodes { width: 100%; } .periodes button { flex: 1; min-width: 0; height: 40px; } }

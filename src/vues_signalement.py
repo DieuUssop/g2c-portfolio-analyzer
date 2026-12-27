@@ -36,7 +36,7 @@ def bouton(brut=None, nom_fichier=None, cle="", dans_barre=False):
                                      "personnelles (nom, adresse, e-mail, téléphone, numéros de compte masqués)."))
         texte_diagnostic = None
         if joindre:
-            contexte = {"Espace": st.session_state.get("espace_actif", ""),
+            contexte = {"Page": st.session_state.get("page", ""),
                         "Langue": "anglais" if langues.anglais() else "français"}
             texte_diagnostic = _diagnostic(cle, brut, nom_fichier, contexte)
             with st.popover(t("Voir le diagnostic joint"), icon=":material/visibility:"):

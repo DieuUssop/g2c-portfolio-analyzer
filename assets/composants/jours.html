@@ -1,0 +1,38 @@
+<style>
+.lu { font-size: 14px; line-height: 1.5; color: var(--texte-2); min-height: 44px; }
+.lu b { font-weight: 600; color: var(--texte); }
+.trace { height: 250px; cursor: default; }
+.zone { fill: var(--negatif); opacity: 0.08; }
+.jour { transition: opacity 150ms var(--courbe); } .estompe .jour:not(.vu) { opacity: 0.35; }
+.trace text.nom { fill: var(--texte-2); }
+@media (max-width: 620px) { .lu { min-height: 64px; } .trace { height: 210px; } }
+</style>
+<section class="bloc"><div class="lu" aria-live="polite"></div><div class="trace" tabindex="0" role="img"><svg></svg></div></section>
+<script>
+/* 100 jours de bourse rangés du pire au meilleur : une barre par jour, la zone teintée est celle de la VaR. */
+const T = D.textes, boite = $(".trace"), dessin = $(".trace svg"), lu = $(".lu"), J = D.jours;
+const rang = n => FR ? n + (n === 1 ? "er" : "e") : n + ([, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+const deux = (a, b, f) => { const x = f(a), y = f(b); return x === y ? x : T.entre.replace("{a}", x).replace("{b}", y); };
+let formes = [], vu = null;
+boite.setAttribute("aria-label", T.description);
+function lire(n) {
+    vu = n; boite.classList.toggle("estompe", n !== null); formes.forEach((f, i) => f.classList.toggle("vu", i === n));
+    if (n === null) { const [a, b, c] = T.repos.split("|"); lu.replaceChildren(a, el("b", "", b), c); return; }
+    const [bas, moyenne, haut] = J[n], mauvais = n < 50, k = mauvais ? n + 1 : 100 - n;
+    lu.replaceChildren(el("b", "", (mauvais ? T.pire : T.meilleur).replace("{n}", k === 1 ? "" : rang(k) + " ")), " : " + deux(bas, haut, x => pct(x, 2)) + ", " + T.soit + " ", el("b", sens(moyenne), deux(bas * D.valeur, haut * D.valeur, x => euros(x, true))));
+}
+function dessiner() {
+    const L = boite.clientWidth, H = boite.clientHeight, droite = 58, sol = H - 22, l = (L - droite) / 100;
+    const bas = Math.min(...J.map(j => j[1])) * 1.08, haut = Math.max(...J.map(j => j[1])) * 1.08, y = v => 4 + (haut - v) / (haut - bas) * (sol - 4), p = pas(haut - bas, 4);
+    dessin.replaceChildren(); formes = [];
+    dessin.append(svg("rect", { class: "zone", x: 0, y: 0, width: l * D.seuil, height: sol, rx: 4 }));
+    for (let v = Math.ceil(bas / p) * p; v <= haut; v += p) { const e = svg("text", { x: L, y: y(v) + 4, "text-anchor": "end" }); e.textContent = pct(Math.abs(v) < 1e-9 ? 0 : v, utiles(v * 100)); dessin.append(svg("line", { class: "regle", x1: 0, x2: L - droite, y1: y(v), y2: y(v) }), e); }
+    J.forEach(([, v], n) => { const f = svg("rect", { class: "jour", x: n * l + 0.5, width: Math.max(l - 1.5, 1), y: y(Math.max(v, 0)), height: Math.max(Math.abs(y(v) - y(0)), 1), rx: Math.min(2, l / 4), fill: v >= 0 ? "var(--positif)" : "var(--negatif)" }); dessin.append(f); formes.push(f); });
+    for (const [x, ancre, texte] of [[0, "start", T.pires], [L - droite, "end", T.meilleurs]]) { const e = svg("text", { class: "nom", x, y: H - 4, "text-anchor": ancre }); e.textContent = texte; dessin.append(e); }
+    lire(vu);
+}
+boite.addEventListener("pointermove", e => { const n = Math.max(0, Math.min(99, Math.floor((e.clientX - boite.getBoundingClientRect().left) / (boite.clientWidth - 58) * 100))); if (n !== vu) lire(n); });
+boite.addEventListener("pointerleave", () => lire(null)); boite.addEventListener("blur", () => lire(null));
+boite.addEventListener("keydown", e => { const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s) { e.preventDefault(); lire(Math.max(0, Math.min(99, (vu ?? -1) + s))); } else if (e.key === "Escape") lire(null); });
+new ResizeObserver(dessiner).observe(boite); dessiner(); dessin.classList.add("entree");
+</script>

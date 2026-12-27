@@ -3,7 +3,6 @@ Tests de la base locale de titres : stockage des cours, fiche des titres,
 mémoire des correspondances, et fonctionnement hors connexion.
 """
 
-import os
 
 import numpy as np
 import pandas as pd

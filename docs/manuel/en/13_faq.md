@@ -11,7 +11,7 @@ Yes for its **calculations**, with reservations about its **data**.
 ### What is solid
 
 - **The formulas** are those of the financial literature (TWR, IRR, Sharpe, VaR, Markowitz, Brinson-Fachler…) and are described exactly in the "All the formulas" chapter.
-- **The calculations are tested** automatically on examples whose result is known (see the fiche "How do you know the formulas are right?").
+- **The calculations are tested** automatically on examples whose result is known (see the entry "How do you know the formulas are right?").
 - **The checks** stop the analysis rather than display a wrong figure: sale of securities not held, missing price or exchange rate, unknown transaction type.
 - **The source** of prices and the date of the data are always displayed.
 
@@ -116,18 +116,18 @@ Opening the software, signing in, analysing a portfolio whose securities are in 
 
 ### What requires Internet
 
-Today's prices, a security never seen before, recognition of an unknown ISIN, the [[Refresh]] button, and the world map if its background has never been saved.
+Today's prices, a security never seen before, recognition of an unknown ISIN and the round arrow (refresh prices).
 
 ### How to tell
 
-The banner displays "Cached prices (offline)" with an orange dot, and the sidebar shows the date of the latest known prices. The calculations remain correct, but stop at that date.
+The header of the Overview displays "Offline: prices of …", with an orange dot. The calculations remain correct, but stop at that date.
 
 ### Tip for a defence
 
 The day before, analyse your portfolio with Internet: its prices will be added to the database and the cache, and on the day, the software will work even without a network.
 
 ## What are the limitations of the normal distribution in the software?
-<!-- fiche: faq-loi-normale | questions: limitations of the normal distribution ; why use the normal distribution when returns are not normal ; normal var underestimates risk ; fat tails ; how does the software correct the normal distribution ; criticism of the normality assumption | mots: normal distribution, normality, fat tails, Jarque-Bera, Cornish-Fisher, bootstrap, historical VaR, crash | aller: Analyse du portefeuille/Risque -->
+<!-- fiche: faq-loi-normale | questions: limitations of the normal distribution ; why use the normal distribution when returns are not normal ; normal var underestimates risk ; fat tails ; how does the software correct the normal distribution ; criticism of the normality assumption | mots: normal distribution, normality, fat tails, Jarque-Bera, Cornish-Fisher, bootstrap, historical VaR, crash | aller: Risque -->
 
 ### Where the software uses the normal distribution
 
@@ -141,7 +141,7 @@ Real returns have **fat tails** and often **negative skewness**: crashes are mor
 
 ### What the software offers to go beyond it
 
-1. **It measures the gap**: skewness, excess kurtosis, share of days beyond 3 standard deviations (against 0.27% expected) and the Jarque-Bera test, in the Risk tab.
+1. **It measures the gap**: skewness, excess kurtosis, share of days beyond 3 standard deviations (against 0.27% expected) and the Jarque-Bera test, on the Risk page.
 2. **It compares several VaRs**: historical (no distribution assumption), normal distribution, Cornish-Fisher (corrected for skewness and kurtosis), and the CVaR.
 3. **It offers a "Historical (bootstrap)" projection**, which draws real days from the portfolio and keeps its actual crashes.
 4. **It complements this with stress tests** that replay real crises.
@@ -151,9 +151,9 @@ Real returns have **fat tails** and often **negative skewness**: crashes are mor
 The normal distribution remains a simple, standard benchmark; the software always presents it next to measures that do not assume it.
 
 ## TWR or IRR: which one should I look at?
-<!-- fiche: faq-twr-tri | questions: difference between twr and irr ; which to look at twr or irr ; why is my irr different from my twr ; what performance should I give my client ; twr or mwr ; which one is my real performance | mots: TWR, IRR, TRI, performance, time-weighted return, money-weighted return, contributions, timing, comparison | aller: Analyse du portefeuille/Performance | chiffres: twr_annualise, tri_annuel -->
+<!-- fiche: faq-twr-tri | questions: difference between twr and irr ; which to look at twr or irr ; why is my irr different from my twr ; what performance should I give my client ; twr or mwr ; which one is my real performance | mots: TWR, IRR, TRI, performance, time-weighted return, money-weighted return, contributions, timing, comparison | aller: Performance | chiffres: twr_annualise, tri_annuel -->
 
-Both are correct: they answer two different questions.
+The app highlights your **real gain**, in euros and as a percentage of the money invested. The TWR and the IRR answer two other questions.
 
 | | TWR | IRR |
 |---|---|---|
@@ -164,7 +164,7 @@ Both are correct: they answer two different questions.
 
 ### Example
 
-€10,000 gains 20% in the first year; you then add €50,000, and the portfolio then loses 10%. The TWR is +8% over two years (+3.9% a year): the security choices were good on average. The IRR is −6.05% a year: the fall hit a much larger sum than the rise, and you lost money.
+€10,000 gains 20% in the first year; you then add €50,000, and the portfolio then loses 10%. The TWR is +8% over two years (+3.9% a year): the security choices were good on average. The IRR is −6.05% a year: the fall hit a much larger sum than the rise. Your real gain says it simply: −€4,200 on €60,000 invested, i.e. −7%.
 
 ### Which one to look at
 
@@ -175,7 +175,7 @@ Both are correct: they answer two different questions.
 The exact formulas are in the "All the formulas" chapter.
 
 ## How good is Markowitz optimisation really?
-<!-- fiche: faq-markowitz | questions: how good is markowitz optimisation ; should I follow the optimal portfolio ; limitations of markowitz ; why does the optimiser concentrate on a few securities ; is the maximum sharpe portfolio reliable ; markowitz criticism from a jury ; why a 30% maximum weight | mots: Markowitz, optimisation, efficient frontier, estimation error, expected returns, maximum weight, concentration, risk parity | aller: Analyse du portefeuille/Optimisation -->
+<!-- fiche: faq-markowitz | questions: how good is markowitz optimisation ; should I follow the optimal portfolio ; limitations of markowitz ; why does the optimiser concentrate on a few securities ; is the maximum sharpe portfolio reliable ; markowitz criticism from a jury ; why a 30% maximum weight | mots: Markowitz, optimisation, efficient frontier, estimation error, expected returns, maximum weight, concentration, risk parity | aller: Optimisation -->
 
 It is an **excellent teaching tool** and a poor autopilot.
 
@@ -194,22 +194,22 @@ It is an **excellent teaching tool** and a poor autopilot.
 
 ### What the software offers alongside
 
-**Risk parity** and **minimum variance**, in the [[Risk budget]] tab, do not use expected returns, the main source of error.
+**Risk parity** and **minimum variance**, in the [[Sources of risk]] view of the advanced analysis, do not use expected returns, the main source of error.
 
 The screen reminds you: "Academic exercise, not investment advice."
 
 ## Is this investment advice?
 <!-- fiche: faq-conseil | questions: is this investment advice ; can I follow the software's recommendations ; is the software telling me to buy ; are the diagnostic suggestions advice ; liability in case of loss ; regulated tool ; does the software replace an adviser | mots: investment advice, recommendation, liability, educational tool, diagnostic, suggestions, warning, regulation -->
 
-**No.** The footer of every screen says so: "Educational tool developed as part of the Master G2C — not investment advice."
+**No.** The footer of every screen says so: "Educational tool developed as part of the Master G2C; it does not constitute investment advice."
 
 ### Why
 
 - The software knows neither your situation, nor your objectives, nor your horizon, nor your risk tolerance.
 - Its calculations rely on the past, which is no guide to the future.
-- The diagnostic **suggestions** (Exposures tab) derive from simple rules with documented thresholds; the screen states: "Educational analysis based on simple rules and past data: it is not investment advice."
+- The **findings** of the Diversification page derive from simple rules with documented limits: they describe and give figures, without saying which security to buy or sell.
 - Optimisation is presented as an "academic exercise".
-- Taxation is simplified.
+- The app does not calculate any tax.
 
 ### Proper use
 
@@ -247,7 +247,7 @@ One portfolio per client works the same way, but the software has no client reco
 
 ### How to get your transactions into it
 
-1. **An export** from your bank or broker, as CSV or Excel: upload it with [[Upload a file (CSV, Excel, PDF or image)]]; the automatic import recognises most formats, otherwise the import wizard guides you.
+1. **An export** from your bank or broker, as CSV or Excel: upload it with [[Import a statement]]; the automatic import recognises most formats, otherwise the import wizard guides you.
 2. **A PDF statement or trade confirmation** (several at once if you wish, even password-protected): it is read automatically, whatever the broker (text PDF, or image if character recognition is installed); if it is not recognised, the [[Complete the transaction]] form suggests the values found in the document.
 3. **Manual entry**: [[Add transactions]], [[Manual entry]] tab.
 
@@ -256,7 +256,7 @@ One portfolio per client works the same way, but the software has no client reco
 No need to send everything again: with [[Add transactions]], upload only the new movements. Transactions already present are recognised and are not added twice.
 
 ## Are bonds, gold and money-market funds supported?
-<!-- fiche: faq-classes-actifs | questions: does the software handle bonds ; can I track gold ; money market fund supported ; bond etf ; direct bonds ; life insurance euro funds ; multi-asset portfolio | mots: bonds, gold, money market, asset class, bond ETF, duration, euro funds, multi-asset | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: faq-classes-actifs | questions: does the software handle bonds ; can I track gold ; money market fund supported ; bond etf ; direct bonds ; life insurance euro funds ; multi-asset portfolio | mots: bonds, gold, money market, asset class, bond ETF, duration, euro funds, multi-asset | aller: Diversification -->
 
 **Yes, if they are listed** and have a Yahoo Finance ticker, which is the case for bond, gold or money-market ETFs.
 
@@ -268,11 +268,11 @@ No need to send everything again: with [[Add transactions]], upload only the new
 - **Suitable benchmark indices**: euro-zone government bonds, corporate bonds, €STR money market, or mixed 20/80, 60/40 and 80/20.
 - **Coupons**: to be recorded as dividends (DIVIDENDE type).
 
-The sample portfolio "Diversified portfolio (multi-asset)" illustrates these classes.
+The "Sample: diversified" portfolio illustrates these classes.
 
 ### What is not supported
 
-Any product without a daily price on Yahoo Finance: life insurance euro funds, savings accounts, directly held bonds with no quotation, structured products. They cannot be valued.
+Any product without a daily price on Yahoo Finance: life insurance euro funds, savings accounts, directly held bonds with no quotation, structured products. Give them a name ending in `.NC`: they are tracked at the latest price you entered.
 
 ### Note
 
@@ -295,7 +295,7 @@ Everything is expressed **in euros**.
 
 ### Currency risk
 
-The performance of a foreign security includes the change in its currency. The Exposures tab measures the **real exposure** to currencies, ETFs included: a world ETF quoted in euros remains exposed to the dollar, unless it is hedged ("EUR Hedged"). The stress tests include a 10% fall in the dollar.
+The performance of a foreign security includes the change in its currency. The Diversification page measures the **real exposure** to currencies, ETFs included: a world ETF quoted in euros remains exposed to the dollar, unless it is hedged ("EUR Hedged"). The stress tests include a 10% fall in the dollar.
 
 ## How are fees taken into account?
 <!-- fiche: faq-frais | questions: are fees taken into account ; brokerage fees in performance ; etf management fees ; custody fees ; are fees in the pru ; fees in the optimisation ; ter of my etf | mots: fees, brokerage fees, PRU, management fees, TER, custody fees, net performance, backtest | chiffres: frais_totaux -->
@@ -309,7 +309,7 @@ Entered in euros in the `frais` column of each transaction, they count everywher
 - **on a dividend**, they are deducted from the amount received;
 - **in performance**, they are part of the flows: the return on the purchase day includes them.
 
-Their total appears in the "Brokerage fees" card of the Overview.
+Their total appears in the "Fees paid" card of the Performance page.
 
 ### ETF management fees
 
@@ -323,7 +323,6 @@ These are not securities transactions: at import, custody or transfer fee lines 
 
 - **Optimisation**: the amounts to buy or sell are calculated excluding fees.
 - **Backtest**: adjustable transaction fees (0.10% by default) apply to each purchase and rebalancing.
-- **Taxation**: life insurance contract management fees are ignored.
 
 ## How are dividends taken into account?
 <!-- fiche: faq-dividendes | questions: are dividends taken into account ; how do I enter a dividend ; does the software download my dividends ; dividends in performance ; accumulating etf and dividends ; why does the price fall on the ex-dividend date ; bond coupons | mots: dividends, coupons, ex-dividend, accumulating ETF, distributing ETF, performance, entry, DIVIDENDE | chiffres: dividendes -->
@@ -336,7 +335,7 @@ The software does **not** download dividends: only those in your transactions co
 
 - they add to the **total gain** (net of fees);
 - they count in **performance** (TWR, IRR) as money taken out;
-- they are shown per holding in the Holdings tab and in total in the "Dividends and coupons" card.
+- they are shown per holding and per year on the [[Holdings]] page.
 
 ### Why this is essential
 
@@ -352,11 +351,11 @@ Coupons from a distributing bond fund are entered in the same way.
 ## Can I get a report to hand in or print?
 <!-- fiche: faq-rapport-pdf | questions: can I get a pdf report ; report to hand in for my dissertation ; print the analysis ; is the report in english ; export the results ; report for my client ; does the report use my settings | mots: PDF report, export, printing, dissertation, summary, document, appendix, reportlab -->
 
-**Yes.** At the top of the page, under the banner, click [[Create PDF report]], then [[Download the PDF report]].
+**Yes.** At the top right, click [[Export]], then [[Create PDF report]], and finally [[Download the PDF report]].
 
 ### Its content
 
-An A4 document that covers the whole analysis: summary and key figures, holdings, exposures and diversification, performance, risk, optimisation, projection, wealth advisory (taxation, stress tests), asset management (attribution, risk budget, backtest) and a **methodology** section that defines each indicator and its limitations.
+An A4 document that covers the whole analysis: summary, holdings, diversification, performance, risk, optimisation, projection, advanced analysis (crises, sources of return and of risk, strategies) and a **methodology** section that defines each indicator and its limitations.
 
 ### Its particulars
 
@@ -366,7 +365,7 @@ An A4 document that covers the whole analysis: summary and key figures, holdings
 
 ### Other exports
 
-- the transaction history as CSV, in the Transactions tab;
+- the transaction history as CSV, on the Transactions page;
 - each portfolio in your space as CSV, from [[My account]].
 
 ## Does the software run on Mac?
@@ -424,7 +423,7 @@ Each analysis with Internet downloads recent prices and adds them to the local d
 - normal distribution for the parametric VaR and one of the projection methods;
 - Markowitz based on past returns;
 - stress tests without currency effect and on prices excluding dividends;
-- simplified taxation (no progressive scale, no contract fees);
+- no tax calculation;
 - attribution limited to the equity portion, by major regions.
 
 ### Operation
@@ -468,43 +467,36 @@ Several causes, often combined.
 | PRU | the software includes purchase fees; some banks do not |
 | Capital gains | depend on the PRU, and therefore on fees and exchange rates |
 | Total gain | includes the dividends entered; without them, it is lower |
-| Performance | the software calculates TWR and IRR; your bank may show another measure (gain in %, performance since 1 January…) |
+| Performance | the app relates your gain to the money invested; your bank often shows the unrealised gain of current holdings only, or a performance since 1 January |
 | History | a missing transaction or an unentered stock split changes everything |
 
 ### How to check
 
-1. First compare the **quantities** held (Holdings tab).
-2. Then the **prices** and the "Data as of" date in the banner.
-3. Then the **transactions** (Transactions tab), in particular dividends and old purchases.
+1. First compare the **quantities** held (Holdings page).
+2. Then the **prices** and their date.
+3. Then the **transactions** (Transactions page), in particular dividends and old purchases.
 
 For official amounts, especially tax ones, your institution's documents are what count.
 
 ## Can I use the software for my tax return?
-<!-- fiche: faq-declaration-impots | questions: can I use the software for my tax return ; are the calculated gains taxable ones ; exact tax calculation ; does the software replace the ifu ; is the software's taxation reliable ; 2026 rates used | mots: tax return, taxation, taxable gains, PFU, tax documents, simplifications, IFU | aller: Conseil patrimonial/Fiscalité -->
+<!-- fiche: faq-declaration-impots | questions: can I use the software for my tax return ; are the calculated gains taxable ones ; exact tax calculation ; does the software replace the ifu ; is the software's taxation reliable ; 2026 rates used ; does the app work out my taxes ; does the software calculate my tax | mots: tax return, taxation, taxable gains, PFU, tax documents, simplifications, IFU | aller: Positions -->
 
-**No.** The figures are reliable for analysis and comparison, not for a tax return.
+**No.** The app does not calculate any tax, and its figures do not replace those of your institution.
 
-### Why
-
-- The software calculates the tax on a **hypothetical full sale**, to compare CTO (securities account), PEA (equity savings plan) and assurance-vie (life insurance), with 2026 rates (flat tax or PFU of 31.4%, PEA after 5 years, life insurance after 8 years).
-- It **simplifies**: option for the progressive scale ignored, life insurance premiums assumed below €150,000, contract fees ignored, dividends assumed to be kept within the wrapper.
-- Its prices and exchange rates come from Yahoo Finance, not from your institution.
+- Its prices and exchange rates come from Yahoo Finance, not from your bank.
 - It only knows the transactions you give it.
+- The tax cost basis may follow special rules (transfers, corporate actions).
 
-### What counts
+What counts: the tax form and the statements sent by your bank or broker.
 
-The tax documents and statements sent by your bank or broker.
-
-### What the Taxation tab is for
-
-Understanding the effect of the wrapper and the holding period: it shows the net gain according to the year of exit, with the 5-year (PEA) and 8-year (life insurance) thresholds, and the share of the portfolio eligible for a PEA.
+To prepare your figures, the [[Holdings]] page gives the gains on securities sold and the dividends of each year; compare them with those documents.
 
 ## How do you know the formulas are right?
 <!-- fiche: faq-calculs-testes | questions: how do you know the formulas are right ; are the calculations tested ; automatic tests of the software ; pytest ; how to prove the twr is correctly calculated ; validation of the calculations ; cross-check | mots: tests, pytest, validation, verification, formulas, cross-check, accuracy, code quality -->
 
 ### Automatic tests
 
-The project contains a `tests` folder with about 150 automatic tests, run by the developer with the command `python -m pytest`. They check the calculations on examples whose result is known: PRU, capital gains, TWR, IRR, volatility, VaR, currencies, optimisation, simulation, file import, encrypted accounts…
+The project contains a `tests` folder with more than 400 automatic tests, run by the developer with the command `python -m pytest`. They check the calculations on examples whose result is known: PRU, capital gains, TWR, IRR, volatility, VaR, currencies, optimisation, simulation, file import, encrypted accounts…
 
 ### Cross-checks
 
@@ -561,14 +553,14 @@ It writes nothing. It compares the words of your question with those of the manu
 
 - **Column recognition** in an imported file relies on rules: known column names, cell contents, consistency of the figures.
 - **Character recognition** for image PDFs uses a specialised engine (RapidOCR or Tesseract), which reads letters from an image.
-- **The diagnostic** in the Exposures tab applies simple rules with documented thresholds.
+- **The diagnostic** in the Diversification page applies simple rules with documented thresholds.
 
 All figures come from explicit formulas, described in the "All the formulas" chapter.
 
 ## Is the software available in English?
 <!-- fiche: faq-anglais | questions: is the software available in english ; switch to english ; english version ; the pdf report in english ; the manual in english ; change language | mots: English, language, translation, FR, EN, report in French -->
 
-**Yes for the screen.** At the top of the sidebar, the **FR | EN** selector switches the dashboard to English: menus, buttons, indicators, charts and most messages.
+**Yes for the screen.** At the bottom of the sidebar, **EN** switches the app to English: menus, buttons, indicators, charts, messages and manual.
 
 ### What stays in French
 
@@ -583,7 +575,7 @@ The language is kept during the session. The "The screen and navigation" chapter
 ## Are stock splits and corporate actions handled?
 <!-- fiche: faq-divisions | questions: are stock splits handled ; stock split ; my stock did a split ; reverse split ; company merger ; bonus share allocation ; 90% loss after a split | mots: stock split, split, reverse split, merger, spin-off, corporate action, bonus shares -->
 
-**Yes for splits and reverse splits.** With Internet, the software detects by itself a split that your transactions have not taken into account (« Stock split or reverse split detected » box at the top of the [[Overview]]) and offers to adjust the earlier transactions; it can also do it from the notice sent by your broker.
+**Yes for splits and reverse splits.** With Internet, the software detects by itself a split that your transactions have not taken into account ("Stock split or reverse split detected" box at the top of the [[Overview]]) and offers to adjust the earlier transactions; it can also do it from the notice sent by your broker.
 
 ### The problem
 
@@ -595,14 +587,14 @@ At import, the price check flags the gap ("check the ticker, currency or stock s
 
 ### The fix
 
-Express the transaction in securities as they are after the split, **without changing the amount**: here, 100 shares at €80. The simplest way: drop the split notice (PDF) on the [[Add transactions]] page, then click [[Apply to earlier transactions]] (see the chapter on import, fiche "Stock split or reverse split"). Otherwise, do it by hand in the Transactions tab with [[Edit transactions]].
+Express the transaction in securities as they are after the split, **without changing the amount**: here, 100 shares at €80. The simplest way: drop the split notice (PDF) on the [[Add transactions]] page, then click [[Apply to earlier transactions]] (see the chapter on import, entry "Stock split or reverse split"). Otherwise, do it by hand on the Transactions page with [[Edit transactions]].
 
 ### Other corporate actions
 
-Mergers and ticker changes: to be translated by yourself into purchases and sales. Spin-offs and bonus share allocations: the security received without a purchase price is flagged (see the fiche « Spin-off or free allotment »).
+Mergers and ticker changes: to be translated by yourself into purchases and sales. Spin-offs and bonus share allocations: the security received without a purchase price is flagged (see the entry "Spin-off or free allotment").
 
 ## Why is the MSCI World the default benchmark index?
-<!-- fiche: faq-indice-defaut | questions: why msci world by default ; why compare with an etf ; which index should I choose for my portfolio ; why not the cac 40 ; suitable benchmark index ; change index | mots: benchmark index, MSCI World, CW8, benchmark, CAC 40, reinvested dividends, choice of index | aller: Analyse du portefeuille/Performance -->
+<!-- fiche: faq-indice-defaut | questions: why msci world by default ; why compare with an etf ; which index should I choose for my portfolio ; why not the cac 40 ; suitable benchmark index ; change index | mots: benchmark index, MSCI World, CW8, benchmark, CAC 40, reinvested dividends, choice of index | aller: Performance -->
 
 ### The reasons
 
@@ -615,10 +607,10 @@ The CAC 40 offered is the price index, **excluding dividends**: it puts the inde
 
 ### Choosing the right index
 
-In [[Tools and settings]], [[Benchmark index]] offers equity, bond, money-market and mixed indices (20/80, 60/40, 80/20). Choose the one that resembles your allocation: a balanced portfolio compares better with a 60/40 index than with the MSCI World. An unsuitable index distorts beta, alpha and tracking error; against a bond or money-market index, the Performance tab warns that beta and alpha have little meaning.
+In the [[Settings]] menu, [[Benchmark index]] offers equity, bond, money-market and mixed indices (20/80, 60/40, 80/20). Choose the one that resembles your allocation: a balanced portfolio compares better with a 60/40 index than with the MSCI World. An unsuitable index distorts beta, alpha and tracking error; against a bond or money-market index, the Performance page warns that beta and alpha have little meaning.
 
 ## Is the Monte Carlo projection a forecast?
-<!-- fiche: faq-projection | questions: is the projection a forecast ; how much will my portfolio be worth in 10 years ; will the median scenario happen ; reliability of the monte carlo simulation ; is the probability of loss reliable ; why does the fan widen | mots: projection, Monte Carlo, forecast, median scenario, probability, uncertainty, assumptions, horizon | aller: Analyse du portefeuille/Projection -->
+<!-- fiche: faq-projection | questions: is the projection a forecast ; how much will my portfolio be worth in 10 years ; will the median scenario happen ; reliability of the monte carlo simulation ; is the probability of loss reliable ; why does the fan widen | mots: projection, Monte Carlo, forecast, median scenario, probability, uncertainty, assumptions, horizon | aller: Projection -->
 
 **No.** The screen reminds you: "A projection is not a forecast: it assumes the assumptions hold, which is never guaranteed."
 
@@ -636,10 +628,10 @@ It simulates 5,000 possible futures, all consistent with a chosen return and vol
 
 - **constant** return and volatility over the whole horizon;
 - "Normal distribution" method: crashes underestimated; the "Historical (bootstrap)" method keeps the portfolio's real crashes;
-- historical return often flattering: reducing the [[Assumed annual return (%)]] gives a more cautious projection.
+- historical return often flattering: reducing the [[Assumed annual return]] gives a more cautious projection.
 
 ## Why several VaRs, and which one should I use?
-<!-- fiche: faq-plusieurs-var | questions: why several vars ; which var should I use ; historical var or normal var ; difference between var and cvar ; which risk measure to present ; is var enough ; why a one-day var | mots: VaR, CVaR, historical VaR, normal distribution VaR, Cornish-Fisher, risk measure, Expected Shortfall | aller: Analyse du portefeuille/Risque | chiffres: var_historique, var_parametrique, var_cornish_fisher, cvar -->
+<!-- fiche: faq-plusieurs-var | questions: why several vars ; which var should I use ; historical var or normal var ; difference between var and cvar ; which risk measure to present ; is var enough ; why a one-day var | mots: VaR, CVaR, historical VaR, normal distribution VaR, Cornish-Fisher, risk measure, Expected Shortfall | aller: Risque | chiffres: var_historique, var_parametrique, var_cornish_fisher, cvar -->
 
 Each method relies on a different assumption; comparing them is part of the analysis.
 
@@ -652,7 +644,7 @@ Each method relies on a different assumption; comparing them is part of the anal
 
 ### Which one to use
 
-- **The historical VaR** is the software's main measure: it is the one on the euro card of the Risk tab and in the report.
+- **The historical VaR** is the software's main measure: it is the one on the euro card of the Risk page and in the report.
 - **The CVaR** complements it: it says what a day beyond the threshold costs.
 - **The gap between historical VaR and normal VaR** is information in itself: the automatic reading comments on it.
 
@@ -663,9 +655,9 @@ The software's VaRs cover the loss over **one trading day**, calculated on daily
 ## An import does not work: how do I report the problem?
 <!-- fiche: faq-signaler-probleme | questions: write to the creator of the software ; send a message by email ; how do I report a bug ; my file does not go through what do I do ; send an error report ; report a problem ; who do I send the diagnostic to ; does the diagnostic contain my personal data ; the software crashes how do I tell the creator ; software version | mots: report a problem, diagnostic, bug, error, anonymised report, personal data, version, support -->
 
-At the bottom of the sidebar (and under an analysis error message), the **"Report a problem"** section lets you write to the software's creator: choose a **subject** (import problem, calculation or display error, question, suggestion, other), write **your message**, then click [[Open in my mail app]] (Outlook, Mail…) or [[Open in Gmail]]: the e-mail opens already filled in (recipient kevin.brule@etu.unicaen.fr, subject, message); you only need to click « Send ». If nothing opens, copy the message shown below and send it yourself.
+At the bottom of the sidebar (and under an analysis error message), the **"Report a problem"** section lets you write to the software's creator: choose a **subject** (import problem, calculation or display error, question, suggestion, other), write **your message**, then click [[Open in my mail app]] (Outlook, Mail…) or [[Open in Gmail]]: the e-mail opens already filled in (recipient kevin.brule@etu.unicaen.fr, subject, message); you only need to click "Send". If nothing opens, copy the message shown below and send it yourself.
 
-The « Attach the anonymized diagnostic » box (ticked automatically after an error) adds a short text to the message that says what went wrong:
+The "Attach the anonymized diagnostic" box (ticked automatically after an error) adds a short text to the message that says what went wrong:
 
 - the application version (also shown at the bottom of the sidebar), the system and the reading modules installed (character recognition, Excel, photos);
 - the last errors displayed;
@@ -675,4 +667,4 @@ The « Attach the anonymized diagnostic » box (ticked automatically after an er
 
 Name, address, e-mail, phone, IBAN and account or reference numbers are masked; so is the file name, except for common words ("avis", "opéré", the broker's name…). ISIN codes, dates, labels and amounts remain: what is needed to fix the reading. A photo is not copied.
 
-« See the attached diagnostic » shows it **before** sending, so you can read it; it is shortened in the e-mail (limited length of a link) and can be downloaded in full to attach. Nothing is sent automatically: you click « Send » in your mail app.
+"See the attached diagnostic" shows it **before** sending, so you can read it; it is shortened in the e-mail (limited length of a link) and can be downloaded in full to attach. Nothing is sent automatically: you click "Send" in your mail app.

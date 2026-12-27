@@ -30,7 +30,7 @@ from . import places
 CHEMIN_CACHE = Path(__file__).resolve().parent.parent / "data" / "cache_classement.csv"
 NON_CLASSE = "Non classé"
 # ETF dont l'indice suivi n'a pas été reconnu : sa région n'est plus devinée (« Monde » par défaut faussait
-# la diversification, ex. un ETF CAC 40 mal identifié) ; l'utilisateur la précise (crayon de l'onglet Positions)
+# la diversification, ex. un ETF CAC 40 mal identifié) ; l'utilisateur la précise (crayon de la page Positions)
 A_PRECISER = "À préciser (ETF)"
 
 # ----------------------------------------------------------------------
@@ -173,6 +173,7 @@ MOTIF_MONETAIRE = re.compile(r"overnight|overn\b|\bovern\.|monétaire|monetaire|
 MOTIF_OBLIGATION = re.compile(r"bond|govt|government|treasury|aggregate|oblig|corp(orate)?\b|high yield|"
                               r"inflation linked|\btips\b|souverain", re.IGNORECASE)
 MOTIF_PEA = re.compile(r"\bpea\b", re.IGNORECASE)
+_PEA_ABREGE = re.compile(r"\W*(?:AM|AMUN\w*|LYX\w*|BNPP?|BNP PARIBAS)\.? P ", re.IGNORECASE)      # le « P » juste après l'émetteur
 # ETF éligibles au PEA par réplication synthétique (swap) : exposition = l'indice, pas le panier détenu
 ETF_PEA_SYNTHETIQUES = {"CW8.PA", "EWLD.PA", "WPEA.PA", "DCAM.PA", "ESE.PA", "PE500.PA", "PSP5.PA", "PUST.PA",
                         "PANX.PA", "PAEEM.PA", "PCEU.PA", "PAEJ.PA", "RS2K.PA", "PTPXE.PA", "PAASI.PA", "MEUD.PA"}
@@ -220,8 +221,8 @@ def eligible_pea_synthetique(ticker, nom):
     """ETF éligible au PEA par swap (« Amundi PEA S&P 500 ») : connu, ou « PEA » dans son nom."""
     if ticker in ETF_PEA_SYNTHETIQUES or MOTIF_PEA.search(str(nom or "")):
         return True
-    # libellé abrégé d'un avis (« AM P AP M AC AP EX JAP ETF-C » : le « P » est « PEA »)
-    return bool(MOTIF_ETF.search(str(nom or ""))) and bool(MOTIF_PEA.search(composition_etf.developper(nom)))
+    # libellé abrégé d'un avis (« AM P AP M AC AP EX JAP ETF-C » : le « P » est « PEA »), mais pas « iShares J.P. Morgan… »
+    return bool(MOTIF_ETF.search(str(nom or ""))) and bool(_PEA_ABREGE.match(str(nom or "")))
 
 
 # ----------------------------------------------------------------------
@@ -316,7 +317,15 @@ def classer_tous(tickers, noms, fiches, en_ligne=False):
     """Tableau (index : ticker) des classements. fiches : DataFrame indexé par ticker (référentiel +
     base de titres) ; noms : {ticker: nom saisi}. Avec en_ligne, Yahoo Finance complète les titres
     restés non classés."""
+    from . import annuaire
     fiches_dict = fiches.to_dict("index") if fiches is not None and not fiches.empty else {}
+    for t in tickers:                            # société inconnue des tables du projet : l'annuaire mondial
+        fiche = fiches_dict.get(t) or {}
+        if any(isinstance(fiche.get(c), str) and fiche[c].strip() for c in ("pays", "secteur")):
+            continue
+        homonyme = annuaire.chercher(noms.get(t)) if noms.get(t) and not annuaire.fiche(t) else []       # autre place de cotation : par le nom exact
+        if trouvee := annuaire.fiche(homonyme[0]["symbol"] if homonyme else t):
+            fiches_dict[t] = {**{k: v for k, v in trouvee.items() if k != "genre" and v}, **{k: v for k, v in fiche.items() if isinstance(v, str) and v.strip()}}
     resultat = {t: classer(t, noms.get(t, ""), fiches_dict.get(t)) for t in tickers}
     # à compléter avec Yahoo : les titres non classés, et les ETF dont l'indice n'a pas été reconnu
     # (nom trop abrégé) : le nom long et la catégorie Morningstar de Yahoo le donnent souvent
@@ -349,7 +358,7 @@ def titres_a_verifier(positions):
         elif p.get("region") == A_PRECISER:
             raison = "Indice suivi inconnu : région à préciser"
         elif NON_CLASSE in (p.get("region"), p.get("secteur")):
-            raison = "Titre non classé"
+            raison = "Pays ou secteur inconnu"
         else:
             continue
         lignes.append((ticker, nom or ticker, raison))

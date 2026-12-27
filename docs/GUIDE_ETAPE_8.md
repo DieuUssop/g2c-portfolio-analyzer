@@ -31,7 +31,7 @@ Fichiers modifiés : `main.py`, `app.py`, `src/analyse.py`, `src/portfolio.py`, 
 
 **Tableau de bord :** `python -m streamlit run app.py`
 
-- Nouvel onglet **Projection**, avec des curseurs : horizon, versement mensuel, rendement supposé, objectif, méthode.
+- Page **Projection**, avec des curseurs : horizon, versement mensuel, rendement supposé, objectif, méthode.
 - Dans la barre latérale, rubrique **Rapport** : clique sur « Préparer le rapport PDF », puis sur « Télécharger le rapport ».
 
 ## C. La simulation de Monte-Carlo
@@ -116,7 +116,7 @@ Il est généré avec **reportlab**. Le principe : on construit une liste d'él�
 
 ## F. Exercices
 
-1. Dans l'onglet Projection, fixe un **objectif** (par exemple le double de la valeur actuelle). Quelle est la probabilité de l'atteindre en 10 ans ? Et en 20 ans ?
+1. Sur la page Projection, fixe un **objectif** (par exemple le double de la valeur actuelle). Quelle est la probabilité de l'atteindre en 10 ans ? Et en 20 ans ?
 2. Compare un versement de **0 €** et de **200 € par mois** sur 20 ans. Que devient la probabilité de perte ? Explique l'effet de l'investissement régulier.
 3. Ajoute une action américaine dans ton fichier de transactions (voir la partie D). Relance et observe sa ligne dans les positions : sa performance en euros est-elle égale à sa performance en dollars ?
 4. Ouvre le rapport PDF et relis-le comme le ferait ton professeur : que faudrait-il ajouter ou retirer ?

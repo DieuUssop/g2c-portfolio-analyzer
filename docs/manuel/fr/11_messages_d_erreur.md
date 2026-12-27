@@ -18,12 +18,12 @@ Aucun portefeuille n'est disponible : pas de fichier envoyé, aucun portefeuille
 
 Le logiciel est livré avec des portefeuilles d'exemple. Si la liste est vide, les fichiers `transactions*.csv` du dossier `data` ont peut-être été déplacés ou supprimés : réinstaller le logiciel les remet en place (vos comptes sont conservés).
 
-L'espace « Manuel et aide » reste accessible même sans portefeuille.
+La page « Manuel et aide » reste accessible même sans portefeuille.
 
 ## « Impossible d'analyser le portefeuille : … »
 <!-- fiche: erreur-impossible-analyser | questions: impossible d'analyser le portefeuille ; message rouge impossible d'analyser ; mon portefeuille ne s'affiche pas ; erreur à l'analyse que faire ; le calcul des indicateurs plante ; analyse impossible après import ; que veut dire le texte après impossible d'analyser | mots: erreur d'analyse, échec, plantage, message rouge, diagnostic, assistant d'import, cours manquant, vente impossible -->
 
-Ce message général précède toujours une explication plus précise : le portefeuille n'a pas pu être lu, valorisé ou calculé. Le logiciel préfère s'arrêter plutôt que d'afficher un résultat faux. Les onglets d'analyse ne s'affichent alors pas.
+Ce message général précède toujours une explication plus précise : le portefeuille n'a pas pu être lu, valorisé ou calculé. Le logiciel préfère s'arrêter plutôt que d'afficher un résultat faux. Les pages d'analyse ne s'affichent alors pas.
 
 ### Lisez la suite du message
 
@@ -40,11 +40,11 @@ Ce message général précède toujours une explication plus précise : le porte
 
 - Pour un fichier envoyé, le bouton [[Ouvrir l'assistant d'import]] apparaît sous le message : il permet de relire le fichier autrement (colonnes, tickers, devises).
 - Pour ajouter une opération manquante, le bouton [[Ajouter des opérations]] reste disponible dans la barre latérale.
-- Pour corriger une opération existante, l'onglet Transactions n'étant pas affiché, corrigez votre fichier, ou téléchargez le portefeuille depuis [[Mon compte]], corrigez-le dans un tableur et ajoutez-le de nouveau.
-- Pour un problème de cours, connectez-vous à Internet et cliquez sur [[Actualiser]].
+- Pour corriger une opération existante, la page Transactions n'étant pas affiché, corrigez votre fichier, ou téléchargez le portefeuille depuis [[Mon compte]], corrigez-le dans un tableur et ajoutez-le de nouveau.
+- Pour un problème de cours, connectez-vous à Internet et cliquez sur la flèche ronde en haut à droite.
 
 ## « Vente impossible le … : on vend … mais on n'en détient que … »
-<!-- fiche: erreur-vente-impossible | questions: vente impossible on n'en détient que ; je vends plus que ce que j'ai ; message vente de mais seulement détenu à cette date ; vente à découvert refusée ; il manque un achat dans mon fichier ; erreur vente quantité ; mon relevé ne commence pas au début | mots: vente impossible, vente à découvert, quantité détenue, achat manquant, historique incomplet, contrôle bloquant | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: erreur-vente-impossible | questions: vente impossible on n'en détient que ; je vends plus que ce que j'ai ; message vente de mais seulement détenu à cette date ; vente à découvert refusée ; il manque un achat dans mon fichier ; erreur vente quantité ; mon relevé ne commence pas au début | mots: vente impossible, vente à découvert, quantité détenue, achat manquant, historique incomplet, contrôle bloquant | aller: Transactions -->
 
 Deux formulations existent :
 
@@ -65,7 +65,7 @@ Le logiciel rejoue les opérations par ordre de date. À la date indiquée, la v
 
 1. Ajoutez l'achat manquant avec [[Ajouter des opérations]] (bouton de la barre latérale, disponible même quand l'analyse échoue).
 2. Pour corriger une quantité ou une date existante, corrigez le fichier d'origine (ou le portefeuille téléchargé depuis [[Mon compte]]), puis importez-le de nouveau.
-3. Si vous venez de supprimer un achat dans l'onglet Transactions, supprimez aussi les ventes qui en dépendent : le logiciel le rappelle sous le message.
+3. Si vous venez de supprimer un achat sur la page Transactions, supprimez aussi les ventes qui en dépendent : le logiciel le rappelle sous le message.
 4. Le logiciel n'accepte pas la vente à découvert : il n'existe pas de position négative.
 
 ## « Cours manquant pour : … » ou « Historique de cours manquant pour : … »
@@ -87,7 +87,7 @@ Le logiciel rejoue les opérations par ordre de date. À la date indiquée, la v
 ### Solution
 
 1. Vérifiez le ticker sur le site de Yahoo Finance, puis corrigez-le : réimportez le fichier avec [[Ouvrir l'assistant d'import]] et la colonne [[Ticker Yahoo Finance]], ou corrigez votre fichier.
-2. Connectez-vous à Internet et cliquez sur [[Actualiser]] : le titre sera ensuite gardé dans la base locale.
+2. Connectez-vous à Internet et cliquez sur la flèche ronde en haut à droite : le titre sera ensuite gardé dans la base locale.
 3. Un titre sans aucun cours sur Yahoo Finance ne peut pas être suivi par le logiciel.
 
 ## « Impossible de récupérer les cours : pas de connexion à Yahoo Finance et aucun cache disponible. »
@@ -102,14 +102,14 @@ Yahoo Finance n'a pas répondu (pas d'Internet, réseau filtré, panne du servic
 ### Solution
 
 1. Vérifiez votre connexion. Sur un réseau d'école ou d'entreprise, un pare-feu peut bloquer Yahoo Finance : essayez un autre réseau (partage de connexion du téléphone, par exemple).
-2. Cliquez sur [[Actualiser]].
+2. Cliquez sur la flèche ronde en haut à droite.
 3. Si Yahoo Finance est en panne, réessayez plus tard.
 
 Une fois analysés avec Internet, les titres restent disponibles hors connexion.
 
 ### À ne pas confondre
 
-Quand Yahoo Finance ne répond pas mais que le cache suffit, il n'y a **pas** d'erreur : le bandeau affiche simplement « Cours en cache (hors ligne) ».
+Quand Yahoo Finance ne répond pas mais que le cache suffit, il n'y a **pas** d'erreur : l'en-tête de la Vue d'ensemble affiche simplement « Hors ligne : cours du … ».
 
 ## « Taux de change introuvables : … »
 <!-- fiche: erreur-taux-de-change | questions: taux de change introuvables ; taux de change actuels introuvables ; aucun taux de change disponible pour ; mon action américaine bloque l'analyse ; erreur eurusd ; devise non convertie ; titre étranger hors connexion | mots: taux de change, devise, EURUSD, conversion, titre étranger, hors connexion, cache, base locale -->
@@ -122,7 +122,7 @@ Le portefeuille contient un titre coté dans une autre devise que l'euro, et le 
 
 ### Solution
 
-1. Connectez-vous à Internet, puis cliquez sur [[Actualiser]].
+1. Connectez-vous à Internet, puis cliquez sur la flèche ronde en haut à droite.
 2. Vérifiez la devise du titre : hors connexion, elle est lue dans la base locale ou, à défaut, déduite du code (pas de suffixe = dollar américain). Un ticker mal écrit peut conduire à une devise inattendue.
 3. Si une devise a été mal enregistrée, supprimer le fichier `data/cache_devises.csv` oblige le logiciel à la redemander à Yahoo Finance (Internet nécessaire).
 
@@ -137,8 +137,8 @@ Aucun des ETF qui représentent l'indice choisi n'a d'historique disponible (pas
 
 ### Solution
 
-1. Ouvrez [[Outils et paramètres]], puis choisissez un autre [[Indice de référence]], par exemple le MSCI World proposé par défaut.
-2. Connectez-vous à Internet et cliquez sur [[Actualiser]].
+1. Ouvrez le menu [[Réglages]], puis choisissez un autre [[Indice de référence]], par exemple le MSCI World proposé par défaut.
+2. Connectez-vous à Internet et cliquez sur la flèche ronde en haut à droite.
 
 L'indice sert surtout aux comparaisons (bêta, alpha, tracking error, graphique base 100) : en changer débloque l'analyse sans rien modifier à vos positions.
 
@@ -312,9 +312,9 @@ Avec Internet, chaque prix d'achat et de vente est comparé au cours de clôture
 Le second message signifie seulement que le contrôle n'a pas pu avoir lieu : vérifiez vous-même les titres étrangers.
 
 ## « Opération datée dans le futur » et autres contrôles bloquants
-<!-- fiche: erreur-controles-bloquants | questions: opération datée dans le futur ; quantité ou prix nul pour ; le portefeuille ne peut pas être vide ; ces titres ne sont plus détenus ; le bouton enregistrer est grisé ; je ne peux pas enregistrer mes modifications ; contrôle bloquant | mots: contrôle, bloquant, date future, quantité nulle, prix nul, portefeuille vide, enregistrement impossible | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: erreur-controles-bloquants | questions: opération datée dans le futur ; quantité ou prix nul pour ; le portefeuille ne peut pas être vide ; ces titres ne sont plus détenus ; le bouton enregistrer est grisé ; je ne peux pas enregistrer mes modifications ; contrôle bloquant | mots: contrôle, bloquant, date future, quantité nulle, prix nul, portefeuille vide, enregistrement impossible | aller: Transactions -->
 
-Ces messages apparaissent sur la page [[Ajouter des opérations]] ou dans l'onglet Transactions, pendant une modification.
+Ces messages apparaissent sur la page [[Ajouter des opérations]] ou sur la page Transactions, pendant une modification.
 
 | Message | Cause | Solution |
 |---|---|---|
@@ -323,7 +323,7 @@ Ces messages apparaissent sur la page [[Ajouter des opérations]] ou dans l'ongl
 | « Vente de … le …, mais seulement … détenu(s) à cette date. » | vente supérieure à la quantité détenue | voir la fiche « Vente impossible » |
 | « Le portefeuille ne peut pas être vide : gardez au moins une opération. » | toutes les opérations sont cochées « Supprimer » | décocher au moins une ligne |
 
-Tant qu'un de ces messages est affiché, le bouton [[Enregistrer les opérations]] (page d'ajout) ou [[Enregistrer les modifications]] (onglet Transactions) reste grisé ; dans l'onglet Transactions, la case [[Je confirme ces modifications]] est aussi inactive.
+Tant qu'un de ces messages est affiché, le bouton [[Enregistrer les opérations]] (page d'ajout) ou [[Enregistrer les modifications]] (page Transactions) reste grisé ; sur la page Transactions, la case [[Je confirme ces modifications]] est aussi inactive.
 
 ### Un simple avertissement
 
@@ -343,7 +343,7 @@ Ces deux pages n'utilisent que la lecture **automatique**. Elles n'ouvrent pas l
 
 ### Solution
 
-1. Envoyez le fichier depuis la barre latérale, avec [[Envoyer un fichier (CSV, Excel, PDF ou image)]] : l'assistant d'import vous guidera.
+1. Envoyez le fichier depuis la barre latérale, avec [[Importer un relevé]] : l'assistant d'import vous guidera.
 2. Une fois le fichier lu, enregistrez-le avec le bouton « Enregistrer dans mon espace » qui apparaît sous l'envoi.
 3. Pour quelques opérations seulement, utilisez la [[Saisie manuelle]].
 
@@ -384,11 +384,11 @@ Il n'existe aucun moyen de le récupérer : les portefeuilles sont chiffrés ave
 - « Portefeuille introuvable. » ou « Aucun ajout à annuler. » : le portefeuille a été supprimé, ou il n'y a pas de version précédente. Rechargez la page.
 
 ## « L'optimisation compare plusieurs répartitions… » et « Optimisation impossible : … »
-<!-- fiche: erreur-optimisation | questions: optimisation impossible ; l'optimisation n'a pas convergé ; il faut au moins 2 titres dans le portefeuille ; pourquoi l'onglet optimisation est vide ; frontière efficiente absente ; poids maximal impossible ; l'optimisation ne marche pas avec mon portefeuille | mots: optimisation, Markowitz, convergence, frontière efficiente, poids maximal, nombre de titres | aller: Analyse du portefeuille/Optimisation -->
+<!-- fiche: erreur-optimisation | questions: optimisation impossible ; l'optimisation n'a pas convergé ; il faut au moins 2 titres dans le portefeuille ; pourquoi l'onglet optimisation est vide ; frontière efficiente absente ; poids maximal impossible ; l'optimisation ne marche pas avec mon portefeuille | mots: optimisation, Markowitz, convergence, frontière efficiente, poids maximal, nombre de titres | aller: Optimisation -->
 
 ### « L'optimisation compare plusieurs répartitions entre titres : il faut au moins 2 titres dans le portefeuille. »
 
-Avec une seule ligne, il n'y a rien à répartir. Ajoutez des titres pour utiliser l'onglet.
+Avec une seule ligne, il n'y a rien à répartir. Ajoutez des titres pour utiliser la page.
 
 ### « Optimisation impossible : … »
 
@@ -406,11 +406,11 @@ Si l'optimiseur ne trouve aucun point exact de la frontière, le logiciel la rem
 ## « Stress tests indisponibles : … », « Attribution indisponible : … »
 <!-- fiche: erreur-espaces-indisponibles | questions: stress tests indisponibles ; attribution indisponible ; budget de risque indisponible ; backtest indisponible ; historique trop court il faut au moins deux fins de mois ; aucune action dans le portefeuille ; l'onglet conseil patrimonial affiche une erreur | mots: stress tests, attribution, budget de risque, backtest, indisponible, historique trop court, Internet, indices régionaux -->
 
-Ces avertissements jaunes concernent les espaces « Conseil patrimonial » et « Gestion d'actifs ». Le reste du logiciel fonctionne normalement.
+Ces avertissements jaunes concernent la page [[Analyses avancées]]. Le reste du logiciel fonctionne normalement.
 
 | Message | Causes fréquentes | Solution |
 |---|---|---|
-| « Stress tests indisponibles : … » | historique depuis 2008 impossible à obtenir (pas d'Internet, cache absent) | se connecter, puis [[Actualiser]] |
+| « Stress tests indisponibles : … » | historique depuis 2008 impossible à obtenir (pas d'Internet, cache absent) | se connecter, puis la flèche ronde en haut à droite |
 | « Attribution indisponible : … » | « Historique trop court : il faut au moins deux fins de mois. » ; « aucune action dans le portefeuille… » ; indices régionaux non téléchargés | attendre un mois complet d'historique ; l'attribution ne porte que sur la poche actions |
 | « Budget de risque indisponible : … » | calcul impossible ; la suite du message en donne la raison | vérifier l'historique des titres récents |
 | « Backtest indisponible : … » | pas assez de jours où tous les titres ont un cours | idem |
@@ -418,7 +418,7 @@ Ces avertissements jaunes concernent les espaces « Conseil patrimonial » et «
 Le rapport PDF calcule ces analyses séparément : si l'une échoue, les autres y figurent quand même.
 
 ## « n.d. » à la place d'un chiffre
-<!-- fiche: erreur-nd | questions: pourquoi n.d. ; cornish fisher n.d. ; tri n.d. ; un indicateur affiche n.d. ; chiffre non disponible ; valeur manquante dans le tableau ; nan dans les indicateurs | mots: n.d., non disponible, NaN, Cornish-Fisher, TRI, indicateur manquant | aller: Analyse du portefeuille/Risque -->
+<!-- fiche: erreur-nd | questions: pourquoi n.d. ; cornish fisher n.d. ; tri n.d. ; un indicateur affiche n.d. ; chiffre non disponible ; valeur manquante dans le tableau ; nan dans les indicateurs | mots: n.d., non disponible, NaN, Cornish-Fisher, TRI, indicateur manquant | aller: Risque -->
 
 « n.d. » signifie « non disponible » : le calcul n'a pas de sens ou n'a pas abouti. Ce n'est pas un plantage.
 
@@ -528,13 +528,12 @@ Téléchargez uniquement depuis `https://github.com/DieuUssop/Python/releases/la
 
 ### Vérifiez d'abord la source
 
-- Bandeau : « Cours en direct (Yahoo Finance) » (point vert) ou « Cours en cache (hors ligne) » (point orange).
-- « Données au » : la date du dernier cours de l'historique.
-- Barre latérale, ligne « Cours » : « Yahoo Finance (en direct) », ou « cache local du » suivi d'une date.
+- En haut de la [[Vue d'ensemble]] : « Cours en direct (Yahoo Finance) » (point vert) ou « Hors ligne : cours du … » (point orange).
+- En bas du menu [[Réglages]], la ligne « Cours » : la source et la date des derniers cours.
 
 ### Les causes
 
-1. **La mémoire d'une heure** : tant que le portefeuille et les réglages ne changent pas, les résultats sont gardés une heure et les cours ne sont pas redemandés. Cliquez sur [[Actualiser]].
+1. **La mémoire d'une heure** : tant que le portefeuille et les réglages ne changent pas, les résultats sont gardés une heure et les cours ne sont pas redemandés. Cliquez sur la flèche ronde en haut à droite.
 2. **Pas d'Internet, ou Yahoo Finance injoignable** : le logiciel utilise son cache et sa base locale. Reconnectez-vous, puis actualisez.
 3. **Bourse fermée** : le week-end ou un jour férié, le dernier cours est celui de la dernière séance. C'est normal.
 4. **Titre suspendu ou radié** : il garde son dernier cours connu, sans alerte.
@@ -550,18 +549,16 @@ Le cours de clôture (ou une valeur de la séance en cours si la bourse est ouve
 
 | Ce que vous voyez | Cause |
 |---|---|
-| Carte du monde vide | fond de carte jamais enregistré et pas d'Internet |
 | Carte du monde absente | aucune action avec un pays connu (portefeuille 100 % obligataire, or ou monétaire) |
-| Anneau par région ou par secteur absent | un seul groupe : l'anneau n'est dessiné qu'à partir de deux groupes |
 | « Au moins deux lignes sont nécessaires. » | corrélations avec une seule ligne |
 | « Pas de poche actions à analyser. » | régions et secteurs sans action |
 | « Le portefeuille ne contient pas d'obligations. » | sensibilité aux taux sans obligation |
-| Onglet Optimisation sans graphique | moins de 2 titres, ou optimisation impossible |
+| Page Optimisation sans graphique | moins de 2 titres, ou optimisation impossible |
 
 ### Autres causes
 
 - **Un clic dans la légende** masque une courbe : cliquez de nouveau sur son nom pour la réafficher.
-- **Un zoom** trop serré : double-cliquez dans le graphique pour revenir à la vue d'ensemble.
+- **Un zoom** trop serré : double-cliquez dans le graphique pour tout revoir.
 - **Historique très court** : avec quelques jours seulement, les courbes et histogrammes sont presque vides.
 
 ## Un titre est introuvable : les causes possibles
@@ -574,7 +571,7 @@ Le logiciel ne connaît que les titres qui ont un **ticker Yahoo Finance** avec 
 1. **Pas d'Internet** : seuls les 31 ETF de la table intégrée, la mémoire des titres reconnus et la base locale sont consultés.
 2. **Libellé abrégé** : « AM.C.C.40 UC.ETF C » ne donne rien ; c'est l'ISIN qui permet la reconnaissance.
 3. **Ticker sans place** (`MC`, `AIR`) : le logiciel cherche la cotation dont le cours colle à vos prix (écart médian inférieur à 15 %) ; à défaut, il interroge le moteur de recherche, qui peut ne rien trouver.
-4. **Produit non coté** : fonds en euros d'assurance-vie, certains OPCVM, produits structurés, obligations sans cotation sur Yahoo Finance. Ils ne peuvent pas être suivis.
+4. **Produit non coté** : fonds en euros d'assurance-vie, certains OPCVM, produits structurés, obligations sans cotation sur Yahoo Finance. Donnez-leur un nom qui finit par `.NC` : ils sont alors suivis à leur prix d'achat, que vous pouvez mettre à jour.
 5. **Titre radié ou fusionné** : Yahoo Finance n'a parfois plus son historique.
 
 ### Trouver le bon ticker
@@ -595,13 +592,13 @@ Les cours sont téléchargés depuis Yahoo Finance (« Récupération des cours 
 
 ### Les calculs les plus longs
 
-- **stress tests** : téléchargement de l'historique depuis 2008, gardé ensuite en cache ;
-- **attribution de performance** : téléchargement des indices régionaux ;
+- **crises et chocs** : téléchargement de l'historique depuis 2008, gardé ensuite en cache ;
+- **origine de la performance** : téléchargement des indices régionaux ;
 - **lecture d'un fichier envoyé** : vérification des prix, recherche des titres inconnus ;
 - **PDF image** : reconnaissance de caractères, plusieurs secondes ;
 - **rapport PDF** : toutes les analyses recalculées.
 
 ### Conseils
 
-- Évitez [[Actualiser]] sans raison : il efface toute la mémoire.
+- Évitez la flèche ronde en haut à droite sans raison : il efface toute la mémoire.
 - La version en ligne peut être plus lente, notamment si le site était en veille.

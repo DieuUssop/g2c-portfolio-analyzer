@@ -1,14 +1,14 @@
 # Optimisation et projection
 <!-- chapitre: optim | ordre: 6 -->
 
-Ce chapitre explique les deux onglets prospectifs de l'espace « Analyse du portefeuille ». L'onglet **Optimisation** applique la théorie de Markowitz à vos titres : frontière efficiente, portefeuilles de variance minimale et de Sharpe maximal, et tableau « de → à » des changements à faire. L'onglet **Projection** simule des milliers d'évolutions possibles de votre portefeuille par la méthode de Monte-Carlo. Chaque fiche donne la formule exacte du logiciel, un exemple chiffré et les limites à garder en tête.
+Ce chapitre explique les deux pages qui regardent devant. **Optimisation** applique la théorie de Markowitz à vos titres : frontière efficiente, portefeuilles de variance minimale et de Sharpe maximal, écarts avec votre répartition. **Projection** simule des milliers d'évolutions possibles de votre portefeuille par la méthode de Monte-Carlo. Chaque fiche donne la formule exacte du logiciel, un exemple chiffré et les limites à connaître.
 
-## Que fait l'onglet Optimisation ? Le principe de Markowitz
-<!-- fiche: optim-principe-markowitz | questions: c'est quoi l'optimisation de markowitz ; a quoi sert l'onglet optimisation ; comment le logiciel trouve le meilleur portefeuille ; pourquoi diversifier réduit le risque ; théorie moderne du portefeuille expliquée simplement ; que veut dire portefeuille optimal ; comment marche l'optimiseur ; markowitz c'est quoi au juste | mots: Markowitz, théorie moderne du portefeuille, diversification, optimisation, moyenne-variance, covariance, corrélation, allocation optimale, SLSQP | aller: Analyse du portefeuille/Optimisation | chiffres: sharpe, volatilite, nb_titres -->
+## Que fait la page Optimisation ? Le principe de Markowitz
+<!-- fiche: optim-principe-markowitz | questions: c'est quoi l'optimisation de markowitz ; a quoi sert l'onglet optimisation ; comment le logiciel trouve le meilleur portefeuille ; pourquoi diversifier réduit le risque ; théorie moderne du portefeuille expliquée simplement ; que veut dire portefeuille optimal ; comment marche l'optimiseur ; markowitz c'est quoi au juste | mots: Markowitz, théorie moderne du portefeuille, diversification, optimisation, moyenne-variance, covariance, corrélation, allocation optimale, SLSQP | aller: Optimisation | chiffres: sharpe, volatilite, nb_titres -->
 
-L'onglet **Optimisation** cherche, **parmi les titres que vous détenez déjà**, d'autres répartitions qui offriraient un meilleur couple rendement / risque. Il n'ajoute aucun titre : il ne fait que changer les poids.
+La page **Optimisation** cherche, **parmi les titres que vous détenez déjà**, d'autres répartitions qui offriraient un meilleur couple rendement / risque. Il n'ajoute aucun titre : il ne fait que changer les poids.
 
-Le calcul compare des milliers de répartitions et prend quelques secondes : il n'est lancé que si vous cliquez sur [[Lancer l'optimisation]]. Le résultat est ensuite gardé pour ce portefeuille pendant la session (la page s'ouvre ainsi plus vite).
+Le calcul se lance à l'ouverture de la page et compare des milliers de répartitions en quelques secondes. Le résultat est gardé pendant la session : la page se rouvre aussitôt.
 
 ### L'idée de Markowitz (1952)
 
@@ -52,7 +52,7 @@ Trois cartes, sous le curseur du poids maximal, donnent, pour le portefeuille ac
 L'optimisation numérique utilise la méthode SLSQP de la bibliothèque scipy (500 itérations au plus), en partant de poids égaux. Le tout reste un exercice académique : le logiciel le rappelle sous les résultats, ce n'est pas un conseil en investissement.
 
 ## Comment sont estimés le rendement espéré et le risque de chaque titre ?
-<!-- fiche: optim-estimation-parametres | questions: d'où viennent les rendements espérés de l'optimisation ; comment est calculée la matrice de covariance ; pourquoi multiplier par 252 ; sur quelle période l'optimisation est elle calculée ; les rendements espérés sont ils des prévisions ; mu et sigma c'est quoi ; le rendement espéré de mon titre est énorme c'est normal ; l'optimisation prend elle les dividendes | mots: rendement espéré, mu, covariance, matrice de covariance, sigma, 252 jours, estimation, historique, annualisation | aller: Analyse du portefeuille/Optimisation | chiffres: volatilite -->
+<!-- fiche: optim-estimation-parametres | questions: d'où viennent les rendements espérés de l'optimisation ; comment est calculée la matrice de covariance ; pourquoi multiplier par 252 ; sur quelle période l'optimisation est elle calculée ; les rendements espérés sont ils des prévisions ; mu et sigma c'est quoi ; le rendement espéré de mon titre est énorme c'est normal ; l'optimisation prend elle les dividendes | mots: rendement espéré, mu, covariance, matrice de covariance, sigma, 252 jours, estimation, historique, annualisation | aller: Optimisation | chiffres: volatilite -->
 
 L'optimisation a besoin de deux ingrédients, estimés sur l'**historique** de vos titres.
 
@@ -84,7 +84,7 @@ Un titre gagne en moyenne 0,04 % par jour, avec un écart-type quotidien de 1,2 
 μ n'est pas une prévision : c'est la moyenne observée sur le passé, extrapolée à un an. Sur une période courte et favorable, un titre peut afficher un μ de 40 % ou plus, ce qui ne dit rien de l'avenir. C'est la première source de fragilité de l'optimisation (voir la fiche sur les limites).
 
 ## Lire le graphique de la frontière efficiente
-<!-- fiche: optim-frontiere-efficiente | questions: c'est quoi la frontière efficiente ; comment lire le graphique de l'optimisation ; que représentent les points bleus ; c'est quoi la droite en pointillés ; pourquoi aucun point ne dépasse la courbe ; ou est mon portefeuille sur le graphique ; que signifie l'étoile verte ; les petits points gris avec des noms | mots: frontière efficiente, efficient frontier, nuage de portefeuilles, droite de marché des capitaux, capital market line, portefeuille tangent, Dirichlet, graphique rendement risque | aller: Analyse du portefeuille/Optimisation | chiffres: sharpe, volatilite -->
+<!-- fiche: optim-frontiere-efficiente | questions: c'est quoi la frontière efficiente ; comment lire le graphique de l'optimisation ; que représentent les points bleus ; c'est quoi la droite en pointillés ; pourquoi aucun point ne dépasse la courbe ; ou est mon portefeuille sur le graphique ; que signifie l'étoile verte ; les petits points gris avec des noms | mots: frontière efficiente, efficient frontier, nuage de portefeuilles, droite de marché des capitaux, capital market line, portefeuille tangent, Dirichlet, graphique rendement risque | aller: Optimisation | chiffres: sharpe, volatilite -->
 
 Le graphique de la section « Frontière efficiente » place chaque portefeuille selon sa **volatilité annuelle** (axe horizontal) et son **rendement annuel espéré** (axe vertical). Le meilleur endroit est en haut à gauche : beaucoup de rendement pour peu de risque.
 
@@ -122,9 +122,9 @@ pente     = (rendement du Sharpe maximal − taux sans risque) / volatilité du 
 Elle part du taux sans risque (réglé dans [[Taux sans risque (% par an)]]) et touche la frontière au portefeuille de Sharpe maximal, d'où son autre nom de « portefeuille tangent ».
 
 ## Le réglage « Poids maximal par titre »
-<!-- fiche: optim-poids-maximal | questions: à quoi sert le poids maximal par titre ; pourquoi l'optimiseur met tout sur deux titres ; comment limiter la concentration dans l'optimisation ; pourquoi je ne peux pas choisir 10 % ; le curseur ne propose que sans limite ; que veut dire sans limite ; quel plafond choisir ; la ligne en pointillés plafond 30 % | mots: poids maximal, plafond, contrainte, concentration, limite par ligne, OPCVM, diversification forcée, 30 % | aller: Analyse du portefeuille/Optimisation | chiffres: nb_titres -->
+<!-- fiche: optim-poids-maximal | questions: à quoi sert le poids maximal par titre ; pourquoi l'optimiseur met tout sur deux titres ; comment limiter la concentration dans l'optimisation ; pourquoi je ne peux pas choisir 10 % ; le curseur ne propose que sans limite ; que veut dire sans limite ; quel plafond choisir ; la ligne en pointillés plafond 30 % | mots: poids maximal, plafond, contrainte, concentration, limite par ligne, OPCVM, diversification forcée, 30 % | aller: Optimisation | chiffres: nb_titres -->
 
-Le curseur [[Poids maximal par titre]], en haut de l'onglet Optimisation, fixe la part maximale qu'un titre peut prendre dans les portefeuilles optimisés (variance minimale, Sharpe maximal et frontière).
+Le curseur [[Poids maximal par titre]], en haut de la page Optimisation, fixe la part maximale qu'un titre peut prendre dans les portefeuilles optimisés (variance minimale, Sharpe maximal et frontière).
 
 ### Pourquoi un plafond ?
 
@@ -153,7 +153,7 @@ Plus le plafond est bas, plus les portefeuilles optimisés ressemblent à un por
 Dans l'exemple à deux titres A (8 %, 20 %) et B (4 %, 10 %), corrélation 0,2, taux sans risque 2,5 % : sans limite, le Sharpe maximal place 56,3 % sur A (Sharpe 0,292) ; avec un plafond de 50 %, il est bloqué à 50 / 50 (Sharpe 0,291).
 
 ## Sharpe maximal ou variance minimale : lequel regarder ?
-<!-- fiche: optim-sharpe-ou-variance | questions: quelle différence entre sharpe maximal et variance minimale ; quel portefeuille optimisé choisir ; le portefeuille de variance minimale c'est quoi ; portefeuille tangent explication ; pourquoi le sharpe maximal est plus risqué ; comment est calculé le sharpe dans l'optimisation ; lequel est le meilleur des deux | mots: Sharpe maximal, variance minimale, portefeuille tangent, minimum variance, ratio de Sharpe, rendement par unité de risque, allocation prudente | aller: Analyse du portefeuille/Optimisation | chiffres: sharpe, volatilite -->
+<!-- fiche: optim-sharpe-ou-variance | questions: quelle différence entre sharpe maximal et variance minimale ; quel portefeuille optimisé choisir ; le portefeuille de variance minimale c'est quoi ; portefeuille tangent explication ; pourquoi le sharpe maximal est plus risqué ; comment est calculé le sharpe dans l'optimisation ; lequel est le meilleur des deux | mots: Sharpe maximal, variance minimale, portefeuille tangent, minimum variance, ratio de Sharpe, rendement par unité de risque, allocation prudente | aller: Optimisation | chiffres: sharpe, volatilite -->
 
 Le logiciel calcule deux portefeuilles remarquables, avec les mêmes contraintes (poids positifs, somme 100 %, plafond par titre).
 
@@ -183,17 +183,17 @@ Titres A (8 %, 20 %) et B (4 %, 10 %), corrélation 0,2, taux sans risque 2,5 %,
 | Variance minimale | 14,3 % / 85,7 % | 4,57 % | 9,56 % | 0,22 |
 | Sharpe maximal | 56,3 % / 43,7 % | 6,25 % | 12,87 % | 0,29 |
 
-Le Sharpe est calculé ici sur le rendement espéré annuel (`wᵀ μ`) : il peut différer du ratio de Sharpe de l'onglet Performance, calculé sur les rendements réels du portefeuille.
+Le Sharpe est calculé ici sur le rendement espéré annuel (`wᵀ μ`) : il peut différer du ratio de Sharpe de la page Risque, calculé sur les rendements réels du portefeuille.
 
 ### Lequel regarder ?
 
 - **Variance minimale** : pour un investisseur prudent, ou si vous doutez des rendements passés.
 - **Sharpe maximal** : pour la meilleure efficacité théorique, en acceptant qu'il exploite les titres qui ont le mieux marché.
 
-Le sélecteur [[Comparer mon portefeuille à]] de la section « Répartitions comparées » permet d'afficher les changements à faire vers l'un ou l'autre. Par défaut, c'est le Sharpe maximal.
+[[Comparer mon portefeuille à]], dans « Répartitions comparées », permet d'afficher les changements à faire vers l'un ou l'autre. Par défaut, c'est le Sharpe maximal.
 
 ## Lire les « Répartitions comparées » : que faudrait-il changer ?
-<!-- fiche: optim-repartitions-comparees | questions: comment lire les répartitions comparées ; que veulent dire les flèches vertes et rouges ; que dois je acheter ou vendre selon l'optimisation ; pourquoi certains titres n'apparaissent pas dans le graphique ; c'est quoi les barres actions obligations or ; que veut dire au total 35 % du portefeuille change de place ; vendre entièrement ça veut dire quoi ; titres inchangés pas affichés | mots: répartitions comparées, de à, flèches, rééquilibrage, renforcer, alléger, vendre entièrement, classes d'actifs, rotation, inchangé | aller: Analyse du portefeuille/Optimisation | chiffres: valeur_actuelle, nb_titres -->
+<!-- fiche: optim-repartitions-comparees | questions: comment lire les répartitions comparées ; que veulent dire les flèches vertes et rouges ; que dois je acheter ou vendre selon l'optimisation ; pourquoi certains titres n'apparaissent pas dans le graphique ; c'est quoi les barres actions obligations or ; que veut dire au total 35 % du portefeuille change de place ; vendre entièrement ça veut dire quoi ; titres inchangés pas affichés | mots: répartitions comparées, de à, flèches, rééquilibrage, renforcer, alléger, vendre entièrement, classes d'actifs, rotation, inchangé | aller: Optimisation | chiffres: valeur_actuelle, nb_titres -->
 
 La section « Répartitions comparées » traduit le résultat de l'optimisation en changements concrets, **à valeur totale inchangée et hors frais**. Choisissez d'abord la cible avec [[Comparer mon portefeuille à]] : [[Sharpe maximal]] ou [[Variance minimale]].
 
@@ -207,21 +207,21 @@ Deux barres empilées à 100 % : « Actuel » et le portefeuille choisi, découp
 
 ### 3. Le graphique « de → à »
 
-Pour chaque titre : un rond blanc au poids actuel et une flèche jusqu'au poids conseillé, avec l'étiquette « 40 % → 34,7 % ».
+Pour chaque titre : un rond blanc au poids actuel et une flèche jusqu'au poids calculé, avec l'étiquette « 40 % → 34,7 % ».
 
 | Couleur | Sens | Règle du code |
 |---|---|---|
-| Vert, flèche vers la droite | À renforcer | écart positif |
-| Rouge, flèche vers la gauche | À alléger | écart négatif |
-| Rouge | À vendre entièrement | poids conseillé inférieur à 0,25 % |
+| Vert, flèche vers la droite | Renforcer | écart positif |
+| Rouge, flèche vers la gauche | Alléger | écart négatif |
+| Rouge | Vendre entièrement | poids calculé inférieur à 0,25 % |
 | Non affiché | Inchangé | écart inférieur à 0,25 point en valeur absolue |
 
-Le plus gros changement est en haut. Au plus 20 lignes sont dessinées ; une note sous le graphique indique le nombre de titres inchangés non affichés et le nombre de petits ajustements renvoyés au tableau détaillé.
+Le plus gros changement est en haut. Au plus 12 lignes sont dessinées ; une note sous le graphique indique le nombre de titres inchangés non affichés et le nombre de petits ajustements renvoyés au tableau détaillé.
 
 ### Les formules
 
 ```
-écart    = poids conseillé − poids actuel
+écart    = poids calculé − poids actuel
 montant  = écart × valeur totale du portefeuille
 rotation = Σ |écart| / 2
 ```
@@ -232,7 +232,7 @@ La rotation est la part du portefeuille à déplacer : chaque euro vendu est rac
 
 Portefeuille de 50 000 €, cible Sharpe maximal :
 
-| Titre | Classe | Actuel | Conseillé | Montant | Sens |
+| Titre | Classe | Actuel | Calculé | Montant | Sens |
 |---|---|---|---|---|---|
 | Action X | Actions | 30 % | 0,1 % | −14 950 € | Vendre entièrement |
 | Fonds obligataire | Obligations | 10 % | 30 % | +10 000 € | Renforcer |
@@ -242,12 +242,12 @@ Portefeuille de 50 000 €, cible Sharpe maximal :
 
 Rotation = (29,9 + 20 + 15 + 5,3 + 0,2) / 2 = **35,2 %**. La synthèse dit : renforcer Fonds obligataire et Or ; alléger Action X et ETF Monde ; 1 titre sort entièrement ; 35 % du portefeuille change de place ; la part en actions passe de 85 % à 50 %.
 
-Notez que « Vendre entièrement » est affiché dès que le poids conseillé passe sous 0,25 %, même si le montant calculé n'est pas tout à fait égal à la valeur de la ligne.
+Notez que « Vendre entièrement » est affiché dès que le poids calculé passe sous 0,25 %, même si le montant calculé n'est pas tout à fait égal à la valeur de la ligne.
 
-## Le tableau « Détail des ajustements » : combien acheter ou vendre ?
-<!-- fiche: optim-detail-ajustements | questions: combien dois je acheter de chaque titre ; ou voir les montants à acheter et vendre ; le tableau des ajustements ; colonne conseillé c'est quoi ; les frais sont ils compris dans les montants ; je ne trouve pas un titre dans le graphique des flèches ; exporter les ordres à passer | mots: détail des ajustements, montants, acheter, vendre, ordres, arbitrage, conseillé, réallocation | aller: Analyse du portefeuille/Optimisation | chiffres: valeur_actuelle -->
+## Le détail des écarts, titre par titre
+<!-- fiche: optim-detail-ajustements | questions: combien dois je acheter de chaque titre ; ou voir les montants à acheter et vendre ; le tableau des ajustements ; colonne conseillé c'est quoi ; les frais sont ils compris dans les montants ; je ne trouve pas un titre dans le graphique des flèches ; exporter les ordres à passer | mots: détail des ajustements, montants, acheter, vendre, ordres, arbitrage, conseillé, réallocation | aller: Optimisation | chiffres: valeur_actuelle -->
 
-Sous le graphique « de → à », le panneau replié [[Détail des ajustements (montants à acheter / vendre)]] liste **tous** les titres, y compris les inchangés et ceux qui ne tiennent pas dans le graphique.
+Sous le graphique « de → à », le volet [[Détail des écarts, titre par titre]] liste **tous** les titres, y compris les inchangés et ceux qui ne tiennent pas dans le graphique.
 
 ### Les colonnes
 
@@ -256,26 +256,26 @@ Sous le graphique « de → à », le panneau replié [[Détail des ajustements 
 | Titre | nom du titre |
 | Classe | classe d'actifs (Actions, Obligations, Or…) |
 | Actuel | poids actuel, en % |
-| Conseillé | poids dans le portefeuille cible choisi, en % |
-| Acheter / vendre | `(poids conseillé − poids actuel) × valeur totale`, en euros, signé |
-| Action | Renforcer, Alléger, Vendre entièrement ou Inchangé |
+| Calculé | poids dans le portefeuille de comparaison, en % |
+| Écart en euros | `(poids calculé − poids actuel) × valeur totale`, avec son signe |
+| Sens de l'écart | Renforcer, Alléger, Vendre entièrement ou Inchangé |
 
 Les lignes sont triées du plus gros changement au plus petit. La somme des montants est nulle : les ventes financent les achats.
 
 ### Exemple
 
-Portefeuille de 50 000 €, une ligne pèse 10 % et le portefeuille cible lui donne 30 % : montant = (0,30 − 0,10) × 50 000 = **+10 000 €** à acheter.
+Portefeuille de 50 000 €, une ligne pèse 10 % et le portefeuille cible lui donne 30 % : montant = (0,30 − 0,10) × 50 000 = **+10 000 €**.
 
 ### Ce que les montants ne comprennent pas
 
 - les **frais** de courtage ;
-- les **impôts** sur les plus-values réalisées en vendant (voir l'espace Conseil patrimonial, onglet Fiscalité) ;
+- les **impôts** sur les plus-values réalisées en vendant ;
 - l'arrondi au nombre entier de parts.
 
-Il n'y a pas d'export d'ordres de bourse : le logiciel n'est relié à aucun courtier. Les ordres sont à passer vous-même auprès de votre établissement.
+C'est un exercice de comparaison, pas une liste d'ordres : le logiciel n'est relié à aucun courtier et ne recommande aucun titre.
 
 ## Les limites de l'optimisation de Markowitz
-<!-- fiche: optim-limites | questions: peut on faire confiance à l'optimisation ; pourquoi l'optimiseur recommande des choses absurdes ; limites de markowitz ; erreur d'estimation c'est quoi ; faut il suivre les recommandations de l'onglet optimisation ; les résultats changent beaucoup quand je change le plafond ; pourquoi le sharpe maximal mise sur les titres qui ont le plus monté | mots: limites, erreur d'estimation, maximiseur d'erreurs, instabilité, surapprentissage, rendements passés, biais, robustesse | aller: Analyse du portefeuille/Optimisation -->
+<!-- fiche: optim-limites | questions: peut on faire confiance à l'optimisation ; pourquoi l'optimiseur recommande des choses absurdes ; limites de markowitz ; erreur d'estimation c'est quoi ; faut il suivre les recommandations de l'onglet optimisation ; les résultats changent beaucoup quand je change le plafond ; pourquoi le sharpe maximal mise sur les titres qui ont le plus monté | mots: limites, erreur d'estimation, maximiseur d'erreurs, instabilité, surapprentissage, rendements passés, biais, robustesse | aller: Optimisation -->
 
 L'optimisation de Markowitz est un outil pédagogique puissant, mais ses résultats doivent être lus avec prudence. Le logiciel l'affiche lui-même sous les résultats.
 
@@ -306,18 +306,18 @@ Une petite variation des données (un mois de plus, un plafond différent) peut 
 - comparez surtout votre portefeuille à la **variance minimale** ;
 - abaissez le [[Poids maximal par titre]] pour obtenir des répartitions plus raisonnables ;
 - voyez les écarts comme des pistes de réflexion, pas comme des ordres ;
-- complétez avec l'onglet « Budget de risque » de l'espace Gestion d'actifs, dont la parité des risques n'utilise pas non plus les rendements espérés.
+- complétez avec la page [[Analyses avancées]], vue [[Origine du risque]], dont la parité des risques n'utilise pas non plus les rendements espérés.
 
-## Pourquoi l'onglet Optimisation demande-t-il au moins 2 titres ?
-<!-- fiche: optim-deux-titres | questions: l'onglet optimisation est vide ; message il faut au moins 2 titres ; je n'ai qu'un etf pourquoi pas d'optimisation ; optimisation impossible pourquoi ; erreur l'optimisation n'a pas convergé ; comment optimiser un portefeuille avec un seul fonds | mots: deux titres, un seul titre, ETF unique, optimisation impossible, erreur, convergence, message | aller: Analyse du portefeuille/Optimisation | chiffres: nb_titres -->
+## Pourquoi la page Optimisation demande-t-il au moins 2 titres ?
+<!-- fiche: optim-deux-titres | questions: l'onglet optimisation est vide ; message il faut au moins 2 titres ; je n'ai qu'un etf pourquoi pas d'optimisation ; optimisation impossible pourquoi ; erreur l'optimisation n'a pas convergé ; comment optimiser un portefeuille avec un seul fonds | mots: deux titres, un seul titre, ETF unique, optimisation impossible, erreur, convergence, message | aller: Optimisation | chiffres: nb_titres -->
 
-Optimiser, c'est choisir une **répartition entre plusieurs titres**. Avec un seul titre, il n'y a qu'une répartition possible : 100 % sur ce titre. L'onglet affiche alors le message : « L'optimisation compare plusieurs répartitions entre titres : il faut au moins 2 titres dans le portefeuille. »
+Optimiser, c'est choisir une **répartition entre plusieurs titres**. Avec un seul titre, il n'y a qu'une répartition possible : 100 % sur ce titre. La page affiche alors le message : « L'optimisation compare plusieurs répartitions entre titres : il faut au moins 2 titres dans le portefeuille. »
 
 Le nombre de titres pris en compte est celui des **positions actuelles** du portefeuille.
 
 ### Si vous détenez un seul ETF
 
-Un ETF monde contient des centaines d'actions, mais le logiciel le traite comme **un seul titre** dans l'optimisation : il ne peut pas modifier la composition interne du fonds. Pour utiliser l'onglet, il faut au moins deux lignes (par exemple un ETF actions et un ETF obligataire).
+Un ETF monde contient des centaines d'actions, mais le logiciel le traite comme **un seul titre** dans l'optimisation : il ne peut pas modifier la composition interne du fonds. Pour utiliser la page, il faut au moins deux lignes (par exemple un ETF actions et un ETF obligataire).
 
 ### Le message « Optimisation impossible »
 
@@ -326,12 +326,12 @@ Ce message, suivi d'une explication, apparaît en cas d'échec du calcul. Causes
 - l'optimiseur numérique n'a pas convergé (message « L'optimisation n'a pas convergé ») ;
 - un titre n'a pas assez d'historique commun avec les autres pour estimer les covariances.
 
-Essayez un autre [[Poids maximal par titre]] ou [[Actualiser]]. Si la frontière seule échoue alors que les deux portefeuilles remarquables sont calculés, le logiciel trace une frontière approchée (voir la fiche correspondante).
+Essayez un autre [[Poids maximal par titre]] ou la flèche ronde en haut à droite. Si la frontière seule échoue alors que les deux portefeuilles remarquables sont calculés, le logiciel trace une frontière approchée (voir la fiche correspondante).
 
 Avec 2 ou 3 titres, le curseur du poids maximal ne propose que des plafonds compatibles avec un investissement à 100 % et démarre sur « sans limite ».
 
 ## Pourquoi la frontière efficiente est-elle « approchée » ?
-<!-- fiche: optim-frontiere-approchee | questions: pourquoi c'est écrit frontière efficiente approchée ; la courbe de la frontière est en escalier ; la frontière n'apparait pas correctement ; que veut dire approchée dans la légende ; l'optimiseur n'a trouvé aucun point de la frontière ; frontière bizarre avec un titre récent | mots: frontière approchée, enveloppe, solution de secours, nuage, approximation, convergence, historique court | aller: Analyse du portefeuille/Optimisation -->
+<!-- fiche: optim-frontiere-approchee | questions: pourquoi c'est écrit frontière efficiente approchée ; la courbe de la frontière est en escalier ; la frontière n'apparait pas correctement ; que veut dire approchée dans la légende ; l'optimiseur n'a trouvé aucun point de la frontière ; frontière bizarre avec un titre récent | mots: frontière approchée, enveloppe, solution de secours, nuage, approximation, convergence, historique court | aller: Optimisation -->
 
 Quand la légende du graphique indique « Frontière efficiente (approchée) », c'est que l'optimiseur n'a pas réussi à calculer au moins deux points de la frontière exacte. Le logiciel utilise alors une **solution de secours** tirée du nuage des 4 000 portefeuilles aléatoires.
 
@@ -361,9 +361,9 @@ Portefeuilles triés par volatilité : (8 % ; 4 %), (9 % ; 5 %), (10 % ; 4,5 %),
 La frontière approchée est **légèrement en dessous** de la vraie frontière (un tirage au hasard n'atteint jamais exactement l'optimum) et peut avoir un aspect en escalier. Elle reste utile pour situer votre portefeuille. Elle ignore le plafond par titre, puisque les portefeuilles aléatoires ne le respectent pas. Les cartes « Variance minimale » et « Sharpe maximal » restent, elles, calculées exactement.
 
 ## Qu'est-ce qu'une projection de Monte-Carlo ?
-<!-- fiche: optim-monte-carlo-principe | questions: c'est quoi monte carlo ; comment marche l'onglet projection ; combien vaudra mon portefeuille dans 10 ans ; comment le logiciel simule le futur ; pourquoi 5000 scénarios ; les résultats changent ils à chaque fois ; simulation de la valeur future du portefeuille ; à quoi sert la projection | mots: Monte-Carlo, simulation, projection, scénarios, mouvement brownien géométrique, futur, horizon, 5000 simulations | aller: Analyse du portefeuille/Projection | chiffres: valeur_actuelle, twr_annualise, volatilite -->
+<!-- fiche: optim-monte-carlo-principe | questions: c'est quoi monte carlo ; comment marche l'onglet projection ; combien vaudra mon portefeuille dans 10 ans ; comment le logiciel simule le futur ; pourquoi 5000 scénarios ; les résultats changent ils à chaque fois ; simulation de la valeur future du portefeuille ; à quoi sert la projection | mots: Monte-Carlo, simulation, projection, scénarios, mouvement brownien géométrique, futur, horizon, 5000 simulations | aller: Projection | chiffres: valeur_actuelle, twr_annualise, volatilite -->
 
-On ne peut pas prédire **le** futur, mais on peut simuler des **milliers de futurs possibles**, tous cohérents avec le rendement et le risque du portefeuille, puis étudier la distribution des résultats. C'est la méthode de Monte-Carlo, utilisée dans l'onglet **Projection**.
+On ne peut pas prédire **le** futur, mais on peut simuler des **milliers de futurs possibles**, tous cohérents avec le rendement et le risque du portefeuille, puis étudier la distribution des résultats. C'est la méthode de Monte-Carlo, utilisée sur la page **Projection**.
 
 ### Ce que fait le logiciel
 
@@ -394,9 +394,9 @@ Le hasard est fixé par une « graine » : avec les mêmes hypothèses, vous obt
 100 000 €, rendement 7 %, volatilité 15 %, 10 ans, sans versement, loi normale : médiane **178 727 €**, scénario défavorable **81 876 €**, scénario favorable **389 613 €**, probabilité de perte **10,4 %**. La théorie donne une médiane de 179 948 € : l'écart vient du nombre fini de scénarios.
 
 ## Les hypothèses réglables de la projection
-<!-- fiche: optim-hypotheses-projection | questions: comment changer l'horizon de la projection ; ajouter un versement mensuel dans la simulation ; comment fixer un objectif ; quel rendement mettre dans la projection ; pourquoi le curseur de volatilité est grisé ; d'où vient le rendement proposé par défaut ; le rendement historique affiché est de 35 % mais le curseur s'arrête à 20 ; simuler un plan d'épargne mensuel | mots: hypothèses, horizon, versement mensuel, objectif, rendement supposé, volatilité supposée, épargne programmée, paramètres de simulation | aller: Analyse du portefeuille/Projection | chiffres: valeur_actuelle, volatilite -->
+<!-- fiche: optim-hypotheses-projection | questions: comment changer l'horizon de la projection ; ajouter un versement mensuel dans la simulation ; comment fixer un objectif ; quel rendement mettre dans la projection ; pourquoi le curseur de volatilité est grisé ; d'où vient le rendement proposé par défaut ; le rendement historique affiché est de 35 % mais le curseur s'arrête à 20 ; simuler un plan d'épargne mensuel | mots: hypothèses, horizon, versement mensuel, objectif, rendement supposé, volatilité supposée, épargne programmée, paramètres de simulation | aller: Projection | chiffres: valeur_actuelle, volatilite -->
 
-Le cadre « Hypothèses de la simulation », en haut de l'onglet Projection, rappelle dans son sous-titre le **rendement et la volatilité historiques** du portefeuille, puis propose six réglages.
+En haut de la page [[Projection]], réglez l'horizon, le versement mensuel et l'objectif. Le volet **Hypothèses de marché**, juste dessous, rappelle le rendement et la volatilité **historiques** du portefeuille et permet de les changer.
 
 | Réglage | Plage | Valeur de départ |
 |---|---|---|
@@ -404,8 +404,8 @@ Le cadre « Hypothèses de la simulation », en haut de l'onglet Projection, rap
 | [[Versement mensuel (€)]] | 0 à 1 000 000 €, pas de 100 € | 0 € |
 | [[Objectif (€, facultatif)]] | 0 à 100 000 000 €, pas de 5 000 € | 0 (pas d'objectif) |
 | [[Méthode]] | [[Loi normale]] ou [[Historique (bootstrap)]] | Loi normale |
-| [[Rendement annuel supposé (%)]] | −5 % à 20 %, pas de 0,5 | rendement historique |
-| [[Volatilité annuelle (%)]] | 1 % à 50 %, pas de 0,5 | volatilité historique |
+| [[Rendement annuel supposé]] | −5 % à 20 %, pas de 0,5 | rendement historique |
+| [[Volatilité annuelle]] | 1 % à 50 %, pas de 0,5 | volatilité historique |
 
 ### D'où viennent les valeurs historiques
 
@@ -416,7 +416,7 @@ rendement historique  = moyenne des rendements quotidiens × 252
 volatilité historique = écart-type des rendements quotidiens × √252
 ```
 
-Les curseurs démarrent sur ces valeurs, **arrondies au 0,5 point le plus proche** et **ramenées dans la plage** du curseur. Exemple : un rendement historique de 12,3 % donne un curseur à 12,5 % ; un rendement historique de 35 % est ramené à 20 %.
+Les curseurs démarrent sur ces valeurs, **arrondies au 0,5 point le plus proche** et **ramenées dans la plage** du curseur. Exemple : un rendement historique de 12,3 % donne un curseur à 12,5 % ; un rendement historique de 35 % est ramené à 20 %. Quand vous changez de portefeuille, ils repartent de son historique à lui.
 
 ### Conseils
 
@@ -431,9 +431,9 @@ Avec la méthode historique, le curseur de volatilité est désactivé : la disp
 Les montants sont **nominaux** : ni l'inflation, ni les impôts, ni les frais ne sont déduits.
 
 ## Méthode normale ou méthode historique (bootstrap) ?
-<!-- fiche: optim-methode-normale-historique | questions: quelle différence entre loi normale et historique dans la projection ; c'est quoi le bootstrap ; quelle méthode choisir pour la simulation ; pourquoi la méthode historique donne un scénario défavorable plus bas ; mouvement brownien géométrique expliqué ; pourquoi moins sigma carré sur 2 ; la loi normale sous-estime les krachs ; queues épaisses dans la simulation | mots: loi normale, bootstrap, historique, mouvement brownien géométrique, Black-Scholes, lemme d'Itô, queues épaisses, rééchantillonnage, krach | aller: Analyse du portefeuille/Projection | chiffres: volatilite, asymetrie, kurtosis -->
+<!-- fiche: optim-methode-normale-historique | questions: quelle différence entre loi normale et historique dans la projection ; c'est quoi le bootstrap ; quelle méthode choisir pour la simulation ; pourquoi la méthode historique donne un scénario défavorable plus bas ; mouvement brownien géométrique expliqué ; pourquoi moins sigma carré sur 2 ; la loi normale sous-estime les krachs ; queues épaisses dans la simulation | mots: loi normale, bootstrap, historique, mouvement brownien géométrique, Black-Scholes, lemme d'Itô, queues épaisses, rééchantillonnage, krach | aller: Projection | chiffres: volatilite, asymetrie, kurtosis -->
 
-Le bouton [[Méthode]] propose deux façons de tirer au hasard le rendement de chaque mois.
+Dans le volet « Hypothèses de marché », [[Méthode]] propose deux façons de tirer au hasard le rendement de chaque mois.
 
 ### 1. Loi normale (mouvement brownien géométrique)
 
@@ -451,7 +451,7 @@ Avec μ = 7 % et σ = 15 % : moyenne mensuelle = (0,07 − 0,01125) / 12 = **0,4
 
 Chaque mois est construit en tirant au hasard, **avec remise**, **21 vrais rendements quotidiens** du portefeuille, et en additionnant leurs logarithmes. On garde ainsi la forme réelle des rendements : **queues épaisses** (krachs plus fréquents que dans la loi normale) et asymétrie.
 
-Le rendement est ensuite **recentré** sur le curseur [[Rendement annuel supposé (%)]] :
+Le rendement est ensuite **recentré** sur le curseur [[Rendement annuel supposé]] :
 
 ```
 σ        = écart-type des rendements quotidiens × √252
@@ -468,12 +468,12 @@ Cette méthode exige au moins 20 rendements quotidiens dans l'historique.
 - **Loi normale** : simple, standard, réglable (vous choisissez la volatilité). Elle sous-estime les krachs.
 - **Historique** : plus réaliste sur les extrêmes, mais limitée aux événements de votre période d'analyse. Si votre historique ne contient aucun krach, elle n'en inventera pas.
 
-Comparez les deux : un scénario défavorable nettement plus bas en méthode historique signale des queues épaisses dans votre portefeuille (voir aussi l'onglet Risque).
+Comparez les deux : un scénario défavorable nettement plus bas en méthode historique signale des queues épaisses dans votre portefeuille (voir aussi la page Risque).
 
 ## Lire l'éventail et le nuage de points de la projection
-<!-- fiche: optim-eventail-nuage | questions: comment lire le graphique de la projection ; que représentent les zones bleues ; c'est quoi le nuage de points de la simulation ; pourquoi les points sont de couleurs différentes ; la ligne orange en pointillés c'est quoi ; la courbe médiane est elle un scénario ; afficher les deux graphiques ; pourquoi l'éventail s'élargit avec le temps | mots: éventail, fan chart, nuage de points, percentiles, tranches de probabilité, médiane, argent investi, trajectoires | aller: Analyse du portefeuille/Projection | chiffres: valeur_actuelle -->
+<!-- fiche: optim-eventail-nuage | questions: comment lire le graphique de la projection ; que représentent les zones bleues ; c'est quoi le nuage de points de la simulation ; pourquoi les points sont de couleurs différentes ; la ligne orange en pointillés c'est quoi ; la courbe médiane est elle un scénario ; afficher les deux graphiques ; pourquoi l'éventail s'élargit avec le temps | mots: éventail, fan chart, nuage de points, percentiles, tranches de probabilité, médiane, argent investi, trajectoires | aller: Projection | chiffres: valeur_actuelle -->
 
-Le sélecteur [[Affichage]] propose trois vues : [[Éventail]] (par défaut), [[Nuage de points]] ou [[Les deux]].
+Deux vues, au choix au-dessus du graphique : [[Éventail]] (par défaut) et [[Nuage de points]].
 
 ### L'éventail
 
@@ -482,10 +482,10 @@ Le sélecteur [[Affichage]] propose trois vues : [[Éventail]] (par défaut), [[
 | Zone bleu clair | 90 % des scénarios (entre le 5e et le 95e percentile) |
 | Zone bleu plus foncé | 50 % des scénarios (entre le 25e et le 75e percentile) |
 | Courbe bleue | scénario médian (50e percentile) |
-| Tirets orange | argent investi (valeur de départ + versements cumulés) |
+| Pointillés | argent versé (valeur de départ + versements cumulés) |
 | Ligne pointillée « Objectif » | votre objectif, s'il est saisi |
 
-Survolez la courbe pour lire, à chaque date, la médiane et la fourchette à 90 %.
+Promenez la souris sur le graphique : à chaque date, la légende donne la médiane, l'argent versé et les deux fourchettes.
 
 **Attention** : les percentiles sont calculés **date par date**. La courbe médiane n'est pas un scénario réel : aucun scénario ne reste toujours au milieu.
 
@@ -510,7 +510,7 @@ Des repères complètent le nuage : médiane, seuils des 5 % et des 95 % (pointi
 Le nuage rend visible la **dispersion réelle** des résultats, que l'éventail résume.
 
 ## La distribution de la valeur finale : pourquoi n'est-elle pas symétrique ?
-<!-- fiche: optim-distribution-finale | questions: pourquoi la moyenne est plus haute que la médiane ; comment lire l'histogramme de la valeur finale ; c'est quoi une loi log normale ; à quoi sert l'échelle logarithmique ; pourquoi la courbe est penchée à gauche avec une longue queue à droite ; quel chiffre retenir moyenne ou médiane ; que veut dire P5 et P95 ; les scénarios extrêmes n'apparaissent pas | mots: distribution finale, log-normale, histogramme, moyenne, médiane, échelle logarithmique, asymétrie, P5, P95, percentile | aller: Analyse du portefeuille/Projection | chiffres: valeur_actuelle, volatilite -->
+<!-- fiche: optim-distribution-finale | questions: pourquoi la moyenne est plus haute que la médiane ; comment lire l'histogramme de la valeur finale ; c'est quoi une loi log normale ; à quoi sert l'échelle logarithmique ; pourquoi la courbe est penchée à gauche avec une longue queue à droite ; quel chiffre retenir moyenne ou médiane ; que veut dire P5 et P95 ; les scénarios extrêmes n'apparaissent pas | mots: distribution finale, log-normale, histogramme, moyenne, médiane, échelle logarithmique, asymétrie, P5, P95, percentile | aller: Projection | chiffres: valeur_actuelle, volatilite -->
 
 Le graphique « Distribution de la valeur finale » est un histogramme : la valeur du portefeuille à l'horizon, pour chacun des 5 000 scénarios. Il porte trois repères verticaux : **Montant investi** (tirets orange), **Médiane** (trait plein) et **Moyenne** (pointillés), ainsi qu'une zone bleutée « 90 % des scénarios (P5 à P95) ».
 
@@ -547,16 +547,16 @@ La première phrase de lecture résume : « Dans 90 % des scénarios, la valeur 
 
 ### L'échelle logarithmique
 
-L'interrupteur [[Échelle logarithmique]] trace l'histogramme du logarithme de la valeur. La cloche redevient à peu près **symétrique**, centrée sur la médiane. Les graduations restent en euros (par exemple 50 k€, 100 k€, 200 k€, 500 k€).
+Le volet « Distribution de la valeur finale » contient l'histogramme ; [[Échelle logarithmique]] trace l'histogramme du logarithme de la valeur. La cloche redevient à peu près **symétrique**, centrée sur la médiane. Les graduations restent en euros (par exemple 50 k€, 100 k€, 200 k€, 500 k€).
 
 ### Ce qui n'est pas affiché
 
 Pour la lisibilité, l'axe s'arrête aux percentiles 0,5 et 99,5 (élargi si besoin pour montrer le montant investi) : les 1 % de scénarios les plus extrêmes ne sont pas dessinés, mais ils comptent dans tous les chiffres. Avec des versements mensuels, la loi n'est plus exactement log-normale, mais la forme reste la même.
 
 ## Probabilité de perte, de doubler ou d'atteindre un objectif
-<!-- fiche: optim-probabilites | questions: comment est calculée la probabilité de perte ; quelle chance j'ai d'atteindre mon objectif ; probabilité de doubler mon capital ; la probabilité de perte tient elle compte de l'inflation ; scénario défavorable ça veut dire quoi ; 1 chance sur 20 de faire pire ; pourquoi la probabilité de perte augmente avec les versements | mots: probabilité de perte, objectif, doubler, scénario défavorable, scénario favorable, chance de succès, risque de perte, percentile | aller: Analyse du portefeuille/Projection | chiffres: valeur_actuelle, montant_investi -->
+<!-- fiche: optim-probabilites | questions: comment est calculée la probabilité de perte ; quelle chance j'ai d'atteindre mon objectif ; probabilité de doubler mon capital ; la probabilité de perte tient elle compte de l'inflation ; scénario défavorable ça veut dire quoi ; 1 chance sur 20 de faire pire ; pourquoi la probabilité de perte augmente avec les versements | mots: probabilité de perte, objectif, doubler, scénario défavorable, scénario favorable, chance de succès, risque de perte, percentile | aller: Projection | chiffres: valeur_actuelle, montant_investi -->
 
-Les cartes et les phrases de l'onglet Projection comptent simplement la **part des 5 000 scénarios** qui remplissent une condition, à l'horizon choisi.
+Les cartes et les phrases de la page Projection comptent simplement la **part des 5 000 scénarios** qui remplissent une condition, à l'horizon choisi.
 
 ### Les formules
 
@@ -591,7 +591,7 @@ scénario favorable        = 95e percentile
 Tous les montants sont **nominaux** : ni l'inflation, ni les impôts, ni les frais ne sont déduits. Une perte de pouvoir d'achat n'est donc pas comptée comme une perte. Ces probabilités dépendent entièrement du rendement et de la volatilité choisis.
 
 ## Une projection n'est pas une prévision
-<!-- fiche: optim-pas-une-prevision | questions: la projection est elle fiable ; est ce que mon portefeuille vaudra vraiment ça dans 10 ans ; peut on se fier au scénario médian ; pourquoi la projection est trop optimiste ; garantie de résultat de la simulation ; limites de monte carlo ; la projection prend elle en compte l'inflation et les impôts | mots: prévision, fiabilité, limites, hypothèses, incertitude, garantie, inflation, avertissement | aller: Analyse du portefeuille/Projection | chiffres: twr_annualise, volatilite -->
+<!-- fiche: optim-pas-une-prevision | questions: la projection est elle fiable ; est ce que mon portefeuille vaudra vraiment ça dans 10 ans ; peut on se fier au scénario médian ; pourquoi la projection est trop optimiste ; garantie de résultat de la simulation ; limites de monte carlo ; la projection prend elle en compte l'inflation et les impôts | mots: prévision, fiabilité, limites, hypothèses, incertitude, garantie, inflation, avertissement | aller: Projection | chiffres: twr_annualise, volatilite -->
 
 Une projection de Monte-Carlo répond à la question : **« si les hypothèses se vérifient, quelle est la gamme des résultats possibles ? »**. Elle ne dit pas ce qui va se passer. Le logiciel le rappelle dans l'encadré « Comment lire cette projection ? » : la médiane n'est pas une prévision, c'est le milieu des possibles.
 

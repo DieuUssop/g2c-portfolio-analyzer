@@ -1,9 +1,10 @@
 """
-vues_pdf.py — Formulaire « Compléter l'opération » : le filet de sécurité de l'import PDF.
+vues_pdf.py — Relire un document avant de l'enregistrer : le filet de sécurité de l'import PDF.
 
-Quand un PDF n'est pas lu automatiquement (mise en page inconnue, chiffres incohérents,
-titre introuvable…), au lieu d'un simple message d'erreur, ce formulaire propose tout ce
-qui a été trouvé dans le document (src/lecture_pdf.candidats) :
+Un avis dont la lecture est certaine est importé seul, avec la preuve de ce qui a été lu (operations_lues).
+Quand un point reste douteux (src/lecteur_avis.py dit lequel), relire() ouvre un formulaire pré-rempli pour une
+opération, un tableau modifiable pour un relevé. Tout ce qui a été trouvé dans le document est proposé
+(src/lecture_pdf.candidats) :
 
     - la date d'exécution probable, et les autres dates du document ;
     - le ou les codes ISIN, avec le nom du titre ;
@@ -21,15 +22,13 @@ import pandas as pd
 import streamlit as st
 
 from . import vues_signalement
-from . import images, import_fichier, lecture_pdf
+from . import annuaire, base_titres, devises, images, import_fichier, lecture_pdf
 from . import interface as ui
-from .langues import anglais, t, td
+from .affichage import cadre, colonne_nombre, html, tableau_a_remplir
+from .langues import anglais, enumere, t, td
 
 TYPES = ["ACHAT", "VENTE", "DIVIDENDE"]
 
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
 
 
 def resoudre_titre(saisie):
@@ -39,7 +38,8 @@ def resoudre_titre(saisie):
     connus = set(charger_referentiel().index)
     nature = import_fichier.nature_identifiant(saisie, connus)
     if nature == "ticker":
-        return saisie.upper(), ""
+        ticker = saisie.upper()
+        return ticker, next((r["longname"] for r in base_titres.chercher_localement(ticker) if r["symbol"] == ticker), "") or (annuaire.fiche(ticker) or {}).get("nom", "")
     resolution = import_fichier.resoudre_identifiants([saisie], tickers_connus=connus)
     ligne = resolution.iloc[0]
     if ligne["statut"] == "introuvable":
@@ -227,7 +227,7 @@ def redresser_photo(brut, cle):
 def demander_mot_de_passe(brut, nom_fichier, cle):
     """PDF protégé : champ mot de passe. Le PDF déchiffré est gardé en mémoire pour la session
     (le mot de passe, lui, n'est conservé nulle part) ; la page est alors relancée."""
-    with st.container(border=True):
+    with cadre("pdf_protege", cle):
         html(ui.titre_section(t("PDF protégé"), nom_fichier))
         st.caption(t(import_fichier.MESSAGE_PROTEGE))
         bouton_annuler(brut, f"mdp_{cle}")
@@ -244,11 +244,10 @@ def demander_mot_de_passe(brut, nom_fichier, cle):
 
 
 def formulaire_utile(brut):
-    """Vrai si le PDF n'a donné aucune opération : le formulaire remplace alors l'assistant
-    d'import (qui sert aux tableaux)."""
+    """Vrai pour un avis d'opéré, lu ou non : on relit l'opération dans un formulaire. L'assistant d'import, avec ses
+    colonnes à faire correspondre, ne sert qu'aux tableaux."""
     try:
-        import_fichier.grille_pdf(brut)
-        return False
+        return import_fichier.grille_pdf(brut)[1] in import_fichier.LUS_AVEC_DEVISE
     except Exception:
         return True
 
@@ -286,21 +285,174 @@ def _choix_nombre(colonne, libelle, nombres, propose, cle, aide, proche_de=None)
     return None if valeur != valeur else abs(float(valeur))
 
 
-def formulaire(brut, nom_fichier, cle, raison=None):
-    """Affiche le formulaire. Renvoie l'opération validée (dict : date, type, ticker, nom,
-    quantite, prix, frais) au moment de la validation, sinon None."""
-    with st.container(border=True):
+DOUTES = {"montants": "les montants", "sens": "le sens (achat ou vente)", "date": "la date", "frais": "les frais"}
+# doutes sur le document entier : dits une fois, au-dessus du tableau
+DOUTES_DU_DOCUMENT = {"autres": "Le document semble contenir une autre opération, qui n'a pas été lue : ajoutez-la ensuite à la main.",
+                      "total": "Les montants lus ne retombent pas sur le total écrit dans le relevé : une ligne manque ou est mal lue. Comparez avant d'ajouter."}
+DEVISES_COURANTES = ["EUR", "USD", "GBP", "CHF", "JPY", "CAD", "SEK", "NOK", "DKK", "PLN", "HKD", "AUD"]
+
+
+def _enumerer(mots):
+    """« la date », « la date et les frais », « le sens, la date et les frais »."""
+    return ", ".join(mots[:-1]) + (" " + t("et") + " " if len(mots) > 1 else "") + mots[-1] if mots else ""
+
+
+def _montant(valeur, devise):
+    symbole = {"EUR": "€", "USD": "$", "GBP": "£"}.get(devise, devise or "")
+    return f"{ui.nombre_lisible(valeur)} {symbole}".strip()
+
+
+ESPECES_LUES = {"SOLDE": "solde de départ {montant}", "VERSEMENT": "{n} entrée(s) d'argent ({montant})", "RETRAIT": "{n} sortie(s) d'argent ({montant})", "FRAIS": "{n} frais ({montant})"}
+
+
+def operations_lues(lus, nom_fichier, maximum=6, especes=None):
+    """Carte « Lu dans … » : chaque opération en toutes lettres et, dessous, le calcul du document qui la prouve ; puis les
+    mouvements d'espèces, résumés en une ligne (especes : {type: (nombre, total)})."""
+    lignes = []
+    for o in lus[:maximum]:
+        devise = o.get("devise") or "EUR"
+        if o["sens"] == "DIVIDENDE":
+            phrase = t("Dividende de {titre} : {montant}", titre=o["nom"], montant=_montant(o["montant"], devise))
+        else:
+            phrase = t("Achat de {n} {titre} à {cours}" if o["sens"] == "ACHAT" else "Vente de {n} {titre} à {cours}",
+                       n=ui.nombre_lisible(o["quantite"]), titre=o["nom"], cours=_montant(round(o["cours"], 4 if o["cours"] >= 1 else 6), devise))
+        details = [t("retenue {montant}" if o["sens"] == "DIVIDENDE" else "frais {montant}", montant=_montant(o["frais"], devise))] if o.get("frais") else []
+        lignes.append((phrase, o["date"], enumere(o.get("preuves") or []), details[0] if details else ""))
+    reste = [t("et {n} autre(s) opération(s)", n=len(lus) - maximum)] if len(lus) > maximum else []
+    reste += [t(ESPECES_LUES[k], n=especes[k][0], montant=_montant(round(especes[k][1], 2), "EUR")) for k in ESPECES_LUES if k in (especes or {})]
+    reste = ("; " if anglais() else " ; ").join(reste)
+    reste = reste[:1].upper() + reste[1:]
+    html(ui.operations_lues(t("Lu dans {nom}", nom=nom_fichier), lignes, reste))
+
+
+def relire(brut, nom_fichier, cle, raison=None):
+    """Document dont la lecture n'est pas certaine : l'utilisateur la vérifie. Une opération : formulaire pré-rempli ;
+    plusieurs : tableau modifiable. Renvoie la liste des opérations validées, sinon None (la page attend)."""
+    with st.spinner(t("Lecture du document...")):
+        c = candidats_pdf(brut)
+    if len(c["operations"]) >= 2:
+        return _tableau_a_relire(brut, nom_fichier, cle, c)
+    operation = formulaire(brut, nom_fichier, cle, raison)
+    return None if operation is None else [operation]
+
+
+def _a_verifier(o):
+    """Ce qui reste à vérifier dans une opération, en quelques mots (vide : elle est prouvée, ou le doute porte sur tout le document)."""
+    if o["sur"]:
+        return ""
+    if o["sens"] in ("ACHAT", "VENTE") and not o["quantite"]:
+        return t("la quantité")
+    doutes = [t(DOUTES[d]) for d in o["doutes"] if d not in DOUTES_DU_DOCUMENT]
+    return _enumerer(doutes) if doutes or o["doutes"] else t("la date") if o["isin"] else t("le titre")
+
+
+def _tableau_a_relire(brut, nom_fichier, cle, c):
+    """Relevé de plusieurs opérations dont certaines restent douteuses : tout est affiché, le doute est nommé."""
+    douteuses = [o for o in c["operations"] if not o["sur"]]
+    with cadre("operations_a_relire", cle):
         tete, droite = st.columns([5, 1], vertical_alignment="bottom")
         with tete:
-            html(ui.titre_section(t("Compléter l'opération"),
-                                  t("{nom} : valeurs trouvées dans le document, à vérifier", nom=nom_fichier)))
+            html(ui.titre_section(t("Vérifier les opérations lues"),
+                                  t("{nom} : {n} opération(s) trouvée(s), {m} à relire", nom=nom_fichier, n=len(c["operations"]),
+                                    m=len(douteuses))))
         bouton_annuler(brut, cle, droite)
-        if raison:
-            st.caption(t(raison))
-        redresser_photo(brut, cle)
+        especes, sans_quantite = import_fichier.TYPES_ESPECES, ["DIVIDENDE"] + import_fichier.TYPES_ESPECES
+        lignes = [{"inclure": True,
+                   "verifier": _a_verifier(o),
+                   "date": pd.to_datetime(o["date"], dayfirst=True, errors="coerce"), "type": o["sens"] or "ACHAT",
+                   "titre": o["isin"] or "", "nom": o["libelle"] or "", "quantite": 0.0 if o["sens"] in sans_quantite else o["quantite"],
+                   "prix": o["montant"] if o["sens"] in sans_quantite else o["cours"], "devise": o["devise"] or "EUR", "frais": o["frais"] or 0.0,
+                   "montant": o["montant"]} for o in sorted(c["operations"], key=lambda o: o["sur"])]                        # les douteuses d'abord
+        a_completer = sum(l["quantite"] is None for l in lignes)       # relevé qui n'écrit pas les quantités : le montant sert à retrouver le prix
+        if a_completer:
+            html(ui.note(t("Ce relevé n'écrit pas la quantité de {n} opération(s) : saisissez-la, le prix unitaire s'en déduit. Décochez les lignes que vous préférez laisser de côté.", n=a_completer)))
+        for doute in {d for o in c["operations"] for d in o["doutes"]} & set(DOUTES_DU_DOCUMENT):
+            html(ui.note(t(DOUTES_DU_DOCUMENT[doute]), attention=True))
+        choix_devises = list(dict.fromkeys(DEVISES_COURANTES + [l["devise"] for l in lignes]))
+        relues = tableau_a_remplir(
+            pd.DataFrame(lignes), ["quantite", "prix", "frais", "montant"], vide=t("à saisir"), key=f"relire_{cle}", disabled=["verifier", "montant"],
+            column_order=["inclure", "verifier", "date", "type", "titre", "nom", "quantite"] + (["montant"] if a_completer else ["prix", "frais", "devise"]),
+            column_config={
+                "inclure": st.column_config.CheckboxColumn(t("Ajouter"), width=80),
+                "verifier": st.column_config.TextColumn(t("À vérifier"), width=100, help=t("Ce que le document ne prouve pas entièrement")),
+                "date": st.column_config.DateColumn(t("Date"), format="DD/MM/YYYY", width=95),
+                "type": st.column_config.SelectboxColumn(t("Type"), options=TYPES + especes, width=100),
+                "titre": st.column_config.TextColumn(t("Code"), width=120, help=t("ISIN, ticker ou nom ; terminez par .NC pour un titre non coté")),
+                "nom": st.column_config.TextColumn(t("Titre"), width=190 if a_completer else 100),
+                "quantite": colonne_nombre(t("Quantité"), width=95),
+                "prix": colonne_nombre(t("Prix"), width=80, help=t("Pour un dividende, un versement ou des frais : le montant total")),
+                "devise": st.column_config.SelectboxColumn(t("Devise"), options=choix_devises, width=70),
+                "frais": colonne_nombre(t("Frais"), width=70),
+                "montant": colonne_nombre(t("Montant"), width=90, help=t("Montant écrit dans le document ; le prix s'en déduit quand vous saisissez la quantité")),
+            })
+        if a_completer:                                                # le montant du relevé fait foi : le prix suit la quantité saisie
+            sans, saisies = relues["type"].isin(sans_quantite), relues["quantite"].fillna(0) > 0
+            changees = saisies & (relues["quantite"] != pd.Series([l["quantite"] for l in lignes], index=relues.index, dtype=float))
+            relues.loc[~sans & changees, "prix"] = relues["montant"] / relues["quantite"]
+            relues.loc[sans, "prix"] = relues["montant"]
+        retenues = relues[relues["inclure"].astype(bool)].drop(columns="montant", errors="ignore")
+        en_suspens, inconnus = st.session_state.get(f"non_cote_{cle}") or (None, [])
+        if en_suspens and suivre_sans_cotation(inconnus, cle):
+            st.session_state.pop(f"non_cote_{cle}")
+            operations = [{**o, "titre": devises.ticker_non_cote(o["nom"] or o["titre"])} if o["titre"] in inconnus else o for o in en_suspens]
+            return import_fichier.operations_relues(operations)[0].to_dict("records")
+        _texte_lu(c, nom_fichier, cle)
+        if not st.button(t("Ajouter ces {n} opérations", n=len(retenues)), type="primary", icon=":material/add:", key=f"relire_ok_{cle}",
+                         disabled=retenues.empty):
+            return None
+        operations = retenues.to_dict("records")
+        incompletes = [i + 1 for i, o in enumerate(operations) if pd.isna(o["date"]) or not (o["prix"] or 0) > 0
+                       or o["type"] not in especes and not str(o["titre"]).strip() or o["type"] not in sans_quantite and not (o["quantite"] or 0) > 0]
+        if incompletes:
+            st.error(t("Il manque la date, le code, la quantité ou le prix à la ligne {lignes}." if len(incompletes) == 1 else
+                       "Il manque la date, le code, la quantité ou le prix aux lignes {lignes}.", lignes=_enumerer([str(i) for i in incompletes])))
+            return None
+        with st.spinner(t("Recherche des titres...")):
+            transactions, inconnus = import_fichier.operations_relues(operations)
+        if inconnus:                                     # l'utilisateur corrige les codes, ou suit ces titres au prix de l'avis
+            st.session_state[f"non_cote_{cle}"] = (operations, list(inconnus))
+            st.rerun()
+        return transactions.to_dict("records")
+
+
+def _texte_lu(c, nom_fichier, cle):
+    """Le texte brut du document, et un rapport anonymisé à envoyer si la lecture est mauvaise."""
+    if not c["texte"].strip():
+        return
+    with st.expander(t("Texte lu dans le document")):
+        st.code(c["texte"][:4000], language=None)
+        st.download_button(
+            t("Préparer un rapport anonymisé"), key=f"pdf_rapport_{cle}",
+            data=lecture_pdf.rapport_anonymise([c["texte"]], nom_fichier=nom_fichier).encode("utf-8"),
+            file_name="rapport_lecture_pdf_anonymise.txt", mime="text/plain", type="tertiary",
+            help=t("Texte lu, sans nom, adresse, e-mail, téléphone ni numéro de compte : à envoyer au "
+                   "créateur du logiciel pour qu'il améliore la lecture de ce type de document"))
+
+
+def formulaire(brut, nom_fichier, cle, raison=None):
+    """Une opération à vérifier ou à compléter. Renvoie l'opération validée (dict : date, type, ticker, nom, quantite,
+    prix, frais) au moment de la validation, sinon None."""
+    with cadre("operation_a_completer", cle):
         with st.spinner(t("Lecture du document...")):
             c = candidats_pdf(brut)
         proposition = c["proposition"] or {}
+        doutes = set(proposition.get("doutes") or [])
+        lue = bool(proposition.get("cours") and proposition.get("quantite") or proposition.get("montant"))
+        tete, droite = st.columns([5, 1], vertical_alignment="bottom")
+        with tete:
+            html(ui.titre_section(t("Vérifier l'opération lue") if lue else t("Compléter l'opération"),
+                                  t("{nom} : valeurs trouvées dans le document, à vérifier", nom=nom_fichier)))
+        bouton_annuler(brut, cle, droite)
+        if lue and proposition.get("preuves"):
+            html(ui.preuve(t("Trouvé dans le document : {calcul}", calcul=enumere(proposition["preuves"]))))
+        a_relire = [t(DOUTES[d]) for d in DOUTES if d in doutes]
+        if lue and a_relire:
+            html(ui.note(t("À vérifier : {champs}.", champs=_enumerer(a_relire)), attention=True))
+        elif lue and doutes & set(DOUTES_DU_DOCUMENT):
+            html(ui.note(t(DOUTES_DU_DOCUMENT[(doutes & set(DOUTES_DU_DOCUMENT)).pop()]), attention=True))
+        elif not lue and raison:
+            st.caption(t(raison))
+        redresser_photo(brut, cle)
         if not (c["isins"] or c["nombres"] or c["dates"]):
             st.info(t("Aucun texte lisible dans ce document : saisissez l'opération à la main."))
 
@@ -309,14 +461,15 @@ def formulaire(brut, nom_fichier, cle, raison=None):
         date_lue = proposition.get("date") or c["date_proposee"]
         marche = cours_marche(isin_propose, date_lue) if isin_propose and date_lue else None
         if marche:
-            st.caption(t("Cours de clôture de {ticker} le {date} : {cours} (Yahoo Finance) — le prix unitaire doit en "
+            st.caption(t("Cours de clôture de {ticker} le {date} : {cours} (Yahoo Finance). Le prix unitaire doit en "
                          "être proche.", ticker=marche[0], date=date_lue, cours=_nombre_texte(round(marche[1], 4))))
 
         # Le type est choisi hors du formulaire : un dividende n'a pas les mêmes champs
         sens_propose = import_fichier.classer_type(proposition.get("sens") or "") if proposition.get("sens") else \
             c["sens"]
         sens_propose = sens_propose if sens_propose in TYPES else "ACHAT"
-        type_operation = st.segmented_control(t("Type"), TYPES, default=sens_propose, format_func=td,
+        suffixe = " :orange[(" + t("à vérifier") + ")]"
+        type_operation = st.segmented_control(t("Type") + suffixe * ("sens" in doutes), TYPES, default=sens_propose, format_func=td,
                                               key=f"pdf_type_{cle}") or sens_propose
         dividende = type_operation == "DIVIDENDE"
 
@@ -327,67 +480,82 @@ def formulaire(brut, nom_fichier, cle, raison=None):
                 defaut = pd.to_datetime(date_proposee, dayfirst=True) if date_proposee else pd.Timestamp.today()
             except Exception:
                 defaut = pd.Timestamp.today()
-            date = a.date_input(t("Date d'exécution"), value=defaut, format="DD/MM/YYYY",
+            date = a.date_input(t("Date d'exécution") + suffixe * ("date" in doutes or not date_proposee), value=defaut, format="DD/MM/YYYY",
                                 help=(t("Dates trouvées dans le document : {dates}", dates=", ".join(c["dates"][:6]))
                                       if c["dates"] else None))
             titres = [f"{isin} · {nom}" if nom else isin for isin, nom in c["isins"]]
+            if not titres and proposition.get("isin"):                      # titre désigné sans code ISIN : son nom, son ticker
+                titres = [proposition["isin"]]
             titre = b.selectbox(t("Titre"), titres, index=0 if titres else None, accept_new_options=True,
                                 placeholder=t("Ticker, ISIN, nom ou code Bloomberg"), key=f"pdf_titre_{cle}",
                                 help=t("Code ISIN trouvé dans le document, ou tapez un ticker (ex. MC.PA), un ISIN "
                                        "ou un nom"))
-            a, b, d = st.columns(3)
+            devise_lue = proposition.get("devise") or c["devise"] or "EUR"
+            a, b, m, d = st.columns([1, 1, 0.7, 1])
             if dividende:
                 quantite = None
-                prix = _choix_nombre(a, t("Montant total reçu"), c["nombres"], proposition.get("montant"),
+                prix = _choix_nombre(a, t("Montant total reçu") + suffixe * ("montants" in doutes), c["nombres"], proposition.get("montant"),
                                      f"pdf_montant_{cle}", t("Montant brut du dividende ou du coupon"))
             else:
-                quantite = _choix_nombre(a, t("Quantité"), c["nombres"], proposition.get("quantite"),
+                quantite = _choix_nombre(a, t("Quantité") + suffixe * ("montants" in doutes), c["nombres"], proposition.get("quantite"),
                                          f"pdf_quantite_{cle}", t("Nombre de titres achetés ou vendus"))
-                prix = _choix_nombre(b, t("Prix unitaire"), c["nombres"], proposition.get("cours"), f"pdf_cours_{cle}",
-                                     t("Prix d'un titre, dans sa devise de cotation (trouvée : {devise})",
-                                       devise=proposition.get("devise") or c["devise"]),
+                prix = _choix_nombre(b, t("Prix unitaire") + suffixe * ("montants" in doutes), c["nombres"], proposition.get("cours"),
+                                     f"pdf_cours_{cle}", t("Prix d'un titre, dans la devise choisie à côté"),
                                      proche_de=marche[1] if marche else None)
-            frais = _choix_nombre(d, t("Frais (€)"), c["nombres"], proposition.get("frais"), f"pdf_frais_{cle}",
+            devise = m.selectbox(t("Devise"), list(dict.fromkeys([devise_lue] + DEVISES_COURANTES)), key=f"pdf_devise_{cle}",
+                                 help=t("Devise du prix et des frais ; la conversion est faite au taux du jour de l'opération"))
+            frais = _choix_nombre(d, t("Frais") + suffixe * ("frais" in doutes), c["nombres"], proposition.get("frais"), f"pdf_frais_{cle}",
                                   t("Courtage et taxes ; laissez vide s'il n'y en a pas"))
             if quantite and prix and not dividende:
                 st.caption(t("Contrôle : {q} × {p} = {m}", q=_nombre_texte(quantite), p=_nombre_texte(prix),
                              m=_nombre_texte(round(quantite * prix, 2))))
             valider = st.form_submit_button(t("Ajouter cette opération"), type="primary", icon=":material/add:")
-        if c["texte"].strip():
-            with st.expander(t("Texte lu dans le document")):
-                st.code(c["texte"][:4000], language=None)
-                st.download_button(
-                    t("Préparer un rapport anonymisé"), key=f"pdf_rapport_{cle}",
-                    data=lecture_pdf.rapport_anonymise([c["texte"]], nom_fichier=nom_fichier).encode("utf-8"),
-                    file_name="rapport_lecture_pdf_anonymise.txt", mime="text/plain", type="tertiary",
-                    help=t("Texte lu, sans nom, adresse, e-mail, téléphone ni numéro de compte : à envoyer au "
-                           "créateur du logiciel pour qu'il améliore la lecture de ce type de document"))
-        if not valider:
+        _texte_lu(c, nom_fichier, cle)
+
+        en_suspens = st.session_state.get(f"non_cote_{cle}")
+        if en_suspens is None and str(raison or "").startswith(import_fichier.TITRES_INTROUVABLES) and proposition.get("date") and (proposition.get("cours") or proposition.get("montant")):
+            en_suspens = {"date": pd.to_datetime(proposition["date"], dayfirst=True), "type": sens_propose, "titre": proposition.get("isin") or "", "nom": proposition.get("libelle") or "",
+                          "quantite": proposition.get("quantite") or 0.0, "prix": proposition.get("montant") if dividende else proposition.get("cours"),
+                          "frais": proposition.get("frais") or 0.0, "devise": devise_lue}            # tout est lu, seul le titre est inconnu
+        ligne = None
+        if valider:
+            st.session_state.pop(f"non_cote_{cle}", None)
+            manque = (t("Indiquez le titre.") if not titre else
+                      t("Indiquez le montant reçu.") if dividende and not prix else
+                      t("Indiquez la quantité et le cours.") if not dividende and not (prix and quantite) else
+                      t("La date est dans le futur.") if pd.Timestamp(date) > pd.Timestamp.today() else "")
+            if manque:
+                st.error(manque)
+                vues_signalement.noter_erreur('lecture PDF', manque)
+                return None
+            code, _, nom_lu = str(titre).partition(" · ")
+            ligne = {"date": pd.Timestamp(date), "type": type_operation, "titre": code.strip(), "nom": nom_lu.strip(), "quantite": quantite or 0.0,
+                     "prix": prix, "frais": frais or 0.0, "devise": devise}
+        elif en_suspens and suivre_sans_cotation([en_suspens["nom"] or en_suspens["titre"]], cle):
+            ligne = {**en_suspens, "titre": devises.ticker_non_cote(en_suspens["nom"] or en_suspens["titre"])}
+        if ligne is None:
             return None
-        try:
-            if not titre:
-                raise ValueError(t("Indiquez le titre."))
-            if not prix or (not dividende and not quantite):
-                raise ValueError(t("Indiquez la quantité et le cours.") if not dividende
-                                 else t("Indiquez le montant reçu."))
-            if pd.Timestamp(date) > pd.Timestamp.today():
-                raise ValueError(t("La date est dans le futur."))
-            code = str(titre).split(" · ")[0].strip()
-            nom_lu = str(titre).split(" · ", 1)[1].strip() if " · " in str(titre) else ""
-            with st.spinner(t("Recherche du titre...")):
-                ticker, nom = resoudre_titre(code)
-        except Exception as erreur:
-            st.error(str(erreur))
-            vues_signalement.noter_erreur('lecture PDF', str(erreur))
-            return None
+        with st.spinner(t("Recherche du titre...")):
+            transactions, inconnus = import_fichier.operations_relues([ligne])
+        if inconnus:
+            st.session_state[f"non_cote_{cle}"] = {**ligne, "nom": ligne["nom"] or ligne["titre"]}
+            st.rerun()
         if not dividende and c["texte"].strip():
             # retenir le modèle de ce document : le prochain avis du même type sera lu tout seul
-            lecture_pdf.apprendre(c["texte"], {"date": pd.Timestamp(date).strftime("%d/%m/%Y"), "type": type_operation,
-                                               "quantite": quantite, "cours": prix, "frais": frais,
-                                               "montant": round(quantite * prix, 2)})
+            lecture_pdf.apprendre(c["texte"], {"date": ligne["date"].strftime("%d/%m/%Y"), "type": ligne["type"],
+                                               "quantite": ligne["quantite"], "cours": ligne["prix"], "frais": ligne["frais"],
+                                               "montant": round(ligne["quantite"] * ligne["prix"], 2)})
             import_fichier._GRILLES_PDF.clear()          # relire les PDF avec ce nouveau modèle
-        return {"date": pd.Timestamp(date), "type": type_operation, "ticker": ticker, "nom": nom or nom_lu or code,
-                "quantite": 0.0 if dividende else float(quantite), "prix": float(prix), "frais": float(frais or 0)}
+        st.session_state.pop(f"non_cote_{cle}", None)
+        return transactions.iloc[0].to_dict()
+
+
+def suivre_sans_cotation(titres, cle):
+    """Titres introuvables (société non cotée, SCPI, fonds de salariés…) : deux issues, jamais d'impasse. Vrai si
+    l'utilisateur choisit de les suivre au prix de l'opération."""
+    html(ui.note(t("{titres} : aucune cotation connue. Corrigez le code (ISIN ou ticker Yahoo Finance, ex. MC.PA), ou suivez ce titre "
+                   "au prix de l'opération ; vous mettrez son cours à jour quand vous voudrez.", titres=", ".join(titres)), attention=True))
+    return st.button(t("Suivre ce titre sans cotation") if len(titres) == 1 else t("Suivre ces titres sans cotation"), icon=":material/edit_note:", key=f"suivre_{cle}")
 
 
 # ----------------------------------------------------------------------
@@ -418,7 +586,7 @@ def lot_de_fichiers(fichiers, importer):
                     st.rerun()
             return _reunir(etat, bruts)
         etat["analyser"] = False
-    with st.container(border=True):
+    with cadre("fichiers_envoyes"):
         html(ui.titre_section(t("Fichiers envoyés"), t("{n} fichiers : chacun est lu, puis toutes les opérations "
                                                        "sont réunies dans un même portefeuille", n=len(bruts))))
         for nom, brut in bruts:
@@ -446,9 +614,9 @@ def lot_de_fichiers(fichiers, importer):
                              icon=":material/close:", help=t("Analyser le portefeuille sans ce fichier")):
                     etat["ignores"].add(empreinte)
                     st.rerun()
-                operation = formulaire(brut, nom, empreinte, raison=resultat["raison"])
-                if operation is not None:
-                    etat["operations"][empreinte] = [operation]
+                relues = relire(brut, nom, empreinte, raison=resultat["raison"])
+                if relues is not None:
+                    etat["operations"][empreinte] = [{k: o[k] for k in import_fichier.COLONNES} for o in relues]
                     st.rerun()
                 en_attente.append(nom)
             else:
@@ -492,9 +660,10 @@ def _reunir(etat, bruts):
     tableau["date"] = pd.to_datetime(tableau["date"])
     avant = len(lus)
     resume = {"operations": len(tableau), "titres": int(tableau.loc[tableau["ticker"] != "ESPECES", "ticker"].nunique()),
-              "controles_pdf": []}
+              "controles_pdf": [], "lus": [], "sans_cotation": []}
     for r in etat["resumes"].values():
-        resume["controles_pdf"] += r.get("controles_pdf", [])
+        for cle_resume in ("controles_pdf", "lus", "sans_cotation"):
+            resume[cle_resume] += r.get(cle_resume, [])
     if len(tableau) < avant:
         resume["controles_pdf"].append({"texte": "{n} opération(s) présente(s) dans deux fichiers comptée(s) une "
                                                  "seule fois.", "valeurs": {"n": avant - len(tableau)}})

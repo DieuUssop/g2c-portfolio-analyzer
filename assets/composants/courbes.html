@@ -1,0 +1,51 @@
+<style>
+.trace { height: var(--hauteur, 300px); }
+.operations { font-size: 13px; color: var(--texte-2); min-height: 40px; margin-top: 8px; }
+.operations b { font-weight: 500; color: var(--texte); }
+@media (max-width: 620px) { .trace { height: 230px; } }
+</style>
+<section class="bloc">
+  <div class="haut"><div class="quand"></div><div class="periodes" hidden></div></div>
+  <div class="legende" role="group"></div>
+  <div class="trace"></div>
+  <div class="operations" hidden></div>
+</section>
+<script>
+/* Des courbes et leur légende, qui sert aussi de lecture : au survol, chaque courbe donne sa valeur à la date visée et son écart
+   avec la première. Un clic sur un nom masque la courbe, le survoler l'isole. */
+const T = D.textes, trace = $(".trace"), legende = $(".legende"), cases = [];
+const ecrire = ECRIRE[D.genre];
+if (D.hauteur) trace.style.setProperty("--hauteur", D.hauteur + "px");
+trace.setAttribute("aria-label", T.description);
+const courbe = graphe(trace, { depart: D.depart, jours: D.jours, series: D.series, bandes: D.bandes, mouvements: D.mouvements, base100: D.base100, axe: AXE[D.genre], quand: lire });
+
+D.series.forEach((s, n) => cases.push(caseLegende(legende, s, s.trait || "", D.series.length > 1 && (e => {
+    e.setAttribute("aria-pressed", true); e.title = T.masquer;
+    e.onclick = () => { if (!s.cachee && D.series.filter(x => !x.cachee).length < 2) return; s.cachee = !s.cachee; e.setAttribute("aria-pressed", !s.cachee); courbe.montrer(null); courbe.redessiner(); };
+    e.onpointerenter = () => { if (!s.cachee) courbe.montrer(n); }; e.onpointerleave = () => courbe.montrer(null);
+}))));
+const zones = D.bandes.map(b => caseLegende(legende, b, "zone", null));
+
+function lire(i, tranche) {
+    const repos = i === null, k = repos ? D.repos ?? courbe.fin : i;
+    $(".quand").textContent = repos ? T.repos : dateDe(D.depart, D.jours[k], LONGUE);
+    D.series.forEach((s, n) => {
+        const [, valeur, ecart] = cases[n].children, v = courbe.lire(s, k), reference = courbe.lire(D.series[0], k);
+        valeur.textContent = v === null ? "—" : ecrire(v);
+        if (D.signe) valeur.className = v === null ? "" : sens(Math.round(v * 1e4));
+        if (n && s.ecart && v !== null && reference !== null) {
+            const e = reference - v; ecart.textContent = (e >= 0 ? T.plus : T.moins).replace("{ecart}", D.genre === "eur" ? euros(Math.abs(e)) : format(Math.abs(e) * 100, 1) + "\u00a0" + T.points); ecart.className = sens(e);
+        } else { ecart.textContent = s.detail || ""; ecart.className = ""; }
+    });
+    D.bandes.forEach((b, n) => { zones[n].children[1].textContent = T.entre.replace("{bas}", court(+b.bas[k].toPrecision(3))).replace("{haut}", court(+b.haut[k].toPrecision(3))); });
+    if (D.mouvements) operations(tranche);
+}
+function operations(tranche) {                               // ce qui a été acheté et vendu autour de la date visée
+    const boite = $(".operations"); boite.hidden = false;
+    if (!tranche) { boite.textContent = T.mouvements; return; }
+    const lignes = tranche.jours.flatMap(j => j.textes.map(x => [j.i, x])), [a, b] = [tranche.jours[0].i, tranche.jours.at(-1).i], suite = tranche.jours.reduce((s, j) => s + j.n, 0) - Math.min(lignes.length, 4);
+    boite.replaceChildren(el("b", "", dateDe(D.depart, D.jours[a], LONGUE) + (b > a ? " " + T.au + " " + dateDe(D.depart, D.jours[b], LONGUE) : "")), " : " + lignes.slice(0, 4).map(x => x[1]).join(" ; ") + (suite > 0 ? " " + T.suite.replace("{n}", suite) : ""));
+}
+if (D.periodes.length > 1) { $(".periodes").hidden = false; periodes($(".periodes"), D.periodes, T.periode, (p, anime) => courbe.choisir(p.debut, anime)); }
+else courbe.choisir(0, false);
+</script>

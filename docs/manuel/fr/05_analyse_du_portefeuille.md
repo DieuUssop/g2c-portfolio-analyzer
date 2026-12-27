@@ -1,69 +1,51 @@
 # Analyse du portefeuille
 <!-- chapitre: analyse | ordre: 5 -->
 
-Ce chapitre explique, onglet par onglet, l'espace « Analyse du portefeuille » : la vue d'ensemble et la carte du monde, les positions, la performance, le risque, les expositions et la diversification réelle, puis la consultation des transactions. Chaque indicateur a sa fiche : la formule exacte utilisée par le logiciel, l'intuition, un exemple chiffré, la manière de le lire et ses limites. Les onglets Optimisation et Projection sont traités dans un chapitre à part.
+Ce chapitre passe les pages d'analyse en revue : vue d'ensemble, positions, performance, risque, diversification, actualités, allocation cible et transactions. Chaque chiffre a sa fiche : la formule exacte, l'idée, un exemple, la manière de le lire et ses limites. L'optimisation et la projection ont leur propre chapitre.
 
-## Les dix onglets de l'analyse : que trouver où ?
-<!-- fiche: analyse-onglets | questions: quels sont les onglets de l'analyse du portefeuille ; ou trouver la volatilité ; dans quel onglet est la var ; ou voir mes plus-values ; je cherche les corrélations ; ou est le tableau de mes lignes ; à quoi sert chaque onglet ; ou sont les transactions | mots: onglets, Vue d'ensemble, Positions, Performance, Risque, Expositions, Actualités, Optimisation, Projection, Transactions, navigation | aller: Analyse du portefeuille -->
+## Les pages de l'analyse : que trouver où ?
+<!-- fiche: analyse-onglets | questions: quels sont les onglets de l'analyse du portefeuille ; ou trouver la volatilité ; dans quel onglet est la var ; ou voir mes plus-values ; je cherche les corrélations ; ou est le tableau de mes lignes ; à quoi sert chaque onglet ; ou sont les transactions | mots: pages, menu, Vue d'ensemble, Positions, Performance, Risque, Diversification, Actualités, Optimisation, Projection, Analyses avancées, Transactions, navigation | aller: Vue d'ensemble -->
 
-L'espace « Analyse du portefeuille » compte dix onglets, affichés en haut de la zone principale sous les chiffres clés (six seulement en mode Essentiel : Vue d'ensemble, Positions, Expositions, Allocation cible, Actualités, Transactions).
-
-| Onglet | Ce que vous y trouvez |
+| Page | La question à laquelle elle répond |
 |---|---|
-| [[Vue d'ensemble]] | Où est votre argent (classes d'actifs, régions), principales lignes, carte du monde, répartition par secteur, dividendes et frais |
-| [[Positions]] | Le tableau des lignes détenues (quantité, PRU, cours, valeur, plus-value, poids) et le graphique des plus-values latentes par ligne |
-| [[Performance]] | Rendement, TRI, le même argent placé dans l'indice ou sur un Livret A, courbe en base 100, rendements par année civile, drawdown, bêta, alpha, corrélation, tracking error, ratio d'information |
-| [[Risque]] | Sharpe, Sortino, VaR et CVaR, distribution des rendements quotidiens comparée à la loi normale, asymétrie, kurtosis, test de Jarque-Bera |
-| [[Expositions]] | Diagnostic en six dimensions (géographie, secteurs, devises, concentration, taux, diversification réelle), constats et pistes, corrélations entre les lignes |
-| [[Allocation cible]] | Vos objectifs par poche (Actions Monde, émergentes, obligations…), où investir le prochain versement sans rien vendre, et le simulateur « Et si j'achetais… » |
-| [[Actualités]] | Les articles récents sur vos sociétés, votre liste de surveillance, les alertes de cours, la fiche de chaque société et l'agenda des résultats et dividendes |
-| [[Optimisation]] | Frontière efficiente de Markowitz et répartitions comparées (chapitre consacré à l'optimisation et à la projection) |
-| [[Projection]] | Simulation de Monte-Carlo de la valeur future (même chapitre) |
-| [[Transactions]] | L'historique des opérations, filtrable et téléchargeable ; la modification des opérations est décrite dans le chapitre sur l'import |
+| [[Vue d'ensemble]] | Combien vaut mon portefeuille, combien ai-je gagné, où est mon argent ? |
+| [[Positions]] | Que vaut chaque titre, et qu'est-ce qu'il m'a rapporté ? |
+| [[Performance]] | Ai-je fait mieux que l'indice ou qu'un Livret A ? Mois par mois, année par année ? |
+| [[Diversification]] | Où va vraiment chaque euro, ETF compris ? Que faire du prochain versement ? |
+| [[Risque]] | Combien puis-je perdre un mauvais jour ? (VaR, CVaR, Sharpe, Sortino) |
+| [[Actualités]] | Que se passe-t-il dans mes entreprises ? |
+| [[Allocation cible]] | Suis-je proche de mes objectifs ? Et si j'achetais tel titre ? |
+| [[Projection]], [[Optimisation]] | Que pourrait valoir le portefeuille ? Quelle répartition rapporte le plus pour le même risque ? (chapitre suivant) |
+| [[Analyses avancées]] | Que serait-il arrivé en 2008 ? Quels secteurs m'ont fait gagner de l'argent ? D'où vient le risque ? |
+| [[Transactions]] | Quelles opérations ai-je faites ? |
 
 ### Bon à savoir
 
-- Tous les onglets analysent le même portefeuille, avec l'indice de référence et le taux sans risque choisis dans le menu **Outils et paramètres** de la barre latérale ; le niveau de la VaR se règle dans l'onglet Risque.
-- Tous les montants sont exprimés **en euros**, y compris pour les titres cotés dans une autre devise.
-- Les corrélations entre les lignes ne sont pas dans l'onglet Risque : elles se trouvent dans l'onglet [[Expositions]], sous-onglet [[Corrélations]].
+- Toutes les pages analysent le même portefeuille, avec l'indice de référence et le taux sans risque choisis dans [[Réglages]] ; le niveau de la VaR se règle sur la page Risque.
+- Tous les montants sont **en euros**, y compris pour les titres cotés dans une autre devise.
+- Les corrélations entre vos lignes sont sur la page [[Diversification]], rubrique « Pour aller plus loin ».
 
-## Que montre l'onglet Vue d'ensemble ?
-<!-- fiche: analyse-vue-ensemble | questions: courbe d une seule ligne ; graphique d un etf ou d une action ; voir le cours avec mes achats ; que montre la vue d'ensemble ; à quoi servent les anneaux de couleur ; répartition par classe d'actifs ou la voir ; pourquoi la répartition par région est en pourcentage de la poche actions ; c'est quoi la part autres dans le camembert ; ou voir les pourcentages des anneaux ; les quatre cartes en bas de la vue d'ensemble ; je ne vois pas l'anneau par secteur ; graphique répartition par ligne | mots: vue d'ensemble, répartition, anneau, camembert, classe d'actifs, région, secteur, poche actions, synthèse, donut | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: valeur_actuelle, gain_total, dividendes, frais_totaux -->
+## Que montre la page Vue d'ensemble ?
+<!-- fiche: analyse-vue-ensemble | questions: que montre la vue d'ensemble ; courbe d une seule ligne ; graphique d un etf ou d une action ; voir le cours avec mes achats ; répartition par classe d'actifs ou la voir ; pourquoi la répartition par région est en pourcentage des actions ; ou est passée la carte du monde ; ou voir la répartition par secteur ; les quatre tuiles en bas de la vue d'ensemble ; mes plus grosses lignes | mots: vue d'ensemble, répartition, classe d'actifs, région, principales lignes, synthèse, accueil | aller: Vue d'ensemble | chiffres: valeur_actuelle, gain_total, dividendes, frais_totaux -->
 
-L'onglet [[Vue d'ensemble]] commence par l'encadré **Ce qu'il faut retenir** (trois phrases : performance, point de vigilance, piste ; fiche dédiée), puis donne une photographie du portefeuille, de haut en bas.
+De haut en bas :
 
-### 1. Où est votre argent, principales lignes
+1. **Le grand bloc** : la valeur du portefeuille et sa courbe, et votre gain réel depuis le début (fiche « Les chiffres de la Vue d'ensemble »).
+2. **Ce qu'il faut retenir** : trois phrases, votre gain, le point à regarder, une piste (fiche dédiée).
+3. **Où est votre argent** : une barre par classe d'actifs (actions, obligations, or, monétaire), puis vos actions par région. Survolez une part pour lire son montant. Les ETF sont répartis selon l'indice qu'ils suivent.
+4. **Principales lignes** : vos sept plus gros titres, leur courbe sur un an et leur plus-value.
+5. **Quatre tuiles** : solde espèces, dividendes attendus, volatilité, pire baisse.
 
-- À gauche, **Où est votre argent** : une barre découpée par classe d'actifs (actions, obligations, or, monétaire), en % de la valeur totale, avec sa légende ; dessous, la **poche actions par région**, en barres triées.
-- À droite, **Principales lignes** : les cinq plus grosses lignes, avec leur poids et leur plus-value latente en %, puis le nombre et le poids des autres lignes (le détail complet est dans l'onglet [[Positions]]).
+Avec « Tous mes comptes », un tableau donne en plus la valeur et le gain de chaque compte.
 
-La courbe de la valeur est en haut de la page, dans le grand bloc ; la courbe détaillée (capital investi, achats, ventes, dividendes, versements) est dans l'onglet [[Performance]].
+### Où sont la carte du monde et les secteurs ?
 
-### 2. Présence dans le monde
+Sur la page [[Diversification]], avec le bouton « Voir la diversification ».
 
-La carte colore chaque pays selon son poids dans la **poche actions** (fiche dédiée). Elle n'apparaît que si le portefeuille contient des actions dont le pays est connu.
+### Voir la courbe d'une seule ligne
 
-### 3. Par secteur
-
-La poche actions par secteur, en barres triées (en % de la **poche actions** seulement), à côté des cartes de revenus et de frais.
-
-Les classes d'actifs sont en % de la **valeur totale** ; les régions et les secteurs en % de la **poche actions**. Tout est calculé **en transparence** : un ETF est réparti entre les pays et les secteurs de l'indice qu'il suit.
-
-Les parts inférieures à 3 % sont regroupées dans « Autres (n) », n étant le nombre de groupes réunis ; une seule petite part garde son nom (il n'y a jamais « Autres (1) »). Chaque répartition montre au plus huit parts nommées (cinq pour les régions). Les classes d'actifs ont toujours les mêmes couleurs dans le logiciel : actions en bleu, obligations en bleu-gris, or en doré, monétaire en gris, comme dans les « Répartitions comparées » de l'onglet [[Optimisation]]. Une répartition qui ne compterait qu'un seul groupe n'est pas affichée.
-
-### Courbe d'une ligne
-
-Au-dessus du graphique « Évolution du portefeuille » (onglet [[Performance]]), le menu **Tout le portefeuille** permet de choisir une seule ligne (un ETF ou une action, y compris une ligne vendue). Trois vues : **Valeur** (valeur de la ligne et argent investi au PRU), **Cours et PRU** (cours du titre, PRU en pointillé, achats ▲ et ventes ▼ au prix payé), **Comparée à l'indice** (cours depuis le premier achat en base 100, face à l'indice de référence). Sous le graphique : plus-value latente, réalisée, dividendes et frais de la ligne.
-
-### 4. Revenus et frais
-
-| Carte | Contenu |
-|---|---|
-| Dividendes et coupons | Total des dividendes et coupons saisis, depuis l'origine |
-| Frais de courtage | Total des frais des achats et ventes, depuis l'origine |
-| Frais de compte et prélèvements | Droits de garde, prélèvements sociaux… (affichée s'il y en a) |
-
-Les **plus-values latentes** (titres détenus, non encaissées) et **réalisées** (titres vendus, encaissées) sont affichées en haut de page, **sous le gain total**, dans la colonne de droite du grand bloc : plus-values latentes, plus-values réalisées, puis les dividendes et les frais de compte. Leur somme donne le gain total.
+- Sur la page [[Positions]], cliquez sur une ligne : elle se déplie avec son cours sur un an, votre prix de revient et sa fiche.
+- Sur la page [[Performance]], vue [[Vos opérations]], la liste permet de choisir un titre (même vendu) : sa valeur, son cours face à votre prix de revient, ou son cours face à l'indice, avec vos achats et vos ventes.
 
 ## L'encadré « Ce qu'il faut retenir »
 <!-- fiche: analyse-retenir | questions: c'est quoi ce qu'il faut retenir ; résumé de mon portefeuille en une phrase ; est ce que mon portefeuille va bien ; les trois phrases en haut de la vue d'ensemble ; d'ou vient le point de vigilance ; la piste est elle un conseil ; résumé automatique | mots: Ce qu'il faut retenir, résumé, synthèse, point de vigilance, piste, phrases, en bref -->
@@ -72,28 +54,28 @@ En haut de la [[Vue d'ensemble]], trois phrases résument le portefeuille. Elles
 
 | Phrase | D'où elle vient |
 |---|---|
-| 1. La performance | Le gain réel en euros et son pourcentage du coût d'achat des titres, et l'écart en euros avec le même argent placé dans l'indice de référence aux mêmes dates (« de plus », « de moins », ou « autant » à 0,5 % près) |
-| 2. Le point de vigilance | Le constat le plus grave du diagnostic de l'onglet [[Expositions]] (alerte, puis attention), avec le profil choisi dans cet onglet ; sinon « Aucun point de vigilance » |
-| 3. La piste | Si le solde espèces est négatif : ajouter les versements ou saisir le solde ; sinon la première piste du constat de la phrase 2 ; sinon « Rien d'urgent » |
+| 1. Le gain | Votre gain réel, en euros et en pourcentage de l'argent investi, et l'écart en euros avec le même argent placé dans l'indice aux mêmes dates (« de plus », « de moins », ou « autant » à 0,5 % près) |
+| 2. À regarder | Le repère le plus éloigné de sa zone de confort sur la page [[Diversification]], avec le profil choisi ; sinon « Rien à signaler » |
+| 3. La piste | Si le solde espèces est négatif : ajouter les versements ou saisir le solde ; sinon la piste qui va avec la phrase 2 ; sinon « Rien d'urgent » |
 
-Le point de couleur à gauche de chaque phrase reprend le niveau : vert (bon), orange (attention), rouge (alerte), gris (neutre).
+Le point de couleur à gauche de chaque phrase en donne le ton : vert, orange, rouge, ou gris (neutre).
 
 ### À savoir
 
-- Un portefeuille de moins de 20 jours de cotation affiche son gain actuel au lieu d'une performance annualisée, qui n'aurait pas de sens.
-- Comme tout le diagnostic, la piste est pédagogique : ce n'est pas un conseil en investissement.
+- Avec moins de 20 jours de cotation, la première phrase donne le gain sans le comparer à l'indice : cela n'aurait pas de sens.
+- La piste est une information calculée, pas un conseil en investissement.
 
-## Lire le graphique « Évolution du portefeuille »
-<!-- fiche: analyse-evolution-valeur | questions: que veut dire la courbe orange ; c'est quoi les apports nets ; pourquoi la courbe orange descend ; différence entre valeur et argent investi ; la zone bleue entre les deux courbes ; ma valeur est sous l'argent investi est ce que je perds ; pourquoi la courbe fait des marches ; argent investi négatif | mots: évolution, valeur de marché, apports nets, capital investi, argent investi, courbe, historique, gain latent, graphique | aller: Analyse du portefeuille/Performance | chiffres: valeur_actuelle, gain_total -->
+## Lire la courbe du portefeuille
+<!-- fiche: analyse-evolution-valeur | questions: que veut dire la ligne en pointillés ; c'est quoi l'argent engagé ; c'est quoi les apports nets ; pourquoi les pointillés descendent ; différence entre valeur et argent investi ; ma valeur est sous l'argent investi est ce que je perds ; pourquoi la courbe fait des marches ; argent investi négatif ; ou voir mes achats sur la courbe | mots: évolution, valeur de marché, apports nets, capital investi, argent investi, courbe, historique, gain latent, graphique | aller: Performance | chiffres: valeur_actuelle, gain_total -->
 
-Ce graphique, dans l'onglet [[Performance]], superpose deux courbes jour de bourse par jour de bourse.
+La courbe du portefeuille est sur la [[Vue d'ensemble]] et, plus grande, sur la page [[Performance]]. Elle a toujours les mêmes repères.
 
 | Courbe | Calcul |
 |---|---|
-| **Valeur du portefeuille** (bleue) | Σ quantité détenue ce jour-là × cours de clôture du jour, en euros |
-| **Argent investi (apports nets)** (orange, en marches d'escalier) | Somme cumulée de l'argent sorti de votre poche |
+| **Valeur du portefeuille** (trait plein) | Σ quantité détenue ce jour-là × cours de clôture du jour, en euros |
+| **Argent encore engagé** (pointillés) | Vos versements moins vos retraits, cumulés |
 
-### Comment sont calculés les apports nets
+### Comment est calculé l'argent engagé
 
 Chaque opération crée un flux d'argent :
 
@@ -101,53 +83,48 @@ Chaque opération crée un flux d'argent :
 - **vente** : `− (quantité × prix − frais)` ;
 - **dividende** : `− (montant − frais)`.
 
-Les apports nets sont la somme de ces flux depuis le début. Une vente ou un dividende fait donc **descendre** la courbe orange : cet argent est revenu chez vous. Si vous avez récupéré plus que vous n'aviez apporté, la courbe peut même passer sous zéro.
+Une vente ou un dividende fait donc **descendre** les pointillés : cet argent est revenu chez vous. Si vous avez récupéré plus que vous n'aviez apporté, la ligne peut passer sous zéro.
 
-### Lire l'écart entre les deux courbes
+### L'écart entre les deux courbes
 
-L'écart vertical, coloré en bleu clair, est le **gain à cette date** : `valeur − apports nets`. Le dernier jour, il correspond au gain total des chiffres clés, à un petit écart près : la carte utilise le dernier cours téléchargé, la courbe le dernier cours de clôture de l'historique. Une courbe bleue sous la courbe orange signifie qu'à cette date le portefeuille valait moins que l'argent net apporté.
+C'est votre **gain à cette date** : `valeur − argent engagé`. Une valeur sous les pointillés signifie qu'à cette date vous étiez en perte.
 
-### Exemple
+> Exemple : vous achetez pour 1 000 € (frais compris), puis touchez 30 € de dividende. L'argent engagé passe à 1 000 €, puis à 970 €. Si le portefeuille vaut 1 100 €, le gain est de `1 100 − 970 = 130 €`.
 
-Vous achetez pour 1 000 € (frais compris), puis touchez 30 € de dividende. Les apports nets passent à 1 000 €, puis à 970 €. Si le portefeuille vaut 1 100 €, le gain est de `1 100 − 970 = 130 €`.
+### Vos opérations sous la courbe
 
-### Astuces
+Sur la page [[Performance]], choisissez [[Vos opérations]] : vos achats (barres vers le haut) et vos ventes (vers le bas) sont posés sous la courbe. Survolez-les pour lire les titres et les montants. Une opération saisie un samedi est rattachée au jour de bourse suivant.
 
-Les boutons 1M, 6M, YTD, 1A et Tout choisissent la période ; le survol réunit les deux valeurs à la même date.
+## La carte du monde
+<!-- fiche: analyse-carte-monde | questions: comment lire la carte du monde ; ou est la carte du monde ; pourquoi les états-unis sont colorés alors que je n'ai pas d'action américaine ; la carte ne s'affiche pas ; mes obligations ne sont pas sur la carte ; que veut dire hors carte ; comment voir les titres d'un pays ; pourquoi l'or n'apparaît pas sur la carte ; carte géographique de mon portefeuille ; zoomer sur l'europe | mots: carte du monde, géographie, pays, actions, hors carte, exposition géographique, Europe, Asie, Amériques | aller: Diversification -->
 
-### Les opérations sur la courbe
+Sur la page [[Diversification]], le bloc [[Où va chaque euro]] s'ouvre sur une carte : elle montre **où sont les entreprises** dont vous détenez des actions, directement ou au travers d'ETF.
 
-Vos opérations sont posées sur la courbe bleue : **▲ achats**, **▼ ventes**, **● dividendes** et **■ versements et retraits**. Les opérations d'un même jour sont regroupées ; le survol d'un symbole donne le détail (« Achat · LVMH · 1 250 € »). Cliquez sur un type dans la légende pour le masquer ou le réafficher ; au-delà de 40 dividendes, ils sont masqués au départ pour garder la courbe lisible. Une opération saisie un jour sans cotation (un samedi, par exemple) est rattachée au jour de bourse suivant.
+### La lire
 
-## La carte « Présence dans le monde »
-<!-- fiche: analyse-carte-monde | questions: comment lire la carte du monde ; pourquoi les états-unis sont foncés alors que je n'ai pas d'action américaine ; la carte ne s'affiche pas ; mes obligations ne sont pas sur la carte ; que veut dire hors carte ; comment voir les titres d'un pays ; pourquoi l'or n'apparaît pas sur la carte ; carte géographique de mon portefeuille | mots: carte du monde, géographie, pays, poche actions, choroplèthe, hors carte, exposition géographique, monde | aller: Analyse du portefeuille/Vue d'ensemble -->
+- Plus un pays est coloré, plus il pèse dans vos **actions** (et non dans tout le portefeuille). Les pays sans exposition sont ternes.
+- **Survolez un pays** : sa part, son montant en euros, son poids dans le marché mondial et les titres qui l'y placent.
+- La liste à côté donne les premiers pays ; le petit trait marque leur poids dans le marché mondial.
+- Les boutons Monde, Europe, Amériques et Asie rapprochent la carte.
 
-La carte de l'onglet [[Vue d'ensemble]] montre **où sont les entreprises** dont vous détenez des actions, directement ou au travers d'ETF.
+La carte est dessinée par le logiciel : elle fonctionne sans Internet.
 
-### Ce qui est représenté
+### Pourquoi les États-Unis sont souvent très colorés
 
-- Chaque pays est coloré selon son poids dans la **poche actions** (et non dans tout le portefeuille) : plus le bleu est foncé, plus le pays pèse. L'échelle va de 0 au poids du premier pays.
-- Les pays sans exposition sont en gris clair.
-- Au survol : le pourcentage de la poche actions, le montant en euros, le nombre de titres concernés et jusqu'à six de leurs noms.
-
-### Pourquoi les États-Unis sont souvent foncés
-
-Un ETF MSCI World est réparti selon la composition de son indice. Pour 10 000 € investis, le logiciel compte 7 294 € aux États-Unis, 591 € au Japon, 341 € au Royaume-Uni, 329 € au Canada, 224 € en France, etc. Un portefeuille sans aucune action américaine en direct peut donc être très exposé aux États-Unis.
+Un ETF MSCI World est réparti selon la composition de son indice. Pour 10 000 € investis, le logiciel compte 7 294 € aux États-Unis, 591 € au Japon, 341 € au Royaume-Uni, 224 € en France, etc. Un portefeuille sans aucune action américaine en direct peut donc être très exposé aux États-Unis.
 
 ### Ce qui n'est pas sur la carte
 
-Les obligations, l'or et les titres dont le pays est inconnu (« Non classé ») ne sont pas représentés. Quand ils pèsent plus de 0,5 % de la valeur, une note sous la carte indique leur part, par exemple « Hors carte : Obligations 25 %, Or 5 % ».
+Les obligations, l'or et les titres dont le pays est inconnu. Leur part est écrite sous la carte (« Hors carte : Obligations 25 %, Or 5 % »).
 
-### Limites
+### Les autres vues
 
-- La carte est une approximation (fiche suivante).
-- Elle ne se zoome pas ; le survol reste possible.
-- Elle disparaît si aucune action n'a de pays reconnu.
+Les boutons à côté du titre montrent la même répartition par pays, secteurs, monnaies, classes d'actifs ou titres, en barres ou en rectangles.
 
 ## Pourquoi la carte du monde est-elle une approximation ?
-<!-- fiche: analyse-carte-approximation | questions: la carte est elle exacte ; pourquoi la répartition par pays de mon etf est approximative ; d'où viennent les poids par pays ; mon etf n'a pas exactement ces pays ; les chiffres de la carte sont ils à jour ; approximation au 30/09/2026 ça veut dire quoi ; le msci world contient il vraiment 73 % d'états-unis | mots: approximation, composition des ETF, données au 30/09/2026, fiche MSCI, poids par pays, exactitude, transparence, mise à jour | aller: Analyse du portefeuille/Vue d'ensemble -->
+<!-- fiche: analyse-carte-approximation | questions: la carte est elle exacte ; pourquoi la répartition par pays de mon etf est approximative ; d'où viennent les poids par pays ; mon etf n'a pas exactement ces pays ; les chiffres de la carte sont ils à jour ; approximation au 30/09/2026 ça veut dire quoi ; le msci world contient il vraiment 73 % d'états-unis | mots: approximation, composition des ETF, données au 30/09/2026, fiche MSCI, poids par pays, exactitude, transparence, mise à jour | aller: Vue d'ensemble -->
 
-La note sous la carte précise : « ETF répartis selon la composition de leur indice (approximation au 30/09/2026) ». Cette approximation a plusieurs causes, toutes visibles dans le code.
+Sur la page [[Diversification]], le sous-titre de [[Où va chaque euro]] le rappelle : les ETF sont répartis selon leur indice, au 30/09/2026. C'est une approximation, pour plusieurs raisons.
 
 ### 1. Une composition type par indice, pas celle de votre fonds
 
@@ -172,7 +149,7 @@ Un fonds dont ni le code ni le nom ne permet de retrouver l'indice garde le pays
 Les poids des grands indices bougent peu d'une année sur l'autre : l'écart reste de quelques points au plus, ce qui suffit pour juger d'une exposition. Pour un chiffre exact, consultez la fiche mensuelle de votre ETF chez son émetteur.
 
 ## Que veut dire « en transparence » ?
-<!-- fiche: analyse-transparence | questions: que veut dire en transparence ; analyse en transparence c'est quoi ; pourquoi mon etf est découpé en plusieurs pays ; look-through ; mon etf monde est compté comme une action française ; pourquoi la répartition par région diffère de celle du tableau des positions ; comment les etf sont-ils éclatés | mots: transparence, look-through, éclatement des ETF, composition, exposition réelle, ETF, indice suivi, répartition | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-transparence | questions: que veut dire en transparence ; analyse en transparence c'est quoi ; pourquoi mon etf est découpé en plusieurs pays ; look-through ; mon etf monde est compté comme une action française ; pourquoi la répartition par région diffère de celle du tableau des positions ; comment les etf sont-ils éclatés | mots: transparence, look-through, éclatement des ETF, composition, exposition réelle, ETF, indice suivi, répartition | aller: Diversification -->
 
 Un ETF est enregistré comme **un seul titre** : par exemple un ETF MSCI World coté à Paris, en euros. Mais il contient des centaines d'actions de nombreux pays. L'analyse « en transparence » regarde **à travers** le fonds pour mesurer les vraies expositions.
 
@@ -191,14 +168,14 @@ Un ETF MSCI World de 10 000 € devient environ 7 294 € d'actions américaines
 
 ### Où la transparence est utilisée
 
-- la carte du monde et les anneaux par région et par secteur de la vue d'ensemble ;
-- tout l'onglet [[Expositions]] : géographie, secteurs, devises, doublons probables ;
-- la partie « Expositions et diversification » du rapport PDF.
+- la barre par région de la vue d'ensemble ;
+- toute la page [[Diversification]] : carte, pays, secteurs, monnaies, entreprises détenues deux fois ;
+- la partie « Diversification » du rapport PDF.
 
-En revanche, le tableau de l'onglet [[Positions]] affiche le classement **de la ligne elle-même** (par exemple région « Monde » pour un ETF monde), sans éclatement. C'est pourquoi ses régions diffèrent de celles des anneaux.
+En revanche, la page [[Positions]] affiche le classement **de la ligne elle-même** (région « Monde » pour un ETF monde), sans répartition.
 
 ## Valeur actuelle, capital investi et PRU
-<!-- fiche: analyse-valeur-pru | questions: comment est calculé le pru ; c'est quoi le prix de revient unitaire ; les frais sont ils dans le pru ; pourquoi mon pru est différent de celui de mon courtier ; le pru change t il après une vente ; investi au pru ça veut dire quoi ; comment est calculée la valeur actuelle ; pourquoi le montant investi a baissé après une vente | mots: PRU, prix de revient unitaire, prix moyen, coût de revient, montant investi, valeur actuelle, frais d'achat, moyenne pondérée | aller: Analyse du portefeuille/Positions | chiffres: valeur_actuelle, montant_investi -->
+<!-- fiche: analyse-valeur-pru | questions: comment est calculé le pru ; c'est quoi le prix de revient unitaire ; les frais sont ils dans le pru ; pourquoi mon pru est différent de celui de mon courtier ; le pru change t il après une vente ; investi au pru ça veut dire quoi ; comment est calculée la valeur actuelle ; pourquoi le montant investi a baissé après une vente | mots: PRU, prix de revient unitaire, prix moyen, coût de revient, montant investi, valeur actuelle, frais d'achat, moyenne pondérée | aller: Positions | chiffres: valeur_actuelle, montant_investi -->
 
 ### La valeur actuelle
 
@@ -236,7 +213,7 @@ Il reste 15 titres : montant investi `15 × 110,50 = 1 657,50 €`. Au cours de 
 - Pour un titre en devise, le PRU est en euros, chaque achat étant converti au taux de change de son jour (voir la fiche sur les titres en devises).
 
 ## Les plus-values latentes
-<!-- fiche: analyse-plus-values-latentes | questions: c'est quoi une plus-value latente ; comment est calculée la plus-value en pourcentage ; pourquoi ma plus-value latente est négative ; plus-value non réalisée ; la colonne +/- value ; le graphique vert et rouge des plus-values ; est ce que la plus-value tient compte des frais de vente ; moins-value latente | mots: plus-value latente, moins-value latente, non réalisée, +/- value, gain latent, PRU, potentiel, graphique des plus-values | aller: Analyse du portefeuille/Positions | chiffres: gain_total, montant_investi -->
+<!-- fiche: analyse-plus-values-latentes | questions: c'est quoi une plus-value latente ; comment est calculée la plus-value en pourcentage ; pourquoi ma plus-value latente est négative ; plus-value non réalisée ; la colonne +/- value ; le graphique vert et rouge des plus-values ; est ce que la plus-value tient compte des frais de vente ; moins-value latente | mots: plus-value latente, moins-value latente, non réalisée, +/- value, gain latent, PRU, potentiel, graphique des plus-values | aller: Positions | chiffres: gain_total, montant_investi -->
 
 Une plus-value **latente** est un gain qui n'est pas encore encaissé : c'est ce que vous gagneriez (ou perdriez) en vendant aujourd'hui.
 
@@ -253,20 +230,20 @@ Plus-value latente % = plus-value latente / montant investi × 100
 
 ### Où la voir
 
-- Carte **Plus-values latentes** de l'onglet [[Vue d'ensemble]] : le total, toutes lignes confondues.
-- Colonnes « +/- value » et « +/- value % » du tableau de l'onglet [[Positions]].
-- Graphique **Plus-values latentes par ligne** de l'onglet [[Positions]] : une barre par ligne, verte pour un gain, rouge pour une perte, triées de la plus forte perte au plus fort gain. Le survol donne le montant et le pourcentage.
+- Page [[Vue d'ensemble]], sous votre gain : la part « Titres détenus », toutes lignes confondues.
+- Page [[Positions]], colonne « Plus-value » : en euros et en pourcentage, ligne par ligne.
+- Sous la liste, repliées, les **plus-values latentes par ligne** en graphique : une barre par ligne, verte pour un gain, rouge pour une perte, triées de la plus forte perte au plus fort gain. Le survol donne le montant et le pourcentage.
 
 ### Ce qu'elle comprend et ne comprend pas
 
 - Les **frais d'achat** sont déjà dedans, puisqu'ils sont inclus dans le PRU.
 - Les **frais de la vente future** ne sont pas déduits.
-- Les **impôts** ne sont pas déduits (la fiscalité d'une vente est simulée dans l'espace Conseil patrimonial).
+- Les **impôts** ne sont pas déduits : le logiciel ne calcule pas l'impôt sur une vente.
 - Pour un titre en devise, elle inclut l'effet du taux de change.
 - Les dividendes déjà perçus ne sont pas dans la plus-value latente : ils sont comptés à part.
 
 ## Les plus-values réalisées (et les lignes vendues)
-<!-- fiche: analyse-plus-values-realisees | questions: c'est quoi une plus-value réalisée ; comment est calculée la plus-value d'une vente ; j'ai vendu une ligne elle a disparu du tableau ; ou voir le gain d'une ligne vendue ; mes ventes sont elles prises en compte ; plus-value encaissée ; une vente partielle change t elle le pru ; moins-value réalisée | mots: plus-value réalisée, moins-value réalisée, vente, encaissée, ligne soldée, ligne vendue, PRU, cession | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: gain_total -->
+<!-- fiche: analyse-plus-values-realisees | questions: c'est quoi une plus-value réalisée ; comment est calculée la plus-value d'une vente ; j'ai vendu une ligne elle a disparu du tableau ; ou voir le gain d'une ligne vendue ; mes ventes sont elles prises en compte ; plus-value encaissée ; une vente partielle change t elle le pru ; moins-value réalisée | mots: plus-value réalisée, moins-value réalisée, vente, encaissée, ligne soldée, ligne vendue, PRU, cession | aller: Vue d'ensemble | chiffres: gain_total -->
 
 Une plus-value **réalisée** est le gain (ou la perte) encaissé lors d'une vente.
 
@@ -282,15 +259,15 @@ Vous détenez 20 titres au PRU de 110,50 € et en vendez 5 à 130 €, avec 4 �
 
 ### Où la voir
 
-La carte **Plus-values réalisées** (« encaissées ») de l'onglet [[Vue d'ensemble]] additionne les plus et moins-values de toutes les ventes, depuis l'origine. L'onglet [[Positions]] les sépare clairement des plus-values latentes : quatre cartes en haut (latentes · titres détenus, réalisées · titres vendus, total, frais de transaction), puis, dans le tableau des positions, une colonne « +/- value latente » et une colonne « +/- value réalisée » (ventes partielles déjà faites sur la ligne), ainsi qu'une colonne « Frais de transaction » (courtage des achats et ventes de la ligne).
+Page [[Vue d'ensemble]], sous votre gain : la part « Titres vendus » additionne les plus et moins-values de toutes les ventes, depuis l'origine. Sur la page [[Positions]], sous la liste, le volet **Titres vendus** les donne titre par titre.
 
 ### Une ligne entièrement vendue
 
-Une ligne vendue en totalité disparaît du tableau des positions détenues, qui ne montre que les titres encore détenus ; elle apparaît dans l'encadré « Titres vendus » juste en dessous, avec sa plus-value réalisée, ses dividendes et ses frais. Elle reste aussi comptée ailleurs :
+Une ligne vendue en totalité quitte la liste des positions, qui ne montre que les titres encore détenus. Elle est dans le volet « Titres vendus », avec sa plus-value réalisée, ses dividendes et ses frais. Elle reste aussi comptée ailleurs :
 
 - sa plus-value réalisée et ses dividendes restent comptés dans le gain total ;
 - son historique reste utilisé pour la courbe d'évolution et les indicateurs de performance ;
-- ses opérations restent visibles dans l'onglet [[Transactions]].
+- ses opérations restent visibles sur la page [[Transactions]].
 
 En revanche, elle n'entre plus dans les répartitions, les expositions ni les corrélations, qui portent sur les lignes détenues aujourd'hui.
 
@@ -298,51 +275,61 @@ En revanche, elle n'entre plus dans les répartitions, les expositions ni les co
 
 Le calcul suit la méthode du PRU moyen pondéré. Il ne déduit aucun impôt.
 
-## Gain total : pourquoi ne correspond-il pas aux seules plus-values latentes ?
-<!-- fiche: analyse-gain-total | questions: comment est calculé le gain total ; pourquoi le gain total est différent de ma plus-value ; le gain total inclut il les dividendes ; gain total supérieur à la somme des plus-values du tableau ; pourquoi le pourcentage du gain total est bizarre après une vente ; gain sur capital investi c'est quoi ; mon gain total est positif mais mes lignes sont en perte | mots: gain total, performance globale, plus-values latentes, plus-values réalisées, dividendes, rendement sur capital investi, bénéfice | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: gain_total, montant_investi, dividendes -->
+## Comment est calculé mon gain ?
+<!-- fiche: analyse-gain-total | questions: comment est calculé mon gain ; comment est calculé le gain total ; c'est quoi le gain réel ; mon gain en pourcentage il est calculé sur quoi ; pourquoi le pourcentage du gain n'est pas le même que dans ma banque ; pourquoi le gain total est différent de ma plus-value ; le gain total inclut il les dividendes ; mon gain total est positif mais mes lignes sont en perte ; argent investi ça veut dire quoi ; déjà récupéré c'est quoi | mots: gain, gain réel, gain total, argent investi, déjà récupéré, plus-values latentes, plus-values réalisées, dividendes, pourcentage, bénéfice | aller: Vue d'ensemble | chiffres: gain_total, argent_investi, argent_recupere, rendement_reel, dividendes -->
+
+Le logiciel affiche **votre gain réel** : ce que vous avez vraiment gagné, en euros et en pourcentage de l'argent que vous avez mis. C'est le même chiffre partout.
 
 ### La formule
 
-`Gain total = plus-values latentes + plus-values réalisées + dividendes`
+```
+Gain = valeur aujourd'hui + déjà récupéré − argent investi
+Pourcentage = gain / argent investi
+```
 
-Le gain total mesure tout ce que le portefeuille a rapporté depuis le début. Les plus-values latentes n'en sont qu'une partie : elles ignorent les ventes passées et les dividendes encaissés. Les frais n'apparaissent pas comme un terme séparé : ils sont déjà déduits, dans le PRU (frais d'achat), dans les plus-values réalisées (frais de vente) et dans les dividendes (frais saisis sur la ligne de dividende).
+- **Argent investi** : le plus d'argent que vous avez sorti de votre poche à un moment donné (le maximum de vos versements moins vos retraits). Une vente réinvestie, ou un dividende replacé, n'est pas compté deux fois.
+- **Déjà récupéré** : ce qui en est ressorti depuis (ventes et dividendes non réinvestis).
 
-### Exemple complet
+Les frais sont compris : ils sont dans le prix payé à l'achat et déduits du prix reçu à la vente.
+
+### Exemple
 
 | Élément | Montant |
 |---|---|
-| Plus-values latentes (15 titres, PRU 110,50 €, cours 125 €) | +217,50 € |
-| Plus-value réalisée (vente de 5 titres à 130 €) | +93,50 € |
-| Dividendes | +30,00 € |
-| **Gain total** | **+341,00 €** |
+| Deux achats, frais compris | 2 210 € |
+| Une vente, frais déduits | 646 € |
+| Un dividende | 30 € |
+| Valeur aujourd'hui | 1 875 € |
 
-Vérification par les flux d'argent : achats `1 005 + 1 205 = 2 210 €`, vente nette `650 − 4 = 646 €`, dividende 30 €. Apports nets : `2 210 − 646 − 30 = 1 534 €`. Valeur 1 875 €. Gain : `1 875 − 1 534 = 341 €`. Les deux méthodes donnent le même résultat.
+Argent investi 2 210 €, déjà récupéré 676 €. Gain : `1 875 + 676 − 2 210 = +341 €`, soit `341 / 2 210 = +15,4 %`.
 
-### Le pourcentage « sur le capital investi »
+### D'où vient ce gain
 
-`Gain sur capital investi = gain total / montant investi au PRU`
+Sous le gain, une barre le découpe : **titres détenus** (plus-values latentes), **titres vendus** (plus-values réalisées), **dividendes et coupons**, moins les frais de compte. Leur somme redonne le gain.
 
-Dans l'exemple : `341 / 1 657,50 = +20,57 %`. Attention : le dénominateur est le coût des titres **encore détenus**. Après de grosses ventes, il devient petit et le pourcentage peut paraître très élevé. Pour mesurer la qualité de vos placements, préférez le TWR de l'onglet [[Performance]].
+### Sur une période
 
-### Mes lignes sont en perte, mais le gain total est positif
+Même calcul : la variation de la valeur, moins l'argent ajouté entre-temps ; en pourcentage de la valeur au début plus l'argent ajouté. Les gains des mois s'additionnent donc exactement au gain total (calendrier de la page [[Performance]]).
 
-C'est possible : des ventes passées gagnantes ou des dividendes peuvent compenser des moins-values latentes.
+### Pourquoi pas le TWR ?
+
+Le TWR, utilisé par les gérants de fonds, efface l'effet de la date de vos versements : il peut être positif alors que vous avez perdu de l'argent. Il ne sert plus qu'à juger le choix des titres, dans « Mesures de gérant » (page Performance).
 
 ## Dividendes, coupons et frais : comment sont-ils comptés ?
-<!-- fiche: analyse-dividendes-frais | questions: les dividendes sont ils comptés dans la performance ; montants bruts perçus ça veut dire quoi ; les dividendes sont ils nets d'impôt ; ou voir mes frais de courtage ; les frais sont ils déduits de la performance ; dividende d'une ligne vendue ; coupons d'obligation pris en compte ; pourquoi mes frais totaux semblent élevés | mots: dividendes, coupons, distributions, frais de courtage, frais totaux, brut, net, prélèvements, performance, coût | aller: Analyse du portefeuille/Vue d'ensemble | chiffres: dividendes, dividendes_bruts, retenues, frais_totaux, gain_total -->
+<!-- fiche: analyse-dividendes-frais | questions: les dividendes sont ils comptés dans la performance ; montants bruts perçus ça veut dire quoi ; les dividendes sont ils nets d'impôt ; ou voir mes frais de courtage ; les frais sont ils déduits de la performance ; dividende d'une ligne vendue ; coupons d'obligation pris en compte ; pourquoi mes frais totaux semblent élevés | mots: dividendes, coupons, distributions, frais de courtage, frais totaux, brut, net, prélèvements, performance, coût | aller: Vue d'ensemble | chiffres: dividendes, dividendes_bruts, retenues, frais_totaux, gain_total -->
 
 ### Les dividendes et coupons
 
 - Ils sont saisis comme des opérations DIVIDENDE, avec le **montant total reçu** dans le prix.
-- La carte **Dividendes et coupons** de l'onglet [[Vue d'ensemble]] donne le montant **net** (brut − retenues saisies dans la colonne `frais`). Quand des retenues existent, son sous-titre détaille « Nets · brut … · retenues … » ; le point d'interrogation rappelle la formule. Le logiciel ne calcule **aucun impôt** lui-même : seules les retenues indiquées sur vos lignes (ou lues sur vos avis de dividende) sont déduites.
-- La colonne « Dividendes » du tableau des positions donne le total par ligne détenue.
+- Le montant affiché est **net** (brut − retenues saisies dans la colonne `frais`) : dans la barre sous votre gain ([[Vue d'ensemble]]) et, année par année, sur la page [[Positions]]. Le logiciel ne calcule **aucun impôt** : seules les retenues indiquées sur vos lignes (ou lues sur vos avis de dividende) sont déduites.
+- Le total par ligne est dans la fiche dépliée du titre et dans le tableau complet.
 - Les dividendes d'une ligne vendue depuis restent comptés dans le total.
 
-Ils entrent dans la performance de deux façons : dans le gain total, et dans le TWR et le TRI, où un dividende est un flux d'argent qui revient vers vous. Un portefeuille qui distribue n'est donc pas désavantagé face à un ETF capitalisant.
+Ils entrent dans la performance de deux façons : dans votre gain, et dans le TRI, où un dividende est un flux d'argent qui revient vers vous. Un portefeuille qui distribue n'est donc pas désavantagé face à un ETF capitalisant.
 
 ### Les frais de courtage
 
-La carte **Frais de courtage** (« Depuis l'origine ») additionne les frais des achats et des ventes. Ils sont saisis **en euros**, même pour un titre en dollars. Les retenues sur dividendes (retenue à la source, prélèvements) ne sont pas des frais de courtage : elles sont comptées à part, dans la carte des dividendes.
+La carte **Frais payés** de la page [[Performance]] additionne les frais des achats et des ventes, et les frais de compte s'il y en a. Ils sont saisis **en euros**, même pour un titre en dollars. Les retenues sur dividendes ne sont pas des frais de courtage : elles sont comptées à part.
 
 Ils ne sont pas retirés une seconde fois : ils sont déjà pris en compte dans le PRU (achats), dans la plus-value réalisée (ventes) et dans le montant net des dividendes. Dans les rendements quotidiens, les frais d'un achat apparaissent le jour de l'opération, puisque l'argent sorti (frais compris) dépasse la valeur des titres reçus.
 
@@ -353,12 +340,11 @@ Le logiciel ne connaît que ce qui figure dans vos opérations : les droits de g
 ## Dividendes par année et estimation des 12 prochains mois
 <!-- fiche: analyse-dividendes | questions: combien de dividendes vais-je toucher ; estimation des dividendes futurs ; dividendes par année ; revenus de mon portefeuille ; rendement en dividendes ; pourquoi mon etf ne verse rien ; dividendes de l'année dernière | mots: dividendes, coupons, revenus, estimation, 12 mois, rendement, par année, capitalisant, distribuant -->
 
-Dans l'onglet [[Positions]], l'encadré **Dividendes et coupons** montre les montants **nets** (après retenue à la source) reçus chaque année, et une estimation pour les 12 prochains mois.
+En bas de la page [[Positions]], le bloc **Dividendes et coupons** montre les montants **nets** (après retenue à la source) reçus chaque année, et une estimation pour les 12 prochains mois.
 
-### Les trois cartes
+### Lire le graphique
 
-- **Reçus depuis le 1er janvier** (année en cours, ou « Reçus en » la dernière année) et **Total depuis l'origine** ;
-- **Estimation sur 12 mois**, avec le rendement sur la valeur actuelle.
+Une barre par année, et une dernière barre plus claire pour les 12 prochains mois. À côté : le total depuis l'origine et l'estimation. « Qui les verse » déplie le détail par titre (montant par part, rendement, estimation).
 
 ### Comment est faite l'estimation
 
@@ -366,14 +352,14 @@ Pour chaque ligne encore détenue : les dividendes reçus pendant les 12 dernier
 
 > Exemple : 150 € bruts reçus en avril pour 20 actions, dont 30 € de retenue, soit 6 € nets par action. Avec 20 actions aujourd'hui, l'estimation est de 120 €.
 
-Une ligne qui n'a rien versé depuis un an (ETF **capitalisant**, achat récent, action sans dividende) compte pour 0 : rien n'est deviné. Le graphique montre chaque année et la barre « 12 mois à venir » ; le tableau en dessous détaille chaque ligne qui verse (estimation, rendement, montant par part).
+Une ligne qui n'a rien versé depuis un an (ETF **capitalisant**, achat récent, action sans dividende) compte pour 0 : rien n'est deviné.
 
 ### Limites
 
 Les dividendes futurs ne sont jamais garantis : une société peut réduire ou supprimer le sien. Les dividendes absents du fichier ne sont pas comptés.
 
 ## Titres cotés en dollars ou en autre devise : comment sont-ils valorisés ?
-<!-- fiche: analyse-titres-devises | questions: comment sont convertis mes titres en dollars ; ma performance en euros est différente de celle en dollars ; quel taux de change est utilisé ; mon action américaine a monté mais je perds de l'argent ; effet de change sur mon portefeuille ; le pru d'une action en dollars est en euros ; colonne devise du tableau des positions ; risque de change | mots: devise, taux de change, dollar, USD, conversion en euros, effet de change, risque de change, devise de cotation, EURUSD | aller: Analyse du portefeuille/Positions -->
+<!-- fiche: analyse-titres-devises | questions: comment sont convertis mes titres en dollars ; ma performance en euros est différente de celle en dollars ; quel taux de change est utilisé ; mon action américaine a monté mais je perds de l'argent ; effet de change sur mon portefeuille ; le pru d'une action en dollars est en euros ; colonne devise du tableau des positions ; risque de change | mots: devise, taux de change, dollar, USD, conversion en euros, effet de change, risque de change, devise de cotation, EURUSD | aller: Positions -->
 
 Tous les calculs se font **en euros**. Un titre coté dans une autre devise est converti ainsi :
 
@@ -397,17 +383,16 @@ Exemple : vous achetez une action à 100 USD quand 1 € vaut 1,00 USD, soit 100
 
 ### Où le voir
 
-- Colonne « Devise » de l'onglet [[Positions]] : la devise de cotation. Le PRU, le cours, la valeur et les plus-values sont, eux, en euros.
-- Onglet [[Transactions]] : les colonnes « Devise », « Prix en devise » et « Taux de change » montrent le prix saisi avant conversion et le taux utilisé.
-- Onglet [[Positions]] : l'encadré « Effet marché et effet change » sépare les deux effets (voir la fiche suivante).
-- Onglet [[Expositions]], sous-onglet [[Devises et taux]] : l'exposition réelle aux devises, ETF compris.
+- Page [[Positions]] : le cours, le PRU et la valeur sont en euros ; la devise de cotation est dans la fiche de la ligne et dans le tableau complet. En bas de la page, « Titres en devise » sépare l'effet du change de l'effet des marchés (fiche suivante).
+- Page [[Transactions]] : sous le montant en euros, le prix d'origine et le taux de change du jour.
+- Page [[Diversification]], vue [[Monnaies et taux]] : l'exposition réelle aux devises, ETF compris.
 
 ### Limite
 
 Le taux utilisé est un taux de marché quotidien, pas celui réellement appliqué par votre courtier, qui y ajoute souvent une marge. Le détail de la conversion est expliqué dans le chapitre sur les sources et la fiabilité.
 
 ## Effet marché et effet change : d'où vient la plus-value d'un titre étranger ?
-<!-- fiche: analyse-effet-change | questions: c'est quoi l'effet change ; effet marché et effet change ; ma plus-value vient elle du dollar ; combien m'a coûté la baisse du dollar ; décomposer la performance d'une action américaine ; taux à l'achat taux actuel ; dont effet change sur la carte des plus-values ; isoler l'effet de change | mots: effet change, effet marché, effet devise, risque de change, taux de change à l'achat, taux actuel, décomposition, plus-value latente, dollar, Positions | aller: Analyse du portefeuille/Positions | chiffres: effet_change, pv_latentes -->
+<!-- fiche: analyse-effet-change | questions: c'est quoi l'effet change ; effet marché et effet change ; ma plus-value vient elle du dollar ; combien m'a coûté la baisse du dollar ; décomposer la performance d'une action américaine ; taux à l'achat taux actuel ; dont effet change sur la carte des plus-values ; isoler l'effet de change | mots: effet change, effet marché, effet devise, risque de change, taux de change à l'achat, taux actuel, décomposition, plus-value latente, dollar, Positions | aller: Positions | chiffres: effet_change, pv_latentes -->
 
 Pour chaque titre coté hors de la zone euro, la plus-value latente (en euros) est séparée en deux :
 
@@ -423,7 +408,7 @@ effet change = q × P₁ × (1 / X₁ − 1 / X₀)
 effet marché = plus-value latente − effet change
 ```
 
-X₀ est le **taux moyen des achats encore détenus** : coût total en devise ÷ coût total en euros (méthode du PRU : une vente retire sa part du coût sans changer ce taux). Le taux du jour de chaque opération est visible dans la colonne « Taux de change » de l'onglet [[Transactions]].
+X₀ est le **taux moyen des achats encore détenus** : coût total en devise ÷ coût total en euros (méthode du PRU : une vente retire sa part du coût sans changer ce taux). Le taux du jour de chaque opération est écrit sous son montant, sur la page [[Transactions]].
 
 ### Exemple
 
@@ -431,8 +416,8 @@ X₀ est le **taux moyen des achats encore détenus** : coût total en devise ÷
 
 ### Où le voir
 
-- Carte **Plus-values latentes** de l'onglet [[Vue d'ensemble]] : « dont effet change … » sous le montant.
-- Onglet [[Positions]] : l'encadré **Effet marché et effet change** liste chaque titre en devise avec son taux à l'achat, son taux actuel, l'effet marché, l'effet change et la plus-value.
+- Page [[Positions]], en bas : « Titres en devise : effet du change … », à déplier pour lire, titre par titre, le taux à l'achat, le taux actuel, l'effet marché, l'effet change et la plus-value.
+- Page [[Diversification]], vue [[Monnaies et taux]] : la part de chaque devise dans tout le portefeuille.
 - Rapport PDF : la carte « Dont effet change (titres en devise) ».
 
 ### À retenir
@@ -440,93 +425,87 @@ X₀ est le **taux moyen des achats encore détenus** : coût total en devise ÷
 Une devise qui **baisse** face à l'euro (le taux « 1 € en devise » monte) donne un effet change **négatif**. L'effet change ne concerne que la plus-value latente des titres encore détenus ; le taux utilisé est le taux de marché du jour, pas celui de votre courtier.
 
 ## Pourquoi mes chiffres diffèrent-ils de ceux de mon courtier ?
-<!-- fiche: analyse-ecart-courtier | questions: pourquoi mes chiffres sont différents de ma banque ; mon courtier n'affiche pas la même plus-value ; le pru n'est pas le même que sur boursorama ; écart de valorisation avec mon relevé ; la valeur de mon portefeuille ne correspond pas à mon compte ; ma performance est différente de celle de mon assurance vie ; les chiffres sont ils faux | mots: écart, courtier, banque, relevé, différence, réconciliation, valorisation, PRU, taux de change, fiabilité | aller: Analyse du portefeuille/Positions | chiffres: valeur_actuelle, gain_total -->
+<!-- fiche: analyse-ecart-courtier | questions: pourquoi mes chiffres sont différents de ma banque ; mon courtier n'affiche pas la même plus-value ; le pru n'est pas le même que sur boursorama ; écart de valorisation avec mon relevé ; la valeur de mon portefeuille ne correspond pas à mon compte ; ma performance est différente de celle de mon assurance vie ; les chiffres sont ils faux | mots: écart, courtier, banque, relevé, différence, réconciliation, valorisation, PRU, taux de change, fiabilité | aller: Positions | chiffres: valeur_actuelle, gain_total -->
 
 Un écart avec votre courtier ne signale pas forcément une erreur. Voici les causes les plus fréquentes, dans l'ordre où les vérifier.
 
-1. **Une opération manque ou est mal saisie.** Comparez l'onglet [[Transactions]] avec vos relevés : quantité, prix, frais, date. C'est la cause la plus courante.
+1. **Une opération manque ou est mal saisie.** Comparez la page [[Transactions]] avec vos relevés : quantité, prix, frais, date. C'est la cause la plus courante.
 2. **Le PRU inclut les frais d'achat.** Si votre courtier affiche un PRU hors frais, le sien est plus bas et sa plus-value plus haute.
 3. **Le cours n'est pas pris au même moment.** Le logiciel utilise le dernier cours téléchargé lors de l'analyse, gardé en mémoire une heure ; votre courtier peut afficher un cours plus récent ou celui de la veille au soir.
 4. **Le taux de change diffère.** Le logiciel convertit au taux de marché du jour ; votre courtier a appliqué son propre taux, avec sa marge.
 5. **Les dividendes.** Le logiciel compte les montants saisis, sans impôt. Un courtier peut afficher des montants nets de prélèvements, ou ne pas les inclure dans la plus-value.
-6. **La notion de performance.** Le TWR neutralise vos apports ; le rendement affiché par un courtier ou un assureur est souvent un autre calcul (gain rapporté aux versements, rendement de l'année…).
+6. **Le pourcentage.** Le logiciel rapporte votre gain à tout l'argent investi, ventes et dividendes compris ; un courtier affiche souvent la seule plus-value des titres encore détenus, ou le rendement de l'année.
 7. **Les frais non saisis** (droits de garde, frais de tenue de compte) ne sont pas connus du logiciel.
 
 ### Que faire
 
-Corrigez les opérations erronées dans l'onglet [[Transactions]] (voir le chapitre sur l'import), puis cliquez sur [[Actualiser]] pour repartir des cours les plus récents.
+Corrigez les opérations erronées sur la page [[Transactions]] (voir le chapitre sur l'import), puis cliquez sur la flèche ronde en haut à droite pour repartir des cours les plus récents.
 
-## Le tableau des positions, colonne par colonne
-<!-- fiche: analyse-positions | questions: que veulent dire les colonnes du tableau des positions ; comment trier le tableau des positions ; c'est quoi la colonne poids ; la barre bleue dans la colonne poids ; pourquoi la région de mon etf est monde ; non classé dans la colonne secteur ; le cours est en euros ou en dollars ; tableau de mes lignes | mots: positions, tableau, colonnes, poids, PRU, cours, quantité, ticker, classe, secteur, région, tri | aller: Analyse du portefeuille/Positions | chiffres: nb_titres, valeur_actuelle -->
+## Lire la liste des positions
+<!-- fiche: analyse-positions | questions: comment lire la liste des positions ; que veulent dire les colonnes du tableau des positions ; comment trier mes positions ; c'est quoi la colonne poids ; pourquoi la région de mon etf est monde ; le cours est en euros ou en dollars ; tableau de mes lignes ; télécharger mes positions en csv ; déplier une ligne ; ou voir mes titres vendus | mots: positions, tableau, colonnes, poids, PRU, cours, quantité, ticker, classe, secteur, région, tri | aller: Positions | chiffres: nb_titres, valeur_actuelle -->
 
-L'onglet [[Positions]] commence par quatre cartes : Lignes détenues, Plus grosse ligne (son poids), Meilleure ligne et Moins bonne ligne (leur plus-value en %). Le tableau présente ensuite une ligne par titre **encore détenu**, de la plus grosse valeur à la plus petite. Cliquez sur un titre de colonne pour trier ; la case « Rechercher » filtre par nom ou ticker. Le ticker et le nom restent visibles quand on fait défiler le tableau vers la droite.
+La page [[Positions]] commence par quatre repères : le coût d'achat des titres détenus, la plus grosse ligne, la meilleure et la moins bonne. Vient ensuite la liste de vos titres.
+
+### La liste
 
 | Colonne | Contenu |
 |---|---|
-| Ticker | Le code Yahoo Finance du titre |
-| Titre | Le nom |
-| Classe | Actions, Obligations, Or… (un titre inconnu du référentiel est classé en actions) |
-| Région, Secteur | Le classement de la ligne elle-même, sans éclatement des ETF ; « Non classé » si le titre n'est pas connu |
-| Devise | La devise de cotation ; les montants des autres colonnes sont convertis en euros |
-| Quantité | Le nombre de titres détenus |
-| PRU | Prix de revient unitaire, frais d'achat compris, en euros |
-| Cours | Le dernier cours, en euros |
-| Valeur | Quantité × cours |
-| +/- value, +/- value % | Plus-value latente en euros et en pourcentage du montant investi |
-| Poids | Part de la ligne dans la valeur totale, avec une barre proportionnelle |
-| Dividendes | Dividendes perçus sur cette ligne depuis l'origine |
+| Ligne | Nom, code et pays (ou classe) du titre |
+| Sur 1 an | Sa courbe ; survolez-la pour lire un cours à une date |
+| Cours | Le dernier cours, en euros, et votre prix de revient (PRU) dessous |
+| Valeur | Quantité × cours, et le nombre de titres |
+| Plus-value | En euros et en pourcentage du prix de revient |
+| Poids | Part de la ligne dans la valeur totale |
 
-### Le poids
+- **Trier** : cliquez sur un titre de colonne ; un second clic inverse l'ordre.
+- **Filtrer** : par classe d'actifs, ou avec la recherche (nom ou code).
+- **Déplier** : cliquez sur une ligne pour voir son cours sur un an face à votre PRU, son secteur, sa devise, les dividendes reçus et les frais payés.
 
-`Poids = valeur de la ligne / valeur totale × 100`
+### Sous la liste
 
-La barre bleue est à pleine longueur pour la plus grosse ligne ; les autres sont proportionnelles. Exemple : une ligne de 15 000 € dans un portefeuille de 100 000 € pèse 15,0 %.
+- [[Tableau complet, avec toutes les colonnes]] : triable, et téléchargeable en CSV avec le menu du tableau ;
+- les plus-values en graphique, les titres déjà vendus et ce qu'ils ont rapporté ;
+- vos dividendes par année, et l'estimation des 12 prochains mois ;
+- pour les titres en devise, l'effet du change séparé de l'effet des marchés.
 
-### Le graphique sous le tableau
+### Région et secteur différents de la page Diversification ?
 
-**Plus-values latentes par ligne** : une barre horizontale par titre, verte pour un gain, rouge pour une perte, en euros, au dernier cours connu.
+Un ETF monde est rangé ici en région « Monde » ; la page [[Diversification]] le répartit entre les pays de son indice. Les deux sont justes : ils répondent à deux questions différentes.
 
-### Région et secteur différents de la vue d'ensemble ?
+## Que contient la page Performance ?
+<!-- fiche: analyse-onglet-performance | questions: que contient la page performance ; comment lire la page performance ; comment savoir si je bats l'indice ; ou est le calendrier des gains ; gain mois par mois ; ou sont passés le bêta et l'alpha ; pourquoi les mesures de gérant donnent un autre pourcentage ; que veut dire l'avertissement sur l'indice obligataire ; ou voir mes performances par année | mots: performance, gain, calendrier, mois par mois, TRI, indice de référence, Livret A, drawdown, bêta, alpha, comparaison | aller: Performance | chiffres: gain_total, rendement_reel, tri_annuel, frais_totaux -->
 
-Le tableau classe un ETF monde en région « Monde » ; les anneaux de la vue d'ensemble et l'onglet [[Expositions]] le répartissent **en transparence** entre les pays de son indice. Les deux sont justes : ils répondent à deux questions différentes.
-
-### Couleurs des lignes
-
-Chaque ligne est teintée selon sa plus-value latente : **vert pastel** si elle est positive, **rouge pastel** si elle est négative (teintes plus sombres en mode nuit), pour repérer d'un coup d'œil les lignes en gain et en perte.
-
-## Que contient l'onglet Performance ?
-<!-- fiche: analyse-onglet-performance | questions: que contient l'onglet performance ; comment savoir si je bats l'indice ; à quoi sert le graphique base 100 ; que veut dire l'avertissement sur l'indice obligataire ; les cinq cartes en bas de l'onglet performance ; comment lire l'onglet performance ; ou voir mes performances par année | mots: performance, TWR, TRI, indice de référence, base 100, rendement annuel, drawdown, bêta, alpha, comparaison | aller: Analyse du portefeuille/Performance | chiffres: twr_total, twr_annualise, tri_annuel -->
-
-L'onglet [[Performance]] répond à deux questions : combien avez-vous gagné, et avez-vous fait mieux que l'indice de référence ?
+La page [[Performance]] répond à deux questions : combien avez-vous gagné, et auriez-vous fait mieux ailleurs ?
 
 ### De haut en bas
 
-1. **Quatre cartes** : Rendement (gain total ÷ coût d'achat des titres), TRI annuel (« Rendement de votre argent, par an »), Comparé à l'indice (en euros : votre portefeuille moins le même argent placé dans l'indice aux mêmes dates) et Titres contre l'indice (écart en points de la variation des cours, sans l'effet des versements).
-2. **Le même argent ailleurs** : ce que vaudraient vos versements placés dans l'indice ou sur un Livret A, aux mêmes dates (fiche dédiée).
-3. **Performance des titres comparée à l'indice** : les deux courbes en base 100 à la première date commune.
-4. **Évolution du portefeuille** : valeur, capital investi et opérations (achats ▲, ventes ▼, dividendes ●, versements ■) ; le menu au-dessus affiche aussi un ETF ou une action seul.
-5. **Rendement par année civile** : la performance des titres de chaque année, portefeuille et indice côte à côte ; l'année en cours est marquée « (à date) ».
-6. **Drawdown** : la baisse depuis le dernier plus haut, avec, dans le sous-titre, les dates du plus haut, du plus bas et du retour au plus haut.
-7. **Cinq cartes** de comparaison avec l'indice : Bêta, Alpha de Jensen, Corrélation, Tracking error et Ratio d'information.
+1. **Quatre chiffres** : votre gain réel, le rendement par an (TRI), l'écart en euros avec le même argent placé dans l'indice, les frais payés.
+2. **La grande courbe**, avec deux vues :
+   - [[Le même argent ailleurs]] : votre portefeuille, le même argent dans l'indice, et sur un Livret A, avec les mêmes versements aux mêmes dates ;
+   - [[Vos opérations]] : la valeur, l'argent engagé, et vos achats et ventes dessous, pour tout le portefeuille ou une seule ligne.
+3. **[[Gain mois par mois]]** : un carré par mois, vert ou rouge, en pourcentage ou en euros. La colonne « Année » donne le total.
+4. **[[Année par année, face à l'indice]]** : votre gain de chaque année, et celui du même argent dans l'indice.
+5. **[[Baisses depuis le plus haut]]** : l'écart au dernier sommet, avec les dates de la pire baisse et du retour au plus haut.
+6. **[[Mesures de gérant : bêta, alpha, corrélation avec l'indice]]**, replié : écart avec l'indice hors versements, bêta, alpha de Jensen, corrélation, tracking error, ratio d'information.
 
-### L'avertissement orange
+### Pourquoi les mesures de gérant donnent d'autres pourcentages
 
-Si l'indice choisi dans [[Indice de référence]] est obligataire ou monétaire, un encadré rappelle que le bêta, l'alpha et la corrélation mesurent la sensibilité à un marché d'actions : face à un tel indice, ils ont peu de sens. Comparez alors surtout les rendements et les volatilités.
+Elles effacent l'effet de la date de vos versements, pour juger le seul choix des titres. Votre gain réel, lui, en tient compte.
 
-### Ordre de lecture conseillé
+### Si l'indice est obligataire ou monétaire
 
-Commencez par le rendement et la carte Comparé à l'indice, regardez la courbe pour voir **quand** l'écart s'est creusé, puis le drawdown pour mesurer la pire épreuve traversée. Les fiches suivantes détaillent chaque indicateur.
+Le bêta, l'alpha et la corrélation mesurent la sensibilité à un marché d'actions : face à un tel indice, ils ont peu de sens, et une note le rappelle.
 
 ## Le même argent ailleurs (indice et Livret A)
 <!-- fiche: analyse-livret-a | questions: aurais-je mieux fait de tout mettre sur un livret a ; aurais-je mieux fait d'acheter l'indice ; le même argent dans un etf monde ; comparé à l'indice en euros ; comparer mon portefeuille au livret a ; livret a ou bourse ; combien j'aurais sur un livret a ; taux du livret a utilisé ; la bourse rapporte-t-elle plus que le livret a | mots: Livret A, épargne réglementée, comparaison, sans risque, taux du Livret A, Banque de France -->
 
-Dans l'onglet [[Performance]], l'encadré **Le même argent ailleurs** répond à la question : « et si j'avais mis le même argent dans l'indice de référence, ou sur un Livret A ? »
+Sur la page [[Performance]], la vue [[Le même argent ailleurs]] répond à la question : « et si j'avais mis le même argent dans l'indice de référence, ou sur un Livret A ? »
 
 ### Le calcul
 
 L'indice et le Livret A reçoivent **les mêmes versements et les mêmes retraits, aux mêmes dates**, que le portefeuille (achats, ventes, dividendes encaissés). Dans l'indice, chaque versement achète des « parts » d'indice au cours du jour ; leur valeur suit ensuite l'indice. Le Livret A rapporte chaque jour le taux officiel en vigueur ce jour-là : 3 % en 2023 et 2024, 2,4 % en février 2025, 1,7 % en août 2025, 1,5 % en février 2026, 1,7 % depuis le 1er août 2026 (Banque de France, info.gouv.fr ; table depuis 2008).
 
-Trois cartes : Mon portefeuille, Dans l'indice et Sur un Livret A (avec le taux actuel), chacune avec la **différence** par rapport à votre portefeuille. Le graphique montre les trois courbes et l'argent investi. La carte « Comparé à » l'indice, en haut de l'onglet, et la première phrase de « Ce qu'il faut retenir » reprennent la différence avec l'indice.
+Le graphique montre les trois courbes et l'argent engagé ; promenez la souris pour lire les montants et l'écart à n'importe quelle date. La carte [[Face à l'indice]], en haut de la page, et la première phrase de « Ce qu'il faut retenir » reprennent la différence avec l'indice.
 
 ### Simplifications
 
@@ -538,7 +517,7 @@ Trois cartes : Mon portefeuille, Dans l'indice et Sur un Livret A (avec le taux 
 Le Livret A est **sans risque** et disponible à tout moment : la différence est ce que le risque pris en bourse a rapporté (ou coûté) sur la période. L'indice montre ce qu'aurait donné un simple ETF sur l'indice, avec les mêmes dates de versement : la différence mesure vos choix de titres **et** de calendrier, en euros. Sur quelques mois, elle peut être négative même pour un bon portefeuille.
 
 ## Les rendements quotidiens « neutres aux apports »
-<!-- fiche: analyse-rendements-quotidiens | questions: comment sont calculés les rendements quotidiens ; pourquoi un achat ne compte pas comme un gain ; neutraliser les apports ça veut dire quoi ; mon versement fait monter la courbe mais pas la performance ; rendement du premier jour négatif pourquoi ; base de calcul des indicateurs ; rendement journalier | mots: rendement quotidien, rendement journalier, flux, apports, retraits, neutralisation, base 100, fin de journée | aller: Analyse du portefeuille/Performance -->
+<!-- fiche: analyse-rendements-quotidiens | questions: comment sont calculés les rendements quotidiens ; pourquoi un achat ne compte pas comme un gain ; neutraliser les apports ça veut dire quoi ; mon versement fait monter la courbe mais pas la performance ; rendement du premier jour négatif pourquoi ; base de calcul des indicateurs ; rendement journalier | mots: rendement quotidien, rendement journalier, flux, apports, retraits, neutralisation, base 100, fin de journée | aller: Performance -->
 
 Presque tous les indicateurs (TWR, volatilité, Sharpe, VaR, bêta…) reposent sur une série : le rendement de chaque jour de bourse, **sans l'effet de vos apports et retraits**.
 
@@ -573,7 +552,7 @@ En enchaînant ces rendements, on obtient un indice qui part de 100 : `indice(t)
 Les opérations sont rattachées à un jour de bourse et supposées faites au cours de clôture. Un achat réalisé en séance à un cours différent crée un petit écart le jour même.
 
 ## Le TWR (rendement pondéré par le temps) et son annualisation
-<!-- fiche: analyse-twr | questions: c'est quoi le twr ; comment est calculée la performance annualisée ; time weighted return ; pourquoi ma perf annualisée est énorme alors que j'ai commencé il y a 3 mois ; twr total et twr annualisé quelle différence ; pourquoi 365 jours et pas 252 ; performance de mon portefeuille hors versements | mots: TWR, time-weighted return, rendement pondéré par le temps, performance, annualisation, base 365, GIPS, rendement composé | aller: Analyse du portefeuille/Performance | chiffres: twr_total, twr_annualise -->
+<!-- fiche: analyse-twr | questions: c'est quoi le twr ; comment est calculée la performance annualisée ; time weighted return ; pourquoi ma perf annualisée est énorme alors que j'ai commencé il y a 3 mois ; twr total et twr annualisé quelle différence ; pourquoi 365 jours et pas 252 ; performance de mon portefeuille hors versements | mots: TWR, time-weighted return, rendement pondéré par le temps, performance, annualisation, base 365, GIPS, rendement composé | aller: Performance | chiffres: twr_total, twr_annualise -->
 
 ### Le TWR total
 
@@ -587,24 +566,19 @@ Exemple : +10 % puis −5 % donnent `1,10 × 0,95 − 1 = +4,50 %`, et non +5 %.
 
 `TWR annualisé = (1 + TWR total) ^ (365 / nombre de jours) − 1`
 
-Le nombre de jours est calendaire, entre le premier et le dernier jour de la série de rendements. Exemples :
-
-- +21 % en 730 jours : `1,21 ^ (1/2) − 1 = +10,00 %` par an (et non 10,5 % : les gains se composent) ;
-- +4,50 % en 200 jours : `1,045 ^ (365/200) − 1 = +8,36 %` par an.
-
-Pourquoi 365 et non 252 ? Le rendement s'annualise en jours **calendaires** ; 252 jours de bourse servent seulement à annualiser la volatilité.
+Exemples : +21 % en 730 jours donnent `1,21 ^ (1/2) − 1 = +10,00 %` par an ; +4,50 % en 200 jours, `1,045 ^ (365/200) − 1 = +8,36 %` par an. Le rendement s'annualise en jours **calendaires** ; 252 jours de bourse servent seulement à annualiser la volatilité.
 
 ### Où le voir
 
-Le TWR n'est plus affiché comme carte (revue de novembre 2026). L'écran l'appelle « performance des titres » : c'est la courbe « Performance des titres comparée à l'indice », le graphique par année civile et la carte « Titres contre l'indice » de l'onglet [[Performance]].
+Le TWR n'est affiché ni en haut des pages ni dans les cartes : le logiciel y montre votre **gain réel**. Il sert à la courbe des [[Mesures de gérant : bêta, alpha, corrélation avec l'indice]] (page [[Performance]]), qui compare vos titres à l'indice sans l'effet de vos versements.
 
 ### Limites
 
-- **Période courte** : l'annualisation amplifie tout. +5 % en 91 jours donne `1,05 ^ (365/91) − 1 ≈ +21,6 %` par an, ce qui ne veut pas dire que l'année fera +21,6 %. En dessous d'un an, regardez plutôt le TWR total.
-- Le TWR ignore votre argent réel : un excellent TWR sur une petite somme peut coexister avec une perte en euros si vous avez beaucoup investi juste avant une baisse. C'est le rôle du TRI.
+- **Période courte** : l'annualisation amplifie tout. +5 % en 91 jours donne `1,05 ^ (365/91) − 1 ≈ +21,6 %` par an, ce qui ne veut pas dire que l'année fera +21,6 %.
+- Le TWR ignore votre argent réel : un excellent TWR sur une petite somme peut coexister avec une perte en euros si vous avez beaucoup investi juste avant une baisse.
 
 ## Le TRI (taux de rendement interne)
-<!-- fiche: analyse-tri | questions: c'est quoi le tri ; comment est calculé le taux de rendement interne ; irr money weighted return ; rendement de l'argent investi ; pourquoi mon tri est négatif ; tri non disponible ; le tri tient il compte des dates de mes versements ; xirr comme dans excel | mots: TRI, taux de rendement interne, IRR, XIRR, money-weighted return, rendement de l'argent investi, actualisation, flux | aller: Analyse du portefeuille/Performance | chiffres: tri_annuel -->
+<!-- fiche: analyse-tri | questions: c'est quoi le tri ; comment est calculé le taux de rendement interne ; irr money weighted return ; rendement de l'argent investi ; pourquoi mon tri est négatif ; tri non disponible ; le tri tient il compte des dates de mes versements ; xirr comme dans excel | mots: TRI, taux de rendement interne, IRR, XIRR, money-weighted return, rendement de l'argent investi, actualisation, flux | aller: Performance | chiffres: tri_annuel -->
 
 Le TRI est le rendement annuel **de votre argent**, tel que vous l'avez vécu, en tenant compte des dates et des montants de vos versements.
 
@@ -635,14 +609,14 @@ Flux : −1 000 € (jour 0), −10 000 € (jour 365), +10 080 € (jour 730). 
 
 ### Où le voir
 
-Carte « TRI annuel » de l'onglet [[Performance]].
+Carte « Rendement par an » de la page [[Performance]], et ligne « Rendement par an (TRI) » de la [[Vue d'ensemble]].
 
 ### Limites
 
 Le TRI dépend de votre calendrier de versements : il ne permet pas de juger un gérant ni de se comparer à un indice. Sur une période très courte, il peut prendre des valeurs extrêmes.
 
 ## Pourquoi le TWR et le TRI sont-ils différents ?
-<!-- fiche: analyse-twr-tri | questions: pourquoi le twr et le tri sont différents ; twr positif et tri négatif c'est possible ; quel chiffre croire twr ou tri ; ma performance est bonne mais j'ai perdu de l'argent ; différence entre rendement pondéré par le temps et par l'argent ; lequel comparer à l'indice ; tri plus élevé que le twr pourquoi | mots: TWR, TRI, différence, time-weighted, money-weighted, calendrier des apports, timing, comparaison, versements | aller: Analyse du portefeuille/Performance | chiffres: twr_annualise, tri_annuel -->
+<!-- fiche: analyse-twr-tri | questions: pourquoi le twr et le tri sont différents ; twr positif et tri négatif c'est possible ; quel chiffre croire twr ou tri ; ma performance est bonne mais j'ai perdu de l'argent ; différence entre rendement pondéré par le temps et par l'argent ; lequel comparer à l'indice ; tri plus élevé que le twr pourquoi | mots: TWR, TRI, différence, time-weighted, money-weighted, calendrier des apports, timing, comparaison, versements | aller: Performance | chiffres: twr_annualise, tri_annuel -->
 
 Les deux indicateurs répondent à deux questions différentes.
 
@@ -671,24 +645,24 @@ Attention : le TRI est déjà annuel, alors que le TWR existe en version totale 
 
 ### Lequel croire ?
 
-Les deux sont justes. Pour vous comparer à l'indice, utilisez le TWR, comme le fait la carte « Écart avec » l'indice. Pour savoir ce que votre épargne a réellement rapporté, regardez le TRI et le gain total.
+Pour savoir ce que votre épargne a rapporté, regardez votre **gain réel** et le TRI : ce sont eux que le logiciel met en avant. Le TWR ne sert qu'à juger le choix des titres face à un indice (mesures de gérant, page Performance).
 
-## Comparer son portefeuille à l'indice (base 100 et écart)
-<!-- fiche: analyse-comparaison-indice | questions: comment savoir si je bats le marché ; graphique portefeuille contre indice ; c'est quoi la base 100 ; comment est calculé l'écart avec le msci world ; surperformance ou sous-performance ; les deux courbes ne partent pas du même jour ; l'écart avec l'indice ne correspond pas à la différence des twr annualisés | mots: comparaison, indice de référence, benchmark, base 100, surperformance, sous-performance, écart, MSCI World, courbe | aller: Analyse du portefeuille/Performance | chiffres: twr_total -->
+## Ai-je fait mieux que l'indice ?
+<!-- fiche: analyse-comparaison-indice | questions: comment savoir si je bats le marché ; graphique portefeuille contre indice ; c'est quoi la base 100 ; comment est calculé l'écart avec le msci world ; surperformance ou sous-performance ; les deux courbes ne partent pas du même jour ; l'écart avec l'indice ne correspond pas à la différence des twr annualisés | mots: comparaison, indice de référence, benchmark, base 100, surperformance, sous-performance, écart, MSCI World, courbe | aller: Performance | chiffres: twr_total -->
 
-### Le graphique « Portefeuille et indice »
+### En euros : le même argent ailleurs
 
-Deux courbes partent de 100 à la **première date commune** : « Mon portefeuille » (bleue) et l'indice choisi (grise). Une ligne pointillée marque le niveau 100. Si votre courbe finit à 130 et celle de l'indice à 125, votre portefeuille a fait +30 % et l'indice +25 % sur la période.
+C'est la comparaison à regarder d'abord. Sur la page [[Performance]], la vue [[Le même argent ailleurs]] place **vos versements et vos retraits, aux mêmes dates**, dans l'indice de référence. La légende donne l'écart en euros à chaque date, et la carte [[Face à l'indice]] l'écart d'aujourd'hui. Le graphique « Année par année » donne la même comparaison pour chaque année.
 
-La courbe du portefeuille enchaîne les rendements quotidiens neutres aux apports : vos versements ne la font pas sauter. Les boutons 1M, 6M, YTD, 1A et Tout choisissent la période affichée, mais les deux courbes restent en base 100 au début de l'historique.
+### En points : le choix des titres
 
-### La carte « Écart avec » l'indice
+Repliée en bas de la page, la rubrique [[Mesures de gérant : bêta, alpha, corrélation avec l'indice]] compare vos titres à l'indice **sans l'effet de vos versements** (TWR) :
 
 `Écart = TWR du portefeuille − TWR de l'indice, sur la même période`
 
-Les deux TWR sont **totaux** (non annualisés) et calculés sur les seuls jours où les deux rendements existent. Le tout premier jour d'investissement, qui n'a pas de rendement d'indice correspondant, en est exclu : le TWR utilisé peut donc différer légèrement du TWR total affiché à côté. La pastille indique « surperformance » si l'écart est positif ou nul, « sous-performance » sinon.
+Exemple : +30,0 % pour vos titres, +25,0 % pour l'indice : écart **+5,0 points**.
 
-Exemple : portefeuille +30,0 %, indice +25,0 % : écart **+5,00 %**.
+Les deux courbes partent de 0 % la veille du premier jour commun ; les boutons 1M, 6M, 1A… les refont partir de 0 % au début de la période choisie.
 
 ### Une comparaison équitable
 
@@ -698,34 +672,34 @@ Exemple : portefeuille +30,0 %, indice +25,0 % : écart **+5,00 %**.
 
 ### Limite
 
-Un écart sur une courte période est souvent dû au hasard. Regardez aussi les rendements par année civile et le ratio d'information.
+Un écart sur une courte période est souvent dû au hasard.
 
-## Le rendement par année civile
-<!-- fiche: analyse-rendements-annuels | questions: performance par année ; rendement de mon portefeuille en 2025 ; pourquoi la première année est faible ; l'année en cours est elle complète ; comparer chaque année à l'indice ; graphique en barres des années ; performance annuelle | mots: rendement annuel, année civile, performance par année, YTD, barres, comparaison annuelle, calendrier | aller: Analyse du portefeuille/Performance -->
+## Mon gain, année par année
+<!-- fiche: analyse-rendements-annuels | questions: performance par année ; rendement de mon portefeuille en 2025 ; pourquoi la première année est faible ; l'année en cours est elle complète ; comparer chaque année à l'indice ; graphique en barres des années ; performance annuelle | mots: gain annuel, année par année, performance par année, depuis le 1er janvier, barres, comparaison annuelle, calendrier | aller: Performance -->
 
-Le graphique **Rendement par année civile** de l'onglet [[Performance]] montre, pour chaque année, le TWR du portefeuille (barres bleues, « Mon portefeuille ») et celui de l'indice (barres grises).
+Le graphique [[Année par année, face à l'indice]] de la page [[Performance]] montre, pour chaque année, votre gain réel et celui du même argent placé dans l'indice.
 
 ### Le calcul
 
-Les rendements quotidiens sont regroupés par année civile, puis composés :
+`Gain de l'année = variation de la valeur − argent ajouté pendant l'année`
 
-`Rendement de l'année = Π (1 + r_jour) − 1, sur les jours de l'année`
+`En pourcentage = gain / (valeur au 1er janvier + argent ajouté)`
 
-Exemple : une année avec un premier semestre à +6 % et un second à −2 % donne `1,06 × 0,98 − 1 = +3,88 %`.
+L'indice est traité de la même façon, avec vos versements et vos retraits aux mêmes dates. Les chiffres sont ceux de la colonne « Année » du calendrier « Gain mois par mois ».
+
+> Exemple : 10 000 € au 1er janvier, 2 000 € versés en juin, 12 900 € au 31 décembre. Gain : `12 900 − 10 000 − 2 000 = 900 €`, soit `900 / 12 000 = +7,5 %`.
 
 ### À savoir
 
 - La **première année** ne commence qu'à votre premier investissement : elle est partielle.
-- L'**année en cours** va du 1er janvier à la dernière date de cours : c'est un rendement depuis le début de l'année, pas une année complète.
-- Les barres ne sont pas annualisées.
-- Le survol donne le rendement avec deux décimales.
+- L'**année en cours** va du 1er janvier au dernier cours connu.
 
 ### Comment le lire
 
-Une surperformance régulière, année après année, est plus convaincante qu'une seule excellente année. Une année très différente de l'indice dans les deux sens signale un portefeuille éloigné de sa référence : la tracking error le confirme.
+Une avance régulière, année après année, est plus convaincante qu'une seule excellente année. Une année très différente de l'indice dans les deux sens signale un portefeuille éloigné de sa référence.
 
 ## Le max drawdown (pire baisse)
-<!-- fiche: analyse-drawdown | questions: c'est quoi le max drawdown ; pire baisse de mon portefeuille ; plus haut non retrouvé ça veut dire quoi ; comment lire le graphique rouge du drawdown ; combien de temps pour récupérer ; perte maximale depuis un sommet ; drawdown calculé sur la valeur ou sur la performance | mots: drawdown, max drawdown, perte maximale, baisse depuis un plus haut, creux, sommet, récupération, recovery | aller: Analyse du portefeuille/Performance | chiffres: max_drawdown -->
+<!-- fiche: analyse-drawdown | questions: c'est quoi le max drawdown ; pire baisse de mon portefeuille ; plus haut non retrouvé ça veut dire quoi ; comment lire le graphique rouge du drawdown ; combien de temps pour récupérer ; perte maximale depuis un sommet ; drawdown calculé sur la valeur ou sur la performance | mots: drawdown, max drawdown, perte maximale, baisse depuis un plus haut, creux, sommet, récupération, recovery | aller: Performance | chiffres: max_drawdown -->
 
 Le drawdown mesure, chaque jour, la baisse par rapport au plus haut atteint jusque-là. Le max drawdown est la pire de ces baisses.
 
@@ -744,7 +718,7 @@ La courbe passe par 100, 120, 90, 110, puis 130. Le plus haut avant la chute est
 
 ### Lire le graphique
 
-Dans l'onglet [[Performance]], la zone rouge montre le drawdown jour par jour ; un point marque le plus bas, avec l'étiquette « Max drawdown ». Le sous-titre donne la date du plus haut, celle du plus bas, puis « retrouvé le » et la date du retour au plus haut, ou « plus haut non retrouvé ». La carte « Max drawdown » des chiffres clés affiche la date du creux.
+Sur la page [[Performance]], le graphique [[Baisses depuis le plus haut]] montre l'écart au dernier sommet, jour par jour ; promenez la souris pour lire un jour précis. Le sous-titre donne les dates de la pire baisse et du retour au plus haut (« toujours pas retrouvé » sinon). La tuile « Pire baisse » de la Vue d'ensemble rappelle le chiffre.
 
 ### Interprétation
 
@@ -755,7 +729,7 @@ C'est l'indicateur de risque le plus parlant : « au pire moment, j'aurais perdu
 Il dépend de la période observée : un historique de deux ans peut n'avoir connu aucune vraie crise. Il ne dit pas combien de fois ni combien de temps vous avez été en baisse.
 
 ## Le bêta et la corrélation avec l'indice
-<!-- fiche: analyse-beta | questions: c'est quoi le bêta ; mon bêta est de 1,2 qu'est ce que ça veut dire ; bêta inférieur à 1 ; comment est calculé le bêta ; corrélation avec l'indice c'est quoi ; mon portefeuille est il défensif ; bêta négatif possible ; sensibilité au marché | mots: bêta, beta, sensibilité au marché, corrélation, MEDAF, CAPM, risque systématique, défensif, agressif | aller: Analyse du portefeuille/Performance | chiffres: beta -->
+<!-- fiche: analyse-beta | questions: c'est quoi le bêta ; mon bêta est de 1,2 qu'est ce que ça veut dire ; bêta inférieur à 1 ; comment est calculé le bêta ; corrélation avec l'indice c'est quoi ; mon portefeuille est il défensif ; bêta négatif possible ; sensibilité au marché | mots: bêta, beta, sensibilité au marché, corrélation, MEDAF, CAPM, risque systématique, défensif, agressif | aller: Performance | chiffres: beta -->
 
 ### Le bêta
 
@@ -776,7 +750,7 @@ Il est calculé sur les rendements quotidiens des jours communs au portefeuille 
 
 ### La corrélation
 
-La carte « Corrélation » (« Avec » l'indice) mesure, entre −1 et +1, à quel point les deux évoluent **dans le même sens**, sans tenir compte de l'ampleur. Une corrélation de 0,95 signifie que l'indice explique presque tous les mouvements du portefeuille ; 0,5, qu'une grande partie de ses mouvements lui est propre.
+La carte « Corrélation » mesure, entre −1 et +1, à quel point les deux évoluent **dans le même sens**, sans tenir compte de l'ampleur. Une corrélation de 0,95 signifie que l'indice explique presque tous les mouvements du portefeuille ; 0,5, qu'une grande partie de ses mouvements lui est propre.
 
 `Bêta = corrélation × volatilité du portefeuille / volatilité de l'indice`
 
@@ -789,7 +763,7 @@ Exemple : corrélation 0,9, volatilité 18 % contre 15 % pour l'indice : bêta `
 - Il est estimé sur le passé et change avec le temps.
 
 ## L'alpha de Jensen
-<!-- fiche: analyse-alpha | questions: c'est quoi l'alpha ; alpha de jensen comment le calculer ; mon alpha est négatif est ce grave ; alpha positif ça veut dire que je bats le marché ; différence entre alpha et écart avec l'indice ; création de valeur par le choix des titres ; medaf alpha | mots: alpha, alpha de Jensen, MEDAF, CAPM, surperformance ajustée du risque, sélection de titres, rendement excédentaire | aller: Analyse du portefeuille/Performance | chiffres: alpha, beta -->
+<!-- fiche: analyse-alpha | questions: c'est quoi l'alpha ; alpha de jensen comment le calculer ; mon alpha est négatif est ce grave ; alpha positif ça veut dire que je bats le marché ; différence entre alpha et écart avec l'indice ; création de valeur par le choix des titres ; medaf alpha | mots: alpha, alpha de Jensen, MEDAF, CAPM, surperformance ajustée du risque, sélection de titres, rendement excédentaire | aller: Performance | chiffres: alpha, beta -->
 
 L'alpha mesure la performance qui **ne s'explique pas** par l'exposition au marché (modèle du MEDAF).
 
@@ -813,7 +787,7 @@ Rendement excédentaire moyen annualisé du portefeuille : 8 % ; de l'indice : 6
 
 ### Lecture
 
-- **Alpha > 0** (pastille verte « annuel ») : vos choix ont créé de la valeur au-delà du risque de marché pris.
+- **Alpha > 0**  : vos choix ont créé de la valeur au-delà du risque de marché pris.
 - **Alpha < 0** : à risque de marché égal, l'indice a fait mieux.
 
 L'alpha diffère de l'écart avec l'indice : un portefeuille de bêta 1,3 qui bat l'indice en période de hausse peut avoir un alpha nul, car il n'a fait que prendre plus de risque.
@@ -825,7 +799,7 @@ L'alpha diffère de l'écart avec l'indice : un portefeuille de bêta 1,3 qui ba
 - Il n'a de sens que face à un indice d'actions comparable au portefeuille.
 
 ## La tracking error et le ratio d'information
-<!-- fiche: analyse-tracking-error | questions: c'est quoi la tracking error ; mon portefeuille colle t il à l'indice ; ratio d'information c'est quoi ; comment calculer la tracking error ; gestion passive ou active ; tracking error de 5 % c'est beaucoup ; un bon ratio d'information ; écart de suivi | mots: tracking error, écart de suivi, ratio d'information, information ratio, gestion active, gestion passive, risque relatif, écart à l'indice | aller: Analyse du portefeuille/Performance | chiffres: tracking_error -->
+<!-- fiche: analyse-tracking-error | questions: c'est quoi la tracking error ; mon portefeuille colle t il à l'indice ; ratio d'information c'est quoi ; comment calculer la tracking error ; gestion passive ou active ; tracking error de 5 % c'est beaucoup ; un bon ratio d'information ; écart de suivi | mots: tracking error, écart de suivi, ratio d'information, information ratio, gestion active, gestion passive, risque relatif, écart à l'indice | aller: Performance | chiffres: tracking_error -->
 
 ### La tracking error
 
@@ -855,42 +829,43 @@ Le portefeuille s'écarte nettement de l'indice, mais cet écart n'a rapporté q
 
 ### À savoir
 
-La moyenne utilisée par le ratio d'information est **arithmétique** (moyenne quotidienne × 252). Elle ne coïncide donc pas exactement avec la carte « Écart avec » l'indice, qui compare des TWR composés et non annualisés.
+La moyenne utilisée par le ratio d'information est **arithmétique** (moyenne quotidienne × 252). Elle ne coïncide donc pas exactement avec la carte « Écart avec l'indice », qui compare des TWR composés et non annualisés.
 
 ### Limites
 
 Mêmes réserves que pour le bêta : choisissez un indice comparable, et méfiez-vous des périodes courtes.
 
-## Que contient l'onglet Risque ?
-<!-- fiche: analyse-onglet-risque | questions: que contient l'onglet risque ; comment lire l'onglet risque ; ou est la var ; ou sont passées les corrélations ; que veut dire n.d. dans le tableau des var ; à quoi sert le tableau perte d'un mauvais jour ; les phrases sous le graphique de distribution | mots: risque, VaR, CVaR, Sharpe, Sortino, distribution, asymétrie, kurtosis, Jarque-Bera, perte d'un mauvais jour | aller: Analyse du portefeuille/Risque | chiffres: sharpe, sortino, var_historique, cvar -->
+## Que contient la page Risque ?
+<!-- fiche: analyse-onglet-risque | questions: que contient la page risque ; comment lire la page risque ; ou est la var ; un mauvais jour ça veut dire quoi ; les cent barres du pire au meilleur jour ; que veut dire n.d. dans le tableau des var ; ou sont passées les corrélations ; les phrases sous le graphique de distribution | mots: risque, VaR, CVaR, Sharpe, Sortino, distribution, asymétrie, kurtosis, Jarque-Bera, perte d'un mauvais jour | aller: Risque | chiffres: sharpe, sortino, var_historique, cvar -->
 
-L'onglet [[Risque]] mesure le risque pris et la forme des mauvaises journées.
+La page [[Risque]] montre ce que vous pourriez perdre un mauvais jour, d'après l'historique de votre portefeuille.
 
-### En haut : quatre cartes
+### En haut
 
-| Carte | Ligne du dessous |
+| Carte | Contenu |
 |---|---|
-| Ratio de Sharpe | Sharpe de l'indice de référence |
-| Ratio de Sortino | « Ne pénalise que les baisses » |
-| VaR (niveau choisi) · 1 jour, en euros | La même VaR en %, « méthode historique » |
-| CVaR · Expected Shortfall, en euros | La CVaR en %, « au-delà de la VaR » |
+| Un mauvais jour | La VaR historique à 1 jour, en euros et en pourcentage |
+| Un très mauvais jour | La CVaR : la perte moyenne quand la VaR est dépassée |
+| Ratio de Sharpe | Rendement par unité de risque, et celui de l'indice |
+| Ratio de Sortino | Le même, en ne pénalisant que les baisses |
 
-### Au centre : la distribution des rendements quotidiens
+Le niveau de la VaR (90, 95 ou 99 %) se règle au-dessus des cartes ([[Niveau de confiance de la VaR]]).
 
-- À gauche, l'histogramme des rendements quotidiens, la courbe de la loi normale et les lignes des VaR (fiche dédiée). Le sous-titre indique le nombre de jours utilisés.
-- À droite, quatre cartes : Asymétrie, Kurtosis en excès, Jours à plus de 3 écarts-types et Test de Jarque-Bera ; puis le tableau **Perte d'un mauvais jour**, avec la VaR historique, la VaR loi normale, la VaR Cornish-Fisher et la CVaR, en % et en euros.
-- « n.d. » (non disponible) signifie que la VaR Cornish-Fisher n'a pas été calculée, car l'asymétrie ou la kurtosis sont trop fortes : une note l'explique sous le tableau.
+### Cent jours de bourse
 
-### En bas : la lecture automatique
+Tous les jours de votre historique sont rangés du pire au meilleur, en cent barres. La zone teintée réunit les jours au-delà de la VaR. Survolez une barre pour lire ce qu'elle représente (« Le 3e plus mauvais jour sur 100 »).
 
-Quelques phrases interprètent la distribution : asymétrie, queues épaisses, résultat du test de Jarque-Bera et comparaison des VaR historique et normale. Une dernière note rappelle que les corrélations et la diversification se trouvent dans l'onglet [[Expositions]].
+### La distribution des rendements
 
-### Le réglage qui compte
+L'histogramme des rendements quotidiens, la courbe de la loi normale et les lignes des VaR. Dessous, quelques phrases l'interprètent : asymétrie, queues épaisses, test de Jarque-Bera, comparaison des VaR.
 
-Le niveau des VaR et de la CVaR se règle en haut à droite de cet onglet, avec le sélecteur [[Niveau de confiance de la VaR]] (90, 95 ou 99 %).
+### Repliés dessous
+
+- **Quatre façons d'estimer la perte d'un mauvais jour** : VaR historique, loi normale, Cornish-Fisher et CVaR. « n.d. » signifie que la VaR Cornish-Fisher n'est pas fiable ici.
+- **Forme de la distribution** : asymétrie, kurtosis, jours extrêmes, test de normalité.
 
 ## La volatilité
-<!-- fiche: analyse-volatilite | questions: c'est quoi la volatilité ; comment est calculée la volatilité annualisée ; pourquoi racine de 252 ; ma volatilité est de 15 % c'est beaucoup ; volatilité de l'indice sous la carte ; écart type des rendements ; mon portefeuille est il risqué | mots: volatilité, écart-type, risque, √252, annualisation, dispersion, standard deviation, variabilité | aller: Analyse du portefeuille/Risque | chiffres: volatilite -->
+<!-- fiche: analyse-volatilite | questions: c'est quoi la volatilité ; comment est calculée la volatilité annualisée ; pourquoi racine de 252 ; ma volatilité est de 15 % c'est beaucoup ; volatilité de l'indice sous la carte ; écart type des rendements ; mon portefeuille est il risqué | mots: volatilité, écart-type, risque, √252, annualisation, dispersion, standard deviation, variabilité | aller: Risque | chiffres: volatilite -->
 
 ### La formule
 
@@ -908,7 +883,7 @@ Un écart-type quotidien de 1,00 % donne `1 % × √252 = 1 % × 15,87 = 15,87 %
 
 ### Interprétation
 
-Avec une volatilité de 15 %, le rendement d'une année s'écarte « typiquement » de ± 15 % de sa moyenne. Le plus utile est la comparaison avec l'indice de référence, dont la volatilité est affichée sous la carte Volatilité des chiffres clés.
+Avec une volatilité de 15 %, le rendement d'une année s'écarte « typiquement » de ± 15 % de sa moyenne. Le plus utile est la comparaison avec l'indice de référence, dont la volatilité est affichée dans la tuile « Volatilité » de la Vue d'ensemble.
 
 ### Limites
 
@@ -917,7 +892,7 @@ Avec une volatilité de 15 %, le rendement d'une année s'écarte « typiquement
 - Elle décrit les écarts habituels, pas les krachs : pour les pertes extrêmes, voyez la VaR, la CVaR et le max drawdown.
 
 ## Le ratio de Sharpe
-<!-- fiche: analyse-sharpe | questions: c'est quoi le ratio de sharpe ; que veut dire le ratio de sharpe ; un bon sharpe c'est combien ; mon sharpe est négatif ; comment est calculé le sharpe ; pourquoi mon sharpe change quand je modifie le taux sans risque ; sharpe de l'indice sous la carte ; rendement par unité de risque | mots: Sharpe, ratio de Sharpe, rendement ajusté du risque, taux sans risque, excès de rendement, volatilité, rentabilité du risque | aller: Analyse du portefeuille/Risque | chiffres: sharpe, volatilite -->
+<!-- fiche: analyse-sharpe | questions: c'est quoi le ratio de sharpe ; que veut dire le ratio de sharpe ; un bon sharpe c'est combien ; mon sharpe est négatif ; comment est calculé le sharpe ; pourquoi mon sharpe change quand je modifie le taux sans risque ; sharpe de l'indice sous la carte ; rendement par unité de risque | mots: Sharpe, ratio de Sharpe, rendement ajusté du risque, taux sans risque, excès de rendement, volatilité, rentabilité du risque | aller: Risque | chiffres: sharpe, volatilite -->
 
 Le ratio de Sharpe répond à la question : **le risque pris a-t-il été bien payé ?**
 
@@ -928,7 +903,7 @@ excédent quotidien = r_jour − rf_jour,   avec rf_jour = (1 + taux sans risque
 Sharpe = moyenne(excédent) × 252 / (écart-type(excédent) × √252)
 ```
 
-Le rendement est la moyenne **arithmétique** des rendements quotidiens, annualisée par 252 ; ce n'est pas le TWR annualisé. Le taux sans risque est celui du menu **Outils et paramètres** (2,50 % par défaut).
+Le rendement est la moyenne **arithmétique** des rendements quotidiens, annualisée par 252 ; ce n'est pas le TWR annualisé. Le taux sans risque est celui du menu [[Réglages]] (2,50 % par défaut).
 
 ### Exemple
 
@@ -955,7 +930,7 @@ Comparez surtout au Sharpe de l'indice, affiché sous la carte.
 - Sur une période courte, il varie beaucoup ; une hausse du taux sans risque le fait baisser.
 
 ## Le ratio de Sortino
-<!-- fiche: analyse-sortino | questions: c'est quoi le ratio de sortino ; différence entre sharpe et sortino ; pourquoi mon sortino est plus élevé que mon sharpe ; semi déviation c'est quoi ; ratio qui ne pénalise que les baisses ; comment est calculé le sortino ; downside deviation | mots: Sortino, semi-déviation, downside deviation, risque de baisse, Sharpe, rendement ajusté, volatilité négative | aller: Analyse du portefeuille/Risque | chiffres: sortino, sharpe -->
+<!-- fiche: analyse-sortino | questions: c'est quoi le ratio de sortino ; différence entre sharpe et sortino ; pourquoi mon sortino est plus élevé que mon sharpe ; semi déviation c'est quoi ; ratio qui ne pénalise que les baisses ; comment est calculé le sortino ; downside deviation | mots: Sortino, semi-déviation, downside deviation, risque de baisse, Sharpe, rendement ajusté, volatilité négative | aller: Risque | chiffres: sortino, sharpe -->
 
 Le ratio de Sortino est un Sharpe qui **ne pénalise que les baisses** : un investisseur ne se plaint pas des fortes hausses.
 
@@ -990,7 +965,7 @@ Le Sortino est plus élevé que le Sharpe : une partie de la volatilité venait 
 Avec peu de jours de baisse, la semi-déviation repose sur peu d'observations et le ratio devient instable. Il hérite aussi des limites du Sharpe (taux sans risque constant, période observée).
 
 ## La VaR historique (et la VaR en euros)
-<!-- fiche: analyse-var-historique | questions: c'est quoi la var ; value at risk historique comment ça marche ; que veut dire var 95 % 1 jour ; combien je peux perdre en une journée ; var en euros comment est elle calculée ; la var est elle une perte maximale ; pourquoi ma var a changé ; var à 99 % | mots: VaR, value at risk, VaR historique, perte d'un mauvais jour, quantile, percentile, niveau de confiance, risque de perte | aller: Analyse du portefeuille/Risque | chiffres: var_historique, valeur_actuelle -->
+<!-- fiche: analyse-var-historique | questions: c'est quoi la var ; value at risk historique comment ça marche ; que veut dire var 95 % 1 jour ; combien je peux perdre en une journée ; var en euros comment est elle calculée ; la var est elle une perte maximale ; pourquoi ma var a changé ; var à 99 % | mots: VaR, value at risk, VaR historique, perte d'un mauvais jour, quantile, percentile, niveau de confiance, risque de perte | aller: Risque | chiffres: var_historique, valeur_actuelle -->
 
 La VaR (Value at Risk) répond à : **combien puis-je perdre lors d'un mauvais jour ?**
 
@@ -1010,8 +985,8 @@ Lecture : « dans 95 % des jours, la perte ne dépasse pas 1 600 € » ; autrem
 
 ### Où la voir
 
-- Carte « VaR (niveau) · 1 jour » de l'onglet [[Risque]] : le montant en euros, et la pastille en % « méthode historique ».
-- Ligne « VaR historique » du tableau **Perte d'un mauvais jour**.
+- Page [[Risque]], carte « Un mauvais jour » : le montant en euros, et le pourcentage dessous. Les « cent jours de bourse » montrent où elle se situe.
+- Dans le volet [[Quatre façons d'estimer la perte d'un mauvais jour]].
 - Ligne orange en tirets du graphique de distribution.
 
 ### Ce que la VaR n'est pas
@@ -1025,7 +1000,7 @@ Ce n'est **pas** une perte maximale : elle dit où commence la zone des mauvais 
 - C'est une VaR à **un jour**, calculée sur la valeur actuelle.
 
 ## La VaR « loi normale » (paramétrique)
-<!-- fiche: analyse-var-normale | questions: c'est quoi la var paramétrique ; var gaussienne ; var loi normale comment est elle calculée ; pourquoi 1,645 ; différence entre var historique et var normale ; la loi normale sous estime t elle les krachs ; var variance covariance | mots: VaR paramétrique, VaR gaussienne, loi normale, 1,645, quantile, écart-type, moyenne, variance-covariance | aller: Analyse du portefeuille/Risque | chiffres: var_parametrique, var_historique -->
+<!-- fiche: analyse-var-normale | questions: c'est quoi la var paramétrique ; var gaussienne ; var loi normale comment est elle calculée ; pourquoi 1,645 ; différence entre var historique et var normale ; la loi normale sous estime t elle les krachs ; var variance covariance | mots: VaR paramétrique, VaR gaussienne, loi normale, 1,645, quantile, écart-type, moyenne, variance-covariance | aller: Risque | chiffres: var_parametrique, var_historique -->
 
 ### La formule
 
@@ -1063,7 +1038,7 @@ Le logiciel compare automatiquement les deux méthodes : si la VaR historique d�
 - La VaR Cornish-Fisher corrige en partie ce défaut.
 
 ## La VaR Cornish-Fisher et son domaine de validité
-<!-- fiche: analyse-var-cornish-fisher | questions: c'est quoi la var cornish fisher ; pourquoi la var cornish fisher est n.d. ; var corrigée de l'asymétrie et de la kurtosis ; asymétrie ou kurtosis trop fortes la correction n'est plus fiable ; cornish fisher plus faible que la var normale pourquoi ; var modifiée ; méthode priips | mots: Cornish-Fisher, VaR modifiée, VaR corrigée, asymétrie, kurtosis, PRIIPs, n.d., domaine de validité, quantile ajusté | aller: Analyse du portefeuille/Risque | chiffres: var_cornish_fisher, asymetrie, kurtosis -->
+<!-- fiche: analyse-var-cornish-fisher | questions: c'est quoi la var cornish fisher ; pourquoi la var cornish fisher est n.d. ; var corrigée de l'asymétrie et de la kurtosis ; asymétrie ou kurtosis trop fortes la correction n'est plus fiable ; cornish fisher plus faible que la var normale pourquoi ; var modifiée ; méthode priips | mots: Cornish-Fisher, VaR modifiée, VaR corrigée, asymétrie, kurtosis, PRIIPs, n.d., domaine de validité, quantile ajusté | aller: Risque | chiffres: var_cornish_fisher, asymetrie, kurtosis -->
 
 La VaR Cornish-Fisher garde la formule de la loi normale, mais **corrige le quantile z** avec l'asymétrie S et la kurtosis en excès K des rendements.
 
@@ -1114,7 +1089,7 @@ Une forte asymétrie avec des queues trop **minces** est donc aussi hors du doma
 C'est une approximation : avec une distribution très éloignée de la loi normale, préférez la VaR historique et la CVaR.
 
 ## La CVaR (Expected Shortfall)
-<!-- fiche: analyse-cvar | questions: c'est quoi la cvar ; expected shortfall ; différence entre var et cvar ; perte moyenne au-delà de la var ; quand ça va mal ça va mal comment ; cvar en euros ; pourquoi la cvar est plus grande que la var ; conditional value at risk | mots: CVaR, Expected Shortfall, ES, perte moyenne, queue de distribution, au-delà de la VaR, Bâle III, risque extrême | aller: Analyse du portefeuille/Risque | chiffres: cvar, var_historique -->
+<!-- fiche: analyse-cvar | questions: c'est quoi la cvar ; expected shortfall ; différence entre var et cvar ; perte moyenne au-delà de la var ; quand ça va mal ça va mal comment ; cvar en euros ; pourquoi la cvar est plus grande que la var ; conditional value at risk | mots: CVaR, Expected Shortfall, ES, perte moyenne, queue de distribution, au-delà de la VaR, Bâle III, risque extrême | aller: Risque | chiffres: cvar, var_historique -->
 
 La CVaR (Conditional Value at Risk), ou Expected Shortfall, répond à : **et quand ça va mal, ça va mal comment ?**
 
@@ -1137,8 +1112,8 @@ Sur un vrai historique de 1 000 jours, la CVaR à 95 % est la moyenne d'environ 
 
 ### Où la voir
 
-- Carte « CVaR · Expected Shortfall » de l'onglet [[Risque]], en euros, avec la pastille en % « au-delà de la VaR ».
-- Ligne « CVaR (Expected Shortfall) » du tableau et ligne rouge continue du graphique.
+- Page [[Risque]], carte « Un très mauvais jour » : le montant en euros, et le pourcentage dessous.
+- Dans le volet [[Quatre façons d'estimer la perte d'un mauvais jour]], et en rouge sur la distribution.
 
 ### Lecture
 
@@ -1149,9 +1124,9 @@ La CVaR est toujours au moins égale à la VaR historique. Un grand écart entre
 Elle repose sur peu de jours, surtout à 99 % : sur un an de données (environ 252 jours), la CVaR à 99 % est la moyenne de deux ou trois journées.
 
 ## Trois VaR différentes : laquelle croire ?
-<!-- fiche: analyse-trois-var | questions: pourquoi trois var différentes ; quelle var utiliser ; var historique plus faible que la var normale ; les var ne sont pas d'accord ; laquelle est la bonne var ; comparaison des méthodes de var ; tableau perte d'un mauvais jour | mots: VaR, comparaison, VaR historique, VaR loi normale, Cornish-Fisher, CVaR, méthodes, choix de la méthode, perte d'un mauvais jour | aller: Analyse du portefeuille/Risque | chiffres: var_historique, var_parametrique, var_cornish_fisher, cvar -->
+<!-- fiche: analyse-trois-var | questions: pourquoi trois var différentes ; quelle var utiliser ; var historique plus faible que la var normale ; les var ne sont pas d'accord ; laquelle est la bonne var ; comparaison des méthodes de var ; tableau perte d'un mauvais jour | mots: VaR, comparaison, VaR historique, VaR loi normale, Cornish-Fisher, CVaR, méthodes, choix de la méthode, perte d'un mauvais jour | aller: Risque | chiffres: var_historique, var_parametrique, var_cornish_fisher, cvar -->
 
-Le tableau **Perte d'un mauvais jour** de l'onglet [[Risque]] affiche trois VaR et la CVaR, en % et en euros. Elles répondent à la même question avec trois hypothèses.
+Sur la page [[Risque]], le volet [[Quatre façons d'estimer la perte d'un mauvais jour]] affiche trois VaR et la CVaR, en % et en euros. Elles répondent à la même question avec trois hypothèses.
 
 | Méthode | Hypothèse | Point fort | Point faible |
 |---|---|---|---|
@@ -1177,9 +1152,9 @@ Sous le graphique, une phrase compare la VaR historique et la VaR loi normale :
 Aucune VaR n'est une perte maximale. Toutes sont des estimations à un jour, tirées de l'historique du portefeuille.
 
 ## Lire le graphique de distribution des rendements
-<!-- fiche: analyse-distribution | questions: comment lire le graphique de distribution ; que représente la courbe noire ; à quoi correspondent les lignes verticales ; histogramme des rendements quotidiens ; légende var orange violet rouge ; pourquoi des barres très à gauche ; comparer mes rendements à la loi normale ; une ligne de var a disparu du graphique | mots: distribution, histogramme, loi normale, courbe en cloche, queues épaisses, lignes VaR, légende, rendements quotidiens, gaussienne | aller: Analyse du portefeuille/Risque | chiffres: asymetrie, kurtosis -->
+<!-- fiche: analyse-distribution | questions: comment lire le graphique de distribution ; que représente la courbe noire ; à quoi correspondent les lignes verticales ; histogramme des rendements quotidiens ; légende var orange violet rouge ; pourquoi des barres très à gauche ; comparer mes rendements à la loi normale ; une ligne de var a disparu du graphique | mots: distribution, histogramme, loi normale, courbe en cloche, queues épaisses, lignes VaR, légende, rendements quotidiens, gaussienne | aller: Risque | chiffres: asymetrie, kurtosis -->
 
-Le graphique **Distribution des rendements quotidiens** de l'onglet [[Risque]] compare vos journées réelles à ce que prévoirait une loi normale.
+Le graphique **Distribution des rendements quotidiens** de la page [[Risque]] compare vos journées réelles à ce que prévoirait une loi normale.
 
 ### Les barres bleues : « Jours observés »
 
@@ -1195,7 +1170,7 @@ Le survol donne le nombre de jours attendus.
 
 ### Les lignes verticales
 
-Chacune est placée à `−VaR` (côté des pertes) et figure dans la légende au-dessus du graphique.
+Chacune est placée à `−VaR` (côté des pertes) et porte son nom sur le graphique.
 
 | Ligne | Style |
 |---|---|
@@ -1215,7 +1190,7 @@ Une ligne absente correspond à une valeur non calculée (VaR Cornish-Fisher « 
 Les phrases sous le graphique résument ces observations.
 
 ## L'asymétrie (skewness)
-<!-- fiche: analyse-asymetrie | questions: c'est quoi l'asymétrie ; skewness négative ça veut dire quoi ; mon asymétrie est de -0,5 est ce grave ; distribution asymétrique ; les fortes baisses sont plus fréquentes que les fortes hausses ; asymétrie 0 pour une loi normale ; coefficient d'asymétrie | mots: asymétrie, skewness, coefficient d'asymétrie, distribution, queue gauche, fortes baisses, loi normale, moment d'ordre 3 | aller: Analyse du portefeuille/Risque | chiffres: asymetrie -->
+<!-- fiche: analyse-asymetrie | questions: c'est quoi l'asymétrie ; skewness négative ça veut dire quoi ; mon asymétrie est de -0,5 est ce grave ; distribution asymétrique ; les fortes baisses sont plus fréquentes que les fortes hausses ; asymétrie 0 pour une loi normale ; coefficient d'asymétrie | mots: asymétrie, skewness, coefficient d'asymétrie, distribution, queue gauche, fortes baisses, loi normale, moment d'ordre 3 | aller: Risque | chiffres: asymetrie -->
 
 L'asymétrie mesure si la distribution des rendements quotidiens penche d'un côté.
 
@@ -1244,7 +1219,7 @@ Une asymétrie négative signifie que le risque est concentré du mauvais côté
 L'asymétrie est très sensible à quelques journées extrêmes : un seul krach dans l'historique peut la faire basculer. Elle demande un historique long pour être fiable.
 
 ## La kurtosis en excès et les jours extrêmes
-<!-- fiche: analyse-kurtosis | questions: c'est quoi la kurtosis ; kurtosis en excès ça veut dire quoi ; queues épaisses c'est quoi ; jours à plus de 3 écarts-types ; pourquoi 0,27 % selon la loi normale ; fat tails ; aplatissement ; ma kurtosis est de 5 | mots: kurtosis, kurtosis en excès, aplatissement, queues épaisses, fat tails, leptokurtique, jours extrêmes, 3 écarts-types, moment d'ordre 4 | aller: Analyse du portefeuille/Risque | chiffres: kurtosis -->
+<!-- fiche: analyse-kurtosis | questions: c'est quoi la kurtosis ; kurtosis en excès ça veut dire quoi ; queues épaisses c'est quoi ; jours à plus de 3 écarts-types ; pourquoi 0,27 % selon la loi normale ; fat tails ; aplatissement ; ma kurtosis est de 5 | mots: kurtosis, kurtosis en excès, aplatissement, queues épaisses, fat tails, leptokurtique, jours extrêmes, 3 écarts-types, moment d'ordre 4 | aller: Risque | chiffres: kurtosis -->
 
 ### La kurtosis en excès
 
@@ -1275,7 +1250,7 @@ Les marchés financiers ont presque toujours une kurtosis positive. La volatilit
 Comme l'asymétrie, la kurtosis est dominée par quelques journées. Un historique court sans crise peut afficher une kurtosis faible qui ne garantit rien.
 
 ## Le test de Jarque-Bera
-<!-- fiche: analyse-jarque-bera | questions: c'est quoi le test de jarque bera ; normalité rejetée ça veut dire quoi ; p-value jarque bera ; comment lire p < 0,001 ; mes rendements suivent ils une loi normale ; test de normalité ; pourquoi la normalité est toujours rejetée | mots: Jarque-Bera, test de normalité, p-value, loi normale, khi-deux, normalité rejetée, statistique JB, hypothèse | aller: Analyse du portefeuille/Risque | chiffres: asymetrie, kurtosis -->
+<!-- fiche: analyse-jarque-bera | questions: c'est quoi le test de jarque bera ; normalité rejetée ça veut dire quoi ; p-value jarque bera ; comment lire p < 0,001 ; mes rendements suivent ils une loi normale ; test de normalité ; pourquoi la normalité est toujours rejetée | mots: Jarque-Bera, test de normalité, p-value, loi normale, khi-deux, normalité rejetée, statistique JB, hypothèse | aller: Risque | chiffres: asymetrie, kurtosis -->
 
 Le test de Jarque-Bera vérifie si vos rendements quotidiens peuvent raisonnablement suivre une loi normale.
 
@@ -1290,10 +1265,10 @@ avec n le nombre de jours, S l'asymétrie et K la kurtosis en excès. Sous l'hyp
 
 ### Lecture
 
-La carte « Test de Jarque-Bera » affiche « p = » suivi de la p-value (« < 0,001 » quand elle est minuscule), avec une pastille :
+Dans le volet « Forme de la distribution » de la page [[Risque]], la carte « Test de Jarque-Bera » affiche la p-value (« p < 0,001 » quand elle est minuscule) et sa lecture :
 
-- **p < 0,05** : pastille rouge « Normalité rejetée ». Les VaR fondées sur la loi normale sont à prendre avec prudence.
-- **p ≥ 0,05** : pastille verte « Normalité non rejetée ». Cela ne prouve pas que la loi est normale : les données ne permettent simplement pas de l'exclure.
+- **p < 0,05** : « Normalité rejetée ». Les VaR fondées sur la loi normale sont à prendre avec prudence.
+- **p ≥ 0,05** : « Normalité non rejetée ». Cela ne prouve pas que la loi est normale : les données ne permettent simplement pas de l'exclure.
 
 ### Exemples
 
@@ -1308,161 +1283,151 @@ Avec beaucoup de jours, le moindre écart d'asymétrie ou de kurtosis devient si
 
 Avec moins de quatre rendements, le test n'est pas calculé (p-value fixée à 1).
 
-## Que contient l'onglet Expositions ?
-<!-- fiche: analyse-onglet-expositions | questions: que contient l'onglet expositions ; comment lire les pastilles vertes orange rouges ; que veut dire non concerné ; à quoi servent les sous-onglets géographie devises concentration corrélations ; ou voir mes points d'attention ; constats et pistes c'est quoi ; mon portefeuille est il bien diversifié | mots: expositions, diversification, synthèse, constats, pistes, pastilles, géographie, secteurs, devises, concentration, taux, corrélations | aller: Analyse du portefeuille/Expositions -->
+## Que contient la page Diversification ?
+<!-- fiche: analyse-onglet-expositions | questions: que contient la page diversification ; comment lire la page diversification ; mon portefeuille est il bien diversifié ; que veulent dire les points verts orange rouges ; paris différents ça veut dire quoi ; combien investir pour être mieux diversifié ; ou investir mon prochain versement ; comment lire une réglette ; face au marché mondial | mots: diversification, repères, zone de confort, paris différents, prochain versement, pays, secteurs, monnaies, concentration, taux, corrélations | aller: Diversification -->
 
-L'onglet [[Expositions]] répond à deux questions : à quoi le portefeuille est-il **réellement** exposé, et est-il **vraiment** diversifié ? Tout y est calculé en transparence.
+La page [[Diversification]] répond à trois questions : où va chaque euro, est-ce bien réparti, et que faire du prochain versement ?
 
-### 1. L'en-tête et le profil
+### 1. En deux chiffres
 
-Le titre « Expositions et diversification » rappelle que les ETF sont répartis selon leur indice (approximation au 30/09/2026). À droite, le menu [[Seuils adaptés au profil]] choisit les seuils du diagnostic : Prudent, Équilibré (par défaut) ou Dynamique.
+« 12 lignes, 8 paris différents » : des lignes qui montent et baissent ensemble ne comptent que pour un pari. À côté, ce qui va bien. Les points disent si chaque repère est dans la zone de confort.
 
-### 2. La synthèse : six cases
+En haut à droite, choisissez un profil : Prudent, Équilibré ou Dynamique. Il élargit ou resserre les zones de confort, sans changer aucun calcul.
 
-| Dimension | Chiffre affiché sous la pastille |
-|---|---|
-| Géographie | 1er pays de la poche actions et son poids |
-| Secteurs | 1er secteur de la poche actions et son poids |
-| Devises | Part hors euro |
-| Concentration | Poids de la plus grosse ligne |
-| Taux | Duration moyenne, ou « Pas d'obligations » |
-| Diversification réelle | Corrélation moyenne entre les lignes |
+### 2. [[Où va chaque euro]]
 
-La pastille donne le constat le plus grave de la dimension : verte « Bon », orange « À surveiller », rouge « À corriger », ou grise « Non concerné » (par exemple, la dimension Taux sans obligation).
+La carte du monde, puis les pays, secteurs, monnaies, classes d'actifs et titres. Chaque ETF est réparti selon l'indice qu'il suit.
 
-### 3. Constats et pistes
+### 3. [[Vos repères]]
 
-Les points orange et rouges sont listés du plus grave au moins grave. Chaque constat donne le chiffre observé, le risque associé et des pistes. Les points verts sont rangés dans un panneau « Points positifs », ouvert d'emblée s'il n'y a aucun point d'attention.
+Six réglettes : premier pays, premier secteur, plus grosse entreprise, monnaies étrangères, lignes qui bougent ensemble, sensibilité aux taux. La bande claire est la zone de confort, le trait le marché mondial, le point votre portefeuille. Ouvrez une ligne pour savoir **d'où vient le chiffre**, ce qu'il risque de coûter, et **combien il faudrait** pour revenir dans la zone : en argent neuf investi ailleurs, ou en déplaçant une somme.
 
-### 4. Quatre sous-onglets de détail
+### 4. [[Votre prochain versement]]
 
-- [[Géographie et secteurs]] : régions et secteurs comparés à l'indice, principaux écarts par pays, part de la valeur et part du risque par région ;
-- [[Devises et taux]] : exposition réelle aux devises, sensibilité aux taux ;
-- [[Concentration]] : nombre de lignes, poids des plus grosses, règle 5/10/40 ;
-- [[Corrélations]] : matrice, blocs, paires, lignes qui diversifient.
+Indiquez un montant : le logiciel le répartit entre les zones les plus en retard sur le marché mondial, trois au plus, et rappelle la ligne que vous y détenez déjà. Rien à vendre. Si vous visez une autre répartition, fixez vos propres objectifs sur la page [[Allocation cible]].
 
-## Le diagnostic des expositions est-il un conseil ?
-<!-- fiche: analyse-diagnostic | questions: le diagnostic est il un conseil en investissement ; dois je suivre les pistes proposées ; comment sont établis les constats ; pourquoi le logiciel me dit de diversifier ; à corriger ça veut dire que je dois vendre ; les pistes sont elles personnalisées ; sur quoi se base le diagnostic | mots: diagnostic, constat, pistes, conseil en investissement, règles, seuils, pédagogique, recommandation, avertissement | aller: Analyse du portefeuille/Expositions -->
+### 5. [[Pour aller plus loin]]
 
-**Non.** Comme le rappelle la note de l'onglet [[Expositions]], c'est une « analyse pédagogique fondée sur des règles simples et des données passées : elle ne constitue pas un conseil en investissement ».
+- [[Face au marché mondial]] : vos régions et secteurs à côté de ceux de l'indice, les écarts par pays, la part du risque de chaque région ;
+- [[Monnaies et taux]] : exposition réelle aux devises, sensibilité aux taux de vos obligations ;
+- [[Plus grosses lignes]] : concentration, règle 5/10/40 ;
+- [[Corrélations]] : qui bouge avec qui.
+
+## Les constats de la page Diversification sont-ils un conseil ?
+<!-- fiche: analyse-diagnostic | questions: le diagnostic est il un conseil en investissement ; dois je suivre les pistes proposées ; comment sont établis les constats ; pourquoi le logiciel me dit de diversifier ; à corriger ça veut dire que je dois vendre ; les pistes sont elles personnalisées ; sur quoi se base le diagnostic | mots: diagnostic, constat, pistes, conseil en investissement, règles, seuils, pédagogique, recommandation, avertissement | aller: Diversification -->
+
+**Non.** Le logiciel décrit et chiffre ; il ne dit pas quel titre acheter ou vendre.
 
 ### Comment les constats sont produits
 
-Le logiciel applique des règles fixes, écrites à l'avance, aux chiffres du portefeuille : poids d'un pays comparé au marché mondial (MSCI ACWI), poids d'un secteur, part hors euro, poids d'une action, duration, corrélations. Chaque règle a un seuil ; selon la valeur observée, elle produit un constat vert, orange ou rouge, accompagné d'une phrase sur le risque et de pistes générales. Le détail des seuils figure dans les fiches suivantes.
+Des règles fixes, écrites à l'avance, comparent les chiffres du portefeuille à une zone de confort : poids d'un pays et d'un secteur (face au marché mondial), part hors euro, poids d'une entreprise, sensibilité aux taux, corrélations. Selon l'écart, le constat est vert, orange ou rouge. Il dit d'où vient le chiffre, ce que coûterait un choc, et la somme qui ramènerait dans la zone. Les limites de chaque profil sont dans la fiche suivante.
 
-### Ce que le diagnostic ne connaît pas
+### Ce que le logiciel ne connaît pas
 
-- votre situation personnelle : patrimoine hors de ce portefeuille, revenus, horizon, objectifs, fiscalité ;
-- vos raisons : une surpondération peut être un choix délibéré ;
-- l'avenir : les corrélations et compositions sont tirées du passé et des fiches d'indices.
+- votre situation : patrimoine hors de ce portefeuille, revenus, horizon, objectifs, impôts ;
+- vos raisons : un écart peut être un choix délibéré ;
+- l'avenir : les corrélations et les compositions viennent du passé et des fiches d'indices.
 
 ### Comment l'utiliser
 
-Lisez chaque constat comme une question à vous poser : « ce biais est-il voulu ? ». Les pistes illustrent des solutions courantes (ETF monde, couverture de change, duration plus courte…), sans tenir compte de vos contraintes. Avant toute décision, notamment une vente qui déclencherait un impôt, consultez un professionnel habilité.
+Lisez chaque constat comme une question : « cet écart est-il voulu ? ». Si oui, il n'y a rien à faire. Sinon, le plus simple est d'orienter vos prochains versements : rien n'est vendu, donc ni frais de vente, ni impôt. Avant une décision importante, consultez un professionnel habilité.
 
 ### Le rapport PDF
 
-La partie « Expositions et diversification » du rapport reprend ce diagnostic avec les seuils du profil **Équilibré**, quel que soit le profil choisi à l'écran.
+Il reprend ces constats avec les limites du profil **Équilibré**, quel que soit le profil choisi à l'écran.
 
-## Les seuils par profil : Prudent, Équilibré, Dynamique
-<!-- fiche: analyse-seuils-profil | questions: à quoi sert le choix du profil dans expositions ; quels sont les seuils prudent équilibré dynamique ; pourquoi un constat devient rouge en profil prudent ; changer de profil change quoi ; seuils d'alerte du diagnostic ; mon profil est il enregistré ; seuil de concentration par profil | mots: profil, Prudent, Équilibré, Dynamique, seuils, alerte, diagnostic, tolérance au risque, paramétrage | aller: Analyse du portefeuille/Expositions -->
+## Les zones de confort : Prudent, Équilibré, Dynamique
+<!-- fiche: analyse-seuils-profil | questions: c'est quoi la zone de confort ; à quoi sert le choix du profil ; quelles sont les limites prudent équilibré dynamique ; pourquoi un repère passe au rouge en profil prudent ; changer de profil change quoi ; comment est calculée la somme à investir ailleurs ; mon profil est il enregistré ; pourquoi les états-unis à 60 % sont en vert | mots: profil, Prudent, Équilibré, Dynamique, zone de confort, limites, repères, tolérance, argent neuf | aller: Diversification -->
 
-Le menu [[Seuils adaptés au profil]], en haut de l'onglet [[Expositions]], règle la sévérité du diagnostic. Il ne modifie aucun calcul : seulement la couleur des constats.
+Le choix du profil, en haut à droite de la page [[Diversification]], règle la largeur des zones de confort. Il ne modifie aucun calcul.
 
-### Les seuils qui dépendent du profil
+### Les zones de confort
 
-Pour chaque règle, la première valeur fait passer à l'orange (« À surveiller »), la seconde au rouge (« À corriger ») ; il faut la **dépasser**.
-
-| Règle | Prudent | Équilibré | Dynamique |
+| Repère | Prudent | Équilibré | Dynamique |
 |---|---|---|---|
-| Part du portefeuille hors euro | 30 % / 50 % | 50 % / 70 % | 70 % / 85 % |
-| Pays émergents dans la poche actions | 10 % / 20 % | 20 % / 30 % | 25 % / 40 % |
-| Plus grosse action détenue en direct | 5 % / 10 % | 7 % / 10 % | 10 % / 15 % |
-| Duration moyenne des obligations | 5 / 8 ans | 7 / 10 ans | 8 / 12 ans |
-| Pays : écart au marché mondial | +10 / +20 points | +15 / +25 points | +20 / +35 points |
-| Pays autre que les États-Unis (rouge au-delà de) | 35 % | 40 % | 50 % |
-| Secteur : écart au marché mondial | +6 / +12 points | +8 / +15 points | +12 / +25 points |
-| Secteur : poids dans la poche actions | 25 % / 35 % | 30 % / 40 % | 40 % / 50 % |
-| Secteurs défensifs (orange en dessous de) | 15 % | 10 % | 5 % |
-| Doublon direct + ETF (signalé au-delà de) | 3 % | 4 % | 5 % |
+| Premier pays (part de vos actions) | 25 % | 30 % | 40 % |
+| Premier secteur (part de vos actions) | 25 % | 30 % | 40 % |
+| Plus grosse entreprise détenue en direct | 5 % | 10 % | 12 % |
+| Monnaies étrangères | 50 % | 75 % | 93 % |
+| Pays émergents (part de vos actions) | 15 % | 22 % | 30 % |
+| Corrélation moyenne entre les lignes | 0,40 | 0,50 | 0,60 |
+| Sensibilité aux taux des obligations | 5 ans | 7 ans | 9 ans |
 
-### Les règles identiques pour tous les profils
+### Un pays ou un secteur peut peser autant que dans le monde
 
-La règle 5/10/40 et les corrélations ont les mêmes seuils quel que soit le profil (voir les fiches correspondantes). La carte « Concentration » de la synthèse indique la plus grosse **action** détenue en direct : un ETF diversifié n'est pas une concentration.
+Les États-Unis pèsent déjà 64 % du marché mondial : détenir un ETF monde n'est pas un défaut. Pour un pays ou un secteur, la zone va donc au moins jusqu'à **son poids mondial, plus une tolérance** : 10, 15 ou 25 points pour un pays, 8, 12 ou 20 points pour un secteur, selon le profil.
 
-### Exemple
+### Trois couleurs
 
-Un portefeuille de 100 000 € : un ETF MSCI World de 60 000 € et quatre actions françaises (LVMH 15 000 €, TotalEnergies 10 000 €, Airbus 8 000 €, Sanofi 7 000 €). Part hors euro : 55 % (dont 44 % en dollars, via l'ETF). Plus grosse action : LVMH, 15 %.
+- vert, « Dans la zone » ;
+- orange, « Un peu au-delà » ;
+- rouge, « Nettement au-delà », quand la part dépasse une seconde limite (par exemple 40, 50 ou 60 % pour un pays autre que les États-Unis).
 
-| Profil | Devises (55 %) | LVMH (15 %) |
-|---|---|---|
-| Prudent | À corriger (> 50 %) | À corriger (> 10 %) |
-| Équilibré | À surveiller (> 50 %) | À corriger (> 10 %) |
-| Dynamique | Bon (≤ 70 %) | À surveiller (> 10 %) |
+### Combien il faudrait pour revenir dans la zone
+
+Avec `A` la valeur mesurée (vos actions, ou tout le portefeuille), `p` votre part et `c` la limite de confort :
+
+`argent neuf investi ailleurs = A × (p / c − 1)`
+
+`ou somme à déplacer = A × (p − c)`
+
+> Exemple : 10 000 € d'actions dont 60 % en France, profil Équilibré (confort 30 %). Il faudrait investir `10 000 × (0,60 / 0,30 − 1) = 10 000 €` ailleurs, ou déplacer `10 000 × 0,30 = 3 000 €`.
 
 ### Durée du choix
 
-Le profil est gardé pendant la session ; il n'est pas enregistré dans votre compte. Le rapport PDF utilise toujours le profil Équilibré.
+Le profil est gardé pendant la session. Le rapport PDF utilise toujours le profil Équilibré.
 
-## Géographie et secteurs : les règles et les écarts à l'indice
-<!-- fiche: analyse-geographie-secteurs | questions: pourquoi la france est en rouge ; biais domestique c'est quoi ; comment est calculé l'écart avec le marché mondial ; peu de secteurs défensifs ça veut dire quoi ; mon portefeuille est trop concentré sur la technologie ; comparer mes régions à l'indice ; part de la valeur et part du risque par région ; principaux écarts par pays | mots: géographie, pays, région, secteurs, biais domestique, émergents, secteurs défensifs, surpondération, sous-pondération, MSCI ACWI, écarts | aller: Analyse du portefeuille/Expositions -->
+## Pays et secteurs : la comparaison avec le marché mondial
+<!-- fiche: analyse-geographie-secteurs | questions: pourquoi la france est en orange ; comment est calculé l'écart avec le marché mondial ; peu de secteurs défensifs ça veut dire quoi ; mon portefeuille est trop concentré sur la technologie ; comparer mes régions à l'indice ; part de la valeur et part du risque par région ; écarts par pays ; trop d'actions françaises | mots: géographie, pays, région, secteurs, biais domestique, émergents, secteurs défensifs, surpondération, sous-pondération, MSCI ACWI, écarts | aller: Diversification -->
 
-### Les règles de géographie (poche actions)
+Sur la page [[Diversification]], deux des repères portent sur vos **actions** : le premier pays et le premier secteur. Ils sont comparés à une zone de confort et à leur poids dans le **marché mondial** (MSCI ACWI).
 
-Elles s'appliquent si les actions pèsent plus de 5 % du portefeuille. Les trois premiers pays sont comparés à leur poids dans le **MSCI ACWI** (marché mondial) :
+### Lire un repère
 
-- **À corriger** : un pays dépasse son poids mondial de plus de 25 points, ou un pays autre que les États-Unis pèse plus de 40 % (profil Équilibré ; seuils des autres profils dans la fiche précédente) ;
-- **À surveiller** : il le dépasse de plus de 15 points ;
-- **Biais domestique** (à surveiller) : la France pèse plus de 15 % **et** plus de quatre fois son poids mondial (environ 2 %). Il remplace alors le constat de surpondération de la France : un seul constat pour un même fait ;
-- **Pays émergents** : seuils selon le profil.
+Ouvrez la ligne « Premier pays » : elle dit d'où vient la part (par exemple « surtout de LVMH et Air Liquide »), ce que coûterait une baisse de 20 % de cette bourse, et combien il faudrait investir ailleurs pour revenir dans la zone.
 
-### Les règles de secteurs (poche actions)
+### Les autres constats
 
-Elles s'appliquent dans les mêmes conditions. Pour les trois premiers secteurs (profil Équilibré) : à corriger au-delà de 40 % ou de 15 points au-dessus du marché mondial ; à surveiller au-delà de 30 % ou de 8 points. Un constat « peu de secteurs défensifs » apparaît si santé, consommation de base et services publics totalisent moins de 10 %. En profil Dynamique, un secteur n'est « à corriger » qu'au-delà de 50 % ou de 25 points.
+- **Pays émergents** : leur part est comparée à une limite selon le profil ;
+- **Secteurs défensifs** : la santé, la consommation de base et les services publics amortissent souvent les baisses ; un constat apparaît quand ils pèsent moins de 12, 8 ou 5 % de vos actions selon le profil.
+
+### Comparer à l'indice
+
+Dans [[Pour aller plus loin]], la vue [[Face au marché mondial]] place vos régions et vos secteurs à côté de ceux de l'indice choisi dans les réglages (ou du MSCI ACWI si cet indice n'a pas d'actions). Dessous, repliés : les écarts par pays, en points, et la part du risque de chaque région. Une région qui apporte plus de risque que de valeur est plus agitée que les autres, ou plus liée au reste.
 
 ### Exemple
 
-ETF MSCI World 60 000 €, LVMH 15 000 €, TotalEnergies 10 000 €, Airbus 8 000 €, Sanofi 7 000 €. En transparence, la France pèse 41 % de la poche actions (contre 2 % dans le marché mondial) : constat rouge, car un pays autre que les États-Unis dépasse 40 %, et constat orange de biais domestique. La consommation discrétionnaire pèse 20 % contre 8 % dans le monde (+12 points) : à surveiller.
-
-### Le sous-onglet [[Géographie et secteurs]]
-
-- **Régions (poche actions)** et **Secteurs (poche actions)** : deux barres par groupe, « Portefeuille » (bleu foncé) et l'indice (bleu-gris). L'indice est celui choisi dans les paramètres s'il comporte des actions ; sinon (indice obligataire ou monétaire), c'est le MSCI ACWI.
-- **Principaux écarts par pays** : les dix plus fortes sur- et sous-pondérations, en points.
-- **Part de la valeur et part du risque par région** : une région qui apporte plus de risque que de valeur est plus volatile ou plus corrélée au reste. La part du risque de chaque ligne est expliquée dans l'espace Gestion d'actifs, onglet Budget de risque.
+ETF MSCI World 60 000 €, LVMH 15 000 €, TotalEnergies 10 000 €, Airbus 8 000 €, Sanofi 7 000 €. En transparence, la France pèse 41 % des actions, contre 2 % dans le marché mondial. Avec le profil Équilibré, la zone de confort s'arrête à 30 % : « Un peu au-delà ». Revenir à 30 % demanderait environ 37 000 € investis ailleurs, ou 11 000 € à déplacer.
 
 ### Limite
 
-Les poids des pays et des secteurs dans les ETF et dans le MSCI ACWI sont des approximations (voir la fiche sur la carte du monde).
+Les poids des pays et des secteurs dans les ETF et dans le marché mondial sont des approximations (voir la fiche sur la carte du monde).
 
 ## L'exposition réelle aux devises
-<!-- fiche: analyse-devises-exposition | questions: pourquoi je suis exposé au dollar alors que mon etf est en euros ; exposition aux devises comment est elle calculée ; risque de change de mon portefeuille ; etf couvert eur hedged ; une baisse du dollar me coûterait combien ; l'or est il en dollars ; part hors euro | mots: devises, risque de change, exposition au dollar, EUR Hedged, couverture de change, part hors euro, USD, or, devise réelle | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-devises-exposition | questions: pourquoi je suis exposé au dollar alors que mon etf est en euros ; exposition aux devises comment est elle calculée ; risque de change de mon portefeuille ; etf couvert eur hedged ; une baisse du dollar me coûterait combien ; l'or est il en dollars ; part hors euro | mots: devises, risque de change, exposition au dollar, EUR Hedged, couverture de change, part hors euro, USD, or, devise réelle | aller: Diversification -->
 
-Un ETF MSCI World coté en euros reste exposé au **dollar**, au yen, à la livre… : il détient des actions dont la valeur se forme dans ces monnaies. Le sous-onglet [[Devises et taux]] mesure cette exposition réelle.
+Un ETF MSCI World coté en euros reste exposé au **dollar**, au yen, à la livre… : il détient des actions dont la valeur se forme dans ces monnaies. La page [[Diversification]] mesure cette exposition réelle, dans le repère « Monnaies étrangères » et dans la vue [[Monnaies et taux]].
 
 ### Le calcul
 
-En transparence, chaque morceau d'ETF actions reçoit la devise de son pays ; une action en direct garde sa devise de cotation ; un fonds dont le nom indique une couverture (« Hedged », « couvert ») est compté en euros ; les obligations sont en euros pour un indice de la zone euro, en dollars sinon ; l'or est compté à part, avec la « devise » Or. L'anneau **Exposition réelle aux devises** porte sur **tout** le portefeuille.
+Chaque morceau d'ETF actions reçoit la devise de son pays ; une action en direct garde sa devise de cotation ; un fonds dont le nom indique une couverture (« Hedged », « couvert ») est compté en euros ; les obligations sont en euros pour un indice de la zone euro, en dollars sinon ; l'or est compté à part.
 
 `Part hors euro = somme des poids de toutes les devises sauf l'euro et l'or`
 
 ### Exemple
 
-ETF MSCI World 60 000 € et 40 000 € d'actions françaises. Dollar : `60 % × 72,94 % = 43,8 %` ; yen 3,5 % ; livre 2,0 % ; dollar canadien 2,0 % ; franc suisse 1,4 % ; etc. Part hors euro : **55 %**. Le constat estime l'effet d'une baisse de 10 % du dollar : `43,8 % × 10 % ≈ 4 %` du portefeuille.
-
-### Le constat
-
-Il dépend du profil : au-delà de 30 % hors euro (Prudent), 50 % (Équilibré) ou 70 % (Dynamique), il passe à l'orange, puis au rouge au-delà de 50 %, 70 % ou 85 %. Sinon : « Risque de change limité ».
+ETF MSCI World 60 000 € et 40 000 € d'actions françaises. Dollar : `60 % × 72,94 % = 43,8 %` ; yen 3,5 % ; livre 2,0 % ; dollar canadien 2,0 % ; etc. Part hors euro : **55 %**, dans la zone de confort des profils Équilibré (75 %) et Dynamique (93 %), un peu au-delà pour un profil Prudent (50 %). Si le dollar perdait 10 %, le portefeuille perdrait environ `43,8 % × 10 % ≈ 4 %`.
 
 ### Lecture
 
-Le risque de change n'est pas que négatif : le dollar monte souvent en période de crise, ce qui amortit les baisses. Couvrir une partie de la poche est un compromis courant ; c'est la piste proposée.
+Le risque de change n'est pas que négatif : le dollar monte souvent en période de crise, ce qui amortit les baisses. Des parts couvertes en euros (« EUR Hedged ») l'effacent, à un coût.
 
 ### Limites
 
 La devise d'un pays est une approximation : une entreprise américaine réalise une partie de son chiffre d'affaires dans d'autres monnaies. La couverture n'est reconnue que si elle figure dans le nom du fonds.
 
 ## La duration et la sensibilité aux taux
-<!-- fiche: analyse-duration | questions: c'est quoi la duration ; si les taux montent de 1 point combien je perds ; sensibilité de mes obligations aux taux ; pourquoi pas d'obligations dans taux ; duration moyenne de mon portefeuille ; risque de taux ; mes obligations ont baissé à cause des taux | mots: duration, sensibilité, taux d'intérêt, obligations, risque de taux, hausse des taux, poche obligataire, perte estimée | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-duration | questions: c'est quoi la duration ; si les taux montent de 1 point combien je perds ; sensibilité de mes obligations aux taux ; pourquoi pas d'obligations dans taux ; duration moyenne de mon portefeuille ; risque de taux ; mes obligations ont baissé à cause des taux | mots: duration, sensibilité, taux d'intérêt, obligations, risque de taux, hausse des taux, poche obligataire, perte estimée | aller: Diversification -->
 
 ### La duration
 
@@ -1484,11 +1449,11 @@ Portefeuille de 100 000 € ; obligations A : 30 000 €, duration 4 ans ; oblig
 
 ### Où le voir
 
-Sous-onglet [[Devises et taux]], bloc **Sensibilité aux taux** : cartes « Duration moyenne » et « Si les taux montent de 1 point » (en % du portefeuille et en euros). Sans obligation, le bloc indique que le portefeuille n'en contient pas, et la case Taux de la synthèse affiche « Non concerné ».
+Page [[Diversification]] : le repère « Sensibilité aux taux », puis [[Pour aller plus loin]], vue [[Monnaies et taux]] (sensibilité moyenne, et effet d'une hausse des taux d'un point, en euros). Sans obligation, le repère n'est pas affiché.
 
 ### Le constat
 
-La couleur dépend du profil : à surveiller au-delà de 5 ans (Prudent), 7 ans (Équilibré) ou 8 ans (Dynamique) ; à corriger au-delà de 8, 10 ou 12 ans. Dans l'exemple (5,0 ans), le constat est vert pour tous les profils.
+La zone de confort dépend du profil : 5 ans (Prudent), 7 ans (Équilibré) ou 9 ans (Dynamique) ; « nettement au-delà » à partir de 8, 10 ou 13 ans. Dans l'exemple (5,0 ans), le repère est vert pour tous les profils.
 
 ### Limites
 
@@ -1497,7 +1462,7 @@ La couleur dépend du profil : à surveiller au-delà de 5 ans (Prudent), 7 ans 
 - Après une hausse des taux, les obligations offrent ensuite un rendement plus élevé, qui compense peu à peu la perte.
 
 ## Concentration, nombre effectif de lignes et règle 5/10/40
-<!-- fiche: analyse-concentration | questions: c'est quoi la règle 5 10 40 ; mon portefeuille est il trop concentré ; nombre effectif de lignes ; équivalent à 3 lignes de même poids ça veut dire quoi ; limite ucits 40 % ; une seule action représente trop ; doublons probables etf et action en direct ; détenu en direct et via votre etf | mots: concentration, règle 5/10/40, UCITS, OPCVM, nombre effectif, Herfindahl, plus grosses lignes, doublons, risque spécifique | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-concentration | questions: c'est quoi la règle 5 10 40 ; mon portefeuille est il trop concentré ; nombre effectif de lignes ; équivalent à 3 lignes de même poids ça veut dire quoi ; limite ucits 40 % ; une seule action représente trop ; doublons probables etf et action en direct ; détenu en direct et via votre etf | mots: concentration, règle 5/10/40, UCITS, OPCVM, nombre effectif, Herfindahl, plus grosses lignes, doublons, risque spécifique | aller: Diversification -->
 
 ### Le nombre effectif de lignes
 
@@ -1505,22 +1470,22 @@ La couleur dépend du profil : à surveiller au-delà de 5 ans (Prudent), 7 ans 
 
 Il dit à combien de lignes **de même poids** votre portefeuille équivaut. Exemple : quatre lignes de 40 %, 30 %, 20 % et 10 % : `1 / (0,16 + 0,09 + 0,04 + 0,01) = 3,33`, affiché « équivalent à 3 lignes de même poids ».
 
-### Le sous-onglet [[Concentration]]
+### Où le voir
 
-Quatre cartes : « Lignes » (avec le nombre effectif), « 5 premières lignes », « 10 premières lignes » et « Actions de plus de 5 % » (« Limite UCITS : 40 % ») ; puis le tableau **Les plus grosses lignes** (15 au plus), avec poids et poids cumulé.
+Page [[Diversification]] : le repère « Plus grosse entreprise », puis [[Pour aller plus loin]], vue [[Plus grosses lignes]]. Quatre cartes : le nombre de lignes (et à combien de lignes de même poids il équivaut), les 5 et les 10 premières lignes, les actions de plus de 5 %. Dessous, le tableau des quinze premières lignes, avec le poids cumulé.
 
 ### La règle 5/10/40
 
-Règle des fonds UCITS (OPCVM européens) : une ligne ne dépasse pas 10 %, et les lignes de plus de 5 % ne totalisent pas plus de 40 %. Le logiciel l'applique aux seules **actions détenues en direct** : un ETF diversifié n'est pas une concentration.
+Règle des fonds européens grand public (UCITS) : une ligne ne dépasse pas 10 %, et les lignes de plus de 5 % ne totalisent pas plus de 40 %. Le logiciel s'en sert de point de comparaison, pour les seules **actions détenues en direct** : un ETF diversifié n'est pas une concentration.
 
-- Les actions de plus de 5 % totalisent plus de 40 % : constat rouge « règle 5/10/40 dépassée ».
-- La plus grosse action dépasse le seuil du profil (5, 7 ou 10 % pour l'orange ; 10, 10 ou 15 % pour le rouge) : constat qui chiffre l'effet d'une chute de 30 % du titre.
+- Les actions de plus de 5 % totalisent plus de 40 % : constat orange (rouge au-delà de 60 %).
+- La plus grosse action dépasse la zone de confort du profil (5, 10 ou 12 %) : le constat chiffre l'effet d'une chute de 30 % du titre, et la somme qui ramènerait dans la zone.
 
-Exemple : LVMH 15 %, TotalEnergies 10 %, Airbus 8 %, Sanofi 7 % totalisent **exactement 40 %** : la règle n'est pas dépassée (il faut plus de 40 %). En revanche, LVMH à 15 % est « À corriger » en profil Équilibré ; une chute de 30 % du titre coûterait `15 % × 30 % ≈ 4 %` du portefeuille.
+Exemple : LVMH 15 %, TotalEnergies 10 %, Airbus 8 %, Sanofi 7 % totalisent **exactement 40 %** : pas de constat (il faut plus de 40 %). En revanche, LVMH à 15 % est « Un peu au-delà » avec le profil Équilibré ; une chute de 30 % du titre coûterait `15 % × 30 % ≈ 4 %` du portefeuille.
 
 ### Les doublons probables
 
-Une action détenue en direct peut aussi figurer dans un ETF que vous détenez : votre exposition à cette entreprise est alors plus forte que sa seule ligne. Le logiciel le signale (constat orange « détenu(s) en direct ET probablement aussi via votre ETF ») quand :
+Une action détenue en direct peut aussi figurer dans un ETF que vous détenez : votre exposition à cette entreprise est alors plus forte que sa seule ligne. Le logiciel le signale (constat orange « détenu en direct, et sans doute aussi dans votre ETF ») quand :
 
 - l'ETF suit le MSCI World, l'ACWI ou l'EAFE et le pays de l'action fait partie de l'indice, sauf si la fiche du titre indique qu'il n'appartient à aucun grand indice ;
 - l'ETF suit le MSCI Europe et l'action est européenne, britannique ou suisse, avec la même réserve ;
@@ -1530,9 +1495,9 @@ Une action détenue en direct peut aussi figurer dans un ETF que vous détenez :
 C'est une **probabilité** : le logiciel ne lit pas l'inventaire réel du fonds.
 
 ## Lire la matrice de corrélation
-<!-- fiche: analyse-matrice-correlation | questions: comment lire la matrice de corrélation ; que veulent dire les cases rouges et bleues ; pourquoi la moitié du tableau est vide ; corrélation entre mes titres ; paires les plus corrélées ; lignes qui diversifient le mieux ; vue par classe d'actifs ou par titre ; pourquoi les titres ne sont pas dans l'ordre | mots: corrélation, matrice de corrélation, heatmap, carte de chaleur, paires, diversifiants, blocs, classification hiérarchique, co-mouvement | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-matrice-correlation | questions: comment lire la matrice de corrélation ; que veulent dire les cases rouges et bleues ; pourquoi la moitié du tableau est vide ; corrélation entre mes titres ; paires les plus corrélées ; lignes qui diversifient le mieux ; vue par classe d'actifs ou par titre ; pourquoi les titres ne sont pas dans l'ordre | mots: corrélation, matrice de corrélation, heatmap, carte de chaleur, paires, diversifiants, blocs, classification hiérarchique, co-mouvement | aller: Diversification -->
 
-La matrice se trouve dans le sous-onglet [[Corrélations]] de l'onglet [[Expositions]].
+La matrice se trouve sur la page [[Diversification]], dans [[Pour aller plus loin]], vue [[Corrélations]].
 
 ### La corrélation
 
@@ -1559,18 +1524,17 @@ Elle est calculée sur les cours en euros des lignes détenues, sur les jours o�
 
 Le sélecteur [[Afficher]] propose [[Par titre]], [[Par classe d'actifs]], [[Par région]] et [[Par secteur]] (les vues de groupe n'apparaissent que si le portefeuille compte plusieurs groupes). Une vue de groupe montre la corrélation entre les rendements des sous-portefeuilles, chaque ligne pondérée par son poids ; les groupes suivent le classement des lignes, sans éclatement des ETF. Au-delà de 20 titres, une vue par groupe s'ouvre d'emblée.
 
-### Les tableaux à droite
+### Sous la matrice
 
-- **Paires les plus corrélées** : les cinq paires de titres les plus liées.
-- **Lignes qui diversifient le mieux** : les cinq lignes les moins corrélées au **reste** du portefeuille (le portefeuille sans elles).
-- **Blocs de titres corrélés** : les groupes de corrélation moyenne supérieure à 0,7 (fiche dédiée).
+- **Les paires les plus liées** : les cinq paires de titres qui se suivent le plus.
+- **Les lignes qui diversifient le mieux** : les cinq lignes les moins corrélées au **reste** du portefeuille (le portefeuille sans elles).
 
 ### Limite
 
 Les corrélations sont historiques : elles ne sont pas garanties à l'avenir et montent souvent pendant les crises.
 
 ## La corrélation moyenne, en temps normal et les jours de forte baisse
-<!-- fiche: analyse-correlation-moyenne | questions: c'est quoi la corrélation moyenne pondérée ; corrélation moyenne élevée est ce grave ; les jours de forte baisse corrélation ; pourquoi la corrélation monte en crise ; la carte affiche un tiret pour les jours de forte baisse ; corrélation en crise ; ma diversification protège t elle en cas de krach | mots: corrélation moyenne, corrélation pondérée, crise, jours de forte baisse, 10 % pires jours, contagion, diversification, krach | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-correlation-moyenne | questions: c'est quoi la corrélation moyenne pondérée ; corrélation moyenne élevée est ce grave ; les jours de forte baisse corrélation ; pourquoi la corrélation monte en crise ; la carte affiche un tiret pour les jours de forte baisse ; corrélation en crise ; ma diversification protège t elle en cas de krach | mots: corrélation moyenne, corrélation pondérée, crise, jours de forte baisse, 10 % pires jours, contagion, diversification, krach | aller: Diversification -->
 
 ### La corrélation moyenne pondérée
 
@@ -1583,26 +1547,26 @@ où `w` sont les poids des lignes et `ρ` leurs corrélations. C'est la corréla
 **Exemple** : trois lignes de 50 %, 30 % et 20 % ; corrélations 0,8 (A-B), 0,2 (A-C), 0,3 (B-C).
 `(0,15 × 0,8 + 0,10 × 0,2 + 0,06 × 0,3) / (0,15 + 0,10 + 0,06) = 0,158 / 0,31 = 0,51`.
 
-**Constats** : au-delà de 0,45, « À surveiller » ; au-delà de 0,6, « À corriger » : le portefeuille se comporte presque comme un seul actif.
+**Zone de confort** : jusqu'à 0,40, 0,50 ou 0,60 selon le profil ; « nettement au-delà » à partir de 0,55, 0,65 ou 0,75 : le portefeuille se comporte presque comme un seul placement.
 
 ### Les jours de forte baisse
 
 Le logiciel reconstitue le rendement quotidien du portefeuille **avec ses poids actuels**, retient ses 10 % pires journées, et recalcule la corrélation moyenne pondérée sur ces seuls jours.
 
-- Carte « Les jours de forte baisse » du sous-onglet [[Corrélations]] (« corrélation moyenne (10 % pires jours) »).
+- Carte « Les jours de forte baisse », vue [[Corrélations]] de la page [[Diversification]].
 - Il faut au moins 30 jours de forte baisse, soit environ 300 jours d'historique commun : sinon la carte affiche un tiret.
-- Si elle dépasse la corrélation moyenne de plus de 0,10, un constat orange l'indique : « la diversification protège moins quand on en a le plus besoin ».
+- Si elle dépasse la corrélation moyenne de plus de 0,15, un constat orange l'indique : la répartition protège un peu moins au moment des crises.
 
 ### Pourquoi la corrélation monte en crise
 
-Lors d'un krach, les investisseurs vendent un peu de tout en même temps : des actifs habituellement indépendants baissent ensemble. Une diversification qui paraît bonne en temps normal peut alors s'évaporer. Les stress tests de l'espace Conseil patrimonial permettent de mesurer l'impact d'une crise.
+Lors d'un krach, les investisseurs vendent un peu de tout en même temps : des actifs habituellement indépendants baissent ensemble. Une diversification qui paraît bonne en temps normal peut alors s'évaporer. La page [[Analyses avancées]], vue [[Crises et chocs]], rejoue 2008 et 2020 sur votre portefeuille.
 
 ### Limite
 
 Les poids actuels sont appliqués à tout l'historique : c'est le comportement du portefeuille **d'aujourd'hui** dans les crises passées, pas celui de votre portefeuille réel à l'époque.
 
 ## Le ratio de diversification
-<!-- fiche: analyse-ratio-diversification | questions: c'est quoi le ratio de diversification ; ratio de diversification de 1 ça veut dire quoi ; comment est calculé le ratio de diversification ; un bon ratio de diversification c'est combien ; mon portefeuille est il vraiment diversifié ; diversification ratio choueifaty | mots: ratio de diversification, diversification ratio, volatilité pondérée, volatilité du portefeuille, réduction du risque, corrélation | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-ratio-diversification | questions: c'est quoi le ratio de diversification ; ratio de diversification de 1 ça veut dire quoi ; comment est calculé le ratio de diversification ; un bon ratio de diversification c'est combien ; mon portefeuille est il vraiment diversifié ; diversification ratio choueifaty | mots: ratio de diversification, diversification ratio, volatilité pondérée, volatilité du portefeuille, réduction du risque, corrélation | aller: Diversification -->
 
 ### La formule
 
@@ -1631,7 +1595,7 @@ Avec une corrélation de 0,5 : `σₚ = √(0,25 × 0,04 + 0,25 × 0,04 + 2 × 0
 
 ### Où le voir
 
-Carte « Ratio de diversification » du sous-onglet [[Corrélations]] (« 1 = aucune diversification ») ; il est aussi cité dans le constat vert « Diversification réelle satisfaisante ».
+Page [[Diversification]], [[Pour aller plus loin]], vue [[Corrélations]] : la carte « Ratio de diversification » (1 = aucune diversification).
 
 ### Limites
 
@@ -1640,7 +1604,7 @@ Carte « Ratio de diversification » du sous-onglet [[Corrélations]] (« 1 = au
 - Ajouter une ligne très peu risquée (monétaire) le modifie peu : il mesure la compensation entre lignes, pas le niveau de risque.
 
 ## Les blocs de titres corrélés (blocs indépendants)
-<!-- fiche: analyse-blocs-correles | questions: c'est quoi les blocs indépendants ; un seul pari ça veut dire quoi ; blocs de titres corrélés à plus de 0,7 ; mes 10 lignes ne valent qu'un pari ; comment sont formés les blocs ; pourquoi mes actions technologiques sont dans le même bloc ; nombre de blocs pour mes lignes | mots: blocs corrélés, blocs indépendants, paris, classification hiérarchique, clustering, regroupement, corrélation 0,7, diversification apparente | aller: Analyse du portefeuille/Expositions -->
+<!-- fiche: analyse-blocs-correles | questions: c'est quoi les blocs indépendants ; un seul pari ça veut dire quoi ; blocs de titres corrélés à plus de 0,7 ; mes 10 lignes ne valent qu'un pari ; comment sont formés les blocs ; pourquoi mes actions technologiques sont dans le même bloc ; nombre de blocs pour mes lignes | mots: blocs corrélés, blocs indépendants, paris, classification hiérarchique, clustering, regroupement, corrélation 0,7, diversification apparente | aller: Diversification -->
 
 Dix lignes qui montent et baissent ensemble ne valent qu'**un seul pari**. Les blocs mesurent cette diversification réelle.
 
@@ -1654,32 +1618,25 @@ Un titre qui ne ressemble à aucun autre forme un bloc à lui seul.
 
 ### Où le voir
 
-- Carte « Blocs indépendants » (« pour » n lignes) du sous-onglet [[Corrélations]] : le nombre total de blocs, titres isolés compris.
-- Bloc **Blocs de titres corrélés** : les cinq plus gros blocs d'au moins deux titres, avec leur poids, leurs noms et leur corrélation moyenne.
-- Les blocs apparaissent aussi comme des carrés rouges dans la matrice.
+- En haut de la page [[Diversification]] : « 8 lignes, 5 paris différents ».
+- Vue [[Corrélations]] de [[Pour aller plus loin]] : la carte « Paris différents » (titres isolés compris). Les blocs y apparaissent aussi comme des carrés rouges dans la matrice.
 
 ### Exemple
 
-Supposons un portefeuille de 8 lignes qui affiche « 5 blocs indépendants ». Trois actions de semi-conducteurs, corrélées à 0,78 en moyenne et pesant 28 %, forment un bloc : le diagnostic signale « 3 lignes très corrélées entre elles (0,78 en moyenne) pèsent 28 % … 3 lignes, mais en pratique un seul pari ».
+Un portefeuille de 8 lignes affiche « 5 paris différents ». Trois actions de semi-conducteurs, corrélées à 0,78 en moyenne et pesant 28 %, forment un bloc. Le constat dit : « 3 lignes évoluent presque ensemble et pèsent 28 % ».
 
 ### Les constats
 
-Les trois plus gros blocs sont examinés :
-
-- poids inférieur à 15 % : pas de constat ;
-- de 15 à 25 % : « À surveiller » ;
-- 25 % ou plus : « À corriger ».
-
-Les pistes proposées : remplacer une partie du bloc par des actifs peu corrélés, ou regrouper ces lignes dans un seul ETF du même thème.
+Les deux plus gros blocs sont examinés : pas de constat en dessous de 20 % du portefeuille, orange à partir de 20 %, rouge à partir de 45 %. Regrouper ces lignes simplifierait le suivi sans changer le risque ; une autre zone ou une autre classe d'actifs le réduirait.
 
 ### Limites
 
 Le seuil de 0,7 est une convention. Les blocs reposent sur des corrélations passées et peuvent changer d'une période à l'autre.
 
-## L'onglet Allocation cible : où investir le prochain versement
+## La page Allocation cible : où investir le prochain versement
 <!-- fiche: analyse-allocation-cible | questions: comment répartir mon prochain versement ; allocation cible ; fixer mes objectifs 70 30 ; rééquilibrer sans vendre ; combien mettre sur chaque etf ; mon portefeuille est il aligné sur ma cible ; où investir 500 euros ce mois-ci | mots: allocation cible, objectif, répartition, rééquilibrage, versement, poches, Actions Monde, sans vendre -->
 
-L'onglet [[Allocation cible]] compare votre répartition à **vos objectifs** et calcule où investir le prochain versement.
+La page [[Allocation cible]] compare votre répartition à **vos objectifs** et calcule où investir le prochain versement.
 
 ### Les poches
 
@@ -1695,12 +1652,14 @@ Indiquez le [[Montant du prochain versement (€)]]. Les poches **en retard** su
 
 > Exemple : 10 000 € dont 7 000 € en Actions Monde, cible 60 % Monde, 20 % émergents, 20 % obligations. Avec 2 000 € de plus (12 000 € au total), les retards sont 200 € (Monde), 1 400 € (émergents) et 1 400 € (obligations) : les 2 000 € sont répartis au prorata, 133 €, 933 € et 933 €.
 
-Le tableau « Où investir » propose, pour chaque poche, la plus grosse ligne déjà détenue. Le graphique compare le poids actuel, la cible et le poids après le versement ; la carte **Écart à la cible** totalise les points en trop. Une note indique enfin le versement qu'il faudrait pour atteindre **exactement** la cible sans rien vendre (« Pour atteindre exactement la cible sans rien vendre, il faudrait verser … »), ou que le portefeuille est déjà sur la cible.
+Pour chaque poche, le logiciel rappelle la plus grosse ligne que vous y détenez déjà. Une note donne l'écart à la cible avant et après ce versement, et la somme qu'il faudrait verser pour l'atteindre **exactement** sans rien vendre.
+
+Sous vos objectifs, une barre par poche compare votre part (en couleur) et votre cible (le trait) ; survolez-la pour lire l'écart en euros.
 
 ## Le simulateur « Et si j'achetais… »
 <!-- fiche: analyse-simulateur | questions: tester un achat avant de le faire ; et si j'achetais ; simuler un achat ; effet d'un nouvel etf sur mon portefeuille ; est ce que cet achat diversifie ; simulation d'achat ; que se passe-t-il si j'ajoute une action | mots: simulateur, simulation, achat fictif, et si, tester, avant d'acheter, effet, diversification -->
 
-En bas de l'onglet [[Allocation cible]], le simulateur montre l'effet d'un achat **avant** de passer l'ordre. Rien n'est enregistré.
+En bas de la page [[Allocation cible]], le simulateur montre l'effet d'un achat **avant** de passer l'ordre. Rien n'est enregistré.
 
 ### Utilisation
 
@@ -1716,7 +1675,7 @@ L'achat est fictif, au dernier cours connu, à la dernière date du portefeuille
 | Valeur des titres | Augmente du montant |
 | Volatilité de la répartition (3 ans) | Volatilité qu'aurait eue la répartition, sur les trois dernières années |
 | Plus grosse ligne, premier pays, premier secteur | Concentration, en transparence |
-| Alertes et points d'attention | Nombre de constats du diagnostic (profil de l'onglet Expositions) |
+| Alertes et points d'attention | Nombre de constats du diagnostic (profil de la page Diversification) |
 
 La colonne **Variation** donne l'écart entre avant et après. Les constats **nouveaux** et ceux **réglés par cet achat** sont listés dessous.
 
@@ -1724,83 +1683,77 @@ La colonne **Variation** donne l'écart entre avant et après. Les constats **no
 
 L'achat n'a pas d'histoire : la volatilité passée du portefeuille ne bougerait presque pas. On calcule donc celle de la nouvelle répartition (poids d'aujourd'hui × covariances des titres sur 3 ans). Un nouveau titre demande Internet pour ses cours.
 
-## L'onglet Actualités : les articles sur vos sociétés
-<!-- fiche: analyse-actualites | questions: ou voir les actualités de mes actions ; articles sur les entreprises de mon portefeuille ; news de mes titres ; comme tradingview ; prochaine date de résultats ; quand est le prochain dividende ; pourquoi mon action a bondi aujourd'hui ; fiche de la société ; les actualités ne s'affichent pas | mots: actualités, articles, news, presse, fil, fiche société, agenda, résultats, dividende, Yahoo Finance, Google Actualités | aller: Analyse du portefeuille/Actualités -->
+## La page Actualités : les articles sur vos sociétés
+<!-- fiche: analyse-actualites | questions: ou voir les actualités de mes actions ; articles sur les entreprises de mon portefeuille ; news de mes titres ; comme tradingview ; prochaine date de résultats ; quand est le prochain dividende ; pourquoi mon action a bondi aujourd'hui ; fiche de la société ; les actualités ne s'affichent pas | mots: actualités, articles, news, presse, fil, fiche société, agenda, résultats, dividende, Yahoo Finance, Google Actualités | aller: Actualités -->
 
-L'onglet [[Actualités]] rassemble ce qui se passe sur les sociétés que vous détenez ou suivez.
+La page [[Actualités]] rassemble ce qui se passe dans les entreprises que vous détenez ou suivez.
 
 ### De haut en bas
 
-1. **Quatre cartes** : le nombre d'articles des 7 derniers jours, la plus forte variation de la dernière séance (au-delà de ± 5 %), les prochains résultats et le prochain dividende connus.
-2. **Fil d'actualité** : les articles les plus récents d'abord, regroupés par jour. Filtrez par société ou par mot du titre ; un clic ouvre l'article sur le site de l'éditeur. Si une ligne a beaucoup bougé, un encadré donne l'effet en euros sur votre ligne.
-3. **Ma liste de surveillance** et **Alertes de cours** (fiche suivante).
-4. En mode Expert : la **fiche société** (activité, capitalisation, PER, rendement du dividende, variation sur un an, votre poids et votre plus-value) et l'**agenda du portefeuille** (résultats et dates de détachement des dividendes à venir).
+1. **Quatre repères** : le nombre d'articles des 7 derniers jours, la plus forte variation de la dernière séance, les prochains résultats et le prochain dividende connus.
+2. **Fil d'actualité** : les articles, du plus récent au plus ancien, regroupés par jour. Filtrez par société ou par mot du titre ; un clic ouvre l'article sur le site de l'éditeur. Si une ligne a beaucoup bougé, une note donne l'effet en euros pour vous.
+3. **À droite** : la **liste de surveillance** (survolez une ligne pour lire l'effet en euros), les **alertes de cours**, l'**agenda** des résultats et des dividendes.
+4. **Fiche société** : activité, capitalisation, PER, rendement du dividende, variation sur un an, votre poids et votre plus-value.
 
 ### Les sources
 
-Yahoo Finance et, si la case est cochée, Google Actualités (flux public gratuit, en français ou en anglais selon le choix « Langue des articles »). Seuls le **titre, la source, la date et le lien** sont affichés : le texte reste sur le site de l'éditeur. Aucun résumé automatique n'est produit.
+Yahoo Finance et, si la case est cochée, Google Actualités (flux public gratuit, en français ou en anglais). Seuls le **titre, la source, la date et le lien** sont affichés : le texte reste sur le site de l'éditeur. Aucun résumé automatique n'est produit.
 
 ### Quand le fil est-il téléchargé ?
 
-Uniquement quand vous cliquez sur [[Mettre à jour les actualités]] (Internet nécessaire). Le dernier fil est gardé sur l'ordinateur : il reste consultable sans Internet, avec la date de la mise à jour. Les dates de résultats et de dividendes viennent de Yahoo Finance, qui ne les connaît pas toutes.
+Uniquement quand vous cliquez sur [[Mettre à jour les actualités]] (Internet nécessaire). Le dernier fil est gardé sur l'ordinateur : il se relit sans Internet, avec la date de la mise à jour.
 
 ### Limites
 
-Les articles de Yahoo Finance sont souvent en anglais. La variation affichée est celle de la dernière séance de l'historique, en euros (effet de change compris pour un titre étranger).
+Les articles de Yahoo Finance sont souvent en anglais, et toutes les dates de résultats ne sont pas connues. La variation affichée est celle de la dernière séance, en euros (effet de change compris pour un titre étranger).
 
 ## La liste de surveillance et les alertes de cours
-<!-- fiche: analyse-surveillance | questions: suivre une action que je n'ai pas ; ajouter une entreprise à surveiller ; liste de surveillance ; watchlist ; retirer une ligne des actualités ; être prévenu quand une action passe sous un prix ; créer une alerte de cours ; pourquoi mes etf ne sont pas dans les actualités ; alerte quand une action baisse de 5 % | mots: liste de surveillance, watchlist, suivre, alerte, alerte de cours, seuil, prévenir, masquer, réafficher | aller: Analyse du portefeuille/Actualités -->
+<!-- fiche: analyse-surveillance | questions: suivre une action que je n'ai pas ; ajouter une entreprise à surveiller ; liste de surveillance ; watchlist ; retirer une société des actualités ; être prévenu quand une action passe sous un prix ; créer une alerte de cours ; pourquoi mes etf ne sont pas dans les actualités ; alerte quand une action baisse de 5 % | mots: liste de surveillance, watchlist, suivre, alerte, alerte de cours, seuil, prévenir, masquer, réafficher | aller: Actualités -->
 
 ### La liste
 
-Vos lignes détenues y entrent **automatiquement** (badge « Détenue »). Les ETF et fonds, qui ont peu d'actualités propres, sont masqués au départ. Ajoutez une société que vous ne possédez pas avec la case « Ajouter une société » (nom, ticker ou ISIN) : elle apparaît avec le badge « Suivie ».
+Vos lignes y entrent **automatiquement**. Les ETF et les fonds, qui ont peu d'actualités propres, sont décochés au départ. Les titres qui ont le plus bougé dans la journée sont en haut.
 
-- **✕** sur une ligne détenue la retire seulement du fil : elle reste dans le portefeuille ; « Réafficher » la remet.
-- **✕** sur une société suivie la retire de la liste, avec ses alertes.
+Cliquez sur [[Modifier la liste]] pour :
 
-La liste est gardée avec le portefeuille : chiffrée dans votre espace si vous êtes connecté, pour la session sinon.
+- **ajouter une société** que vous ne possédez pas (nom, code ou ISIN) : elle est marquée « suivie » ;
+- **décocher une société** dont vous ne voulez plus voir les nouvelles. Une ligne détenue reste dans le portefeuille ; une société suivie quitte la liste, avec ses alertes.
+
+La liste est gardée avec le portefeuille : chiffrée si vous êtes connecté à votre compte, pour la session sinon.
 
 ### Les alertes
 
-Dans « Nouvelle alerte », choisissez la société, la condition et le seuil :
+Cliquez sur [[Ajouter une alerte]], puis choisissez la société, la condition et le seuil :
 
 | Condition | Seuil |
 |---|---|
 | Cours au-dessus de / en dessous de | Un cours, dans la devise de cotation (won pour Samsung, dollars pour Apple) |
 | Baisse / hausse du jour d'au moins | Un pourcentage, par exemple 5 |
 
-Les alertes sont vérifiées **à chaque ouverture du logiciel** (Internet nécessaire) ; une alerte atteinte s'affiche dans un encadré orange sous les chiffres clés. Rien n'est envoyé : ni e-mail, ni notification.
+Les alertes sont vérifiées **à chaque ouverture du logiciel** (Internet nécessaire) ; une alerte atteinte s'affiche en haut de la Vue d'ensemble. Rien n'est envoyé : ni e-mail, ni notification.
 
-## Consulter l'historique des opérations (onglet Transactions)
-<!-- fiche: analyse-transactions | questions: ou voir toutes mes transactions ; filtrer les opérations par titre ; afficher seulement les dividendes ; exporter mes transactions en csv ; pourquoi le prix est en euros dans l'historique ; colonne prix en devise ; combien d'opérations dans mon portefeuille ; historique des achats et ventes | mots: transactions, opérations, historique, filtre, export CSV, achats, ventes, dividendes, consultation, prix en devise | aller: Analyse du portefeuille/Transactions | chiffres: nb_operations -->
+## Consulter l'historique des opérations (page Transactions)
+<!-- fiche: analyse-transactions | questions: ou voir toutes mes transactions ; filtrer les opérations par titre ; afficher seulement les dividendes ; exporter mes transactions en csv ; pourquoi le prix est en euros dans l'historique ; colonne prix en devise ; combien d'opérations dans mon portefeuille ; historique des achats et ventes | mots: transactions, opérations, historique, filtre, export CSV, achats, ventes, dividendes, consultation, prix en devise | aller: Transactions | chiffres: nb_operations -->
 
-L'onglet [[Transactions]] affiche toutes les opérations du portefeuille, de la plus récente à la plus ancienne.
+La page [[Transactions]] est le journal de vos opérations, de la plus récente à la plus ancienne, rangées par mois. Le total à droite de chaque mois est ce que vous avez encaissé moins ce que vous avez payé.
 
-### Filtrer
+### Filtrer et chercher
 
-- [[Type]] : retirez ou ajoutez ACHAT, VENTE et DIVIDENDE (tous sont sélectionnés au départ).
-- [[Titres]] : choisissez un ou plusieurs titres ; laissé vide, il affiche « Tous les titres ».
-- **Période** : la première et la dernière date à afficher.
-- **Rechercher** : un nom, un ticker ou un montant.
+- **Par nature** : toutes, achats, ventes, dividendes, espèces, frais de compte ; le nombre d'opérations est à côté.
+- **Par année**, dans la liste.
+- **Par mot** : un nom, un code ou un montant.
 
-Une ligne indique le nombre d'opérations affichées sur le total.
+Une ligne résume ce qui est affiché : nombre d'achats et total payé, ventes et total reçu, dividendes.
 
-### Les colonnes
+### Lire une ligne
 
-| Colonne | Contenu |
-|---|---|
-| Date | Date de l'opération |
-| Type | ACHAT, VENTE ou DIVIDENDE |
-| Ticker, Titre | Code et nom du titre |
-| Quantité | Nombre de titres (0 pour un dividende) |
-| Prix / montant (€) | Prix unitaire, ou montant total pour un dividende, **converti en euros** |
-| Frais | Frais en euros |
-| Devise, Prix en devise | Présentes si le portefeuille contient des titres en devises : la devise de cotation et le prix saisi avant conversion |
+La date, le titre, le détail (quantité × prix, frais) et le montant : en vert ce qui est entré sur votre compte, sans couleur ce qui en est sorti. Pour un titre en devise, le prix d'origine et le taux de change du jour sont rappelés.
 
 ### Exporter
 
-Le bouton [[Télécharger la sélection (CSV)]] enregistre les opérations affichées dans le fichier `transactions_selection.csv`. Les types y restent écrits ACHAT, VENTE, DIVIDENDE, mais la colonne de prix est celle **convertie en euros** ; les colonnes de devise et de prix en devise sont ajoutées le cas échéant. Pour réimporter un portefeuille, utilisez plutôt le fichier d'origine ou le fichier mis à jour.
+La flèche de téléchargement enregistre les opérations affichées ([[Télécharger ces opérations (CSV)]]). Pour le fichier complet du portefeuille, au format du logiciel, utilisez [[Exporter]] puis [[Mes opérations (CSV)]].
 
 ### Modifier une opération
 
-Le bouton [[Modifier les opérations]] permet de supprimer ou de corriger n'importe quelle opération. Cette fonction, ses contrôles et l'annulation sont décrits dans le chapitre sur l'import et la mise à jour du portefeuille.
+Le bouton [[Modifier les opérations]], en haut à droite, permet de supprimer ou de corriger n'importe quelle opération. Ses contrôles et l'annulation sont décrits dans le chapitre sur l'import.
+

@@ -139,10 +139,6 @@ $global:LASTEXITCODE = 0
 Etape "6/7 Vérification"
 & $py -c "import streamlit, pandas, numpy, scipy, plotly, matplotlib, reportlab, openpyxl, cryptography, yfinance; import src.analyse, src.comptes, src.base_titres, src.vues_compte; print('    Tout s importe correctement')"
 if ($LASTEXITCODE -ne 0) { Echec "une bibliothèque ou un module du projet ne s'importe pas (voir ci-dessus)." }
-# Fond de carte du monde (pour que la carte s'affiche hors connexion)
-& $py -c "from src import fond_de_carte; import sys; sys.exit(0 if fond_de_carte.chemin().exists() or fond_de_carte.telecharger() else 1)"
-if ($LASTEXITCODE -ne 0) { Write-Host "    Fond de carte non telecharge : la carte du monde demandera Internet." -ForegroundColor Yellow }
-$global:LASTEXITCODE = 0
 Get-ChildItem $Programme -Recurse -Directory -Filter "__pycache__" |
     Where-Object { $_.FullName -notlike "*\python\*" } | Remove-Item -Recurse -Force
 

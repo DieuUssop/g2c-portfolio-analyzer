@@ -106,9 +106,9 @@ app.py (affichage web)          main.py (affichage texte)
 1. **La veille**, lance l'application une fois avec internet : le cache sera rempli. Si le Wi-Fi de la salle ne marche pas, l'application utilisera ces cours enregistrés (c'est indiqué dans la barre latérale).
 2. Prépare un **scénario** de 3 minutes. Par exemple :
    - la Vue d'ensemble, pour dire ce que vaut le portefeuille et ce qu'il a rapporté ;
-   - l'onglet Performance, pour montrer si on bat le marché ;
+   - la page Performance, pour montrer si on bat le marché ;
    - changer l'indice pour le CAC 40 en direct, et expliquer pourquoi l'alpha change (les dividendes) ;
-   - l'onglet Risque, pour montrer ce qu'on risque de perdre un mauvais jour.
+   - la page Risque, pour montrer ce qu'on risque de perdre un mauvais jour.
 3. Mets le navigateur en **plein écran** (touche F11).
 
 ## F. Exercices
@@ -128,6 +128,6 @@ app.py (affichage web)          main.py (affichage texte)
 | Message rouge « Impossible d'analyser le portefeuille » | Lis le message : c'est la même erreur qu'afficherait `python main.py` |
 | Rien ne change après une modification du CSV | Clique sur 🔄 **Actualiser les cours** |
 
-Quand ça tourne, **envoie-moi des captures d'écran de chaque onglet**. Je n'ai pas pu voir le rendu visuel de mon côté : on ajustera ensemble ce qui ne te plaît pas (couleurs, tailles, ordre).
+Quand ça tourne, **envoie-moi des captures d'écran de chaque page**. Je n'ai pas pu voir le rendu visuel de mon côté : on ajustera ensemble ce qui ne te plaît pas (couleurs, tailles, ordre).
 
 Prochaine étape, la **7** : l'optimisation de Markowitz, avec la frontière efficiente et le portefeuille optimal. C'est le sommet théorique du projet.

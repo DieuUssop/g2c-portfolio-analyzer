@@ -59,8 +59,3 @@ HORIZON_PROJECTION = 10          # années
 VERSEMENT_MENSUEL = 0.0          # euros ajoutés chaque mois dans la projection
 NB_SIMULATIONS = 5000            # nombre de scénarios simulés
 METHODE_SIMULATION = "normale"   # "normale" ou "historique" (bootstrap)
-
-# ----------------------------------------------------------------------
-# Conseil patrimonial (étape 10)
-# ----------------------------------------------------------------------
-SITUATION_FAMILIALE = "célibataire"      # ou "couple" (abattement de l'assurance-vie)

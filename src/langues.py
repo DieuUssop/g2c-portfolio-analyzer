@@ -22,6 +22,7 @@ l'application en même temps, chacun dans son propre "fil d'exécution"
 
 import re
 import threading
+from datetime import datetime
 
 from .traductions import DONNEES, MOTIFS, TEXTES
 
@@ -54,14 +55,44 @@ class en_francais:
         definir(self.avant)
 
 
+_A_ACCORDER = re.compile(r"\{(\w+)[^{}]*\}|y\(ies\)|\((?:s|es|x)\)")
+
+
+def _quantite(valeur):
+    """12, « 1 234 » ou « 2,5 » -> nombre ; None pour un texte."""
+    if isinstance(valeur, bool) or not isinstance(valeur, (int, float, str)):
+        return valeur.item() if hasattr(valeur, "item") else None
+    try:
+        return float(re.sub(r"\s", "", valeur).replace(",", ".")) if isinstance(valeur, str) else valeur
+    except ValueError:
+        return None
+
+
+def _accorder(texte, valeurs):
+    """« {n} opération(s) lue(s) » s'accorde avec le dernier nombre écrit avant : « 1 opération lue », « 3 opérations lues »."""
+    nombre = None
+
+    def remplacer(m):
+        nonlocal nombre
+        if m.group(1):
+            quantite = _quantite(valeurs.get(m.group(1)))
+            nombre = quantite if quantite is not None else nombre
+            return m.group(0)
+        pluriel = nombre is None or (abs(nombre) != 1 if anglais() else abs(nombre) >= 2)
+        return ("ies" if pluriel else "y") if m.group(0) == "y(ies)" else m.group(0)[1:-1] if pluriel else ""
+    return _A_ACCORDER.sub(remplacer, texte)
+
+
 def t(texte, **valeurs):
-    """Traduit un texte écrit en français ; les {noms} sont remplacés par les valeurs."""
+    """Traduit un texte écrit en français ; les {noms} sont remplacés par les valeurs, et « (s) » suit le nombre qui le précède."""
     if anglais():
-        if texte in TEXTES:
-            texte = TEXTES[texte]
-        else:
+        traduit = TEXTES.get(texte, DONNEES.get(texte))
+        if traduit is None:
             MANQUANTS.add(texte)
-    return texte.format(**valeurs) if valeurs else texte
+        texte = traduit or texte
+    if not valeurs:
+        return texte
+    return (_accorder(texte, valeurs) if "(s)" in texte or "(es)" in texte or "(ies)" in texte or "(x)" in texte else texte).format(**valeurs)
 
 
 _MOTIFS = [(re.compile(m), r) for m, r in MOTIFS]
@@ -86,6 +117,20 @@ def td(valeur):
 def date(d):
     """16/01/2017 en français, 16 Jan 2017 en anglais."""
     return d.strftime("%d %b %Y") if anglais() else d.strftime("%d/%m/%Y")
+
+
+def enumere(textes):
+    """« un ; deux » en français, « one; two » en anglais (pas d'espace avant le point-virgule)."""
+    return ("; " if anglais() else " ; ").join(textes)
+
+
+def moment(texte):
+    """« 2026-12-27 05:32 » -> « 27/12/2026 à 05:32 » (le texte tel quel s'il n'est pas une date)."""
+    try:
+        quand = datetime.fromisoformat(str(texte))
+    except ValueError:
+        return str(texte)
+    return t("{date} à {heure}", date=date(quand), heure=quand.strftime("%H:%M"))
 
 
 def eur(format_nombre):

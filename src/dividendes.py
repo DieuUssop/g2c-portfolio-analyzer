@@ -29,6 +29,17 @@ def par_annee(transactions):
     return d.groupby(d["date"].dt.year)["net"].sum().rename("dividendes")
 
 
+def douze_mois_glissants(transactions, dates):
+    """Dividendes nets reçus sur les 12 mois qui précèdent chaque fin de mois (Series datée), dès qu'il y a un an de recul."""
+    d = _dividendes(transactions)
+    mois = pd.date_range(dates[0] + pd.DateOffset(years=1), dates[-1], freq="ME")
+    if d.empty or len(mois) < 2:
+        return pd.Series(dtype=float)
+    cumul = d.groupby("date")["net"].sum().sort_index().cumsum()
+    au = lambda jours: cumul.reindex(cumul.index.union(jours)).ffill().fillna(0.0).reindex(jours).to_numpy()
+    return pd.Series(au(mois) - au(mois - pd.DateOffset(years=1)), index=mois)
+
+
 def _quantite_au(transactions, ticker, date):
     """Quantité détenue d'un titre à la fin d'une journée."""
     o = transactions[(transactions["ticker"] == ticker) & (pd.to_datetime(transactions["date"]) <= date)]

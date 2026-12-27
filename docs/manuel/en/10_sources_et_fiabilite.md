@@ -19,7 +19,7 @@ The software has no subscription to a professional data provider (Bloomberg, Ref
 | ETF composition by country and sector | MSCI factsheets as of 30/09/2026 and 2025-2026 orders of magnitude | fixed, to be reviewed once a year |
 | Regional index weights for performance attribution | MSCI ACWI IMI as of 30/06/2026 | fixed |
 | Risk-free rate | fixed value of 2.50% (the ECB deposit facility rate), editable | setting |
-| Country outlines (world map) | Natural Earth, public domain | downloaded once |
+| Country outlines (world map) | Natural Earth, public domain | supplied with the app |
 
 ### What comes from you
 
@@ -27,8 +27,8 @@ Transactions (dates, quantities, prices, fees, dividends) come only from your fi
 
 ### Where to see the source of the prices
 
-- In the banner at the top of the page: "Live prices (Yahoo Finance)" (green dot) or "Cached prices (offline)" (orange dot), and the "Data as of" note followed by the date of the last price in the history.
-- If Yahoo Finance does not respond (outage, or too many requests when many students use it at the same time), the application tries once more, then asks the **free backup sources**: the ECB for exchange rates, Stooq for shares and ETFs on the exchanges it covers. The banner then shows "Live prices (backup sources: Yahoo Finance unreachable)". Securities that no source provides (some Paris stocks, for example) use the last prices kept in memory.
+- At the top of the [[Overview]]: "Live prices (Yahoo Finance)" (green dot) or "Offline: prices of …" (orange dot). The details are at the bottom of the [[Settings]] menu.
+- If Yahoo Finance does not respond (outage, or too many requests when many students use it at the same time), the application tries once more, then asks the **free backup sources**: the ECB for exchange rates, Stooq for shares and ETFs on the exchanges it covers. The header then shows "Live prices (backup sources: Yahoo Finance unreachable)". Securities that no source provides (some Paris stocks, for example) use the last prices kept in memory.
 - At the bottom of the sidebar, the "Prices" line: "Yahoo Finance (en direct)", or "cache local du" followed by a date, with the note "Yahoo Finance injoignable". These two strings come from the program as it stands and are shown in French.
 
 ## Which prices exactly does the software use?
@@ -83,7 +83,7 @@ Example: you bought 10 shares at €800. The company then splits each share into
 
 At import, the price check flags it: the price in the file is far from the market price of the day (here, a gap of +900%), with the note "check the ticker, currency or a stock split".
 
-**The fix**: express the transaction in securities as they stand after the split, without changing the amount. Here, 100 shares at €80 (100 × 80 = €8,000). The simplest way is to drop the split or reverse split notice sent by your broker on the [[Add transactions]] page: the [[Corporate action]] box offers [[Apply to earlier transactions]], which multiplies the quantity and divides the price of each earlier purchase and sale by the same factor (see the chapter on import, fiche "Stock split or reverse split"). You can also do it by hand in the Transactions tab with [[Edit transactions]]. The total cost, fees and cash flows stay the same.
+**The fix**: express the transaction in securities as they stand after the split, without changing the amount. Here, 100 shares at €80 (100 × 80 = €8,000). The simplest way is to drop the split or reverse split notice sent by your broker on the [[Add transactions]] page: the [[Corporate action]] box offers [[Apply to earlier transactions]], which multiplies the quantity and divides the price of each earlier purchase and sale by the same factor (see the chapter on import, entry "Stock split or reverse split"). You can also do it by hand on the Transactions page with [[Edit transactions]]. The total cost, fees and cash flows stay the same.
 
 ### Other corporate actions
 
@@ -101,7 +101,6 @@ The local database is the software's "memory": it lets it work without Internet 
 | `titres.csv` | the record of each security: Yahoo ticker, name, ISIN (when known), country, region, sector, asset class, currency, indices it belongs to |
 | `cours/paquet_00.npz` to `paquet_31.npz` | the daily closing prices, split into 32 compressed files |
 | `memoire.csv` | the matches learned during imports (ISIN, name or code to ticker) |
-| `pays.geojson` | the country outlines, for the world map |
 
 ### The universe covered
 
@@ -178,7 +177,7 @@ The software keeps prices in two places to avoid downloading them again and agai
 
 The results of an analysis are kept in memory for **one hour** as long as the portfolio and the settings do not change: the page stays fast. During this time, prices are not requested again from Yahoo Finance. The result of the automatic reading of an imported file is kept in the same way.
 
-The [[Refresh]] button, at the top right of the page, clears all this memory and reloads the page: prices are downloaded again (Internet required).
+The round arrow (refresh prices), at the top right of the page, clears all this memory and reloads the page: prices are downloaded again (Internet required).
 
 ### 2. In files, for offline use
 
@@ -190,7 +189,7 @@ The [[Refresh]] button, at the top right of the page, clears all this memory and
 | `cache_import.csv`, `cache_candidats.csv` | the prices used to check imported files |
 | `cache_stress.csv`, `cache_attribution.csv` | the long histories for the stress tests and performance attribution |
 
-These files are rewritten at every successful download. If Yahoo Finance does not respond, the software reads the cache again, completes it with the local securities database, and says so: "Cached prices (offline)" in the banner, "cache local du" followed by a date in the sidebar (this sidebar text is shown in French). That date is the oldest of the sources used.
+These files are rewritten at every successful download. If Yahoo Finance does not respond, the software reads the cache again, completes it with the local securities database, and says so at the top of the Overview: "Offline: prices of …".
 
 ### A particularity: the currency
 
@@ -198,7 +197,7 @@ The currency of each security, once known, is kept **with no time limit** in `ca
 
 ### Clearing the caches
 
-[[Refresh]] clears the one-hour memory. The `cache_*.csv` files can be deleted without risk: they are recreated at the next online analysis. Offline, however, they will no longer be available.
+the round arrow at the top right clears the one-hour memory. The `cache_*.csv` files can be deleted without risk: they are recreated at the next online analysis. Offline, however, they will no longer be available.
 
 ## The memory of recognised securities
 <!-- fiche: sources-memoire-titres | questions: does the software remember the securities I imported ; what is memoire.csv ; a wrongly recognised isin comes back at every import ; how do I correct a wrong isin ticker match ; why is the security recognised without internet ; erase the securities memory ; the wrong ticker is suggested every time | mots: memory, memoire.csv, matches, ISIN, ticker, learning, recognition, offline -->
@@ -348,7 +347,7 @@ The performance of a foreign security combines the change in its price and that 
 ## ETF composition: where does the look-through analysis come from?
 <!-- fiche: sources-composition-etf | questions: how does the software know the composition of my ETF ; is the country breakdown of my ETF accurate ; where do the msci world percentages come from ; is the look-through analysis reliable ; date of the ETF composition data ; my ETF is classed as unclassified ; why 73% united states in my world ETF ; my asia ETF is not recognised ; my ETF is classed as french ; which ETFs are recognised ; abbreviated label of my ETF ; asia pacific ex japan ETF | mots: look-through, transparency, composition, ETF, MSCI World, country breakdown, sectors, approximation, MSCI factsheets -->
 
-The Exposures tab "breaks down" each ETF according to the composition of the index it tracks. These compositions **are not downloaded**: they are written into the software.
+The Diversification page "breaks down" each ETF according to the composition of the index it tracks. These compositions **are not downloaded**: they are written into the software.
 
 ### The sources and their dates
 
@@ -397,35 +396,35 @@ Performance attribution uses the regional weights of the MSCI ACWI IMI as of 30/
 - A security with no known asset class is considered to be an **equity**: this is the cautious assumption for measuring risk.
 - **Duration** is known only for the bond funds in the reference file; elsewhere, it is absent.
 
-### Correcting a classification: « Securities to check »
+### Correcting a classification: "Securities to check"
 
-In the [[Holdings]] tab, the « Securities to check » box lists poorly recognized securities: security written as its ISIN code, unknown name, ETF whose tracked index is not recognized (region « To be specified (ETF) »), unclassified security. The [[Correct]] button (pencil) lets you enter the **name**, the **Yahoo Finance ticker** and, for an ETF, the **tracked index** (list): the region and composition follow from it. The name and ticker are corrected in the portfolio file; the name and index are remembered on this computer for later imports (`data/base/corrections.csv`).
+On the [[Holdings]] page, the "Securities to check" box lists poorly recognized securities: security written as its ISIN code, unknown name, ETF whose tracked index is not recognized (region "To be specified (ETF)"), unclassified security. The [[Correct]] button lets you enter the **name**, the **Yahoo Finance ticker** and, for an ETF, the **tracked index** (list): the region and composition follow from it. The name and ticker are corrected in the portfolio file; the name and index are remembered on this computer for later imports (`data/base/corrections.csv`).
 
-An ETF whose index is not recognized is no longer filed as « World » by default: a guessed region distorted diversification (a CAC 40 ETF counted as « World », for example). A name that states the index (« CAC 40 », « S&P 500 », « MSCI World »…) takes precedence over a contradictory Yahoo Finance category.
+An ETF whose index is not recognized is no longer filed as "World" by default: a guessed region distorted diversification (a CAC 40 ETF counted as "World", for example). A name that states the index ("CAC 40", "S&P 500", "MSCI World"…) takes precedence over a contradictory Yahoo Finance category.
 
-A security written as its **ISIN code** (« FR0011550185 ») is replaced by its Yahoo ticker (« ESE.PA ») and its real name, and the portfolio file is corrected once and for all when it is opened. For a French ISIN (or an Irish or Luxembourg ETF), the **Paris** listing is preferred.
+A security written as its **ISIN code** ("FR0011550185") is replaced by its Yahoo ticker ("ESE.PA") and its real name, and the portfolio file is corrected once and for all when it is opened. For a French ISIN (or an Irish or Luxembourg ETF), the **Paris** listing is preferred.
 
 From the source code, you can also add or correct a line of `data/referentiel.csv`, respecting its columns: it will take priority over the local database.
 
 ### Automatic classification (since the October 2026 version)
 
-To reduce « Non classé » (unclassified), each security goes through these steps, in order:
+To reduce "Non classé" (unclassified), each security goes through these steps, in order:
 
-1. the record from the reference file or the local database, with a sector brought back to the project's 11 sectors whatever its original name (GICS, ICB, Yahoo, in English or French: « Financial Services » → Finance, « Consumer Cyclical » → Consumer discretionary, « Banques » → Finance…);
-2. for an **ETF** (recognised by its ticker or its name: ETF, UCITS, iShares, Amundi, Lyxor, Xtrackers…): **the index tracked**, read from the name. An S&P 500 ETF is classified « United States », an emerging-markets ETF « Emerging », a government-bond ETF « Bonds », a sector ETF in its sector, a broad-index ETF in « Diversified ETF »;
+1. the record from the reference file or the local database, with a sector brought back to the project's 11 sectors whatever its original name (GICS, ICB, Yahoo, in English or French: "Financial Services" → Finance, "Consumer Cyclical" → Consumer discretionary, "Banques" → Finance…);
+2. for an **ETF** (recognised by its ticker or its name: ETF, UCITS, iShares, Amundi, Lyxor, Xtrackers…): **the index tracked**, read from the name. An S&P 500 ETF is classified "United States", an emerging-markets ETF "Emerging", a government-bond ETF "Bonds", a sector ETF in its sector, a broad-index ETF in "Diversified ETF";
 3. for a **French share**: a table of the CAC 40, SBF 120 and common mid-cap stocks (ORPEA → Health care, Stellantis → Consumer discretionary…);
 4. with Internet: the sector and country given by **Yahoo Finance**, kept in memory in `data/cache_classement.csv`.
 
-### PEA-eligible ETFs through a « swap »
+### PEA-eligible ETFs through a "swap"
 
-An ETF such as « Amundi PEA S&P 500 » legally holds a basket of European shares (which makes it PEA-eligible) and exchanges its performance, through a swap contract, for that of the S&P 500. The software therefore classifies it by the **index tracked** (United States), not by the basket held, and counts it **PEA-eligible** (known ETFs, « PEA » in the name, or « P » in an abbreviated contract-note label such as « AM P … »). An ETF listed in Paris on a non-European index without « PEA » in its name is not counted eligible.
+An ETF such as "Amundi PEA S&P 500" legally holds a basket of European shares (which makes it PEA-eligible) and exchanges its performance, through a swap contract, for that of the S&P 500. The software therefore classifies it by the **index tracked** (United States), not by the basket held, and counts it **PEA-eligible** (known ETFs, "PEA" in the name, or "P" in an abbreviated contract-note label such as "AM P …"). An ETF listed in Paris on a non-European index without "PEA" in its name is not counted eligible.
 
-A normal consequence: a PEA made of these ETFs can be **more exposed to the United States or Asia than to Europe**. This is neither an error nor a compliance problem: the [[Exposures]] tab says so in a note as soon as a swap ETF is held. The specific risk of these funds is the swap counterparty, capped at 10% of the fund's assets by European rules (UCITS).
+A normal consequence: a PEA made of these ETFs can be **more exposed to the United States or Asia than to Europe**. This is neither an error nor a compliance problem: the [[Diversification]] page says so in a note as soon as a swap ETF is held. The specific risk of these funds is the swap counterparty, capped at 10% of the fund's assets by European rules (UCITS).
 
 ## Benchmark indices and composite indices
 <!-- fiche: sources-indices | questions: which benchmark indices are offered ; how is the 60 40 blended index calculated ; does the benchmark include dividends ; why compare with an ETF rather than the index ; composite index rebalanced every month ; how do I change the benchmark ; the cac 40 excludes dividends ; where does the index history come from | mots: benchmark, benchmark index, composite, blended, 60/40, monthly rebalancing, MSCI World, CAC 40, €STR, dividends reinvested -->
 
-The benchmark index is chosen in [[Tools and settings]], in the sidebar, under [[Benchmark index]]. By default: the MSCI World, represented by the CW8 ETF.
+The benchmark index is chosen in the [[Settings]] menu, in the sidebar, under [[Benchmark index]]. By default: the MSCI World, represented by the CW8 ETF.
 
 ### The four families
 
@@ -475,7 +474,7 @@ The software does not fetch this rate from the Internet: it is a **fixed value**
 
 ### Changing it
 
-In the sidebar, open [[Tools and settings]] and change [[Risk-free rate (% per year)]]: from 0 to 10%, in steps of 0.25 points. The tooltip recalls the ECB value. All the indicators concerned are recalculated.
+In the sidebar, open the [[Settings]] menu and change [[Risk-free rate (% per year)]]: from 0 to 10%, in steps of 0.25 points. The tooltip recalls the ECB value. All the indicators concerned are recalculated.
 
 ### The simplification to be aware of
 
@@ -488,29 +487,23 @@ Choosing the benchmark index "Money market €STR (ETF, interest reinvested)" sh
 ## The world map background
 <!-- fiche: sources-fond-de-carte | questions: the world map is not displaying ; where do the country outlines come from ; empty map without internet ; what is pays.geojson ; natural earth ; french guiana shows in colour on the map ; why is antarctica not on the map | mots: world map, map background, Natural Earth, GeoJSON, pays.geojson, country outlines, offline, Plotly -->
 
-The world map in the Exposures tab colours each country according to its weight in the equity sleeve.
+The world map on the [[Diversification]] page colours each country according to its weight in your stocks.
 
 ### The source
 
-The country outlines come from **Natural Earth**, a public-domain mapping database, at a scale of 1:110,000,000. The file is downloaded from GitHub, or failing that from the jsDelivr service, then simplified:
+The country outlines come from **Natural Earth**, a public-domain mapping database, at a scale of 1:110,000,000. They are **supplied with the app** (`assets/pays.geojson.gz`, 40 KB): the map is displayed without the Internet, from the very first time.
 
-- coordinates rounded to about 1 km, for a file of about 400 KB;
-- Antarctica removed (no stock exchange);
-- for France, only the mainland is kept: otherwise, French Guiana, drawn together with France, would be coloured by a French share.
+- Antarctica is removed (no stock exchange).
+- For France, only the mainland is drawn: otherwise, a French stock would also colour French Guiana.
+- Hong Kong and Singapore, too small at this scale, are marked with a dot.
 
-It is saved in `data/base/pays.geojson`.
+### The projection
 
-### When it is downloaded
-
-Only once: when the database is built, when the installer is made, or, failing that, by the dashboard the first time it needs it (a single attempt each time the software is launched). After that, the map is displayed without Internet.
-
-### If the file is missing
-
-The map is then drawn with the map background that the charting library downloads itself: without Internet, it stays empty. The rest of the tab is not affected.
+It is the "Natural Earth" projection: countries keep roughly their shape and size, unlike Mercator, which inflates Canada and Russia.
 
 ### What the map does not show
 
-A note under the map gives the share of the portfolio that is "not on the map", by asset class: bonds, gold, money market, or equities with no known country. ETFs are allocated there according to the approximate composition of their index.
+A sentence below the map gives the share "not on the map": bonds, gold, money market, or stocks with no known country. ETFs are split according to the approximate composition of their index.
 
 ## What the software checks
 <!-- fiche: sources-controles | questions: what checks does the software carry out ; does the software check my purchase prices ; how are duplicates detected ; price far from the market price what does it mean ; sale impossible only holding ; checking imported data ; does the software detect input errors ; data quality control | mots: checks, verifications, quality control, duplicates, price far from market, 25%, consistency, ISIN, check digit, validation -->
@@ -590,11 +583,11 @@ The software does not let you enter a price by hand: you have to find the cause.
 
 ### 1. Check the source and the date
 
-Does the banner say "Cached prices (offline)"? If so, the prices date from the day shown in the sidebar. Reconnect to the Internet and click [[Refresh]].
+Does the header of the Overview say "Offline: prices of …"? If so, the prices date from that day. Reconnect to the Internet and click the round arrow at the top right.
 
 ### 2. Check the ticker and the venue
 
-In the Holdings or Transactions tab, look at the ticker used. `MC` (Moelis, in New York) is not `MC.PA` (LVMH, in Paris); an ETF listed in London in dollars does not have the same price as its equivalent listed in Paris in euros. If the ticker is wrong, correct your file, or import it again with [[Open the import assistant]] and correct the [[Yahoo Finance ticker]] column.
+On the Holdings or Transactions page, look at the ticker used. `MC` (Moelis, in New York) is not `MC.PA` (LVMH, in Paris); an ETF listed in London in dollars does not have the same price as its equivalent listed in Paris in euros. If the ticker is wrong, correct your file, or import it again with [[Open the import assistant]] and correct the [[Yahoo Finance ticker]] column.
 
 ### 3. Check the currency
 
@@ -606,11 +599,11 @@ A loss of about 50%, 67% or 90% that appeared suddenly suggests a stock split. C
 
 ### 5. Compare with another source
 
-Compare the price with your broker's site, with that of the exchange concerned, or with the security's page on Yahoo Finance. If Yahoo Finance itself shows a wrong value, the software picks it up: wait for it to be corrected, then click [[Refresh]]. The new values then replace the old ones in the local database.
+Compare the price with your broker's site, with that of the exchange concerned, or with the security's page on Yahoo Finance. If Yahoo Finance itself shows a wrong value, the software picks it up: wait for it to be corrected, then click the round arrow at the top right. The new values then replace the old ones in the local database.
 
 ### 6. Check your transactions
 
-A wrongly entered quantity or price distorts the value as much as a wrong price. Use [[Edit transactions]] in the Transactions tab to correct it.
+A wrongly entered quantity or price distorts the value as much as a wrong price. Use [[Edit transactions]] on the Transactions page to correct it.
 
 ## How do you make sure the prices are right?
 <!-- fiche: sources-fiabilite | questions: how do you make sure the prices are right ; is the data reliable ; can I trust yahoo finance prices ; is the source safe ; are the figures correct ; how much credit should I give the results ; is yahoo finance reliable for a thesis ; what do I tell the jury about data reliability | mots: reliability, trust, data quality, Yahoo Finance, verification, accuracy, free source, thesis defence -->
@@ -650,15 +643,14 @@ Offline, prices stop at the **last date known** on your computer. It depends on:
 
 ### Where to read this date
 
-- **"Data as of"**, in the banner at the top of the page: the date of the last price in the history used;
-- the **"Prices"** line at the bottom of the sidebar: "cache local du" followed by a date, the oldest of the sources used for current prices (this text is shown in French);
-- the **"Cached prices (offline)"** badge, with an orange dot.
+- At the top of the [[Overview]], next to the orange dot: "Offline: prices of …".
+- At the bottom of the [[Settings]] menu, the "Prices" line: the date of the local cache, the oldest of the sources used.
 
-The calculations remain correct, but are stopped at this date: the current value is the value at the date of the last known price.
+The calculations remain correct, but stop at that date: the current value is the value on the date of the latest known price.
 
 ### Getting more recent prices
 
-- Reconnect to the Internet, then click [[Refresh]]: the missing prices are downloaded and added to the database.
+- Reconnect to the Internet, then click the round arrow at the top right: the missing prices are downloaded and added to the database.
 - From the source code, `python construire_base_titres.py --mise-a-jour` updates the whole database in a few minutes.
 - Installing the latest version of the software brings a more recent database.
 
@@ -669,3 +661,4 @@ A security that is absent from the database, the cache and the memory has no pri
 ### Not all securities stop on the same day
 
 The prices of all the securities in a portfolio do not necessarily stop on the same day. For each security, the software takes its last known price.
+

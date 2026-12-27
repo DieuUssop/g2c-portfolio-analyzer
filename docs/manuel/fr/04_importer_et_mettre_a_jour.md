@@ -53,7 +53,7 @@ Vous pouvez à tout moment reprendre la lecture à la main avec le bouton [[Ouvr
 Un fichier envoyé n'est gardé que pendant la session. Pour le retrouver la prochaine fois :
 
 - si vous êtes connecté, le bloc [[Enregistrer dans mon espace]] apparaît sous la zone d'envoi une fois le fichier analysé ;
-- sinon, le logiciel rappelle : « Pour garder ce fichier, connectez-vous (« Se connecter », en haut de la barre latérale). ».
+- sinon, le logiciel rappelle : « Pour garder ce fichier, connectez-vous (« Se connecter », dans la barre latérale). ».
 
 ### Revenir à un autre portefeuille
 
@@ -96,7 +96,7 @@ Si votre relevé donne des prix déjà convertis en euros, ce n'est pas grave : 
 - L'ordre des lignes est libre : le logiciel trie les opérations par date.
 - Les quantités et les prix doivent être positifs : c'est le type qui indique le sens. Dans un export de courtier, une quantité négative est acceptée et rendue positive.
 - Le point et la virgule sont acceptés comme séparateur décimal, et le point-virgule comme séparateur de colonnes (voir la fiche sur les exports de courtier).
-- Le bouton [[Télécharger le modèle]] du menu « Outils et paramètres » de la barre latérale (ou de la carte de bienvenue) télécharge un exemple prêt à compléter.
+- Le bouton [[Télécharger le modèle]] du menu [[Réglages]] (ou de la carte de bienvenue) télécharge un exemple prêt à compléter.
 
 ## Achat, vente, dividende : que mettre dans le prix et les frais ?
 <!-- fiche: import-types-operations | questions: comment saisir un dividende ; que mettre dans prix pour un dividende ; quantité zéro pour un dividende c'est normal ; achat vente dividende quels types sont acceptés ; comment noter un coupon d'obligation ; les frais sont ils inclus dans le prix ; comment le pru est calculé avec les frais ; comment saisir une vente ; dividende en dollars | mots: ACHAT, VENTE, DIVIDENDE, coupon, distribution, PRU, frais de courtage, montant total, type d'opération -->
@@ -159,15 +159,15 @@ Des avis d'opération qui ne contiennent que des versements, retraits ou frais (
 
 `Solde espèces = versements − retraits − achats (frais compris) + ventes (frais déduits) + dividendes nets − frais de compte`
 
-Il s'affiche dans les chiffres clés (carte « Solde espèces », avec la valeur du compte = titres + espèces) et dans l'onglet « Positions ». Il n'est connu que si les versements sont dans le fichier : sans aucun versement ni retrait, la carte affiche « — » (« Aucun versement importé »). Un solde négatif signale qu'un versement manque.
+Il s'affiche dans les chiffres clés (carte « Solde espèces », avec la valeur du compte = titres + espèces) et sur la page « Positions ». Il n'est connu que si les versements sont dans le fichier : sans aucun versement ni retrait, la carte affiche « — » (« Aucun versement importé »). Un solde négatif signale qu'un versement manque.
 
-### Saisir le solde à la main (crayon ✏️)
+### Saisir le solde à la main
 
-Sous les chiffres clés, le bouton [[Solde espèces]] (crayon) permet de recopier le solde disponible de votre relevé, à une date (aujourd'hui par défaut). Ce montant devient le **point de départ** : les achats, ventes, versements, retraits, dividendes et frais **postérieurs** à cette date le font varier automatiquement ; les opérations antérieures n'y changent plus rien (elles sont déjà dans le montant saisi). Il est enregistré avec le portefeuille (ligne `SOLDE` du fichier) ; une nouvelle saisie remplace la précédente, et [[Revenir au calcul automatique]] la retire. La carte indique alors « Saisi le … ».
+Sur la [[Vue d'ensemble]], dans la case « Solde espèces », le crayon permet de recopier le solde disponible de votre relevé, à une date (aujourd'hui par défaut). Ce montant devient le **point de départ** : les achats, ventes, versements, retraits, dividendes et frais **postérieurs** à cette date le font varier automatiquement ; les opérations antérieures n'y changent plus rien (elles sont déjà dans le montant saisi). Il est enregistré avec le portefeuille (ligne `SOLDE` du fichier) ; une nouvelle saisie remplace la précédente, et [[Revenir au calcul automatique]] la retire.
 
 ### Solde insuffisant
 
-Le solde des espèces ne peut pas passer **sous 0 €** (0 € pile reste possible). Quand une opération ajoutée (page « Ajouter des opérations », relevés d'espèces, modification dans l'onglet Transactions) le rendrait négatif, un message l'indique, par exemple « Solde insuffisant : l'achat de BNP Paribas Easy S&P 500 le 12/11/2026 (305,00 €) laisserait −120,00 € sur le compte. », et propose :
+Le solde des espèces ne peut pas passer **sous 0 €** (0 € pile reste possible). Quand une opération ajoutée (page « Ajouter des opérations », relevés d'espèces, modification sur la page Transactions) le rendrait négatif, un message l'indique, par exemple « Solde insuffisant : l'achat de BNP Paribas Easy S&P 500 le 12/11/2026 (305,00 €) laisserait −120,00 € sur le compte. », et propose :
 
 - [[Annuler cette opération]] : elle est retirée de la liste ;
 - [[Indiquer le solde disponible avant l'opération]] : la saisie du solde, la veille, pré-remplie avec le minimum nécessaire.
@@ -187,7 +187,7 @@ Les versements et retraits ne changent pas la performance des titres. Les **frai
 
 ### Où le trouver
 
-Dans la barre latérale, ouvrez le menu [[Outils et paramètres]] et cliquez sur [[Télécharger le modèle]]. Le fichier `modele_transactions.csv` est téléchargé. Il contient l'en-tête du format du projet et quatre lignes d'exemple :
+Dans la barre latérale, ouvrez le menu [[Réglages]] et cliquez sur [[Télécharger le modèle]]. Le fichier `modele_transactions.csv` est téléchargé. Il contient l'en-tête du format du projet et quatre lignes d'exemple :
 
 | date | type | ticker | nom | quantite | prix | frais |
 |---|---|---|---|---|---|---|
@@ -201,7 +201,7 @@ Dans la barre latérale, ouvrez le menu [[Outils et paramètres]] et cliquez sur
 1. Ouvrez le fichier dans Excel, LibreOffice ou un éditeur de texte.
 2. Remplacez les lignes d'exemple par vos propres opérations, en gardant la première ligne (les noms de colonnes).
 3. Enregistrez, au choix, en CSV (séparateur virgule ou point-virgule) ou en classeur Excel `.xlsx`.
-4. Envoyez le fichier avec la zone [[Envoyer un fichier (CSV, Excel, PDF ou image)]].
+4. Envoyez le fichier avec la zone [[Importer un relevé]].
 
 ### Conseils de saisie
 
@@ -393,7 +393,7 @@ La quantité est mise à 0 et le montant total est placé dans la colonne prix, 
 
 ### Si le prix ne tombe pas juste
 
-Vérifiez dans l'assistant que la bonne colonne est associée au montant (net ou brut, débit ou crédit) et que la case des frais correspond à votre relevé. Une fois le portefeuille analysé, un prix peut aussi être corrigé dans l'onglet Transactions.
+Vérifiez dans l'assistant que la bonne colonne est associée au montant (net ou brut, débit ou crédit) et que la case des frais correspond à votre relevé. Une fois le portefeuille analysé, un prix peut aussi être corrigé sur la page Transactions.
 
 ## L'assistant d'import étape par étape
 <!-- fiche: import-assistant | questions: comment utiliser l'assistant d'import ; à quoi sert l'assistant d'import ; l'assistant s'est ouvert que dois je faire ; comment changer la colonne reconnue ; corriger la ligne des titres de colonnes ; choisir la feuille excel ; analyser ce portefeuille ne marche pas ; télécharger le fichier converti ; ouvrir l'assistant manuellement | mots: assistant d'import, correspondance des colonnes, étapes, feuille Excel, ligne des titres, interprétation, ticker Yahoo Finance, fichier converti, validation -->
@@ -574,8 +574,12 @@ Sans ticker, les lignes d'un ISIN introuvable sont ignorées (motif « titre man
 ### Causes fréquentes
 
 - **Pas de connexion** : la recherche en ligne est impossible ; seuls les titres des tables d'ISIN (ETF, CAC 40, grandes valeurs américaines), de la mémoire et de la base locale sont reconnus.
-- **Fonds non coté** (certains OPCVM, fonds en euros, produits structurés) : sans cours sur Yahoo Finance, il ne peut pas être suivi par le logiciel.
+- **Titre non coté** (société non cotée, SCPI, certains fonds, produits structurés) : voir ci-dessous.
 - **Nom trop vague ou abrégé** : un libellé comme « AM.C.C.40 UC.ETF C » ne donne rien ; c'est l'ISIN qui permet la reconnaissance.
+
+### Suivre un titre sans cotation
+
+Donnez-lui un nom qui finit par `.NC`, par exemple `MA-SOCIETE.NC`, ou cliquez sur [[Suivre ce titre sans cotation]] quand le logiciel le propose. Il compte alors à son dernier prix connu, au départ votre **prix d'achat**. Quand vous recevez une nouvelle valeur, cliquez sur [[Mettre à jour le cours]], sur la page [[Positions]], rubrique « Titres sans cotation ».
 
 ### Si le ticker proposé est faux
 
@@ -644,7 +648,7 @@ La valeur `GBX` est lue comme `GBP`. Elle exclut la lecture en euros, mais laiss
 
 ### Symptôme d'une erreur
 
-Une ligne de Londres valorisée 100 fois trop haut ou trop bas trahit une confusion entre livres et pence. Corrigez le prix dans l'onglet Transactions (colonne [[Prix (devise de cotation)]], en pence), ou réimportez avec la détection automatique.
+Une ligne de Londres valorisée 100 fois trop haut ou trop bas trahit une confusion entre livres et pence. Corrigez le prix sur la page Transactions (colonne « Prix », en pence), ou réimportez avec la détection automatique.
 
 ## Importer un relevé d'opérations en PDF
 <!-- fiche: import-pdf-releve | questions: comment importer un pdf de ma banque ; mon relevé pdf est il lu ; le logiciel lit il les tableaux des pdf ; relevé de compte titres pdf ; pdf de plusieurs pages ; aucune opération trouvée dans ce pdf ; pdf avec tableau d'opérations ; dans quel ordre le logiciel essaie de lire un pdf | mots: PDF, relevé d'opérations, tableau, pdfplumber, extraction, plusieurs pages, relevé de compte titres, ordre des lectures -->
@@ -726,22 +730,22 @@ Un PDF de plusieurs pages contenant un avis par page donne une opération par pa
 
 ### Après la lecture
 
-Le résumé de la barre latérale indique « Avis d'opéré PDF lu. » (ou, pour une lecture par le contenu, « Avis d'opéré PDF lu d'après son contenu (quantité × cours = montant) : vérifiez l'opération (onglet « Transactions »). »). Il signale aussi un cours remplacé grâce au cours du marché (voir la fiche « Vérification du cours lu avec le cours du marché ») et les points à vérifier repérés après la lecture (voir la fiche « Les contrôles après la lecture d'un PDF »). Vérifiez toujours l'opération : un avis inhabituel peut être mal interprété.
+Le résumé de la barre latérale indique « Avis d'opéré PDF lu. » (ou, pour une lecture par le contenu, « Avis d'opéré lu et vérifié par le calcul (quantité × cours = montant). »), et une carte « Lu dans … » montre chaque opération avec le calcul qui la prouve. Il signale aussi un cours remplacé grâce au cours du marché (voir la fiche « Vérification du cours lu avec le cours du marché ») et les points à vérifier repérés après la lecture (voir la fiche « Les contrôles après la lecture d'un PDF »). Vérifiez toujours l'opération : un avis inhabituel peut être mal interprété.
 
 ## Un avis d'opéré d'une autre banque ou d'un autre courtier
-<!-- fiche: import-pdf-tout-courtier | questions: mon avis d'opéré n'est pas de bourse direct est ce qu'il marche ; le logiciel lit il les avis de boursorama fortuneo degiro trade republic ; avis d'opéré d'une autre banque ; mon courtier n'est pas reconnu ; trade confirmation en anglais est elle lue ; avis d'opere de ma banque avec une autre mise en page ; comment le logiciel lit un pdf sans intitulés ; lecture d'après son contenu c'est quoi ; est ce que ça marche avec tous les courtiers | mots: avis d'opéré, tout courtier, autre banque, lecture par le contenu, quantité × cours, ISIN, trade confirmation, mise en page, pdf_contenu | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: import-pdf-tout-courtier | questions: mon avis d'opéré n'est pas de bourse direct est ce qu'il marche ; le logiciel lit il les avis de boursorama fortuneo degiro trade republic ; avis d'opéré d'une autre banque ; mon courtier n'est pas reconnu ; trade confirmation en anglais est elle lue ; avis d'opere de ma banque avec une autre mise en page ; comment le logiciel lit un pdf sans intitulés ; lecture d'après son contenu c'est quoi ; est ce que ça marche avec tous les courtiers | mots: avis d'opéré, tout courtier, autre banque, lecture par le contenu, quantité × cours, ISIN, trade confirmation, mise en page, pdf_contenu | aller: Transactions -->
 
-Chaque courtier présente ses avis d'opéré à sa façon (« Quantité : », « Nombre de titres », « Qté », « Buy 15 … at 85.12 »…). Quand les intitulés habituels ne suffisent pas, le logiciel lit l'avis **par son contenu**, sans se fier à la mise en page.
+Chaque courtier présente ses avis d'opéré à sa façon (« Quantité : », « Nombre de titres », « Qté », « Buy 15 … at 85.12 »…). Quand les intitulés habituels ne suffisent pas, le logiciel lit l'avis **par son contenu**, sans règle propre à une banque : les mots et la mise en page changent, les calculs restent.
 
 ### Ce que le logiciel cherche
 
 Tout avis d'opéré contient les mêmes éléments :
 
 - un **code ISIN**, reconnu grâce à sa clé de contrôle, avec un code pays existant et au moins 4 chiffres ;
-- une **date d'exécution**, écrite en chiffres ou avec le mois en lettres, en français ou en anglais ; les dates d'édition, de règlement ou de valeur sont écartées, et quand deux mots se disputent une date, le plus proche l'emporte ;
-- **trois nombres liés** : `quantité × cours = montant brut`, au centime près, ou à défaut `quantité × cours ± frais = montant net` ;
-- les **frais** : les nombres qui suivent « courtage », « commission », « frais », « costs », « TTF »… ;
-- le **sens** : achat, vente, buy, sell, bought, sold, dividende… ;
+- une **date d'exécution**, écrite en chiffres ou avec le mois en lettres ; les dates d'édition, de règlement ou de valeur sont écartées, et quand deux mots se disputent une date, le plus proche l'emporte ;
+- **trois nombres liés** : `quantité × cours = montant brut`, au centime près (au besoin par le taux de change, en pourcentage pour une obligation, en pence à Londres), puis `montant brut ± frais = montant net` ;
+- les **frais** : les montants qui suivent « courtage », « commission », « frais », « costs », « TTF »… ; ceux du bas de page (capital de la banque, numéro de TVA, téléphone du service client) n'en sont jamais ;
+- le **sens** : achat, vente, dividende, dans neuf langues ou familles de langues (français, anglais, allemand, néerlandais, italien, espagnol, portugais, polonais, langues nordiques) ;
 - la **devise** écrite à côté du cours.
 
 Plusieurs opérations sur une même page sont lues séparément : une par code ISIN.
@@ -766,11 +770,11 @@ Il arrive que deux couples de nombres donnent le même montant. Le logiciel gard
 
 ### Après la lecture
 
-Le résumé indique « Avis d'opéré PDF lu d'après son contenu (quantité × cours = montant) : vérifiez l'opération (onglet « Transactions »). ». Contrôlez la date, la quantité et le cours dans l'onglet [[Transactions]].
+La carte « Lu dans … » montre l'opération en toutes lettres et, dessous, le calcul du document qui la prouve (« 18 × 121,97 = 2 195,46 ; 2 195,46 USD ÷ 1,0734 = 2 045,33 EUR ; 2 045,33 + 6,95 = 2 052,28 »). Un ordre en devise réglé en euros est enregistré au montant en euros écrit par votre banque.
 
 ### Les limites
 
-L'opération n'est retenue automatiquement que si l'ISIN, la date, un trio de nombres cohérent et le sens sont tous trouvés (le sens peut aussi venir d'une quantité précédée de + ou −). Aucune lecture ne peut garantir de comprendre 100 % des documents existants : si l'un de ces éléments manque, le logiciel essaie encore un modèle appris (voir la fiche « Le logiciel apprend vos avis d'opéré »), puis le formulaire [[Compléter l'opération]] prend le relais avec les valeurs trouvées (voir la fiche suivante).
+L'opération n'est retenue automatiquement que si l'ISIN, la date, le sens, un trio de nombres cohérent **et le montant payé** (frais compris) sont tous établis. Aucune lecture ne comprend 100 % des documents existants : au moindre doute, rien n'est enregistré sans vous et la valeur à vérifier est nommée (« À vérifier : les frais. »). Le logiciel essaie encore un modèle appris (voir la fiche « Le logiciel apprend vos avis d'opéré »), puis le formulaire [[Compléter l'opération]] prend le relais avec les valeurs trouvées (voir la fiche suivante).
 
 ## Un relevé d'opérations « une ligne par opération » (ex. Interactive Brokers)
 <!-- fiche: import-releve-une-ligne-par-operation | questions: mon relevé interactive brokers est il lu ; trade confirmation report avec plusieurs opérations ; mon relevé n'a pas de code isin seulement des symboles ; le pdf contient toutes mes opérations de l'année ; ibkr pdf import ; relevé imprimé en mode sombre ; mon pdf a un fond noir ; plusieurs achats et ventes dans un seul pdf ; relevé csv interactive brokers ; activity statement ibkr ; mon export ibkr a plusieurs tableaux ; les opérations de change ibkr ; symbole ESEd | mots: relevé d'opérations, Interactive Brokers, IBKR, Trade Confirmation Report, symbole, une ligne par opération, mode sombre, fond noir, pdf_lignes -->
@@ -804,8 +808,37 @@ Une page imprimée depuis un navigateur en mode sombre (texte clair sur fond noi
 
 ### Limites
 
-- Une commission mal lue sur une ligne peut rester fausse : vérifiez la colonne Frais dans l'onglet [[Transactions]].
+- Une commission mal lue sur une ligne peut rester fausse : vérifiez la colonne Frais sur la page [[Transactions]].
 - Le plus sûr reste de télécharger le relevé au format CSV ou PDF « texte » depuis l'espace client du courtier plutôt que de l'imprimer.
+
+## Le relevé de compte de DEGIRO ou de Trade Republic, les coupons, la taxe sur les transactions
+<!-- fiche: import-releve-de-compte | questions: puis je importer mon relevé de compte trade republic ; relevé de compte degiro pdf ; account statement degiro csv ; mon relevé trade republic n'écrit pas les quantités ; les intérêts trade republic sont ils comptés ; relevé de coupons boursobank ; avis de taxe sur les transactions financières fortuneo ; règlement du versement trade republic ; pourquoi une ligne solde au ; le total du relevé ne correspond pas ; compte espèces degiro ; importer tous mes mouvements d'un coup | mots: relevé de compte, account statement, kontoauszug, rekeningoverzicht, DEGIRO, Trade Republic, solde, intérêts, coupons, BoursoBank, Fortuneo, TTF, taxe sur les transactions financières, versement, quantité absente, pdf_releve, releve_compte | aller: Transactions -->
+
+Un relevé de **compte** liste tous les mouvements d'argent : achats, ventes, dividendes, mais aussi versements, retraits et frais. Ces documents ont leur propre lecture, parce que leurs montants se mélangent avec des soldes. Rien n'est ajouté tant que le relevé ne tombe pas juste.
+
+| Document | Ce qui est lu | Ce qui le prouve |
+|---|---|---|
+| **Trade Republic**, relevé de compte (PDF) | Achats, ventes, dividendes, intérêts, virements, paiements par carte | Le solde de chaque ligne = solde précédent ± mouvement, jusqu'au solde de fin |
+| **DEGIRO**, relevé de compte (PDF, CSV ou Excel, onze langues) | Ordres, dividendes et retenue, versements, retraits, frais de connexion | Quantité × cours = mouvement, au taux de change appliqué par DEGIRO |
+| **BoursoBank**, relevé de coupons | Chaque dividende, avec sa retenue | La somme des lignes = le total écrit |
+| **Fortuneo**, taxe sur les transactions financières | La taxe de chaque titre, en frais | Base × taux = taxe |
+| **Trade Republic**, règlement du versement | L'argent déposé par carte | Le montant crédité sur le compte espèces |
+
+### Le solde de départ
+
+Un relevé commence rarement à zéro. Le logiciel enregistre donc une ligne « Solde au … » (type `SOLDE`), à la veille du premier mouvement : le solde espèces calculé est alors celui que le relevé écrit à la fin.
+
+### Une quantité manque
+
+Trade Republic n'écrit pas la quantité de certains achats. Le tableau [[Vérifier les opérations lues]] s'ouvre avec ces lignes en premier : tapez la quantité (la virgule est acceptée), le prix unitaire se déduit du montant. Décochez les lignes que vous préférez laisser de côté.
+
+### Le total ne correspond pas
+
+Si les montants lus ne retombent pas sur le total écrit, une ligne manque ou est mal lue. Le tableau s'ouvre avec un avertissement : comparez-le au relevé avant d'ajouter.
+
+### Les lignes ignorées
+
+Virements internes, opérations de change, divisions d'actions et changements de fiche d'un titre ne modifient pas votre portefeuille. Ils sont comptés dans le résumé de la barre latérale (« Lignes ignorées : … »).
 
 ## Avis de courtiers étrangers et cas particuliers (allemand, espagnol, italien, néerlandais…)
 <!-- fiche: import-pdf-courtiers-europeens | questions: mon avis trade republic est il lu ; avis en allemand ; avis degiro pdf ; relevé degiro transactions ; plan d'investissement programmé trade republic ; sparplan ; fractions d'action ; exécution fractionnée fortuneo ; plusieurs titres dans un relevé bourse direct ; avis saxo bank ; swissquote ; keytrade ; quels courtiers sont reconnus ; avis crédit agricole pea ; le logiciel est il testé sur de vrais avis | mots: Trade Republic, DEGIRO, Saxo Bank, Swissquote, Keytrade, Fortuneo, BoursoBank, Bourse Direct, Kauf, Verkauf, Sparplan, compra, acquisto, aankoop, Stk., exécution fractionnée, quantité fractionnée, banc d'essai, Portfolio Performance, Crédit Agricole, TVA sur frais -->
@@ -826,12 +859,14 @@ La lecture par le contenu ne dépend pas de la langue du document : elle cherche
 
 ### Le banc d'essai
 
-L'application est vérifiée sur **160 vrais avis d'opéré** de 10 courtiers européens, publiés (anonymisés) par le logiciel libre Portfolio Performance sous licence EPL. Résultat actuel : 103 avis lus entièrement juste, 13 autres lus avec la bonne date, le bon sens et la bonne quantité mais un cours dans une autre devise, 1 seul lu faux, les autres passant la main au formulaire « Compléter l'opération ». Tous les avis Bourse Direct et BoursoBank du banc sont lus.
+Les tests du logiciel rejouent **160 vrais avis d'opéré** de 10 courtiers européens, publiés (anonymisés) par le logiciel libre Portfolio Performance sous licence EPL : 111 lus entièrement juste, 10 autres avec un cours dans une autre devise, 36 confiés au formulaire « Compléter l'opération », 2 lus en partie et 1 lu faux. Chez Bourse Direct, BoursoBank, Fortuneo et Keytrade, le montant payé tombe juste au centime sur tous les avis lus.
+
+Mesure plus large du 27/12/2026, sur 1 927 documents anonymisés de 113 banques et courtiers : 61 % sont enregistrés justes sans rien demander, 4 % avec la date de valeur à la place de la date de bourse, 29 % arrivent pré-remplis dans le formulaire, et 6 % gardent un écart, le plus souvent des relevés étrangers à plusieurs opérations. D'où le conseil : jetez un œil à la carte « Lu dans … » après chaque import.
 
 ### Les limites
 
 - Un avis sans code ISIN (cryptomonnaies, options, certains produits dérivés) n'est pas lu automatiquement : le formulaire [[Compléter l'opération]] prend le relais.
-- Pour une opération en devise étrangère, le cours retenu est celui écrit à côté de la quantité ; vérifiez la devise dans l'onglet [[Transactions]].
+- Pour une opération en devise étrangère, le cours retenu est celui écrit à côté de la quantité ; vérifiez la devise sur la page [[Transactions]].
 - Les opérations sur titres (fusion, remboursement) ne sont pas encore lues automatiquement. Les obligations et les fonds ont leur propre fiche.
 
 ## Avis d'opéré d'obligation ou de fonds (OPCVM)
@@ -855,7 +890,7 @@ Le cours d'une obligation est exprimé **en pourcentage du nominal** (du pair). 
 - Une souscription est un achat ; un rachat (« REPRISE SICAV », « REPRISE F.C.P. », « rachat ») est une vente.
 
 ## Vérification du cours lu avec le cours du marché
-<!-- fiche: import-pdf-verification-marche | questions: le logiciel vérifie t il le cours lu dans mon avis ; cours lu remplacé par pourquoi ; le logiciel a changé ma quantité et mon prix ; comment il choisit entre deux lectures du pdf ; cours de clôture affiché dans le formulaire ; le prix unitaire doit en être proche ça veut dire quoi ; vérification avec yahoo finance du prix de mon avis ; pourquoi les nombres de la liste sont dans cet ordre | mots: vérification par le marché, cours de clôture, Yahoo Finance, départage, arbitrage, lecture alternative, 15 %, 5 %, cours lu remplacé | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: import-pdf-verification-marche | questions: le logiciel vérifie t il le cours lu dans mon avis ; cours lu remplacé par pourquoi ; le logiciel a changé ma quantité et mon prix ; comment il choisit entre deux lectures du pdf ; cours de clôture affiché dans le formulaire ; le prix unitaire doit en être proche ça veut dire quoi ; vérification avec yahoo finance du prix de mon avis ; pourquoi les nombres de la liste sont dans cet ordre | mots: vérification par le marché, cours de clôture, Yahoo Finance, départage, arbitrage, lecture alternative, 15 %, 5 %, cours lu remplacé | aller: Transactions -->
 
 Dans un avis d'opéré, plusieurs couples de nombres peuvent vérifier `quantité × cours = montant`. Pour choisir la bonne lecture, le logiciel compare le cours lu au **cours de clôture du titre le jour de l'opération**, téléchargé sur Yahoo Finance.
 
@@ -888,12 +923,12 @@ Quand le formulaire [[Compléter l'opération]] s'ouvre et que le titre et la da
 ## Compléter une opération quand le PDF n'est pas reconnu
 <!-- fiche: import-pdf-formulaire | questions: mon avis d'opéré n'est pas reconnu ; aucune opération trouvée dans ce pdf ; mon prof a un pdf qui ne passe pas ; le pdf de ma banque ne marche pas que faire ; opération non reconnue automatiquement dans ce pdf ; c'est quoi le formulaire compléter l'opération ; comment choisir la quantité et le cours dans la liste ; le logiciel me propose des nombres je prends lequel ; saisir mon avis d'opéré à la main à partir du pdf | mots: formulaire, compléter l'opération, PDF non reconnu, saisie assistée, valeurs proposées, quantité, cours, frais, filet de sécurité -->
 
-Quand un PDF ne donne aucune opération sûre, le logiciel ne se contente pas d'un message d'erreur : il ouvre le formulaire [[Compléter l'opération]], pré-rempli avec ce qu'il a trouvé dans le document.
+Quand un PDF ne donne aucune opération sûre, le logiciel ne se contente pas d'un message d'erreur : il ouvre le formulaire [[Compléter l'opération]], pré-rempli avec ce qu'il a trouvé dans le document. Si tout est lu mais qu'une valeur reste incertaine, il s'appelle [[Vérifier l'opération lue]] et dit laquelle. Pour un document de plusieurs opérations, c'est un tableau, [[Vérifier les opérations lues]] : les lignes douteuses sont en premier, chaque case se corrige, et les nombres s'écrivent à la française (« 12,50 »).
 
 ### Quand le formulaire apparaît
 
 - Sur la page [[Ajouter des opérations]], onglet [[Depuis un fichier]] : pour tout PDF dont l'import automatique n'est pas sûr (aucune opération lue, titre introuvable…).
-- Après un envoi avec [[Envoyer un fichier (CSV, Excel, PDF ou image)]] dans la barre latérale : quand le PDF ne donne aucune opération, que le fichier soit envoyé seul ou avec d'autres.
+- Après un envoi avec [[Importer un relevé]] dans la barre latérale : quand le PDF ne donne aucune opération, que le fichier soit envoyé seul ou avec d'autres.
 
 La raison s'affiche sous le titre du formulaire, par exemple « Opération non reconnue automatiquement dans ce PDF… ».
 
@@ -944,7 +979,7 @@ Aucun montant, aucune quantité, aucun nom n'est enregistré en clair. Le modèl
 
 ### La fois suivante
 
-Si aucune autre lecture n'aboutit, le logiciel compare le vocabulaire du nouveau document à celui des modèles. Si la ressemblance atteint **0,6** (60 % de mots en commun, mesurés sur l'ensemble des mots des deux documents), il lit les valeurs placées après les intitulés appris. L'opération n'est acceptée que si un ISIN, une quantité, un cours et une date sont trouvés ; si le modèle connaît l'intitulé du montant, quantité × cours doit en plus retomber sur ce montant (à 1 % près, ou à quelques centimes près une fois les frais ajoutés ou retirés). Le résumé indique alors : « Avis d'opéré PDF lu avec le modèle appris lors d'une saisie précédente : vérifiez l'opération (onglet « Transactions »). ».
+Si aucune autre lecture n'aboutit, le logiciel compare le vocabulaire du nouveau document à celui des modèles. Si la ressemblance atteint **0,6** (60 % de mots en commun, mesurés sur l'ensemble des mots des deux documents), il lit les valeurs placées après les intitulés appris. L'opération n'est acceptée que si un ISIN, une quantité, un cours et une date sont trouvés ; si le modèle connaît l'intitulé du montant, quantité × cours doit en plus retomber sur ce montant (à 1 % près, ou à quelques centimes près une fois les frais ajoutés ou retirés). Le résumé indique alors : « Avis d'opéré PDF lu avec le modèle appris lors d'une saisie précédente : vérifiez l'opération (page « Transactions »). ».
 
 Le sens est lu dans le document (achat, vente…) ; à défaut, dans le code de sens appris ; si le document n'a ni mot de sens ni code, le type choisi lors de l'apprentissage est repris. Si le document porte un code de sens jamais vu (par exemple « Sens : R » alors que seuls « A » et « S » ont été appris), le formulaire réapparaît : vous choisissez le type, et le nouveau code est appris à son tour.
 
@@ -988,12 +1023,12 @@ Le texte reconnu est ensuite lu comme un relevé « une ligne par opération » 
 
 ### À vérifier systématiquement
 
-La lecture d'une image prend du temps : environ 10 à 30 secondes par page selon l'ordinateur (davantage si la seconde tentative est nécessaire) ; le message d'attente l'indique avec le nombre de pages. Pendant ce temps, l'ancien tableau de bord reste affiché en grisé : c'est normal. Elle reste moins sûre qu'un PDF texte. Le résumé l'indique : « PDF image lu par reconnaissance de caractères : vérifiez les opérations (onglet « Transactions »). ». Contrôlez la date, la quantité et le cours.
+La lecture d'une image prend du temps : environ 10 à 30 secondes par page selon l'ordinateur (davantage si la seconde tentative est nécessaire) ; le message d'attente l'indique avec le nombre de pages. Pendant ce temps, l'ancien tableau de bord reste affiché en grisé : c'est normal. Elle reste moins sûre qu'un PDF texte. Le résumé l'indique : « PDF image lu par reconnaissance de caractères : vérifiez les opérations (page « Transactions »). ». Contrôlez la date, la quantité et le cours.
 
 ## Une photo ou une capture d'écran d'avis d'opéré (JPG, PNG)
 <!-- fiche: import-photo | questions: je peux envoyer une photo de mon avis ; capture d'écran de mon appli bancaire ; le logiciel lit il les images ; jpg png accepté ; photo prise avec mon téléphone ; photo de travers ; photo avec une ombre ; cliquer sur les 4 coins ; photo mal lue ; photo iphone heic ; redresser la photo | mots: photo, capture d'écran, JPG, PNG, WEBP, HEIC, image, redressement, perspective, 4 coins, ombre, OpenCV, EXIF -->
 
-Le logiciel accepte, en plus des CSV, Excel et PDF, une **photo** ou une **capture d'écran** d'un avis d'opéré : formats JPG, PNG et WEBP, ainsi que HEIC (photos d'iPhone) si la bibliothèque `pillow-heif` est installée. Envoyez-la comme un autre fichier, depuis [[Envoyer un fichier (CSV, Excel, PDF ou image)]] dans la barre latérale ou depuis la page [[Ajouter des opérations]].
+Le logiciel accepte, en plus des CSV, Excel et PDF, une **photo** ou une **capture d'écran** d'un avis d'opéré : formats JPG, PNG et WEBP, ainsi que HEIC (photos d'iPhone) si la bibliothèque `pillow-heif` est installée. Envoyez-la comme un autre fichier, depuis [[Importer un relevé]] dans la barre latérale ou depuis la page [[Ajouter des opérations]].
 
 ### Ce que fait le logiciel
 
@@ -1054,7 +1089,7 @@ Une opération mal lue (une quantité de 60 lue 80, un cours décalé d'une virg
 ## Les contrôles après la lecture d'un PDF
 <!-- fiche: import-pdf-controles | questions: le montant écrit ne correspond pas à quantité × cours ; opération datée d'un samedi jour sans bourse ; frais de plus de 3 % vérifiez les frais ; la même opération apparaît deux fois avis envoyé en double ; quels contrôles après la lecture d'un pdf ; messages dans le résumé de la barre latérale après un pdf ; le logiciel vérifie t il mon avis d'opéré ; date d'exécution un dimanche | mots: contrôles, vérification, montant écrit, quantité × cours, week-end, jour sans bourse, frais élevés, 3 %, doublon, avis en double, résumé -->
 
-Après la lecture d'un PDF envoyé depuis la barre latérale, le logiciel passe chaque opération au crible de quatre contrôles. Ils ne bloquent rien : chaque point repéré est ajouté au résumé de la barre latérale, pour que vous le vérifiiez dans l'onglet [[Transactions]].
+Après la lecture d'un PDF envoyé depuis la barre latérale, le logiciel passe chaque opération au crible de quatre contrôles. Ils ne bloquent rien : chaque point repéré est ajouté au résumé de la barre latérale, pour que vous le vérifiiez sur la page [[Transactions]].
 
 ### Les quatre contrôles
 
@@ -1078,12 +1113,12 @@ Quand plusieurs fichiers sont envoyés ensemble, les contrôles de chaque fichie
 
 ### Que faire
 
-Ouvrez l'onglet [[Transactions]] et comparez l'opération à votre avis. Une erreur se corrige avec [[Modifier les opérations]].
+Ouvrez la page [[Transactions]] et comparez l'opération à votre avis. Une erreur se corrige avec [[Modifier les opérations]].
 
 Ces contrôles ne sont pas affichés sur la page [[Ajouter des opérations]], qui a ses propres contrôles avant enregistrement (voir la fiche « Quels contrôles bloquent l'enregistrement ? »).
 
 ## Importer un relevé de portefeuille PDF (positions et PRU)
-<!-- fiche: import-releve-portefeuille-pdf | questions: importer mon relevé de portefeuille pdf ; je n'ai que la liste de mes positions avec le pru ; relevé de compte titres avec valorisation et prix de revient ; état du portefeuille pdf est il accepté ; portfolio statement pdf ; pourquoi ma performance commence à la date du relevé ; mes positions sont devenues des achats ; comment partir de mon portefeuille actuel sans l'historique | mots: relevé de portefeuille, positions, PRU, prix de revient, valorisation, portefeuille de départ, pdf_positions, état du portefeuille, statement of holdings | aller: Analyse du portefeuille/Positions -->
+<!-- fiche: import-releve-portefeuille-pdf | questions: importer mon relevé de portefeuille pdf ; je n'ai que la liste de mes positions avec le pru ; relevé de compte titres avec valorisation et prix de revient ; état du portefeuille pdf est il accepté ; portfolio statement pdf ; pourquoi ma performance commence à la date du relevé ; mes positions sont devenues des achats ; comment partir de mon portefeuille actuel sans l'historique | mots: relevé de portefeuille, positions, PRU, prix de revient, valorisation, portefeuille de départ, pdf_positions, état du portefeuille, statement of holdings | aller: Positions -->
 
 Un **relevé de portefeuille** (ou « état du portefeuille », « valorisation du portefeuille ») liste les titres détenus à une date, avec leur quantité, leur cours, leur valorisation et souvent le prix de revient unitaire (PRU). Le logiciel peut s'en servir comme **portefeuille de départ**.
 
@@ -1121,7 +1156,7 @@ Certaines banques envoient leurs relevés et avis d'opéré dans des PDF protég
 
 ### Ce qui s'affiche
 
-À l'envoi d'un tel PDF (zone [[Envoyer un fichier (CSV, Excel, PDF ou image)]] de la barre latérale, ou page [[Ajouter des opérations]]), un encadré [[PDF protégé]] apparaît avec le nom du fichier et le message :
+À l'envoi d'un tel PDF (zone [[Importer un relevé]] de la barre latérale, ou page [[Ajouter des opérations]]), un encadré [[PDF protégé]] apparaît avec le nom du fichier et le message :
 
 « PDF protégé par un mot de passe : saisissez-le pour l'ouvrir (souvent indiqué dans le courriel de la banque : date de naissance, identifiant client…). Il n'est pas enregistré. »
 
@@ -1144,7 +1179,7 @@ La rubrique [[Ajouter un portefeuille]] de [[Mon compte]] ne demande pas de mot 
 ## Envoyer plusieurs fichiers d'un coup
 <!-- fiche: import-plusieurs-fichiers | questions: envoyer plusieurs fichiers en même temps ; importer tous mes avis d'opéré d'un coup ; j'ai 10 pdf comment les mettre ensemble ; plusieurs fichiers dans la barre latérale ; analyser les opérations déjà lues ; fichiers envoyés en attente ; un avis est dans deux fichiers est il compté deux fois ; réunir plusieurs relevés dans un portefeuille ; déposer tous mes pdf en une seule fois | mots: plusieurs fichiers, lot, envoi multiple, en une fois, d'un coup, Fichiers envoyés, avis d'opéré, fusion, en attente, doublons, barre latérale -->
 
-La zone [[Envoyer un fichier (CSV, Excel, PDF ou image)]] de la barre latérale accepte plusieurs fichiers à la fois : par exemple tous les avis d'opéré d'une année, ou un export CSV et quelques avis PDF. Leurs opérations sont réunies dans un même portefeuille.
+La zone [[Importer un relevé]] de la barre latérale accepte plusieurs fichiers à la fois : par exemple tous les avis d'opéré d'une année, ou un export CSV et quelques avis PDF. Leurs opérations sont réunies dans un même portefeuille.
 
 ### Ce qui se passe
 
@@ -1247,13 +1282,13 @@ Le projet vérifie sa lecture des PDF sur 20 avis fictifs aux présentations tr�
 4. lancer `python -m pytest tests/test_pdf_universel.py` : chaque document doit être lu exactement comme indiqué.
 
 ## Comment vérifier ce que le logiciel a lu ?
-<!-- fiche: import-verifier | questions: comment vérifier mon import ; est-ce que toutes mes opérations ont été importées ; où voir les transactions importées ; prix éloigné du cours du jour c'est grave ; le résumé dans la barre latérale ; combien d'opérations ont été lues ; contrôle qualité de l'import ; division d'actions détectée | mots: vérification, résumé de l'import, onglet Transactions, alerte de prix, écart, contrôle qualité, nombre d'opérations, split, division d'actions | aller: Analyse du portefeuille/Transactions | chiffres: nb_operations -->
+<!-- fiche: import-verifier | questions: comment vérifier mon import ; est-ce que toutes mes opérations ont été importées ; où voir les transactions importées ; prix éloigné du cours du jour c'est grave ; le résumé dans la barre latérale ; combien d'opérations ont été lues ; contrôle qualité de l'import ; division d'actions détectée | mots: vérification, résumé de l'import, onglet Transactions, alerte de prix, écart, contrôle qualité, nombre d'opérations, split, division d'actions | aller: Transactions | chiffres: nb_operations -->
 
 Après un import, prenez une minute pour contrôler le résultat. Le logiciel vous y aide de trois façons.
 
 ### 1. Le résumé de la barre latérale
 
-Après un import automatique, un encadré résume ce qui a été compris : nombre d'opérations et de titres, PDF lu (et de quelle façon), cours remplacés grâce au cours du marché, points à vérifier après la lecture d'un PDF, colonnes identifiées sans ligne de titres, tickers et ISIN convertis, ordre des dates, lignes ignorées, conversions de devise. En bas de la barre latérale, la ligne « Opérations » rappelle le nombre d'opérations analysées. Comparez-le au nombre de lignes de votre relevé.
+Après un import automatique, un encadré résume ce qui a été compris : nombre d'opérations et de titres, PDF lu (et de quelle façon), cours remplacés grâce au cours du marché, points à vérifier après la lecture d'un PDF, colonnes identifiées sans ligne de titres, tickers et ISIN convertis, ordre des dates, lignes ignorées, conversions de devise. Comparez le nombre d'opérations à celui de votre relevé (il est aussi sur la page Transactions).
 
 ### 2. Les alertes sur les prix
 
@@ -1267,13 +1302,13 @@ Causes possibles :
 
 Une alerte n'empêche pas l'analyse : c'est à vous de juger.
 
-### 3. L'onglet Transactions
+### 3. La page Transactions
 
-Dans [[Historique des opérations]], toutes les opérations sont listées, des plus récentes aux plus anciennes, avec le type, le ticker, le titre, la quantité, le prix converti en euros, les frais, la devise et le [[Prix en devise]] tel que lu. Les filtres [[Type]] et [[Titres]] aident à retrouver une ligne. Une erreur se corrige directement avec [[Modifier les opérations]] (voir la fiche dédiée).
+Toutes les opérations y sont, de la plus récente à la plus ancienne, avec la quantité, le prix, les frais et le montant en euros ; pour un titre en devise, le prix d'origine et le taux de change sont dessous. Les filtres et la recherche aident à retrouver une ligne. Une erreur se corrige directement avec [[Modifier les opérations]] (voir la fiche dédiée).
 
 ### Points de contrôle conseillés
 
-- les quantités détenues (onglet Positions) correspondent à votre relevé de portefeuille ;
+- les quantités détenues (page Positions) correspondent à votre relevé de portefeuille ;
 - les dates sont dans le bon ordre jour/mois ;
 - les dividendes sont des montants totaux, avec une quantité de 0 ;
 - les titres étrangers ont un prix cohérent dans leur devise.
@@ -1281,18 +1316,18 @@ Dans [[Historique des opérations]], toutes les opérations sont listées, des p
 ## Enregistrer un portefeuille importé dans mon espace
 <!-- fiche: import-enregistrer-espace | questions: comment garder mon portefeuille importé ; enregistrer dans mon espace où est le bouton ; je dois renvoyer mon fichier à chaque fois ; sauvegarder le portefeuille chiffré ; ajouter un portefeuille depuis mon compte ; le bouton enregistrer n'apparaît pas ; même nom de portefeuille il est remplacé | mots: enregistrer, sauvegarder, Mon espace, espace personnel, chiffré, Mon compte, Ajouter un portefeuille, persistance -->
 
-Un fichier envoyé n'est conservé que pendant la session. Pour le retrouver plus tard, enregistrez-le dans votre espace personnel chiffré. Il faut être connecté (bouton [[Se connecter]] en haut de la barre latérale).
+Un fichier envoyé n'est conservé que pendant la session. Pour le retrouver plus tard, enregistrez-le dans votre espace personnel chiffré. Il faut être connecté (bouton [[Se connecter]] en bas de la barre latérale).
 
 ### Depuis la barre latérale
 
-1. Envoyez le fichier avec [[Envoyer un fichier (CSV, Excel, PDF ou image)]] et laissez le logiciel l'analyser (assistant compris, si besoin).
+1. Envoyez le fichier avec [[Importer un relevé]] et laissez le logiciel l'analyser (assistant compris, si besoin).
 2. Sous la zone d'envoi apparaît le bloc [[Enregistrer dans mon espace]], avec un champ [[Nom du portefeuille]] pré-rempli avec le nom du fichier.
 3. Modifiez le nom si vous le souhaitez, puis cliquez sur [[Enregistrer]].
 4. Le message « « … » est enregistré dans votre espace (chiffré). » confirme l'opération.
 
 Ce qui est enregistré, c'est le portefeuille **après lecture et conversion**, au format du projet (tickers Yahoo, prix dans la devise de cotation) : il sera rouvert sans repasser par la détection.
 
-Le bloc n'apparaît qu'une fois le portefeuille analysé avec succès. Pour ensuite travailler sur la version enregistrée, retirez le fichier de la zone d'envoi et choisissez « Mon espace · nom du portefeuille » dans la liste de la rubrique « Données ».
+Le bloc n'apparaît qu'une fois le portefeuille analysé avec succès. Pour ensuite travailler sur la version enregistrée, retirez le fichier de la zone d'envoi et choisissez « nom du portefeuille » dans la liste en haut de la barre latérale.
 
 ### Depuis la page « Mon compte »
 
@@ -1379,7 +1414,7 @@ L'ajustement est enregistré comme les autres modifications : le message « … 
 
 ### Si l'avis n'est pas reconnu
 
-Sans opération du titre avant la date d'effet, l'encadré indique qu'il n'y a rien à ajuster. Si l'avis n'est pas lu (scan, parité absente), corrigez vous-même dans l'onglet Transactions avec [[Modifier les opérations]] : quantité multipliée et prix divisé par le même facteur. Les fusions et changements de code ne sont pas traités automatiquement ; pour les scissions et attributions gratuites, voir la fiche suivante.
+Sans opération du titre avant la date d'effet, l'encadré indique qu'il n'y a rien à ajuster. Si l'avis n'est pas lu (scan, parité absente), corrigez vous-même sur la page Transactions avec [[Modifier les opérations]] : quantité multipliée et prix divisé par le même facteur. Les fusions et changements de code ne sont pas traités automatiquement ; pour les scissions et attributions gratuites, voir la fiche suivante.
 
 ### Regroupement que Yahoo ne signale pas (exemple ORPEA)
 
@@ -1403,7 +1438,7 @@ Lors d'une **scission** (par exemple une société qui sépare une de ses activi
 
 ### Pour un calcul juste
 
-Le prix de revient de la société d'origine doit être **réparti** entre les deux titres, selon la clé publiée par l'émetteur (et retenue par l'administration fiscale). Exemple : 100 actions A achetées 50 € (coût 5 000 €) ; la scission attribue 100 actions B, avec une clé de 80 % pour A et 20 % pour B. Corrigez dans l'onglet Transactions avec [[Modifier les opérations]] : l'achat de A passe à 40 € (4 000 €), et ajoutez l'achat de 100 B à 10 € (1 000 €) à la date de la scission. Le montant total investi reste 5 000 €.
+Le prix de revient de la société d'origine doit être **réparti** entre les deux titres, selon la clé publiée par l'émetteur (et retenue par l'administration fiscale). Exemple : 100 actions A achetées 50 € (coût 5 000 €) ; la scission attribue 100 actions B, avec une clé de 80 % pour A et 20 % pour B. Corrigez sur la page Transactions avec [[Modifier les opérations]] : l'achat de A passe à 40 € (4 000 €), et ajoutez l'achat de 100 B à 10 € (1 000 €) à la date de la scission. Le montant total investi reste 5 000 €.
 
 ## Saisir un ordre à la main
 <!-- fiche: import-saisie-manuelle | questions: comment saisir un achat à la main ; ajouter une opération manuellement ; saisie manuelle d'un dividende ; je n'ai pas de fichier je veux taper mon ordre ; quel prix mettre dans la saisie manuelle ; titre introuvable en saisie manuelle ; saisir un ordre avec l'isin ; le prix est en euros ou en dollars dans la saisie | mots: saisie manuelle, formulaire, ordre, ajout manuel, ticker, ISIN, code Bloomberg, Ajouter à la liste -->
@@ -1419,10 +1454,10 @@ Au-dessus du formulaire, la case [[Trouver un titre]] accepte un nom, un ticker 
 | Champ | Contenu |
 |---|---|
 | [[Date]] | Date de l'opération (aujourd'hui par défaut), au format JJ/MM/AAAA |
-| [[Type]] | Achat, Vente ou Dividende |
+| [[Type]] | Achat, vente, dividende, versement, retrait ou frais |
 | [[Titre]] | Ticker Yahoo, code ISIN, nom de société ou code Bloomberg |
 | [[Quantité]] | Nombre de titres (1 par défaut) ; 0 pour un dividende |
-| [[Prix unitaire (devise du titre) ou montant du dividende]] | Prix d'un titre dans sa devise de cotation (dollars pour Apple, pence pour Londres) ; pour un dividende, le montant total reçu |
+| [[Prix unitaire ou montant]] | Prix d'un titre dans sa devise de cotation (dollars pour Apple, pence pour Londres) ; pour un dividende, un versement, un retrait ou des frais, le montant total |
 | [[Frais (€)]] | Frais de courtage, en euros |
 
 Cliquez sur [[Ajouter à la liste]] : l'opération rejoint le tableau de vérification. Le formulaire se vide pour une saisie suivante.
@@ -1476,7 +1511,7 @@ Si vous avez vraiment passé deux ordres identiques le même jour au même prix,
 
 ### Hors de la page d'ajout
 
-Cette détection ne s'applique qu'à la page [[Ajouter des opérations]]. Un fichier complet envoyé seul depuis la barre latérale est lu tel quel : s'il contient deux fois la même ligne, elle sera comptée deux fois (pour un PDF, le résumé le signale : « … la même opération apparaît deux fois … »). Supprimez alors la ligne en trop dans l'onglet Transactions. Quand plusieurs fichiers sont envoyés ensemble, une opération identique (même date, type, titre, quantité et prix) n'est comptée qu'une fois.
+Cette détection ne s'applique qu'à la page [[Ajouter des opérations]]. Un fichier complet envoyé seul depuis la barre latérale est lu tel quel : s'il contient deux fois la même ligne, elle sera comptée deux fois (pour un PDF, le résumé le signale : « … la même opération apparaît deux fois … »). Supprimez alors la ligne en trop sur la page Transactions. Quand plusieurs fichiers sont envoyés ensemble, une opération identique (même date, type, titre, quantité et prix) n'est comptée qu'une fois.
 
 ## Quels contrôles bloquent l'enregistrement ?
 <!-- fiche: import-controles | questions: pourquoi je ne peux pas enregistrer ; le bouton enregistrer est grisé ; vente de titres mais seulement 0 détenus ; opération datée dans le futur ; quantité ou prix nul message ; vente à découvert refusée ; message rouge dans la vérification ; le portefeuille ne peut pas être vide | mots: contrôles, blocage, vente à découvert, date future, quantité nulle, prix nul, cohérence, validation, erreur bloquante -->
@@ -1497,7 +1532,7 @@ Une opération datée d'aujourd'hui est acceptée. Un dividende peut avoir une q
 
 Les opérations sont rejouées dans l'ordre des dates ; le même jour, un achat passe avant un dividende, lui-même avant une vente. Le logiciel suit la quantité détenue de chaque titre ; si une vente la rend négative, le contrôle échoue. Exemple : 3 LVMH achetées le 16/01/2024 ; une vente de 10 LVMH le 02/05/2024 donne « Vente de 10 LVMH le 02/05/2024, mais seulement 3 détenu(s) à cette date. ».
 
-### Les autres alertes de l'onglet Transactions
+### Les autres alertes de la page Transactions
 
 - Supprimer un achat dont dépend une vente plus tardive déclenche le contrôle de vente ; le logiciel conseille alors : supprimez aussi la ou les ventes qui en dépendent (même titre, date postérieure).
 - « Le portefeuille ne peut pas être vide : gardez au moins une opération. » bloque aussi.
@@ -1505,19 +1540,19 @@ Les opérations sont rejouées dans l'ordre des dates ; le même jour, un achat 
 
 ### Que faire
 
-Corrigez la ligne en cause directement dans le tableau (date, quantité, prix) ou décochez-la. Si l'erreur vient d'une opération ancienne du portefeuille, corrigez-la dans l'onglet Transactions.
+Corrigez la ligne en cause directement dans le tableau (date, quantité, prix) ou décochez-la. Si l'erreur vient d'une opération ancienne du portefeuille, corrigez-la sur la page Transactions.
 
-## Supprimer ou corriger une opération (onglet Transactions)
-<!-- fiche: import-modifier-supprimer | questions: comment supprimer une opération ; j'ai mis un achat par erreur ; corriger la quantité d'un achat ; modifier le prix d'une transaction ; effacer une ligne de mon portefeuille ; je me suis trompé de date ; comment changer le ticker d'une opération ; retirer une vente fausse ; modifier les opérations ne s'enregistre pas | mots: modifier, supprimer, corriger, transaction, opération, édition, erreur de saisie, Modifier les opérations, Je confirme ces modifications | aller: Analyse du portefeuille/Transactions | chiffres: nb_operations -->
+## Supprimer ou corriger une opération (page Transactions)
+<!-- fiche: import-modifier-supprimer | questions: comment supprimer une opération ; j'ai mis un achat par erreur ; corriger la quantité d'un achat ; modifier le prix d'une transaction ; effacer une ligne de mon portefeuille ; je me suis trompé de date ; comment changer le ticker d'une opération ; retirer une vente fausse ; modifier les opérations ne s'enregistre pas | mots: modifier, supprimer, corriger, transaction, opération, édition, erreur de saisie, Modifier les opérations, Je confirme ces modifications | aller: Transactions | chiffres: nb_operations -->
 
-Toute opération du portefeuille peut être supprimée ou corrigée, dans l'espace « Analyse du portefeuille », onglet Transactions.
+Toute opération du portefeuille peut être supprimée ou corrigée sur la page [[Transactions]].
 
 ### Les étapes
 
-1. Cliquez sur [[Modifier les opérations]] (à droite de [[Historique des opérations]]). Le tableau devient modifiable ; le bouton devient [[Terminer]].
-2. Retrouvez la ligne grâce aux filtres [[Type]] et [[Titres]] ; les lignes masquées par les filtres ne sont pas modifiées.
+1. En haut à droite, cliquez sur [[Modifier les opérations]]. La liste devient un tableau modifiable ; le bouton devient [[Terminer]].
+2. Retrouvez la ligne grâce aux filtres ; les lignes masquées ne sont pas modifiées.
 3. Pour **supprimer**, cochez la case [[Supprimer]] de la ligne.
-4. Pour **corriger**, modifiez directement la date, la quantité, le [[Prix (devise de cotation)]] ou les frais.
+4. Pour **corriger**, modifiez directement la date, la quantité, le prix (dans la devise de cotation) ou les frais.
 5. Un [[Récapitulatif]] liste les opérations « Supprimée » et « Corrigée », avec l'ancienne et la nouvelle valeur (par exemple « quantité : 10 → 1 »).
 6. Les contrôles s'affichent (voir la fiche sur les contrôles bloquants).
 7. Cochez [[Je confirme ces modifications]], puis cliquez sur [[Enregistrer les modifications]].
@@ -1538,13 +1573,13 @@ Le type, le ticker et le nom d'une opération ne se modifient pas, et l'on ne pe
 - **Fichier envoyé ou portefeuille d'exemple** : la modification vaut pour la session ; le message invite à télécharger le fichier mis à jour.
 
 ## Annuler la dernière modification
-<!-- fiche: import-annuler | questions: comment annuler ma dernière modification ; revenir en arrière après une suppression ; j'ai supprimé une opération par erreur ; annuler un ajout d'opérations ; restaurer la version précédente de mon portefeuille ; le bouton annuler a disparu ; on peut annuler plusieurs fois ; ctrl z | mots: annuler, undo, retour arrière, version précédente, restauration, Annuler la dernière modification, Mon compte | aller: Analyse du portefeuille/Transactions -->
+<!-- fiche: import-annuler | questions: comment annuler ma dernière modification ; revenir en arrière après une suppression ; j'ai supprimé une opération par erreur ; annuler un ajout d'opérations ; restaurer la version précédente de mon portefeuille ; le bouton annuler a disparu ; on peut annuler plusieurs fois ; ctrl z | mots: annuler, undo, retour arrière, version précédente, restauration, Annuler la dernière modification, Mon compte | aller: Transactions -->
 
 ### Pour un portefeuille de votre espace
 
 À chaque ajout d'opérations ou modification enregistrée, le logiciel garde la version précédente du portefeuille (chiffrée elle aussi). Le bouton [[Annuler la dernière modification]] la restaure. Il se trouve :
 
-- dans l'onglet Transactions, sous le tableau, hors du mode modification (ou en mode modification tant qu'aucun changement n'est saisi) ;
+- sur la page Transactions, sous le tableau, hors du mode modification (ou en mode modification tant qu'aucun changement n'est saisi) ;
 - dans [[Mon compte]], sous le portefeuille concerné.
 
 Une bulle d'aide rappelle la date de la version restaurée (« Revenir à la version du … »).
@@ -1555,7 +1590,7 @@ Seule la **dernière** version précédente est gardée. Après une annulation, 
 
 ### Pour un fichier envoyé ou un portefeuille d'exemple
 
-Après une modification faite dans l'onglet Transactions, le bouton [[Annuler la dernière modification]] apparaît aussi dans cet onglet et revient à l'état précédent pour la session. En revanche, un ajout fait avec [[Ajouter des opérations]] sans compte ne propose pas de bouton d'annulation : supprimez les lignes ajoutées dans l'onglet Transactions. Les changements de session disparaissent de toute façon à la fermeture du logiciel.
+Après une modification faite sur la page Transactions, le bouton [[Annuler la dernière modification]] apparaît aussi dans cette page et revient à l'état précédent pour la session. En revanche, un ajout fait avec [[Ajouter des opérations]] sans compte ne propose pas de bouton d'annulation : supprimez les lignes ajoutées sur la page Transactions. Les changements de session disparaissent de toute façon à la fermeture du logiciel.
 
 ### Conseil
 
@@ -1568,14 +1603,14 @@ Sans être connecté, vous pouvez tout faire : envoyer un fichier, ajouter des o
 
 ### Le fichier mis à jour
 
-Après un ajout ou une modification, un message le rappelle : « Téléchargez le fichier mis à jour pour le garder. ». Dans la barre latérale, à côté du lien [[Ajouter des opérations]], le bouton [[Télécharger le fichier mis à jour]] enregistre le portefeuille complet, au format du projet, sous le nom `<nom d'origine>_mis_a_jour.csv`. La ligne « Fichier » des informations de la barre latérale affiche alors « … (mis à jour) ».
+Après un ajout ou une modification, un message le rappelle : « Téléchargez le fichier mis à jour pour le garder. ». Dans la barre latérale, à côté du lien [[Ajouter des opérations]], le bouton [[Télécharger le fichier mis à jour]] enregistre le portefeuille complet, au format du projet, sous le nom `<nom d'origine>_mis_a_jour.csv`.
 
 La prochaine fois, envoyez simplement ce fichier : il est lu directement.
 
 ### Les autres téléchargements
 
 - [[Télécharger le fichier converti (format du projet)]] dans l'assistant d'import : le fichier tel que lu, avant tout ajout.
-- [[Télécharger la sélection (CSV)]] dans l'onglet Transactions : les opérations affichées, avec les **prix convertis en euros** et des colonnes supplémentaires (devise, prix en devise). Ce fichier sert à consulter ou à analyser dans un tableur ; pour reprendre le portefeuille plus tard, préférez le fichier mis à jour.
+- [[Télécharger ces opérations (CSV)]] sur la page Transactions : les opérations affichées, avec les **prix convertis en euros** et des colonnes supplémentaires (devise, prix en devise). Ce fichier sert à consulter ou à analyser dans un tableur ; pour reprendre le portefeuille plus tard, préférez le fichier mis à jour.
 
 ### Une seule mise à jour à la fois
 
@@ -1590,15 +1625,15 @@ Créez un compte : vos portefeuilles sont enregistrés chiffrés, les ajouts et 
 
 ### Ce qu'ils sont
 
-Le logiciel est livré avec des portefeuilles d'exemple, proposés dans la liste de la rubrique « Portefeuille », après vos portefeuilles personnels. Selon les fichiers présents dans le dossier `data` :
+Le logiciel est livré avec des portefeuilles d'exemple, proposés dans la liste en haut de la barre latérale, après vos portefeuilles personnels. Selon les fichiers présents dans le dossier `data` :
 
 | Nom affiché | Fichier |
 |---|---|
-| Portefeuille diversifié (multi-actifs) | `transactions_diversifie.csv` |
-| Portefeuille actions monde | `transactions_mondial.csv` |
-| Portefeuille d'exemple | `transactions.csv` (proposé seulement s'il est le seul fichier d'exemple) |
+| Exemple : diversifié | `transactions_diversifie.csv` (actions, obligations, or) |
+| Exemple : actions du monde | `transactions_mondial.csv` |
+| Exemple simple | `transactions.csv` |
 
-Le portefeuille diversifié est proposé en premier quand il existe. Les deux premiers sont fabriqués par les scripts `generer_portefeuille_diversifie.py` et `generer_portefeuille_mondial.py` du projet.
+Les deux premiers sont fabriqués par les scripts `generer_portefeuille_diversifie.py` et `generer_portefeuille_mondial.py` du projet.
 
 ### À quoi ils servent
 
@@ -1673,7 +1708,7 @@ Date opération;Opération;Code ISIN;Libellé;Qté;Cours;Frais;Montant net
 
 ### 2. L'envoi et la lecture automatique
 
-Envoyez le fichier avec [[Envoyer un fichier (CSV, Excel, PDF ou image)]]. Le logiciel :
+Envoyez le fichier avec [[Importer un relevé]]. Le logiciel :
 
 - détecte le point-virgule comme séparateur et ignore les trois premières lignes : la ligne des titres est la quatrième ;
 - reconnaît les colonnes par leur nom : « Date opération » (date), « Opération » (type), « Code ISIN » (titre), « Libellé » (nom), « Qté » (quantité), « Cours » (prix), « Frais », « Montant net » (montant) ;
@@ -1699,11 +1734,11 @@ Le résumé de la barre latérale indique notamment le nombre d'opérations et �
 
 ### 3. La vérification
 
-Ouvrez l'onglet Transactions : quatre opérations. Dans l'onglet Positions : 2 LVMH et 10 Apple.
+Ouvrez la page Transactions : quatre opérations. Sur la page Positions : 2 LVMH et 10 Apple.
 
 ### 4. L'enregistrement
 
-Connecté, saisissez « Compte titres » dans [[Nom du portefeuille]] sous [[Enregistrer dans mon espace]], puis cliquez sur [[Enregistrer]]. Retirez le fichier de la zone d'envoi et choisissez « Mon espace · Compte titres » dans la liste.
+Connecté, saisissez « Compte titres » dans [[Nom du portefeuille]] sous [[Enregistrer dans mon espace]], puis cliquez sur [[Enregistrer]]. Retirez le fichier de la zone d'envoi et choisissez « Compte titres » dans la liste.
 
 ### 5. L'ajout d'un avis d'opéré
 
@@ -1711,4 +1746,4 @@ En octobre, vous achetez 4 LVMH. Cliquez sur [[Ajouter des opérations]], onglet
 
 ### 6. Une correction
 
-Vous constatez que l'achat d'octobre portait sur 3 titres, pas 4. Onglet Transactions, [[Modifier les opérations]], quantité 4 remplacée par 3. Le récapitulatif affiche « quantité : 4 → 3 ». Cochez [[Je confirme ces modifications]], puis [[Enregistrer les modifications]]. En cas d'erreur, [[Annuler la dernière modification]] restaure la version précédente.
+Vous constatez que l'achat d'octobre portait sur 3 titres, pas 4. Page Transactions, [[Modifier les opérations]], quantité 4 remplacée par 3. Le récapitulatif affiche « quantité : 4 → 3 ». Cochez [[Je confirme ces modifications]], puis [[Enregistrer les modifications]]. En cas d'erreur, [[Annuler la dernière modification]] restaure la version précédente.

@@ -102,3 +102,28 @@ def test_banc_courtiers_francais():
     for k in r:
         if k[0] in ("boursedirect", "boursobank"):
             assert r[k][1] in ("exact", "lu"), k
+
+
+def test_montant_paye_au_centime_chez_les_courtiers_francais():
+    """Quantité × cours ± frais = le montant débité ou crédité, au centime : un frais inventé (numéro de TVA du bas de page) ou
+    oublié fausse le gain réel sans se voir."""
+    ecarts, verifies = [], 0
+    for (courtier, fichier), (cas, statut, _) in _resultats().items():
+        if courtier not in ("boursedirect", "boursobank", "arkeadirectbank", "keytradebank") or statut not in ("exact", "lu"):
+            continue
+        grille, _ = imp.grille_depuis_textes([_texte(courtier, fichier)])
+        lignes = [dict(zip(grille[0], l)) for l in grille[1:]]
+        nombre = lambda x: abs(float(imp.convertir_nombres(pd.Series([x])).fillna(0).iloc[0]))
+        for o in cas["operations"]:
+            if not o["montant"] or o["montant"][0] != "EUR" or (fichier == "ReleveDeCompte02.txt" and o["quantite"] == 7):
+                continue                                     # 7 TotalEnergies : la taxe est sur une autre ligne du relevé, le logiciel l'ajoute aux frais
+            totaux = []
+            for l in lignes:
+                sens = imp.classer_type(l["Sens"])
+                brut = nombre(l["Montant"]) if sens == "DIVIDENDE" else nombre(l["Quantité"]) * nombre(l["Cours"])
+                if sens == o["sens"]:
+                    totaux.append(brut + nombre(l["Frais"]) * (1 if sens == "ACHAT" else -1))
+            verifies += 1
+            if not any(abs(t - o["montant"][1]) <= 0.02 for t in totaux):
+                ecarts.append((courtier, fichier, o["montant"][1], totaux[:4]))
+    assert verifies >= 35 and not ecarts, (verifies, ecarts)

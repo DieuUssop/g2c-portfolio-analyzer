@@ -1,69 +1,38 @@
-# Gestion d'actifs
+# Analyses avancées : origine de la performance et du risque
 <!-- chapitre: gestion | ordre: 8 -->
 
-Ce chapitre présente l'espace « Gestion d'actifs », qui reprend les outils d'un gérant de portefeuille. L'onglet **Attribution de performance** explique l'écart avec un indice mondial par le modèle de Brinson-Fachler. L'onglet **Budget de risque** mesure d'où vient le risque et compare votre répartition à la parité des risques. L'onglet **Backtest de stratégies** teste le rééquilibrage et l'investissement progressif sur l'historique réel. Chaque fiche donne la formule exacte, un exemple chiffré et les limites.
+Ce chapitre décrit quatre vues de la page [[Analyses avancées]] : [[Classes et secteurs]] (qui a fait gagner de l'argent), [[Origine de la performance]] (l'écart avec l'indice, par la méthode de Brinson-Fachler), [[Origine du risque]] (quelles lignes font varier le portefeuille) et [[Comparer des stratégies]] (rééquilibrer ou non, investir en une fois ou progressivement).
 
-## Que contient l'espace Gestion d'actifs ?
-<!-- fiche: gestion-presentation | questions: à quoi sert l'espace gestion d'actifs ; ou trouver le backtest ; ou est le budget de risque ; ou est l'attribution de performance ; que puis je faire dans gestion d'actifs ; différence entre gestion d'actifs et analyse du portefeuille | mots: gestion d'actifs, asset management, attribution, budget de risque, backtest, parité des risques, rééquilibrage, DCA, gérant | aller: Gestion d'actifs -->
+## Quelle classe d'actifs et quel secteur m'ont fait gagner de l'argent ?
+<!-- fiche: gestion-classe-secteur | questions: performance par classe d'actifs ; quel secteur a le plus rapporté ; contribution de chaque secteur ; rendement des obligations de mon portefeuille ; performance de mes actions et de mes obligations séparément ; c'est quoi la contribution ; méthode de dietz modifiée ; tableau par classe et par secteur | mots: performance par classe d'actifs, performance par secteur, contribution, rendement, Dietz modifiée, capital moyen engagé, gain, classe, secteur | aller: Analyses avancées/Classes et secteurs -->
 
-L'espace **Gestion d'actifs** se choisit dans le menu « Espace de travail » de la barre latérale. Il analyse le même portefeuille, avec les mêmes paramètres, que l'espace « Analyse du portefeuille ». Il comprend quatre onglets.
+Page [[Analyses avancées]], vue [[Classes et secteurs]] : ce que chaque classe d'actifs (actions, obligations, or, monétaire) et chaque secteur d'activité vous a rapporté depuis le début, **titres vendus compris**.
 
-| Onglet | Question à laquelle il répond |
-|---|---|
-| Performance par classe et secteur | Quelle classe d'actifs (actions, obligations, or…) et quel secteur ont rapporté le plus, ou coûté le plus ? |
-| Attribution de performance | Pourquoi le portefeuille a-t-il fait mieux (ou moins bien) qu'un indice mondial ? Choix des régions ou choix des titres ? |
-| Budget de risque | Quelles lignes apportent le plus de risque ? Que donnerait une répartition où chaque ligne apporte autant de risque ? |
-| Backtest de stratégies | Aurait-il mieux valu rééquilibrer régulièrement ? Investir en une fois ou progressivement ? |
+### Lire la page
+
+- Trois cartes : la classe et le secteur qui ont le plus rapporté, et le secteur qui a fait perdre le plus (ou le moins rapporté).
+- Une barre par groupe, en euros : à droite du trait, il a gagné ; à gauche, il a perdu. Au survol, ce gain en pourcentage de l'argent investi dans le groupe.
+- [[Voir le tableau]], replié, donne pour chaque groupe la valeur, l'argent investi, le gain et le pourcentage.
+
+### Le calcul
+
+```
+gain du groupe = plus-values latentes + plus-values réalisées + dividendes nets, frais déduits
+en %           = gain du groupe / argent investi dans le groupe
+```
+
+Les gains en euros **s'additionnent** : leur total est votre gain, celui de la Vue d'ensemble. Un groupe peut afficher un beau pourcentage et peu d'euros s'il pèse peu.
+
+> Exemple : 8 000 € investis en actions, +1 600 € ; 2 000 € en or, +100 €. Actions +20 %, or +5 %, total +1 700 € sur 10 000 €, soit +17 %.
 
 ### À savoir
 
-- L'attribution télécharge des indices régionaux : il faut Internet au premier affichage, ensuite un cache prend le relais.
-- Le budget de risque et le backtest utilisent les cours déjà chargés pour l'analyse.
-- Le diagnostic de diversification (régions, secteurs, devises, corrélations) se trouve dans l'onglet Expositions de l'espace « Analyse du portefeuille » : l'onglet Budget de risque le rappelle par une note.
-- Les principaux résultats figurent aussi dans le rapport PDF (backtest avec 0,1 % de frais et comparaison sur 10 000 € en 12 mois).
-
-En cas d'erreur, chaque onglet affiche un message « … indisponible » suivi de la cause, sans bloquer les autres.
-
-## Performance par classe d'actifs et par secteur
-<!-- fiche: gestion-classe-secteur | questions: performance par classe d'actifs ; quel secteur a le plus rapporté ; contribution de chaque secteur ; rendement des obligations de mon portefeuille ; performance de mes actions et de mes obligations séparément ; c'est quoi la contribution ; méthode de dietz modifiée ; tableau par classe et par secteur | mots: performance par classe d'actifs, performance par secteur, contribution, rendement, Dietz modifiée, capital moyen engagé, gain, classe, secteur | aller: Gestion d'actifs -->
-
-Le premier onglet de l'espace [[Gestion d'actifs]], **Performance par classe et secteur**, montre ce que chaque classe d'actifs (actions, obligations, or, monétaire) et chaque secteur d'activité a rapporté depuis l'ouverture du portefeuille, **titres vendus compris**.
-
-### Les colonnes
-
-| Colonne | Signification |
-|---|---|
-| Lignes | Nombre de titres du groupe (détenus ou vendus) |
-| Poids actuel | Part de la valeur actuelle du portefeuille |
-| Valeur | Valeur actuelle du groupe |
-| Gain | Plus-values latentes et réalisées + dividendes nets, frais déduits |
-| Rendement | Gain ÷ capital moyen engagé dans le groupe |
-| Contribution | Part de la performance du portefeuille apportée par le groupe |
-
-Les lignes sont en vert pastel quand le groupe a gagné, en rouge pastel quand il a perdu. Quatre cartes résument : le rendement du portefeuille, la meilleure classe, le meilleur secteur et le secteur le plus pénalisant.
-
-### Le calcul (méthode de Dietz modifiée)
-
-Pour un groupe, chaque flux F (achat et frais en +, vente et dividende net en −) est pondéré par la part de la période qui reste après lui :
-
-```
-gain         = valeur actuelle − Σ F
-D (groupe)   = Σ F × (jours restants après le flux / jours de la période)
-rendement    = gain / D (groupe)
-contribution = gain / D (portefeuille)        D (portefeuille) = somme des D des groupes
-```
-
-Les contributions **s'additionnent** : leur somme est le rendement (Dietz) du portefeuille entier. Un groupe peut avoir un bon rendement mais une petite contribution s'il pèse peu.
-
-### À savoir
-
-- Les ETF sont classés selon l'indice qu'ils suivent : un ETF sur un indice large est dans le secteur « ETF diversifié » (son détail par secteur est dans l'onglet Expositions, en transparence).
-- Ce rendement pondéré par l'argent n'est pas le TWR de l'onglet Performance, qui neutralise les apports.
+Un ETF est rangé selon l'indice qu'il suit : un ETF sur un indice large est dans « ETF diversifié ». Son détail par secteur est sur la page [[Diversification]].
 
 ## L'attribution de performance de Brinson-Fachler
-<!-- fiche: gestion-brinson-fachler | questions: pourquoi mon portefeuille a fait moins bien que l'indice ; c'est quoi l'effet allocation ; c'est quoi l'effet sélection ; effet interaction explication ; comment lire l'attribution de performance ; brinson fachler formule ; est ce que j'ai bien choisi mes titres ou mes régions ; d'où vient ma surperformance | mots: attribution de performance, Brinson-Fachler, effet allocation, effet sélection, effet interaction, surperformance, sous-performance, écart à l'indice, régions | aller: Gestion d'actifs/Attribution de performance | chiffres: twr_total -->
+<!-- fiche: gestion-brinson-fachler | questions: pourquoi mon portefeuille a fait moins bien que l'indice ; c'est quoi l'effet allocation ; c'est quoi l'effet sélection ; effet interaction explication ; comment lire l'attribution de performance ; brinson fachler formule ; est ce que j'ai bien choisi mes titres ou mes régions ; d'où vient ma surperformance | mots: attribution de performance, Brinson-Fachler, effet allocation, effet sélection, effet interaction, surperformance, sous-performance, écart à l'indice, régions | aller: Analyses avancées/Origine de la performance | chiffres: twr_total -->
 
-L'onglet **Attribution de performance** décompose l'écart de rendement entre votre portefeuille et un indice de référence, **région par région**, en trois effets.
+Page [[Analyses avancées]], vue [[Origine de la performance]] : le logiciel décompose l'écart de rendement entre votre portefeuille et un indice de référence, **région par région**, en trois effets.
 
 ### Les formules exactes (pour un mois)
 
@@ -104,7 +73,7 @@ Somme : −0,80 + 0,80 − 0,80 = **−0,80 point**, soit exactement l'écart. L
 
 ### Ce qui est affiché
 
-Six cartes (Portefeuille, Indice de référence, Écart, Effet allocation, Effet sélection, Effet interaction), le graphique « Effets par région », le graphique « Effets cumulés dans le temps » et le tableau « Détail par région ». Dans ce tableau, les poids du portefeuille sont des **moyennes mensuelles** et les rendements des régions sont **composés** sur la période.
+Quatre cartes : l'écart avec l'indice, puis ce qui vient du **choix des régions** (allocation), du **choix des titres** (sélection) et des deux à la fois (interaction). Dessous, les graphiques [[Effets par région]] et [[Effets cumulés dans le temps]], et le tableau [[Détail par région]]. Dans ce tableau, les poids du portefeuille sont des **moyennes mensuelles** et les rendements des régions sont **composés** sur la période.
 
 ### Règles particulières
 
@@ -112,7 +81,7 @@ Six cartes (Portefeuille, Indice de référence, Écart, Effet allocation, Effet
 - une région absente du portefeuille prend `rp = rb` : seul l'effet d'allocation joue.
 
 ## Pourquoi un « lissage de Cariño » ? Le calcul mois par mois
-<!-- fiche: gestion-carino | questions: c'est quoi le lissage de cariño ; pourquoi la somme des effets mensuels ne donne pas l'écart ; comment sont additionnés les mois dans l'attribution ; que montre le graphique des effets cumulés ; pourquoi calculer l'attribution chaque mois ; attribution multi périodes ; linking des effets | mots: Cariño, lissage, linking, multi-période, composition, effets cumulés, mois par mois, coefficient logarithmique | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: gestion-carino | questions: c'est quoi le lissage de cariño ; pourquoi la somme des effets mensuels ne donne pas l'écart ; comment sont additionnés les mois dans l'attribution ; que montre le graphique des effets cumulés ; pourquoi calculer l'attribution chaque mois ; attribution multi périodes ; linking des effets | mots: Cariño, lissage, linking, multi-période, composition, effets cumulés, mois par mois, coefficient logarithmique | aller: Analyses avancées/Origine de la performance -->
 
 L'attribution est calculée **mois par mois**, avec les poids du début de chaque mois, puis les mois sont reliés.
 
@@ -151,12 +120,12 @@ Il trace la somme cumulée des effets reliés d'allocation, de sélection et d'i
 
 ### Limite
 
-Les poids sont figés au début de chaque mois : un achat ou une vente en cours de mois n'est pris en compte que le mois suivant. Le rendement « Portefeuille » est donc celui des positions, et peut différer légèrement du TWR de l'onglet Performance.
+Les poids sont figés au début de chaque mois : un achat ou une vente en cours de mois n'est pris en compte que le mois suivant. Le rendement comparé à l'indice est donc celui des positions : il efface l'effet de la date de vos versements et diffère de votre gain réel.
 
 ## Quel indice de référence pour l'attribution ? Régions et poids
-<!-- fiche: gestion-indice-reference-attribution | questions: à quel indice est comparé mon portefeuille dans l'attribution ; pourquoi ce n'est pas l'indice choisi dans les paramètres ; poids des régions de l'indice msci acwi ; quels indices sont utilisés pour chaque région ; l'indice de l'attribution inclut il les dividendes ; pourquoi les etats unis pèsent 63 % | mots: MSCI ACWI IMI, indice de référence, benchmark, poids régionaux, S&P 500, Euro Stoxx 50, Nikkei, indices régionaux, conversion en euros | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: gestion-indice-reference-attribution | questions: à quel indice est comparé mon portefeuille dans l'attribution ; pourquoi ce n'est pas l'indice choisi dans les paramètres ; poids des régions de l'indice msci acwi ; quels indices sont utilisés pour chaque région ; l'indice de l'attribution inclut il les dividendes ; pourquoi les etats unis pèsent 63 % | mots: MSCI ACWI IMI, indice de référence, benchmark, poids régionaux, S&P 500, Euro Stoxx 50, Nikkei, indices régionaux, conversion en euros | aller: Analyses avancées/Origine de la performance -->
 
-L'attribution compare votre portefeuille à un **indice actions mondial reconstitué**, et **non** à l'indice choisi avec le menu [[Indice de référence]] des Paramètres. La carte « Indice de référence » le précise : « MSCI ACWI (poids régionaux) ».
+L'attribution compare votre portefeuille à un **indice actions mondial reconstitué**, et **non** à l'indice choisi dans les réglages ([[Indice de référence]]). La première carte le rappelle : « pour le MSCI ACWI ».
 
 ### Les poids de l'indice
 
@@ -193,13 +162,13 @@ Chaque titre est rangé dans une région d'après le référentiel de titres du 
 - Les poids de l'indice sont fixes sur toute la période.
 
 ## Attribution d'un portefeuille diversifié ou d'un ETF monde
-<!-- fiche: gestion-attribution-poche-actions | questions: pourquoi mes obligations ne sont pas dans l'attribution ; c'est quoi la poche actions ; mon etf monde est non classé dans l'attribution ; message n'est pas classé dans une région de l'indice ; attribution indisponible aucune action ; l'attribution a t elle un sens pour un seul etf ; pourquoi tout est dans l'effet interaction | mots: poche actions, portefeuille diversifié, obligations exclues, ETF monde, non classé, interaction, attribution indisponible, lignes directes | aller: Gestion d'actifs/Attribution de performance -->
+<!-- fiche: gestion-attribution-poche-actions | questions: pourquoi mes obligations ne sont pas dans l'attribution ; c'est quoi la poche actions ; mon etf monde est non classé dans l'attribution ; message n'est pas classé dans une région de l'indice ; attribution indisponible aucune action ; l'attribution a t elle un sens pour un seul etf ; pourquoi tout est dans l'effet interaction | mots: poche actions, portefeuille diversifié, obligations exclues, ETF monde, non classé, interaction, attribution indisponible, lignes directes | aller: Analyses avancées/Origine de la performance -->
 
 ### Seule la poche actions est analysée
 
 L'indice de référence est un indice d'**actions**. Pour un portefeuille diversifié (actions, obligations, or), le logiciel compare donc seulement les **actions** à cet indice, comme le fait un gérant pour chaque « poche ». Les obligations et l'or sont exclus. Un titre absent du référentiel est considéré comme une action.
 
-Si les actions représentent moins de 99,5 % du portefeuille, une note l'indique avec leur poids actuel : « l'attribution porte sur la poche actions (x % du portefeuille aujourd'hui) ». S'il n'y a aucune action, l'onglet affiche « Attribution indisponible » avec la mention « aucune action dans le portefeuille ».
+Si les actions représentent moins de 99,5 % du portefeuille, une note l'indique avec leur poids actuel : « l'attribution porte sur la poche actions (x % du portefeuille aujourd'hui) ». S'il n'y a aucune action, la page affiche « Attribution indisponible » avec la mention « aucune action dans le portefeuille ».
 
 ### Le cas des ETF monde
 
@@ -215,12 +184,12 @@ Tout l'écart de cette ligne passe dans l'**effet d'interaction**. Exemple : un 
 
 ### L'avertissement affiché
 
-Si plus de 20 % du portefeuille n'est pas classé dans une région de l'indice (ETF monde, titres absents du référentiel), une note prévient que l'attribution est surtout pertinente pour un **portefeuille de lignes directes**, comme le portefeuille d'exemple « actions monde ». Pour un portefeuille composé d'un ou deux ETF, l'onglet Performance (comparaison à l'indice, alpha, tracking error) est plus parlant.
+Si plus de 20 % du portefeuille n'est pas classé dans une région de l'indice (ETF monde, titres absents du référentiel), une note prévient que l'attribution est surtout pertinente pour un **portefeuille de lignes directes**, comme le portefeuille d'exemple « actions monde ». Pour un portefeuille composé d'un ou deux ETF, la page Performance (le même argent dans l'indice) est plus parlante.
 
 ## Le budget de risque : quelles lignes apportent le plus de risque ?
-<!-- fiche: gestion-contributions-risque | questions: quelle ligne apporte le plus de risque à mon portefeuille ; c'est quoi la contribution au risque ; pourquoi la part du risque est différente du poids ; plus gros contributeur au risque ; contribution marginale explication ; budget de risque comment lire ; propriété d'euler | mots: budget de risque, contribution au risque, contribution marginale, Euler, part du risque, risk budgeting, volatilité, décomposition du risque | aller: Gestion d'actifs/Budget de risque | chiffres: volatilite, nb_titres -->
+<!-- fiche: gestion-contributions-risque | questions: quelle ligne apporte le plus de risque à mon portefeuille ; c'est quoi la contribution au risque ; pourquoi la part du risque est différente du poids ; plus gros contributeur au risque ; contribution marginale explication ; budget de risque comment lire ; propriété d'euler | mots: budget de risque, contribution au risque, contribution marginale, Euler, part du risque, risk budgeting, volatilité, décomposition du risque | aller: Analyses avancées/Origine du risque | chiffres: volatilite, nb_titres -->
 
-Le poids d'une ligne ne dit pas quelle part du **risque** elle apporte : une action très volatile et très corrélée au reste du portefeuille pèse plus dans le risque que dans la valeur. L'onglet **Budget de risque** fait cette décomposition.
+Le poids d'une ligne ne dit pas quelle part du **risque** elle apporte : une action très volatile et très corrélée au reste du portefeuille pèse plus dans le risque que dans la valeur. La page [[Analyses avancées]], vue [[Origine du risque]], fait cette décomposition.
 
 ### Les formules exactes
 
@@ -231,7 +200,7 @@ contribution au risque    CRᵢ = wᵢ × CMᵢ
 part du risque               = CRᵢ / σp          (la somme fait 100 %)
 ```
 
-`Σ` est la matrice de covariance annuelle, estimée comme dans l'onglet Optimisation (rendements quotidiens × 252, sur la période commune de vos titres actuels).
+`Σ` est la matrice de covariance annuelle, estimée comme sur la page Optimisation (rendements quotidiens × 252, sur la période commune de vos titres actuels).
 
 **Propriété d'Euler** : la somme des contributions est exactement égale à la volatilité du portefeuille (Σ CRᵢ = σp). Un test automatique le vérifie.
 
@@ -247,7 +216,7 @@ Deux titres à 50 / 50 : A (volatilité 20 %), B (volatilité 10 %), corrélatio
 ### Ce qui est affiché
 
 - trois cartes : « Volatilité actuelle », « Plus gros contributeur » (sa part du risque, son nom et sa part de la valeur) et « Volatilité en parité des risques » ;
-- le graphique « Part de la valeur et part du risque » : pour les 20 plus gros contributeurs, une barre gris-bleu clair (part de la valeur) et une barre bleue (part du risque).
+- [[Part de la valeur et part du risque]] : pour chaque ligne, une barre (sa part du risque) et un trait (sa part de la valeur). Quand la barre dépasse le trait, la ligne pèse plus dans le risque que dans la valeur ; « 1,4 fois son poids » donne l'ampleur.
 
 ### Interprétation
 
@@ -258,7 +227,7 @@ Une ligne dont la **part du risque dépasse sa part de la valeur** est plus vola
 Le risque est mesuré par la seule volatilité, sur la période observée. Les corrélations peuvent changer, surtout en crise.
 
 ## La parité des risques (risk parity)
-<!-- fiche: gestion-parite-risques | questions: c'est quoi la parité des risques ; risk parity explication ; pourquoi la parité des risques n'utilise pas les rendements ; comment est calculée la parité des risques ; all weather bridgewater ; volatilité en parité des risques ; faut il passer en parité des risques ; méthode de spinu | mots: parité des risques, risk parity, equal risk contribution, ERC, Spinu, All Weather, allocation sans rendement espéré, contributions égales | aller: Gestion d'actifs/Budget de risque | chiffres: volatilite -->
+<!-- fiche: gestion-parite-risques | questions: c'est quoi la parité des risques ; risk parity explication ; pourquoi la parité des risques n'utilise pas les rendements ; comment est calculée la parité des risques ; all weather bridgewater ; volatilité en parité des risques ; faut il passer en parité des risques ; méthode de spinu | mots: parité des risques, risk parity, equal risk contribution, ERC, Spinu, All Weather, allocation sans rendement espéré, contributions égales | aller: Analyses avancées/Origine du risque | chiffres: volatilite -->
 
 La **parité des risques** est une répartition où **chaque ligne contribue autant** au risque du portefeuille. Elle a été popularisée par le fonds « All Weather » de Bridgewater.
 
@@ -298,9 +267,9 @@ La parité des risques réduit en général la volatilité et augmente la divers
 - aucun plafond par titre n'est appliqué.
 
 ## Comparer quatre répartitions : ratio de diversification et nombre effectif de paris
-<!-- fiche: gestion-quatre-allocations | questions: c'est quoi le nombre effectif de paris ; ratio de diversification formule ; comment lire le tableau quatre façons de répartir les mêmes titres ; équipondéré c'est quoi ; contribution maximale ça veut dire quoi ; mon portefeuille a 30 lignes mais seulement 5 paris ; voir les poids de la parité des risques | mots: nombre effectif de paris, ratio de diversification, équipondéré, variance minimale, contribution maximale, concentration du risque, comparaison d'allocations | aller: Gestion d'actifs/Budget de risque | chiffres: nb_titres, sharpe -->
+<!-- fiche: gestion-quatre-allocations | questions: c'est quoi le nombre effectif de paris ; ratio de diversification formule ; comment lire le tableau quatre façons de répartir les mêmes titres ; équipondéré c'est quoi ; contribution maximale ça veut dire quoi ; mon portefeuille a 30 lignes mais seulement 5 paris ; voir les poids de la parité des risques | mots: nombre effectif de paris, ratio de diversification, équipondéré, variance minimale, contribution maximale, concentration du risque, comparaison d'allocations | aller: Analyses avancées/Origine du risque | chiffres: nb_titres, sharpe -->
 
-Le tableau « Quatre façons de répartir les mêmes titres » compare, avec **vos titres actuels** :
+Toujours dans la vue [[Origine du risque]], le tableau [[Quatre façons de répartir les mêmes titres]] compare, avec **vos titres actuels** :
 
 | Allocation | Principe |
 |---|---|
@@ -309,7 +278,7 @@ Le tableau « Quatre façons de répartir les mêmes titres » compare, avec **v
 | Parité des risques | chaque ligne apporte la même part du risque |
 | Variance minimale | la volatilité la plus faible possible, **sans plafond par titre** |
 
-Attention : cette variance minimale n'applique aucun plafond, contrairement à celle de l'onglet Optimisation (plafond réglable). Elle peut donc être plus concentrée.
+Attention : cette variance minimale n'applique aucun plafond, contrairement à celle de la page Optimisation (plafond réglable). Elle peut donc être plus concentrée.
 
 ### Les colonnes et leurs formules
 
@@ -338,16 +307,16 @@ En parité des risques : ratio 1,29, nombre effectif de paris **2,0**, contribut
 - **Nombre effectif de paris** : combien de lignes « indépendantes » le portefeuille représente vraiment du point de vue du risque. Il vaut n si toutes les lignes contribuent également, 1 si une seule ligne porte tout le risque. Un portefeuille de 69 lignes peut ne valoir qu'une trentaine de paris.
 - **Contribution maximale** : la dépendance à une seule ligne.
 
-Le panneau [[Voir les poids de chaque allocation]] affiche les poids (en %) de chaque titre dans les quatre allocations.
+Le volet [[Voir les poids de chaque répartition]] affiche les poids (en %) de chaque titre dans les quatre allocations.
 
 ### Limites
 
-Les rendements espérés sont historiques (même fragilité que dans l'onglet Optimisation) ; les autres colonnes ne dépendent que des volatilités et corrélations passées.
+Les rendements espérés sont historiques (même fragilité que sur la page Optimisation) ; les autres colonnes ne dépendent que des volatilités et corrélations passées.
 
 ## Le backtest : faut-il rééquilibrer son portefeuille ?
-<!-- fiche: gestion-backtest-reequilibrage | questions: faut il rééquilibrer mon portefeuille ; rééquilibrage mensuel trimestriel ou annuel lequel est le mieux ; c'est quoi l'achat conservation ; comment lire le backtest ; buy and hold ou rééquilibrage ; le backtest utilise t il mes vraies opérations ; quand a lieu le rééquilibrage | mots: backtest, rééquilibrage, achat-conservation, buy and hold, mensuel, trimestriel, annuel, poids cibles, stratégie, simulation historique | aller: Gestion d'actifs/Backtest de stratégies | chiffres: volatilite, max_drawdown -->
+<!-- fiche: gestion-backtest-reequilibrage | questions: faut il rééquilibrer mon portefeuille ; rééquilibrage mensuel trimestriel ou annuel lequel est le mieux ; c'est quoi l'achat conservation ; comment lire le backtest ; buy and hold ou rééquilibrage ; le backtest utilise t il mes vraies opérations ; quand a lieu le rééquilibrage | mots: backtest, rééquilibrage, achat-conservation, buy and hold, mensuel, trimestriel, annuel, poids cibles, stratégie, simulation historique | aller: Analyses avancées/Comparer des stratégies | chiffres: volatilite, max_drawdown -->
 
-L'onglet **Backtest de stratégies** rejoue l'historique réel avec **les mêmes titres et les mêmes poids de départ** que votre portefeuille actuel, selon quatre stratégies.
+Page [[Analyses avancées]], vue [[Comparer des stratégies]] : le logiciel rejoue l'historique réel avec **les mêmes titres et les mêmes poids de départ** que votre portefeuille actuel, selon quatre stratégies.
 
 | Stratégie | Règle |
 |---|---|
@@ -372,13 +341,12 @@ nouvelle valeur = valeur − frais, répartie selon les poids cibles
 
 ### Ce qui est affiché
 
-- le graphique « Rééquilibrer ou non ? », en base 100 ;
-- le tableau « Résultats » : Rendement annualisé, Volatilité, Max drawdown, Sharpe, Rotation / an.
+Le graphique [[Rééquilibrer ou non ?]], puis un tableau : rendement par an, volatilité, pire baisse, Sharpe et rotation par an.
 
 ```
-Rendement annualisé = (valeur finale / valeur initiale)^(365 / nombre de jours) − 1
+Rendement par an    = (valeur finale / valeur initiale)^(365 / nombre de jours) − 1
 Volatilité          = écart-type des rendements quotidiens × √252
-Max drawdown        = plus forte baisse depuis un plus haut
+Pire baisse         = plus forte baisse depuis un plus haut
 Sharpe              = (rendement annualisé − taux sans risque) / volatilité
 ```
 
@@ -389,17 +357,17 @@ Exemple de Sharpe : rendement annualisé 8 %, volatilité 14 %, taux sans risque
 Rééquilibrer revient à **vendre ce qui a monté pour acheter ce qui a baissé**. Cela maintient le risque voulu, mais coûte des frais et freine la performance quand une tendance dure (les gagnants sont allégés trop tôt). En marché sans tendance, avec des allers-retours, le rééquilibrage peut au contraire être payant. L'achat-conservation laisse grossir les gagnants : son risque dérive avec le temps.
 
 ## Les frais et la rotation du backtest
-<!-- fiche: gestion-backtest-frais-rotation | questions: c'est quoi la rotation par an ; combien coûtent les rééquilibrages ; comment régler les frais de transaction du backtest ; que veut dire rotation 40 % ; frais de courtage dans le backtest ; pourquoi le rééquilibrage mensuel rapporte moins | mots: frais de transaction, rotation, turnover, coûts, courtage, frais de rééquilibrage, coût du rééquilibrage | aller: Gestion d'actifs/Backtest de stratégies | chiffres: frais_totaux -->
+<!-- fiche: gestion-backtest-frais-rotation | questions: c'est quoi la rotation par an ; combien coûtent les rééquilibrages ; comment régler les frais de transaction du backtest ; que veut dire rotation 40 % ; frais de courtage dans le backtest ; pourquoi le rééquilibrage mensuel rapporte moins | mots: frais de transaction, rotation, turnover, coûts, courtage, frais de rééquilibrage, coût du rééquilibrage | aller: Analyses avancées/Comparer des stratégies | chiffres: frais_totaux -->
 
 ### Le réglage
 
-Le curseur [[Frais de transaction (%)]] va de 0 à 0,5 %, par pas de 0,05, avec **0,10 %** au départ. Les frais s'appliquent aux montants achetés ou vendus, y compris à l'achat initial. Le sous-titre du graphique rappelle le taux choisi.
+Le curseur [[Frais par transaction]] va de 0 à 0,5 %, par pas de 0,05, avec **0,10 %** au départ. Les frais s'appliquent aux montants achetés ou vendus, y compris à l'achat initial.
 
 ### La rotation
 
 ```
 rotation d'un rééquilibrage = montant échangé / valeur du portefeuille
-Rotation / an = somme des rotations / nombre d'années de la période (jours / 365)
+rotation par an = somme des rotations / nombre d'années de la période (jours / 365)
 ```
 
 Le montant échangé compte les ventes **et** les achats : une rotation de 10 % correspond à 5 % du portefeuille vendu et 5 % racheté.
@@ -416,27 +384,27 @@ Avec les frais de l'achat initial (0,1 %), le portefeuille vaut 99,90 € avant 
 
 ### Interprétation
 
-Plus la fréquence est élevée, plus la rotation et les frais montent. La colonne « Rotation / an » permet d'estimer le coût annuel : rotation × taux de frais. Par exemple, 40 % de rotation par an à 0,1 % coûtent 0,04 % par an. Les écarts de performance entre stratégies viennent souvent davantage de l'effet de tendance que des frais.
+Plus la fréquence est élevée, plus la rotation et les frais montent. La colonne « Rotation par an » permet d'estimer le coût annuel : rotation × taux de frais. Par exemple, 40 % de rotation par an à 0,1 % coûtent 0,04 % par an. Les écarts de performance entre stratégies viennent souvent davantage de l'effet de tendance que des frais.
 
 ### Limites
 
 Les frais sont proportionnels : pas de frais fixes par ordre, pas d'écart achat-vente, pas d'impôt sur les plus-values réalisées lors des ventes (qui pèse sur un compte-titres).
 
 ## Investir en une fois ou progressivement (DCA) ?
-<!-- fiche: gestion-dca | questions: vaut il mieux investir en une fois ou petit à petit ; c'est quoi le dca ; dollar cost averaging explication ; investissement progressif sur 12 mois ; que devient l'argent en attente ; valeur la plus basse c'est quoi ; pourquoi investir en une fois rapporte plus ; lisser ses achats en bourse | mots: DCA, dollar cost averaging, investissement progressif, versements programmés, lump sum, en une fois, market timing, liquidités | aller: Gestion d'actifs/Backtest de stratégies -->
+<!-- fiche: gestion-dca | questions: vaut il mieux investir en une fois ou petit à petit ; c'est quoi le dca ; dollar cost averaging explication ; investissement progressif sur 12 mois ; que devient l'argent en attente ; valeur la plus basse c'est quoi ; pourquoi investir en une fois rapporte plus ; lisser ses achats en bourse | mots: DCA, dollar cost averaging, investissement progressif, versements programmés, lump sum, en une fois, market timing, liquidités | aller: Analyses avancées/Comparer des stratégies -->
 
-La seconde partie de l'onglet **Backtest de stratégies** compare deux façons d'investir un même capital dans le même panier de titres (poids actuels, sans rééquilibrage ensuite).
+La seconde partie de la vue [[Comparer des stratégies]] compare deux façons d'investir un même capital dans le même panier de titres (poids actuels, sans rééquilibrage ensuite).
 
 ### Les réglages
 
-- [[Capital pour la comparaison DCA (€)]] : de 1 000 € à 10 000 000 €, par pas de 1 000, **10 000 €** au départ ;
-- [[Durée de l'investissement progressif (mois)]] : de 3 à 24 mois, **12** au départ ;
-- les frais du curseur [[Frais de transaction (%)]] s'appliquent à chaque achat.
+- [[Somme à investir (€)]] : de 1 000 € à 10 000 000 €, par pas de 1 000, **10 000 €** au départ ;
+- [[Étaler l'investissement sur (mois)]] : de 3 à 24 mois, **12** au départ ;
+- les frais du curseur [[Frais par transaction]] s'appliquent à chaque achat.
 
 ### Les deux stratégies
 
 - **En une fois** : tout le capital est investi le premier jour de la période.
-- **Progressif** : le capital est divisé en parts égales, investies le premier jour de bourse de chacun des premiers mois. L'argent en attente est rémunéré au **taux sans risque** des Paramètres :
+- **Progressif** : le capital est divisé en parts égales, investies le premier jour de bourse de chacun des premiers mois. L'argent en attente est rémunéré au **taux sans risque** des réglages :
 
 ```
 part mensuelle = capital / nombre de mois
@@ -450,7 +418,7 @@ valeur = parts du panier détenues × valeur du panier + liquidités
 
 ### Ce qui est affiché
 
-Le graphique des deux courbes de valeur, en euros, et le tableau « Comparaison » : Valeur finale, Gain (valeur finale − capital) et Valeur la plus basse atteinte pendant la période.
+Le graphique des deux courbes de valeur, en euros, et un tableau : Valeur finale, Gain (valeur finale − capital) et Valeur la plus basse atteinte pendant la période.
 
 ### Interprétation
 
@@ -463,7 +431,7 @@ Sur un marché haussier, investir **en une fois** rapporte en général davantag
 - cours hors dividendes.
 
 ## Les limites du backtest
-<!-- fiche: gestion-backtest-limites | questions: peut on se fier au backtest ; le backtest garantit il les résultats futurs ; pourquoi le backtest est court ; backtest indisponible que faire ; les dividendes sont ils inclus dans le backtest ; biais du backtest | mots: limites, backtest, biais, surapprentissage, période courte, hors dividendes, performance passée, robustesse | aller: Gestion d'actifs/Backtest de stratégies -->
+<!-- fiche: gestion-backtest-limites | questions: peut on se fier au backtest ; le backtest garantit il les résultats futurs ; pourquoi le backtest est court ; backtest indisponible que faire ; les dividendes sont ils inclus dans le backtest ; biais du backtest | mots: limites, backtest, biais, surapprentissage, période courte, hors dividendes, performance passée, robustesse | aller: Analyses avancées/Comparer des stratégies -->
 
 Un backtest dit ce qui **aurait** marché sur une période passée. Il ne garantit rien pour l'avenir.
 
@@ -481,4 +449,4 @@ Comparez les stratégies entre elles plutôt que de retenir un chiffre absolu, e
 
 ### En cas de message « Backtest indisponible »
 
-Le message est suivi de la cause. Il apparaît par exemple si l'historique commun de vos titres est vide ou trop court. Vérifiez vos cours avec [[Actualiser]].
+Le message est suivi de la cause. Il apparaît par exemple si l'historique commun de vos titres est vide ou trop court. Vérifiez vos cours avec la flèche ronde en haut à droite.

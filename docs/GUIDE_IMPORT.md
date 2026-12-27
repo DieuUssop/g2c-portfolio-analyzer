@@ -2,7 +2,7 @@
 
 ## Ce que ça permet
 
-N'importe qui peut envoyer **son** fichier depuis la barre latérale du tableau de bord (« Envoyer un fichier (CSV, Excel, PDF ou image) »), sans respecter le format du projet :
+N'importe qui peut envoyer **son** fichier depuis la barre latérale du tableau de bord (« Importer un relevé »), sans respecter le format du projet :
 
 - un **export de banque ou de courtier** (relevé d'opérations en CSV, Excel ou **PDF**) ;
 - un **avis d'opéré en PDF** (la confirmation envoyée par la banque après chaque ordre) ;
@@ -91,7 +91,7 @@ Quand la détection automatique a un doute, l'assistant s'ouvre, en 4 étapes (i
 
 **Vitesse de l'OCR** (`src/ocr.py`) : coup d'œil en basse résolution (sens de la page, pages de conditions générales sautées, bande utile repérée, et lecture retenue si `quantité × cours = montant`), puis lecture fine de la seule bande utile ; seules les pages sans texte lisible passent par la reconnaissance. Tests : `test_coup_d_oeil_*`, `test_lecture_ciblee_document_avec_conditions_generales`.
 
-`tests/test_portfolio_performance.py` est le banc des **vrais** avis : 160 textes d'avis de 10 courtiers européens (Bourse Direct, BoursoBank, Fortuneo, Keytrade, DEGIRO, Trade Republic, Crédit Mutuel, Saxo Bank, Swissquote, Trading 212), tirés des tests du logiciel libre Portfolio Performance (licence EPL-1.0, attribution et licence dans `tests/donnees/portfolio_performance/`). Résultat actuel : 103 lus exactement, 13 lus avec un cours dans une autre devise, 1 faux, les autres renvoyés au formulaire ; les seuils du test empêchent tout recul.
+`tests/test_portfolio_performance.py` est le banc des **vrais** avis : 160 textes d'avis de 10 courtiers européens (Bourse Direct, BoursoBank, Fortuneo, Keytrade, DEGIRO, Trade Republic, Crédit Mutuel, Saxo Bank, Swissquote, Trading 212), tirés des tests du logiciel libre Portfolio Performance (licence EPL-1.0, attribution et licence dans `tests/donnees/portfolio_performance/`). Résultat actuel : 111 lus exactement, 10 lus avec un cours dans une autre devise, 36 renvoyés au formulaire, 2 en partie, 1 faux ; les seuils du test empêchent tout recul, et `test_montant_paye_au_centime_chez_les_courtiers_francais` compare le montant payé (frais compris) au centime.
 
 ## Les PDF
 
@@ -128,6 +128,20 @@ Quand la détection automatique a un doute, l'assistant s'ouvre, en 4 étapes (i
 - Exemple testé : avis d'opéré Bourse Direct (« VENTE COMPTANT », « QUANTITE : -60 »,
   « COURS : +41,295 », « COURTAGE : +3,80 », ISIN dans la colonne Désignation).
 
+## Relevés de compte (`src/releves_courtiers.py`)
+
+`lire(texte)` reconnaît un document qui a sa propre lecture, sinon renvoie `None` et la lecture universelle prend la suite. Chaque document doit se prouver lui-même :
+
+- **Trade Republic** : le solde de chaque ligne est le précédent ± le mouvement. Un seul écart et tout le relevé part à la relecture (doute `total`). La ligne `SOLDE` de départ rend le solde calculé égal à celui du relevé.
+- **DEGIRO** (onze langues, PDF, CSV ou Excel) : quantité × cours = mouvement, au taux appliqué par DEGIRO. Frais et taxes sont rattachés à leur ordre, la retenue à son dividende ; virements internes, change et divisions sont comptés comme ignorés ; une nature inconnue part à la relecture.
+- **Coupons BoursoBank** : la somme des lignes est le total écrit. **TTF Fortuneo** : base × taux = taxe.
+
+Tests : `tests/test_releves_de_compte.py` (documents fictifs).
+
+## Frais : ce qui est sûr, ce qui ne l'est pas (`lecteur_avis._regler`)
+
+Le montant réglé est cherché parmi tous les montants du document ; `_POIDS` donne à chacun une vraisemblance, calée sur 1 533 avis anonymisés. Le total est tenu pour établi (`total_sur`) si la lecture retenue l'emporte nettement, si les frais écrits expliquent l'écart au centime, ou si l'écart d'un dividende est une retenue connue (`_RETENUES`). Mesuré : juste 94 fois sur 100 dans ces cas, 7 fois sur 10 dans les autres, qui passent donc par le formulaire. Le bas de page (`_MENTIONS_LEGALES` : capital, RCS, TVA, téléphone) est effacé avant de chercher des frais.
+
 ## Mettre à jour son portefeuille (sans tout renvoyer)
 
 Bouton **« Ajouter des opérations »** (barre latérale, ou « Mon compte » pour un portefeuille enregistré) :
@@ -140,11 +154,11 @@ Ajouter deux fois le même fichier ne change rien. Tests : `tests/test_mouvement
 
 ## Supprimer ou corriger une opération
 
-Onglet **Transactions** → bouton **« Modifier les opérations »** :
+Page **Transactions** → bouton **« Modifier les opérations »** :
 
-1. le tableau devient modifiable : une case **« Supprimer »** par ligne, et la date, la quantité, le prix (dans la devise de cotation du titre) et les frais se corrigent directement ; les filtres Type et Titres aident à retrouver une ligne ;
+1. le tableau devient modifiable : une case **« Supprimer »** par ligne, et la date, la quantité, le prix (dans la devise de cotation du titre) et les frais se corrigent directement ; les filtres aident à retrouver une ligne ;
 2. un **récapitulatif** liste les suppressions et les corrections ;
 3. **contrôles** : supprimer un achat dont dépend une vente ultérieure (vente de titres non détenus), une date future ou une quantité nulle bloquent l'enregistrement ; le logiciel prévient si un titre disparaît du portefeuille ;
 4. cocher **« Je confirme ces modifications »**, puis **« Enregistrer les modifications »**.
 
-Dans « Mon espace », la version précédente est gardée : **« Annuler la dernière modification »** (onglet Transactions ou « Mon compte ») revient en arrière. Pour un fichier envoyé sans compte ou un portefeuille d'exemple, la modification vaut pour la session et le fichier corrigé est proposé au téléchargement. Tests : `tests/test_mouvements.py`.
+Dans « Mon espace », la version précédente est gardée : **« Annuler la dernière modification »** (page Transactions ou « Mon compte ») revient en arrière. Pour un fichier envoyé sans compte ou un portefeuille d'exemple, la modification vaut pour la session et le fichier corrigé est proposé au téléchargement. Tests : `tests/test_mouvements.py`.

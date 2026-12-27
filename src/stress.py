@@ -8,11 +8,15 @@ Deux familles de scénarios :
      variation qu'elle a réellement subie pendant une crise passée
      (du plus haut au plus bas du marché).
      Si un titre n'existait pas encore (ou n'a pas d'historique), on utilise
-     l'indice de sa région comme approximation ("proxy").
+     l'indice de sa région comme approximation ("proxy") ; pour une obligation
+     ou l'or, un fonds de la même catégorie. Si ce fonds manque lui aussi, la
+     ligne est dite « inconnue » : elle ne compte pas, et la part concernée est
+     donnée. Un indice d'actions la ferait passer pour une perte de 47 % en 2008.
 
   2. Scénarios HYPOTHÉTIQUES :
      - baisse des actions de X % : perte ≈ bêta du portefeuille × X ;
-     - baisse du dollar de 10 % : perte sur la part investie en dollars ;
+     - baisse du dollar de 10 % : perte sur la part investie en dollars, chaque ETF réparti selon
+       son indice (un ETF monde coté en euros reste exposé au dollar) ;
      - hausse des taux de 1 point : perte ≈ duration × 1 % sur les obligations.
 
 Limites : variations calculées en devise locale (effet de change ignoré dans
@@ -23,6 +27,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .expositions import transparence
 from .market_data import obtenir_historique
 
 CHEMIN_CACHE_STRESS = Path(__file__).resolve().parent.parent / "data" / "cache_stress.csv"
@@ -87,31 +92,32 @@ def scenarios_historiques(positions, prix_longs):
     prix_longs : cours historiques longs (titres + indices régionaux)
 
     Renvoie (resume, detail) :
-      resume : une ligne par scénario (perte en %, en euros, part estimée par proxy)
+      resume : une ligne par scénario (perte en %, en euros, part estimée par proxy, part inconnue)
       detail : pour chaque scénario et chaque ligne, la variation utilisée et sa source
     """
     poids = positions["poids_pct"] / 100
     valeur = positions["valeur"].sum()
     resume, detail = [], []
     for nom, debut, fin in SCENARIOS_HISTORIQUES:
-        total, part_proxy = 0.0, 0.0
+        total, part_proxy, part_inconnue = 0.0, 0.0, 0.0
         for ticker, ligne in positions.iterrows():
             variation = _variation(prix_longs[ticker], debut, fin) if ticker in prix_longs else None
             source = "titre"
             if variation is None:
                 proxy = _proxy(ligne)
                 variation = _variation(prix_longs[proxy], debut, fin) if proxy in prix_longs else None
-                if variation is None and PROXY_PAR_DEFAUT in prix_longs:
+                if variation is None and ligne.get("classe", "Actions") == "Actions" and PROXY_PAR_DEFAUT in prix_longs:
                     proxy = PROXY_PAR_DEFAUT
                     variation = _variation(prix_longs[proxy], debut, fin)
-                source = f"indice {proxy}"
-                part_proxy += poids[ticker]
-            variation = variation if variation is not None else 0.0
-            total += poids[ticker] * variation
+                if variation is None:
+                    source, part_inconnue = "inconnue", part_inconnue + poids[ticker]
+                else:
+                    source, part_proxy = f"indice {proxy}", part_proxy + poids[ticker]
+            total += poids[ticker] * (variation or 0.0)
             detail.append({"scenario": nom, "ticker": ticker, "nom": ligne["nom"],
                            "variation": variation, "source": source})
         resume.append({"scenario": nom, "debut": pd.Timestamp(debut), "fin": pd.Timestamp(fin),
-                       "variation": total, "perte_euros": total * valeur, "part_proxy": part_proxy})
+                       "variation": total, "perte_euros": total * valeur, "part_proxy": part_proxy, "part_inconnue": part_inconnue})
     return pd.DataFrame(resume), pd.DataFrame(detail)
 
 
@@ -119,7 +125,7 @@ def scenarios_hypothetiques(positions, beta, chocs_actions=(-0.10, -0.20, -0.35)
                             choc_taux=0.01):
     """Chocs simples :
     - baisse des marchés actions de X % : variation du portefeuille ≈ β × X ;
-    - baisse du dollar : variation = choc × part des titres cotés en dollars ;
+    - baisse du dollar : variation = choc × part investie en dollars, ETF compris (la même que page Diversification) ;
     - hausse des taux de 1 point : chaque fonds obligataire perd environ
       duration × 1 % (la duration mesure la sensibilité d'une obligation aux taux).
     """
@@ -131,7 +137,8 @@ def scenarios_hypothetiques(positions, beta, chocs_actions=(-0.10, -0.20, -0.35)
                        "hypothese": f"bêta {beta:.2f} × {choc:.0%}".replace(".", ","),
                        "variation": v, "perte_euros": v * valeur})
     if "devise" in positions.columns:
-        part_usd = positions.loc[positions["devise"] == "USD", "valeur"].sum() / valeur
+        exposition = transparence(positions)
+        part_usd = float(exposition.loc[exposition["devise"] == "USD", "poids"].sum())
         v = choc_dollar * part_usd
         lignes.append({"scenario": f"Baisse du dollar de {abs(choc_dollar):.0%}",
                        "hypothese": f"{part_usd:.0%} du portefeuille en dollars",

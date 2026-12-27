@@ -11,18 +11,12 @@ from pathlib import Path
 
 import streamlit as st
 
-from . import comptes, synthese
+from . import comptes, navigation, synthese
 from . import interface as ui
+from .affichage import choisir, html
 from .langues import t
 
 MODES = {"expert": "Expert", "essentiel": "Essentiel"}
-# Mode Essentiel : les onglets utiles au quotidien (le reste est dans le mode Expert)
-ONGLETS_ESSENTIELS = ["Vue d'ensemble", "Positions", "Expositions", "Allocation cible", "Actualités", "Transactions"]
-ESPACES_ESSENTIELS = ["Analyse du portefeuille", "Manuel et aide"]
-
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------
@@ -41,17 +35,15 @@ def _choix_mode():
 
 
 def choisir_mode(session):
-    """Sélecteur « Essentiel · Expert » de la barre latérale (Expert par défaut). Renvoie le mode."""
+    """Choix « Essentiel » ou « Expert », dans « Réglages » (Expert par défaut). Renvoie le mode."""
     if "mode_affichage" not in st.session_state and session is not None:
         try:
             st.session_state["mode_affichage"] = session.preference("mode", "expert") or "expert"
         except Exception:
             pass
-    st.segmented_control(t("Affichage des onglets"), list(MODES), format_func=lambda m: t(MODES[m]),
-                         default="expert", key="mode_affichage", on_change=_choix_mode,
-                         help=t("Essentiel : les onglets du quotidien (vue d'ensemble, positions, expositions, "
-                                "allocation, transactions). Expert : tous les onglets et tous les espaces."))
-    return st.session_state.get("mode_affichage") or "expert"
+    return choisir(t("Pages affichées"), list(MODES), "mode_affichage", "expert", format_func=lambda m: t(MODES[m]), on_change=_choix_mode, label_visibility="visible",
+                   help=t("Essentiel : les pages du quotidien (vue d'ensemble, positions, transactions, diversification, actualités, allocation cible). "
+                          "Expert : toutes les pages."))
 
 
 # ----------------------------------------------------------------------
@@ -87,10 +79,6 @@ def _fermer(session):
             pass
 
 
-def _aller_manuel():
-    st.session_state["espace_actif"] = "Manuel et aide"
-
-
 def afficher(session, exemple, fichiers_envoyes, modele_csv):
     """Carte « Bienvenue » (premier lancement) et bandeau « portefeuille d'exemple »."""
     if exemple and not fichiers_envoyes and not deja_vue(session):
@@ -102,7 +90,7 @@ def afficher(session, exemple, fichiers_envoyes, modele_csv):
               t("Glissez votre relevé de courtier (PDF, CSV, Excel ou photo) dans la zone « Importer un relevé » de la "
                 "barre latérale, à gauche. Il est lu automatiquement.")),
              (t("Vérifier le solde espèces"),
-              t("Sous la carte « Solde espèces », le crayon ✏️ permet de recopier le solde de votre relevé.")),
+              t("Dans la case « Solde espèces », le crayon permet de recopier le solde de votre relevé.")),
              (t("Lire la Vue d'ensemble"),
               t("L'encadré « Ce qu'il faut retenir » résume la performance, le principal risque et une piste. "
                 "Connectez-vous pour enregistrer vos portefeuilles (chiffrés)."))]))
@@ -112,7 +100,7 @@ def afficher(session, exemple, fichiers_envoyes, modele_csv):
         b.download_button(t("Télécharger le modèle"), data=modele_csv.encode("utf-8-sig"),
                           file_name="modele_transactions.csv", mime="text/csv", icon=":material/description:",
                           key="modele_bienvenue")
-        c.button(t("Lire le manuel"), icon=":material/menu_book:", key="manuel_bienvenue", on_click=_aller_manuel)
+        c.button(t("Lire le manuel"), icon=":material/menu_book:", key="manuel_bienvenue", on_click=navigation.aller, args=("manuel",))
     elif exemple and not fichiers_envoyes:
         html(ui.bandeau_exemple(t("Vous regardez un portefeuille d'exemple. Pour analyser le vôtre : glissez votre "
                                   "relevé dans la zone « Importer un relevé » de la barre latérale.")))
@@ -126,7 +114,7 @@ def retenir(res, constats, nom_indice, meme_argent=None):
     from .interface import euros, pct
     lignes = []
     for niveau, prefixe, texte, valeurs in synthese.phrases(
-            res, constats, nom_indice, f_pct=lambda x: pct(x), f_eur=lambda x: euros(x, signe=True),
+            res, constats, nom_indice, f_pct=lambda x: pct(x, decimales=1), f_eur=lambda x: euros(x, signe=True),
             meme_argent=meme_argent):
         phrase = t(texte, **valeurs)
         lignes.append((niveau, (t(prefixe) + " " if prefixe else "") + phrase))

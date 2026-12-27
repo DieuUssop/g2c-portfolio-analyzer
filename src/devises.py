@@ -41,10 +41,29 @@ INDICES_CONNUS = {
 }
 
 
+SUFFIXE_NON_COTE = ".NC"             # société non cotée, SCPI… : ticker propre à l'application
+
+
+def sans_cotation(ticker):
+    """Titre sans ticker boursier : resté sous son code ISIN, ou enregistré comme non coté (« MA-SOCIETE.NC »)."""
+    import re
+    return str(ticker).endswith(SUFFIXE_NON_COTE) or bool(re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", str(ticker)))
+
+
+def ticker_non_cote(nom):
+    """« Ma Société SAS » -> « MA-SOCIETE-SAS.NC »."""
+    import re
+    import unicodedata
+    sans_accents = unicodedata.normalize("NFKD", str(nom)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Z0-9]+", "-", sans_accents.upper()).strip("-")[:24].strip("-") + SUFFIXE_NON_COTE
+
+
 def devise_par_suffixe(ticker):
     """Devise probable d'après le code du ticker (sans Internet)."""
     if ticker in INDICES_CONNUS:
         return INDICES_CONNUS[ticker]
+    if sans_cotation(ticker):
+        return "EUR"                 # suivi au prix des avis, ramené en euros à l'import
     return places.devise(ticker)      # pas de suffixe : action américaine (AAPL, MSFT...) -> USD
 
 
@@ -83,6 +102,9 @@ def detecter_devises(tickers):
     from .market_data import internet_disponible
     en_ligne = None
     for ticker in tickers:
+        if sans_cotation(ticker):
+            brutes[ticker] = "EUR"
+            continue
         if ticker in cache:
             brutes[ticker] = cache[ticker]
             continue

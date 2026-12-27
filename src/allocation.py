@@ -8,7 +8,7 @@ de la cible sans rien vendre (rééquilibrage par les apports : pas de frais de 
 d'impôt sur une plus-value).
 
 Les poches sont celles de la ligne telle qu'elle est détenue (un ETF MSCI World est dans
-« Actions Monde »), pas la transparence de l'onglet Expositions : c'est ainsi qu'on raisonne
+« Actions Monde »), pas la transparence de la page Diversification : c'est ainsi qu'on raisonne
 quand on choisit ce qu'on achète.
 """
 

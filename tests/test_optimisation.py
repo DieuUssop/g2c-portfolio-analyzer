@@ -120,4 +120,4 @@ def test_comparer_repartitions():
     assert r["rotation"] == pytest.approx(0.20)
     from src import lecture
     phrase = lecture.synthese_optimisation(r, par_classe, "Sharpe maximal")
-    assert "renforcer C" in phrase and "1 titre(s) sortent" in phrase and "20 %" in phrase
+    assert "renforcer C" in phrase and "1 titre à vendre entièrement" in phrase and "20 %" in phrase

@@ -15,8 +15,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker as mticker  # noqa: E402
 
 # Couleurs du projet (réutilisées dans tous les graphiques pour la cohérence).
-BLEU = "#2a78d6"     # la valeur du portefeuille
-ORANGE = "#eb6834"   # l'argent investi
+BLEU = "#3047C9"     # la valeur du portefeuille (mêmes couleurs que graphiques_interactifs.py)
+ORANGE = "#9AA3AD"   # l'argent investi (gris : la courbe bleue reste la vedette)
 GRIS = "#898781"     # axes, textes secondaires
 GRILLE = "#e1e0d9"
 
@@ -70,7 +70,7 @@ def graphique_historique(histo, chemin_png):
     plt.close(fig)
 
 
-ROUGE = "#d03b3b"    # les baisses (drawdown)
+ROUGE = "#C23B2A"    # les baisses
 
 
 def _mise_en_forme(ax, titre):
@@ -207,7 +207,7 @@ def graphique_correlations(matrice, chemin_png, ordre=None, noms=None, titre="Co
 # ======================================================================
 # Étape 7 : Markowitz
 # ======================================================================
-AQUA = "#1baf7a"     # portefeuille de variance minimale
+AQUA = "#0F9C84"     # portefeuille de variance minimale
 VERT = "#008300"     # portefeuille de Sharpe maximal
 
 
@@ -380,7 +380,7 @@ def graphique_projection_nuage(sim, chemin_png):
 
 
 # ======================================================================
-# Distribution des rendements quotidiens (rapport PDF, onglet Risque)
+# Distribution des rendements quotidiens (rapport PDF, page Risque)
 # ======================================================================
 def graphique_distribution(ind, av, niveau_var, chemin_png):
     """Histogramme des rendements quotidiens, loi normale de même moyenne et même

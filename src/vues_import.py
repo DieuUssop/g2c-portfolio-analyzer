@@ -21,14 +21,12 @@ import streamlit as st
 from . import vues_signalement
 from . import import_fichier as imp
 from . import interface as ui
+from .affichage import cadre, html
 from .analyse import charger_referentiel
 from .langues import t, td
 
 AUCUNE = "__aucune__"
 
-
-def html(morceau):
-    st.markdown(morceau, unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
@@ -47,7 +45,7 @@ def texte_devises(rapport):
     for c in rapport.get("conversions", []):
         messages.append(f"{c['ticker']} : " + lectures[c["lecture"]].format(devise=c["devise"]))
     for a in rapport.get("alertes", []):
-        messages.append(t("{ticker} : {n} prix éloigné(s) du cours du jour (écart médian {ecart}) — ticker, "
+        messages.append(t("{ticker} : {n} prix éloigné(s) du cours du jour (écart médian {ecart}) : ticker, "
                           "devise ou division d'actions à vérifier.", ticker=a["ticker"], n=a["lignes"],
                           ecart=f"{a['ecart']:+.0%}"))
     return messages
@@ -64,18 +62,17 @@ def texte_resume(resume):
                  n=resume.get("operations", 0), titres=resume.get("titres", 0))]
     if resume.get("source_pdf") == "pdf_ocr":
         parties.append(t("PDF image lu par reconnaissance de caractères : vérifiez les opérations "
-                         "(onglet « Transactions »)."))
-    elif resume.get("source_pdf") == "pdf_avis":
-        parties.append(t("Avis d'opéré PDF lu."))
+                         "(page « Transactions »)."))
     elif resume.get("source_pdf") == "pdf_positions":
         parties.append(t("Relevé de portefeuille PDF : chaque position est reprise comme un achat au prix de revient "
                          "(PRU), à la date du relevé ; la performance est donc mesurée à partir de cette date."))
     elif resume.get("source_pdf") == "pdf_modele":
         parties.append(t("Avis d'opéré PDF lu avec le modèle appris lors d'une saisie précédente : vérifiez "
-                         "l'opération (onglet « Transactions »)."))
+                         "l'opération (page « Transactions »)."))
     elif resume.get("source_pdf") == "pdf_contenu":
-        parties.append(t("Avis d'opéré PDF lu d'après son contenu (quantité × cours = montant) : vérifiez "
-                         "l'opération (onglet « Transactions »)."))
+        parties.append(t("Avis d'opéré lu et vérifié par le calcul (quantité × cours = montant)."))
+    if resume.get("sans_cotation"):
+        parties.append(t("Sans cotation connue, suivi au prix de l'avis : {titres}.", titres=", ".join(resume["sans_cotation"])))
     for a in resume.get("arbitrages", []):
         parties.append(t("{ticker} ({date}) : cours lu {ancien} remplacé par {nouveau}, la lecture qui correspond au "
                          "cours de clôture du jour ({marche}).", ticker=a["ticker"], date=a["date"],
@@ -83,6 +80,14 @@ def texte_resume(resume):
     for message in resume.get("controles_pdf", []):
         valeurs = {k: (t(v) if k == "jour" else v) for k, v in message.get("valeurs", {}).items()}
         parties.append(t(message["texte"], **valeurs))
+    if "releve" in resume:
+        courtier, nature = resume["releve"].get("courtier"), resume["releve"].get("nature")
+        parties.append(t("Relevé de compte {courtier} reconnu : achats, ventes, dividendes, versements, retraits et frais.", courtier=courtier) if courtier else
+                       t("Avis de taxe sur les transactions financières : enregistrée en frais.") if nature == "ttf" else
+                       t("Avis de versement lu : l'argent déposé est ajouté au solde espèces.") if nature == "versement" else
+                       t("Relevé de coupons lu : la somme des montants nets correspond au total écrit."))
+        if resume["releve"].get("ignorees"):
+            parties.append(t("Lignes ignorées : {detail}.", detail=", ".join(f"{n} {t(raison)}" for raison, n in resume["releve"]["ignorees"].items())))
     if "releve_ibkr" in resume:
         parties.append(t("Relevé d'activité Interactive Brokers reconnu : achats, ventes et dividendes (retenue à la "
                          "source en frais)."))
@@ -95,7 +100,7 @@ def texte_resume(resume):
     if resume.get("tickers_reconnus"):
         parties.append(t("{n} ticker(s) sans place de cotation identifié(s) grâce aux cours.", n=resume["tickers_reconnus"]))
     if resume.get("titres_convertis"):
-        parties.append(t("{n} code(s) ISIN, Bloomberg ou nom(s) convertis en tickers.", n=resume["titres_convertis"]))
+        parties.append(t("{n} code(s) ISIN, Bloomberg ou nom(s) converti(s) en tickers.", n=resume["titres_convertis"]))
     if resume.get("dates_ambigues"):
         parties.append(t("Dates lues au format jour/mois (JJ/MM)."))
     elif resume.get("ordre_dates") == "mois":
@@ -121,11 +126,9 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
     rangé dans st.session_state["imports"][cle] et la page est relancée."""
     tete, droite = st.columns([5, 1], vertical_alignment="bottom")
     with tete:
-        html(ui.titre_section(t("Assistant d'import"), t("Fichier : {nom}", nom=nom_fichier)))
+        html(ui.entete(t("Assistant d'import"), t("{nom} : indiquez comment le lire. L'outil propose une correspondance, il suffit de la vérifier", nom=nom_fichier)))
     from . import vues_pdf
     vues_pdf.bouton_annuler(brut, cle, droite)
-    html(ui.note(t("Ce fichier n'est pas au format du projet, ou il contient des codes ISIN. Indiquez ci-dessous "
-                   "comment le lire : l'outil propose une correspondance, il suffit de la vérifier.")))
     if erreur_directe:
         with st.expander(t("Pourquoi l'assistant s'ouvre-t-il ?")):
             st.write(erreur_directe)
@@ -133,7 +136,7 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
     # ------------------------------------------------------------------
     # 1. Le fichier
     # ------------------------------------------------------------------
-    with st.container(border=True):
+    with cadre("import_fichier"):
         html(ui.titre_section(t("1. Le fichier"), t("Choisir la feuille et la ligne qui contient les titres de colonnes")))
         a, b = st.columns(2)
         try:
@@ -162,7 +165,7 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
     # ------------------------------------------------------------------
     # 2. Correspondance des colonnes
     # ------------------------------------------------------------------
-    with st.container(border=True):
+    with cadre("import_colonnes"):
         html(ui.titre_section(t("2. Correspondance des colonnes"),
                               t("Pour chaque information, la colonne de votre fichier qui la contient (* = obligatoire)")))
         proposition = imp.proposer_correspondance(tableau)          # d'après les noms ET le contenu
@@ -199,7 +202,7 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
     # 3. Types d'opération et titres
     # ------------------------------------------------------------------
     types = None
-    with st.container(border=True):
+    with cadre("import_types"):
         html(ui.titre_section(t("3. Types d'opération et titres"),
                               t("Vérifier l'interprétation proposée ; les cellules modifiables sont en blanc")))
         gauche, droite = st.columns([2, 3], gap="medium")
@@ -251,13 +254,13 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
             correspondances_titres = {str(i): str(tk).strip().upper() if pd.notna(tk) else ""
                                       for i, tk in zip(edition["identifiant"], edition["ticker"])}
             if (resolution["statut"] == "introuvable").any():
-                st.caption(t("Titres introuvables : saisir leur ticker à la main (recherche sur finance.yahoo.com), "
-                             "sinon leurs lignes seront ignorées."))
+                st.caption(t("Titres introuvables : saisissez leur ticker (recherche sur finance.yahoo.com), ou un nom terminé par "
+                             ".NC pour suivre un titre non coté à son prix d'achat. Sans code, leurs lignes sont ignorées."))
 
     # ------------------------------------------------------------------
     # 4. Résultat
     # ------------------------------------------------------------------
-    with st.container(border=True):
+    with cadre("import_resultat"):
         html(ui.titre_section(t("4. Résultat"), t("Transactions au format du projet")))
         try:
             transactions, rapport = imp.appliquer_correspondance(tableau, correspondance, types,
@@ -295,7 +298,7 @@ def afficher(brut, nom_fichier, cle, erreur_directe=None):
                                  n=rapport["ignorees"]))
         for message in messages:
             html(ui.note(message))
-        st.caption(t("{n} transaction(s) · {titres} titre(s)", n=len(transactions),
+        st.caption(t("{n} transaction(s), {titres} titre(s)", n=len(transactions),
                      titres=transactions["ticker"].nunique()))
         st.dataframe(transactions.assign(type=transactions["type"].map(td)), hide_index=True, width="stretch",
                      height=260)

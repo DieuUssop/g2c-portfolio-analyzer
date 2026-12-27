@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 
 from src import composition_etf as ce
+from src import diversification as dv
 from src import expositions as ex
 from src import indices
 
@@ -74,9 +75,9 @@ def test_concentration_regle_5_10_40():
     assert c["plus_grosse_action"] == ("MC.PA", pytest.approx(0.5))
     assert c["actions_plus_5"] == pytest.approx(0.8)                           # l'ETF ne compte pas
     assert c["nb_effectif"] == pytest.approx(1 / (0.5 ** 2 + 0.3 ** 2 + 0.2 ** 2))
-    constats = ex.diagnostic(pos, tr)
+    constats = dv.diagnostic(pos, tr)
     assert any(k["dimension"] == "concentration" and k["niveau"] == "alerte" for k in constats)
-    assert ex.synthese(constats)["geographie"] == "alerte"                     # 80 % France
+    assert dv.synthese(constats)["geographie"] == "alerte"                     # 80 % France
 
 
 def _rendements_deux_blocs(n=600, graine=1):

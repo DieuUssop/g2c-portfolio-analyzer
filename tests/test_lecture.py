@@ -3,7 +3,6 @@ Tests de la lecture tolérante des fichiers de transactions : un fichier
 préparé ou réenregistré avec Excel doit être lu comme le fichier d'origine.
 """
 
-import pandas as pd
 
 from src.portfolio import lire_fichier_transactions
 

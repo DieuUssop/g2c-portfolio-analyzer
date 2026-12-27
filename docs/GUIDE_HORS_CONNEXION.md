@@ -110,8 +110,7 @@ La toute première fois seulement, `lancer_tableau_de_bord.bat` installe les bib
    - ou **Mon compte** → *Ajouter un portefeuille* → choisir le fichier → *Enregistrer*.
 
    Le portefeuille est enregistré au format du projet (après conversion), et chiffré.
-4. Ses portefeuilles apparaissent ensuite dans la liste des portefeuilles, sous la forme
-   « Mon espace · nom ».
+4. Ses portefeuilles apparaissent ensuite en tête de la liste des portefeuilles, sous leur nom.
 5. **Mon compte** : renommer, télécharger, supprimer un portefeuille ; changer de mot de passe ;
    supprimer le compte.
 

@@ -12,7 +12,7 @@ from .langues import t
 
 
 # ----------------------------------------------------------------------
-# Distribution des rendements quotidiens (onglet Risque)
+# Distribution des rendements quotidiens (page Risque)
 # ----------------------------------------------------------------------
 SEUIL_ASYMETRIE = 0.3      # |skewness| en dessous : distribution à peu près symétrique
 SEUIL_KURTOSIS = 1.0       # kurtosis en excès au-delà : queues nettement épaisses
@@ -67,7 +67,7 @@ def lecture_distribution(av):
 
 
 # ----------------------------------------------------------------------
-# Optimisation : que faudrait-il changer ? (onglet Optimisation)
+# Optimisation : que faudrait-il changer ? (page Optimisation)
 # ----------------------------------------------------------------------
 def _liste(noms):
     """['A', 'B', 'C'] -> 'A, B et C' (ou 'A, B and C')."""
@@ -90,7 +90,7 @@ def synthese_optimisation(resume, par_classe, nom_cible):
     phrase = t("Pour atteindre le portefeuille « {cible} » : {actions}", cible=nom_cible,
                actions=t(" ; ").join(morceaux)) + "."
     if resume["nb_sortent"]:
-        phrase += " " + t("{n} titre(s) sortent entièrement du portefeuille.", n=resume["nb_sortent"])
+        phrase += " " + t("{n} titre(s) à vendre entièrement.", n=resume["nb_sortent"])
     phrase += " " + t("Au total, {part} du portefeuille change de place.", part=pct(resume["rotation"], signe=False,
                                                                                      decimales=0))
     if len(par_classe):
@@ -105,7 +105,7 @@ def synthese_optimisation(resume, par_classe, nom_cible):
 
 
 # ----------------------------------------------------------------------
-# Projection Monte-Carlo : distribution de la valeur finale (onglet Projection)
+# Projection Monte-Carlo : distribution de la valeur finale (page Projection)
 # ----------------------------------------------------------------------
 def lecture_valeur_finale(sim):
     """Phrases de lecture de la distribution de la valeur finale."""

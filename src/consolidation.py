@@ -56,8 +56,8 @@ def appliquer_especes(resume, totaux):
 def tableau_par_compte(comptes):
     """comptes : liste de (nom, enveloppe, resume). Une ligne par compte, avec la part de chacun."""
     lignes = [{"compte": nom, "enveloppe": enveloppe or "", "valeur": r["valeur_actuelle"],
-               "investi": r["montant_investi"], "gain": r["gain_total"],
-               "especes": r.get("solde_especes")} for nom, enveloppe, r in comptes]
+               "investi": r.get("argent_investi", r["montant_investi"]), "gain": r["gain_total"],
+               "rendement": r.get("rendement_reel"), "especes": r.get("solde_especes")} for nom, enveloppe, r in comptes]
     tableau = pd.DataFrame(lignes)
     total = tableau["valeur"].sum() if len(tableau) else 0.0
     tableau["part"] = tableau["valeur"] / total * 100 if total else 0.0
